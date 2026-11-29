@@ -99,29 +99,39 @@
 param(
 	[ValidateSet('units', 'still', 'moving', 'dive', 'boot', 'lidar', 'hud', 'crew', 'geology', 'fleet', 'skip', 'dealer', 'transponder', 'combat', 'drones', 'market', 'services', 'sale', 'repairs', 'callout', 'hold', 'turret', 'power')]
 	[string[]] $Suite = @('units', 'still', 'moving', 'hold', 'dive', 'boot', 'lidar', 'hud', 'crew', 'geology', 'fleet', 'skip', 'dealer', 'transponder', 'combat', 'drones', 'market', 'services', 'sale', 'repairs', 'callout', 'turret', 'power'),
+
 	# Mod folders to load for every selected suite, in load order (the game's order: by path); @() = none.
 	# Default: each suite's own mods (see the description).
 	[string[]] $Mods,
+
 	# Release zips to load instead of the folder of the same mod.
 	[string[]] $ModZip = @(),
+
 	# Run every load order of the mods.
 	[switch] $AllOrders,
+
 	# Ship and chunk mass (t) for the moving suite; 0 = the harness defaults (109.29 and 2.8).
 	[double] $ShipMass = 0,
 	[double] $ChunkMass = 0,
+
 	# moving with every combination of 109.29 / 330 t ships and 2.8 / 5 t chunks, in every load order.
 	[switch] $Matrix,
+
 	# Print Godot's whole output, not only failures.
 	[switch] $ShowOutput,
+
 	# The folders below default to ones under this machine's folders, set in paths.local.psd1 at the repo root
 	# (git-ignored; paths.example.psd1 is its template).
 	# Godot 3.6. Default: GodotDir\Godot_v3.6-stable_win64.exe.
 	[string] $GodotPath = '',
+
 	# The decompiled game to take the game's scripts from. Default: the newest Delta-V-<version> folder in
 	# $DecompiledRoot (by version number), so the tests always run against the latest game available.
 	[string] $GameSource = '',
+
 	# Default: TempDir\gdre.
 	[string] $DecompiledRoot = '',
+
 	# Where the project, the zips and the logs are built. Default: TempDir\tests.
 	[string] $WorkDir = '',
 	[int] $TimeoutSeconds = 120
@@ -133,6 +143,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $repo = Split-Path $PSScriptRoot -Parent
 $localPathsFile = Join-Path $repo 'paths.local.psd1'
 $localPaths = if (Test-Path -LiteralPath $localPathsFile) { Import-PowerShellDataFile -LiteralPath $localPathsFile } else { @{} }
+
 # $Child under the folder $Key of paths.local.psd1, for the parameter $Parameter left empty.
 function Get-LocalPath([string] $Key, [string] $Child, [string] $Parameter)
 {
@@ -218,6 +229,7 @@ foreach ($file in 'ships\modules\DockingArm.gd', 'ships\modules\Arm.gd', 'ships\
 	New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
 	Copy-Item -LiteralPath (Join-Path $GameSource $file) -Destination $target
 }
+
 # The themes of a Fleet entry (enceladus\SystemBuyUI.tscn: menu\MenuTheme.tres for the entry, hud\TNTRL-theme.tres for
 # its labels' grid) and of the comms line (comms\MessageLine.tscn: hud\TNTRL-theme-inventory.tres), and everything they
 # load (fonts, styleboxes, images), found by following their res:// paths, so the entry's sizes and looks are the
@@ -225,6 +237,7 @@ foreach ($file in 'ships\modules\DockingArm.gd', 'ships\modules\Arm.gd', 'ships\
 $themeFiles = [Collections.Generic.List[string]]::new()
 $pending = [Collections.Generic.Queue[string]]::new()
 foreach ($t in 'menu\MenuTheme.tres', 'hud\TNTRL-theme.tres', 'hud\TNTRL-theme-inventory.tres') { $pending.Enqueue($t) }
+
 # The entry's thumbnail margin has the Fleet screen's prose theme, a binary resource whose dependencies (a font,
 # styleboxes and images) are all MenuTheme.tres's too.
 $themeFiles.Add('enceladus\Subwindow.theme')
@@ -247,11 +260,13 @@ foreach ($file in $themeFiles | Where-Object { $_ -notmatch '\.png$' })
 	New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
 	Copy-Item -LiteralPath (Join-Path $GameSource $file) -Destination $target
 }
+
 # Icons (and a sound) as the game ships them: their import files and the imported resources they point to, so they load
 # without an import step. CrewBio.gd preloads the skill icons; a Fleet entry's Use button shows switch.png, whose size
 # and colour ShipCopyPaste's icons take, and the Buy confirmation's OK shows buy.png.
 $imports = @(Get-ChildItem -LiteralPath (Join-Path $GameSource 'enceladus\Crew') -Filter 'skill-*.png.import' | ForEach-Object { 'enceladus\Crew\' + $_.Name })
 $imports += 'enceladus\Upgrades\switch.png.import', 'enceladus\Upgrades\buy.png.import'
+
 # The comms line's light, control hint icon and incoming sound (comms\MessageLine.tscn), and the hang-up icon
 # comms\ConversationPlayer.gd preloads.
 $imports += 'lights\color-square.png.import', 'hud\comms.png.import', 'comms\radio_incoming.wav.import', 'hud\hangup.png.import'
@@ -286,6 +301,7 @@ radius = $($circle.Groups[2].Value)
 [node name="Collision" type="CollisionShape2D" parent="."]
 shape = SubResource( 1 )
 "@
+
 # LIDAR.gd preloads these two; the lidar suite never draws, so bare nodes do.
 New-Item -ItemType Directory -Force (Join-Path $project 'hud\components') | Out-Null
 foreach ($scene in 'LidarRangeMarker', 'LidarShipMarker')
@@ -296,6 +312,7 @@ foreach ($scene in 'LidarRangeMarker', 'LidarShipMarker')
 [node name="$scene" type="Node2D"]
 "@
 }
+
 # ship-ctrl.gd preloads these two (the sparks of an energy hit, an EVA's sprite); the skip suite's ship never makes
 # either, so bare nodes do.
 foreach ($scene in 'sfx\WeldingSparks', 'ships\modules\EVAflight')
@@ -308,6 +325,7 @@ foreach ($scene in 'sfx\WeldingSparks', 'ships\modules\EVAflight')
 [node name="$(Split-Path $scene -Leaf)" type="Node2D"]
 "@
 }
+
 # The story claim beacons (story\ClaimBeacon-1.gd, ClaimBeaconForeign.gd) preload these three; the transponder suite
 # never spawns them, so bare nodes do.
 foreach ($scene in 'ships\drone\ClaimBeacon', 'ships\drone\ClaimBeaconForeign', 'story\DummyBeacon')
@@ -320,6 +338,7 @@ foreach ($scene in 'ships\drone\ClaimBeacon', 'ships\drone\ClaimBeaconForeign', 
 [node name="$(Split-Path $scene -Leaf)" type="RigidBody2D"]
 "@
 }
+
 # The ship models the game's Shipyard builds (ships\Shipyard.gd, the keys of `ships`), for the transponder suite: each
 # needs a code of its own in TransponderAltCodes' MODEL_CODES.
 $shipyard = (Get-Content -LiteralPath (Join-Path $GameSource 'ships\Shipyard.gd') -Raw) -replace "`r`n", "`n"
@@ -330,6 +349,7 @@ Write-Utf8Lf (Join-Path $project 'harness\transponder_models.gd') @"
 # Generated by run.ps1: the keys of `ships` in the game's ships\Shipyard.gd ($gameVersion).
 const MODELS = [$($models -join ', ')]
 "@
+
 # The Tuning parts CrewCheapHireNotifier's and DiveSkipTransit's settings screens are built from: the game's node paths,
 # scripts and connections (enceladus\Tuning\TuningFloatValue.tscn, TuningBoolValue.tscn, TuningItems.tscn,
 # enceladus\HeaderWithMoney.tscn, with your cash, enceladus\Money.tscn, and the hidden insurance row, both on the game's
@@ -455,6 +475,7 @@ volume_db = -5.0
 pitch_scale = 0.8
 bus = "UI"
 '@
+
 # The Geologist tab's parts (hud\components\MineralSystemToggle.tscn, MineralLabel.tscn, PriceLabel.tscn, as
 # hud\SystemMineralList.gd uses them, and GeologyByMass's OMS tab is built from them; MineralSystemLabel.tscn and
 # PercentLabel.tscn, which the list preloads too): the game's node paths, scripts, values and connections, without the
@@ -569,6 +590,7 @@ rect_min_size = Vector2( 50, 0 )
 rect_min_size = Vector2( 60, 0 )
 align = 2
 '@
+
 # A Hire screen entry (enceladus\CrewBio.tscn, as enceladus\HireableCrew.gd instances it): the game's node paths,
 # script, values and connection, a stub of the portrait (faces\VideoComms.tscn), the hire animation's player without
 # its animations, and the game's tooltip node (menu\sfx\PlaySoundsOnTheseButtons.tscn: its script, paths and nodes,
@@ -702,6 +724,7 @@ mouse_filter = 2
 
 [connection signal="pressed" from="Margin/HBoxContainer/VBoxContainer/Hire" to="." method="_on_Hire_pressed"]
 '@
+
 # A Fleet entry (enceladus\SystemBuyUI.tscn, as enceladus\Dealer.gd instances it): the game's node paths, script, values
 # and connections, the Use and OK icons, the confirmation's frame and margins, and the confirmation animations read from
 # the game's scene, and the game's themes (menu\MenuTheme.tres for the entry,
@@ -912,6 +935,7 @@ supress = true
 $entry = $entry.Replace('@@STEPS@@', [string](9 + $animations.Count)).Replace('@@ANIMATIONS@@', (($animations | ForEach-Object { $_.Value.TrimEnd() + "`n" }) -join "`n")).Replace('@@ANIMS@@', (($anims | ForEach-Object { $_.Value }) -join "`n"))
 $entry = $entry.Replace('@@SPRITE@@', $spriteLines).Replace('@@BUY@@', $buyLines)
 Write-Utf8Lf (Join-Path $project 'enceladus\SystemBuyUI.tscn') $entry
+
 # An Equipment item (enceladus\SystemShipUpgradeUI.tscn, as enceladus\Upgrades.tscn instances it): the game's node
 # paths, script, labels and connections; without the theme, the icons, the system name's script, the smooth scrolling,
 # the sounds and the flicker (harness\fleet_flicker.gd).
@@ -968,6 +992,7 @@ script = ExtResource( 2 )
 [connection signal="focus_entered" from="HBox/Buy" to="." method="_on_Buy_focus_entered"]
 [connection signal="pressed" from="HBox/Buy" to="." method="_on_Buy_pressed"]
 '@
+
 # A ship's hardpoint (weapons\WeaponSlot.tscn, which the ship scenes instance inline or as placeholders): the game's
 # root, with its script (ships\WeaponSlot.gd) and the values it sets, without the systems' placeholders.
 $slotScene = (Get-Content -LiteralPath (Join-Path $GameSource 'weapons\WeaponSlot.tscn') -Raw) -replace "`r`n", "`n"
@@ -982,6 +1007,7 @@ $slotLines = @(foreach ($line in $slotRoot.Groups[1].Value -split "`n")
 if ($slotLines -notcontains 'script = ExtResource( 1 )') { throw 'The hardpoint in weapons\WeaponSlot.tscn has no ships\WeaponSlot.gd' }
 New-Item -ItemType Directory -Force (Join-Path $project 'weapons') | Out-Null
 Write-Utf8Lf (Join-Path $project 'weapons\WeaponSlot.tscn') ("[gd_scene load_steps=2 format=2]`n`n[ext_resource path=`"res://ships/WeaponSlot.gd`" type=`"Script`" id=1]`n`n[node name=`"WeaponSlot`" type=`"Node2D`"]`n" + ($slotLines -join "`n") + "`n")
+
 # The Dealer screen (enceladus\Dealer.tscn, which enceladus\Enceladus.tscn instances as the station's Dealer and
 # enceladus\Owned.tscn as Fleet): the root with the game's script, theme, anchors, size flags and the node paths it sets,
 # the Shower, and a node at every path Dealer.gd reads and at their parents (the game's node type, or the root type of
@@ -1036,6 +1062,7 @@ $dealerExt = @{}
 foreach ($m in [regex]::Matches($dealerScene, '(?m)^\[ext_resource path="res://([^"]+)" type="(\w+)" id=(\d+)\]$')) { $dealerExt[$m.Groups[3].Value] = @{ Path = $m.Groups[1].Value; Type = $m.Groups[2].Value } }
 $dealerSubs = @{}
 foreach ($m in [regex]::Matches($dealerScene, '(?ms)^\[sub_resource type="(\w+)" id=(\d+)\]\n(.*?)(?=^\[)')) { $dealerSubs[$m.Groups[2].Value] = "[sub_resource type=`"$($m.Groups[1].Value)`" id=$($m.Groups[2].Value)]`n" + $m.Groups[3].Value.TrimEnd() + "`n" }
+
 # The stub's resources: each game resource it uses once, by its path, numbered in the order they are met.
 $stubExt = [ordered]@{}
 function Add-DealerExt([string] $Path, [string] $Type)
@@ -1048,6 +1075,7 @@ $stubSubs = [ordered]@{}
 $scriptId = Add-DealerExt 'enceladus/Dealer.gd' 'Script'
 $entryId = Add-DealerExt 'harness/dealer_entry.tscn' 'PackedScene'
 $showerId = Add-DealerExt 'enceladus/Shower.tscn' 'PackedScene'
+
 # The node's own values, then the script, then the script's: values of a script's variables set before it is are lost.
 $rootLines = @()
 $rootVars = @()
@@ -1057,6 +1085,7 @@ foreach ($line in $dealerRoot.Groups[1].Value -split "`n")
 	elseif ($line -match '^theme = ExtResource\( (\d+) \)$') { $e = $dealerExt[$Matches[1]]; $rootLines += "theme = ExtResource( $(Add-DealerExt $e.Path $e.Type) )" }
 	elseif ($line -match '^(anchor_\w+|size_flags_\w+) = ') { $rootLines += $line }
 }
+
 # The game's nodes by path, in the scene's order (parents first).
 $dealerNodes = [ordered]@{}
 foreach ($m in [regex]::Matches($dealerScene, '(?ms)^\[node name="([^"]+)"([^\]]*)\]\n(.*?)(?=^\[|\z)'))
@@ -1102,6 +1131,7 @@ $dealerStub += "[node name=`"Dealer`" type=`"PanelContainer`"]`n" + (@($rootLine
 $dealerStub += "[node name=`"Shower`" parent=`".`" instance=ExtResource( $showerId )]`n`n"
 $dealerStub += $dealerNodeText -join "`n"
 Write-Utf8Lf (Join-Path $project 'enceladus\Dealer.tscn') $dealerStub
+
 # Fleet (enceladus\Owned.tscn): the Dealer screen stub with the game's values for it (which lists it shows). The
 # station's Dealer and Fleet (their nodes in enceladus\Enceladus.tscn, harness\station_dealer.tscn and
 # station_owned.tscn): those stubs with the station's values for them (size, size flags, frame, lists).
@@ -1131,6 +1161,7 @@ foreach ($screen in @(@('Dealer', 'enceladus/Dealer.tscn', 'station_dealer'), @(
 	}
 	Write-Utf8Lf (Join-Path $project "harness\$($screen[2]).tscn") ("[gd_scene load_steps=$(1 + $stationRes.Count) format=2]`n`n" + ($stationRes -join "`n") + "`n`n[node name=`"$($screen[0])`" instance=ExtResource( 1 )]`n" + ($stationLines -join "`n") + "`n")
 }
+
 # The ring scene (Game.tscn, as enceladus\Enceladus.gd loads it): the game's root node with its script and values
 # (totalCutsceneTime, initialCutsceneTime), the title card player with the game's autoplay, process mode and the
 # "intro", "exit", "helpless", "gameover" and "fasttravel" animations, a node at every path those drive (the game's node
@@ -1189,6 +1220,7 @@ foreach ($animName in $cardAnims.Keys)
 		}
 	}
 }
+
 # Every node on those paths, parents first (a path sorts before the paths it is a prefix of).
 $cardNodes = [Collections.Generic.SortedSet[string]]::new([StringComparer]::Ordinal)
 foreach ($p in $driven.Keys)
@@ -1218,6 +1250,7 @@ foreach ($animName in $cardAnims.Keys)
 	$subResources += "[sub_resource type=`"Animation`" id=$subId]`n" + $cardAnims[$animName].TrimEnd() + "`n"
 	$animLines += "anims/$animName = SubResource( $subId )"
 }
+
 # CombatSimulator's arena reads two more things from the scene's state: the masks the scene gives its asteroid field,
 # and the fade time it gives its cursor layer (an instance of menu\MouseLayer.tscn; here a CanvasLayer with the game's
 # menu\MouseLayer.gd). skip_field.gd has no masks, so instancing drops them (a value for a property a node lacks is
@@ -1254,6 +1287,7 @@ script = ExtResource( 4 )
 $($mouseFade -join "`n")
 "@
 Write-Utf8Lf (Join-Path $project 'Game.tscn') $ringScene
+
 # The station's fade-in on arrival (enceladus\Enceladus.tscn: the root AnimationPlayer's "FadeInCRT"), as an Animation
 # resource of its own; the skip suite drops the tracks whose nodes its station doesn't have.
 $stationScene = (Get-Content -LiteralPath (Join-Path $GameSource 'enceladus\Enceladus.tscn') -Raw) -replace "`r`n", "`n"
@@ -1262,6 +1296,7 @@ $fadeId = [regex]::Match($stationPlayer.Groups[1].Value, '(?m)^anims/FadeInCRT =
 $fade = [regex]::Match($stationScene, '(?ms)^\[sub_resource type="Animation" id=' + $fadeId.Groups[1].Value + '\]\n(.*?)(?=^\[)')
 if (-not $stationPlayer.Success -or -not $fadeId.Success -or -not $fade.Success) { throw 'Cannot read the "FadeInCRT" animation from enceladus\Enceladus.tscn' }
 Write-Utf8Lf (Join-Path $project 'harness\station_fadein.tres') ("[gd_resource type=`"Animation`" format=2]`n`n[resource]`n" + $fade.Groups[1].Value.TrimEnd() + "`n")
+
 # What CombatSimulator loads and builds (the combat suite). The simulator's button (enceladus\Simulator\LaunchVRButton.tscn,
 # which every screen with one instances, and by whose path the mod finds them): the game's root, with its theme, its
 # shortcut (the jury_rig action) and its values, without the key hint under it.
@@ -1273,6 +1308,7 @@ if (-not $vrTheme.Success -or $vrSubs.Count -eq 0 -or -not $vrRoot.Success -or $
 $vrLines = @($vrRoot.Groups[1].Value -split "`n" | Where-Object { $_ -match '^\w+ = ' })
 New-Item -ItemType Directory -Force (Join-Path $project 'enceladus\Simulator') | Out-Null
 Write-Utf8Lf (Join-Path $project 'enceladus\Simulator\LaunchVRButton.tscn') ("[gd_scene load_steps=$(2 + $vrSubs.Count) format=2]`n`n" + $vrTheme.Value + "`n`n" + ($vrSubs -join "`n") + "`n[node name=`"LaunchVR`" type=`"Button`"]`n" + ($vrLines -join "`n") + "`n")
+
 # The ring scene's parts the arena instances in its viewport: the asteroid field (AsteroidField.tscn, a stub,
 # harness\combat_field.gd), BulletTimer (BulletTimer.tscn: a stub root, harness\combat_bullet_timer.gd, and the
 # notifications layer the arena removes), the music (music\Music.tscn: the root, with the game's pause mode) and
@@ -1291,6 +1327,7 @@ Write-Utf8Lf (Join-Path $project 'WESpace.tscn') "[gd_scene format=2]`n`n[node n
 Write-Utf8Lf (Join-Path $project 'ships\CombatTestShip.tscn') "[gd_scene load_steps=2 format=2]`n`n[ext_resource path=`"res://harness/combat_ship.gd`" type=`"Script`" id=1]`n`n[node name=`"CombatTestShip`" type=`"RigidBody2D`" groups=[`"ships`"]]`ngravity_scale = 0.0`nscript = ExtResource( 1 )`nshipName = `"SHIP_TEST_COMBAT`"`n"
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'harness\combat_pirate.gd') -Destination (Join-Path $project 'story\PirateCombat.gd')
 Write-Utf8Lf (Join-Path $project 'weapons\projectiles\massdriverProjectile.tscn') "[gd_scene format=2]`n`n[node name=`"massdriverProjectile`" type=`"Node2D`"]`n"
+
 # The game's tooltip node (menu\sfx\PlaySoundsOnTheseButtons.tscn), which CombatSimulator instances to show its
 # buttons' tooltip: the game's script, paths and nodes, without the sounds and theme (as the Hire and Dealer entries'
 # stubs have it inline).
@@ -1325,6 +1362,7 @@ mouse_filter = 2
 
 [node name="TooltipLabel" type="Label" parent="Separation/Tooltip/MarginContainer/PanelContainer"]
 '@
+
 # TheRing.gd preloads the ring's maps (ring\ring-map.png: chaos in red, size bias in green and density in blue, a pixel
 # per km; ring\ring-veins.png), and CombatSimulator's CombatMap.gd extends it. The game's map is a 4 MB lossy texture;
 # here each is a small ImageTexture in a text resource that the PNG's .import file points to, so it loads without an
@@ -1344,6 +1382,7 @@ function Write-StandInTexture([string] $Png, [int] $Width, [int] $Height, [scrip
 New-Item -ItemType Directory -Force (Join-Path $project 'ring') | Out-Null
 Write-StandInTexture 'ring\ring-map.png' 64 48 { param($x, $y) @(($x * 4), (($x * 37 + $y * 53) % 256), ($y * 5), 255) }
 Write-StandInTexture 'ring\ring-veins.png' 8 8 { param($x, $y) @((($x * 32) % 256), (($y * 32) % 256), ((($x + $y) * 16) % 256), 255) }
+
 # For MarketAdvisor: the Mineral Market (enceladus\MineralMarket.tscn, with the header above), a slider row
 # (enceladus\MineralSellSlider.tscn, as MineralMarket.gd instances one per mineral), its price chart
 # (enceladus\Minerals\MineralPriceChart.tscn) and the chart's labels (MarketChartPrice.tscn): the game's node paths,
@@ -1581,6 +1620,7 @@ script = ExtResource( 2 )
 [node name="Service" parent="HBox" index="0"]
 text = ""
 '@
+
 # For ShipRepairAdvisor: the game's Repairs screen (enceladus\Repairs.tscn) without the sound of its insurance row's
 # Pinger, which would need an import step; its rows (SystemShipRepairUI.tscn and the SpecificDamageLabel.tscn they make,
 # copied above) instance three helper scenes, and the screen a fourth: bare nodes here, the smooth scrolling with the
@@ -1620,6 +1660,7 @@ Write-Utf8Lf (Join-Path $project 'enceladus\MaintainenceLabel.tscn') @'
 [node name="MaintainenceLabel" type="Label"]
 text = "INSPECTION_MAINT"
 '@
+
 # For LidarContactCallout: the game's comms line (comms\MessageLine.tscn, with its MessageLine.gd and its animation
 # player's Player.gd, copied above, its theme and its light, control hint icon and incoming sound) and the conversation
 # the mod gives it (comms\ConversationPlayer.gd, copied above). Bare stubs of the three scenes the line instances: the

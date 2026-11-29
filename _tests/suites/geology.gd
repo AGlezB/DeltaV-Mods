@@ -28,9 +28,11 @@ const GEOLOGIST_LIST = "res://hud/SystemMineralList.gd"
 const TABS = "MarginContainer/VBoxContainer/TabHintContainer/TabContainer"
 const GEOLOGIST = "CREW_OCCUPATION_GEOLOGIST"
 const ROLE_TABS = ["CREW_OCCUPATION_MECHANIC", "CREW_OCCUPATION_ASTROGATOR", "CREW_OCCUPATION_GEOLOGIST", "CREW_OCCUPATION_PILOT"]
+
 # A Minimum value control's value, the button that opens its bar, and the bar (hud/components/PriceLabel.tscn).
 const PRICE_VALUE = "Box/MarginContainer/Label"
 const PRICE_BAR = "Box/HSlider"
+
 # The game's English for the geologist's Price prediction accuracy (i18n/en.po CREW_STATS_GEOLOGIST_PREDICTION), as a
 # test translation of the key.
 const PREDICTION_TEXT = "Price prediction accuracy"

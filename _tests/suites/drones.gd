@@ -27,6 +27,7 @@ const GEOLOGIST = "CREW_OCCUPATION_GEOLOGIST"
 const ROLE_TABS = ["CREW_OCCUPATION_MECHANIC", "CREW_OCCUPATION_ASTROGATOR", "CREW_OCCUPATION_GEOLOGIST", "CREW_OCCUPATION_PILOT"]
 const SYSTEMS = {"tug": "SYSTEM_DND_TS", "haul": "SYSTEM_DND_HAUL", "repair": "SYSTEM_DND_FIX"}
 const EXCAVATOR_AT = Vector2(0, -300) # px from the ship's centre, ahead of it
+
 # px: the chunks of the ranking cases stand this far from the haul drones' gathering spot, beyond the slow zone, where
 # the game hauls them at haulVelocity (inside it, a chunk's own velocity mostly stands for the one wanted)
 const RING = 2500.0

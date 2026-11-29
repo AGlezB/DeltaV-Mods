@@ -13,25 +13,31 @@ const ShipSaleAdvisor = preload("res://ShipSaleAdvisor/Settings.gd")
 const GAME_SHOWER = "res://enceladus/Shower.tscn"
 const GAME_HEADER = "res://enceladus/HeaderWithMoney.tscn"
 const GAME_TUNING_ITEMS = "res://enceladus/Tuning/TuningItems.tscn"
+
 # The live Tuning screen's description window (enceladus/Tuning.tscn), whose frame the description's copies: the
 # margins around it (and their theme), its panel, and the margins inside it.
 const GAME_WINDOW_MARGIN = "VB/WindowMargin"
 const GAME_WINDOW = "VB/WindowMargin/Window"
 const GAME_WINDOW_INSIDE = "VB/WindowMargin/Window/VBoxContainer/MarginContainer"
+
 # The Fleet screen's header (enceladus/Owned.tscn), whose title the screen takes, and its Shower, whose hiding the
 # screen waits out before showing the Fleet screen again (Dealer.gd show does nothing while it plays).
 const GAME_FLEET_TITLE = "VB/HeaderWithMoney/MarketLabel"
 const GAME_FLEET_SHOWER = "Shower"
+
 # The groups, in display order: the `group` of the settings in it, and its title, a translation key of i18n/en.po.
 const GROUPS = [
 	["sale", "SHIPSALEADVISOR_GROUP_SALE"],
 ]
+
 # Ends a setting's label to make the translation key of its description, as the game's Tuning screen makes them
 # (Tuning.gd tuningChanged).
 const DESCRIPTION_SUFFIX = "_DESC"
+
 # The lines of text the description's window keeps room for, so the group below doesn't move as the description
 # changes; a longer one makes it grow.
 const DESCRIPTION_LINES = 5
+
 # The frames the screen waits, at most, for the Fleet screen to finish hiding, and then for it to list its ships and
 # focus its first entry (Dealer.gd doAddShips) before the Sell button takes the focus back.
 const WAIT_HIDDEN_FRAMES = 120

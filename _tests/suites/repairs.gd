@@ -32,12 +32,15 @@ const GROUP = "res://harness/repairs_group.gd"
 const FLEET = "res://harness/repairs_fleet.gd"
 const MODEL = "PARKTEST" # the Park ship's model in the Shipyard stub
 const H = 3600.0
+
 # The station's Repairs screen (enceladus/Enceladus.tscn): its least width, its size flags and its frame.
 const STATION_WIDTH = 1024
 const STATION_PANEL = "res://menu/PanelWithHugeShadow.tres"
+
 # The game's highest repair limit (CurrentGame.gd getRepairLimit), which is also where the rows stop offering Replace
 # (SystemShipRepairUI.gd isReplaceable).
 const GAME_REPAIR_CAP = 99.5
+
 # The target condition the suite's Repair runs work towards first, and the one it sets later.
 const TARGET = 75
 const HIGHER_TARGET = 95

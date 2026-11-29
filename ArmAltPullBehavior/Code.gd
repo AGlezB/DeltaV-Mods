@@ -7,47 +7,58 @@ const ENTRY_SYSTEMS = ["SYSTEM_GRINDER", "SYSTEM_EXCAVATOR"]
 # from the side or at a steep angle goes in on a straight path from there (see _pathAt); while not feeding, a target
 # behind it beside the hull is moved forward first. It is also the room kept from the hull (see _hitsHull).
 const CHUNK_RADIUS_CLEARENCE_FACTOR = 4.0
+
 # Where a mineral chunk's largest size is read from. All the game's mineral scenes
 # (res://asteroids/mineral-*.tscn) have the same collision circle (radius 10.4048), and the game
 # scales a chunk by 1.0 at most (`scaleMax` of mineral.gd), so one scene is enough.
 const CHUNK_SCENE = "res://asteroids/mineral-fe-1.tscn"
+
 # The radius found in all those scenes, used if the scene cannot be read (the game changed).
 const CHUNK_RADIUS_FALLBACK = 10.4048
+
 # How fast, per second, the mod closes the difference between the speed it wants the target to move at (relative to
 # the hull: along its path while feeding, towards the place it is held at otherwise) and the speed it moves at (see
 # _pullTo). Near a place it is held at, the speed it wants slows down a quarter of this per second of distance, which
 # brings it there without overshooting (critically damped). Tuned value.
 const RESPONSE_RATE = 8.0
+
 # Over how many seconds the ship's measured acceleration is smoothed (see _measureShip), so a knock on the hull does not
 # jerk the target. Tuned value.
 const ACCEL_SMOOTHING = 0.05
+
 # The share of the arm's strength left over, after it holds the target against the ship's motion, that the target's own
 # movement relative to the hull may use: to brake before the place it is held at, and against the sideways throw a
 # turning ship gives a moving target (see _parkVelocity). Tuned value.
 const BRAKE_SHARE = 0.5
+
 # While the ship turns or accelerates backwards, a target lighter than this (in the game's mass units, tonnes: every
 # mineral chunk, lifepod, AI core, drone and frozen body; no ship) is held closer to the ship than the dock slot (see
 # _updateCloser). A heavier one, such as a ship, stays at the dock slot: brought closer, it would hit the ship holding
 # it.
 const CLOSER_MASS_LIMIT = 10.0
+
 # The share of the arm's limits at which a light target is held all the way in (see _updateCloser): of the fastest turn
 # it can hold the target through at the dock slot, and of the most backward acceleration it can make up for. Below 1,
 # so the target moves in while the arm still has strength to spare: moving in while the ship turns takes a sideways
 # push, and near the dock slot's limit there is none left. Tuned value.
 const CLOSER_FULL_SHARE = 0.3
+
 # How many seconds the place a target is held at takes to go back out to the dock slot once the ship stops turning and
 # accelerating backwards (see _updateCloser), so a ship turning back and forth doesn't send the target out and in at
 # every change. Tuned value.
 const CLOSER_RELEASE_TIME = 4.0
+
 # While feeding, a target outside the straight zone heads for the join point turned aside by this fraction of the angle
 # it still has to come round to be in line with the steepest straight path (see _pathAt). 1 gives circles through the
 # join point; less gives paths that are straighter far away and bend more near the join point. Tuned value: below it the
 # last bend gets too tight for the arm, and targets touch a rotor's outer half (the author's path simulation, a 3 t
 # chunk on the Eagle-Prospector-VP).
 const TURN_FACTOR = 0.5
+
 # How close to the join point, in chunk radii, a target that has come round to within the margin of the steepest
 # straight path is taken along that path (see _pathAt).
 const JOIN_DISTANCE_FACTOR = 2.0
+
 # While the arm holds a target, the share of the arm's strength that the ship's turn may take at the target (its turning
 # speed squared times its distance from the ship's centre): the ship's flight computer turns it no faster than that
 # (see _updateTurnLimit, Ship.gd). What loses a target is mostly the end of a turn, which the flight computer stops far

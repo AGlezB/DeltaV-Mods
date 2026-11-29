@@ -45,27 +45,34 @@ extends "res://enceladus/SystemBuyUI.gd"
 # The Equipment screen: the node of that name next to the Fleet screen among the station's screens
 # (enceladus/Enceladus.tscn).
 const _SHIP_COPY_PASTE_EQUIPMENT = "Upgrades"
+
 # The one slot the game gives a default when a config has none (ships/ship-ctrl.gd getConfigWithDefaults), and the
 # ship's property holding it.
 const _SHIP_COPY_PASTE_LIDAR_SLOT = "lidar.type"
 const _SHIP_COPY_PASTE_LIDAR_DEFAULT = "defaultLidar"
+
 # The entry's nodes the mod reads (enceladus/SystemBuyUI.tscn): the Use button it copies for Copy; the node in the
 # Fleet screen's prose theme (enceladus/Subwindow.theme, as the ship's description), whose Label font the dialog's
 # lists take.
 const _SHIP_COPY_PASTE_USE = "HBox/Use"
 const _SHIP_COPY_PASTE_PROSE = "HBox/Margin"
+
 # The entry's Sell button, whose margins the mod narrows with Use's and Copy's.
 const _SHIP_COPY_PASTE_SELL = "HBox/Sell"
+
 # The space between two neighbouring icons of the row (Copy, Use, Sell), in pixels: the row's own separation plus the
 # buttons' side margins, which the mod sets to make up the rest. A user may edit it.
 const _SHIP_COPY_PASTE_ICON_GAP = 10
+
 # The button styles given those margins: `normal` sizes a button, flat or not, and each state's style places its icon,
 # so all four change together (or the icon would shift on hover or when disabled). The focus frame, drawn over the
 # whole button, keeps its own.
 const _SHIP_COPY_PASTE_TIGHT_STYLES = ["normal", "hover", "pressed", "disabled"]
+
 # The game's keys for the confirmation's buttons (the entry's Buy confirmation, BuyConfirm and BuyCancel).
 const _SHIP_COPY_PASTE_OK = "OK"
 const _SHIP_COPY_PASTE_CANCEL = "CANCEL"
+
 # The game's Tuning switch, one per row of the dialog, and its nodes: the row, its name (a Button), the switch and the
 # reset button.
 const _SHIP_COPY_PASTE_SWITCH = "res://enceladus/Tuning/TuningBoolValue.tscn"
@@ -73,35 +80,43 @@ const _SHIP_COPY_PASTE_SWITCH_ROW = "HBoxContainer"
 const _SHIP_COPY_PASTE_SWITCH_NAME = "HBoxContainer/Name"
 const _SHIP_COPY_PASTE_SWITCH_VALUE = "HBoxContainer/Value"
 const _SHIP_COPY_PASTE_SWITCH_RESET = "HBoxContainer/Reset"
+
 # The dialog's rows, in order, each with its name's text (i18n/en.po).
 const _SHIP_COPY_PASTE_ROWS = {
 	"settings": "SHIPCOPYPASTE_SETTINGS",
 	"crew": "SHIPCOPYPASTE_CREW",
 	"equipment": "SHIPCOPYPASTE_EQUIPMENT",
 }
+
 # The Fleet screen's colours for money (Dealer.gd displayShip: the trade-in, a gain in colorPlus, a cost in
 # colorMinus), and Dealer.gd's own values, used only where the screen has none.
 const _SHIP_COPY_PASTE_COLOR_MINUS = "colorMinus"
 const _SHIP_COPY_PASTE_COLOR_PLUS = "colorPlus"
 const _SHIP_COPY_PASTE_COLOR_MINUS_FALLBACK = Color(1.0, 0.5, 0.5, 1)
 const _SHIP_COPY_PASTE_COLOR_PLUS_FALLBACK = Color(0.5, 1.0, 0.5, 1)
+
 # The mineral targeting the game gives a system that has none (hud/Hud.gd, ships/modules/DockingArm.gd,
 # weapons/drone-plant.gd _ready: CurrentGame.traceMinerals, then these), so a missing config reads as that one.
 const _SHIP_COPY_PASTE_MINERALS = "minerals"
 const _SHIP_COPY_PASTE_TRACE_MINERALS = "traceMinerals"
 const _SHIP_COPY_PASTE_MINERALS_DEFAULT = {"minValue": 0, "albedo": 0}
+
 # The widest the dialog's question may be on one line, as a share of the screen's width: beyond, it wraps. The rest of
 # the dialog is only as wide as it needs.
 const _SHIP_COPY_PASTE_MAX_WIDTH_SHARE = 0.5
+
 # The least space between a row's name and its switch or label, and between a line of the list and its value, in
 # heights of the list's font.
 const _SHIP_COPY_PASTE_COLUMN_GAP = 2.0
+
 # The mod's nodes.
 const _SHIP_COPY_PASTE_COPY_NODE = "ShipCopyPasteCopy"
 const _SHIP_COPY_PASTE_SPACER_NODE = "ShipCopyPasteSpacer"
 const _SHIP_COPY_PASTE_DIALOG_NODE = "ShipCopyPasteDialog"
+
 # The icon's size when the Use button has no icon to read it from.
 const _SHIP_COPY_PASTE_ICON_FALLBACK = Vector2(48, 48)
+
 # The texts (i18n/en.po).
 const _SHIP_COPY_PASTE_TIP_COPY = "SHIPCOPYPASTE_COPY"
 const _SHIP_COPY_PASTE_TIP_COPY_MODEL = "SHIPCOPYPASTE_COPY_MODEL"

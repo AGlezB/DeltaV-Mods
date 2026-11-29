@@ -57,6 +57,7 @@ extends Reference
 const PHASE_PAID_REPLACE = 0
 const PHASE_UNFIXABLE_REPLACE = 1
 const PHASE_FIXES = 2
+
 # The least difference the comparisons count, in E$ and in % of condition, so that float error neither takes a step
 # that changes nothing nor misses a target reached exactly.
 const PRECISION = 0.01

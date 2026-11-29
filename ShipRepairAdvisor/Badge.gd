@@ -7,16 +7,19 @@ extends PanelContainer
 
 # The theme whose Label font is the small one badges are lettered in (the Hire screen's entries have it).
 const SMALL_FONT_THEME = "res://enceladus/Subwindow.theme"
+
 # How long the badge's tooltip waits after the mouse comes onto the badge, and how long it then takes to fade in, in
 # seconds. The game's tooltip node uses them in place of its own (tooltipDelayTime, tooltipFadeTime) while the badge is
 # hovered.
 const TOOLTIP_DELAY = 0.2
 const TOOLTIP_FADE = 0.2
+
 # How long the game's tooltip node keeps its hover sound off when the mouse crosses the edge of a badge that lets it
 # through, in seconds. Godot passes the mouse's enter and exit of such a badge on to the button under it, in the same
 # input event, and the button would play its hover sound again. Any time above zero mutes it, since the node counts it
 # down from its next frame; this one is too short to mute anything else.
 const BUTTON_HOVER_MUTE = 0.001
+
 # The gamepad's twin of Shift+Click, which the Shift badges read while the game is played with a gamepad: X pressed on
 # the highlighted entry while LT is held. At the station the game gives neither button a use (project.godot: X is
 # ship_strafe_left, LT ship_excavator, both flight actions), and no player can bind them to anything else (Settings.gd

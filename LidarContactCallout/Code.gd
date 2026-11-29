@@ -30,37 +30,47 @@ extends "res://hud/Hud.gd"
 # Seconds with no new callout before the waiting ones are said, so a group of contacts found together comes in one
 # report.
 const CALLOUT_SETTLE = 3.0
+
 # The longest the first waiting callout waits, in seconds, so a steady trickle of contacts can't hold the report back
 # for good.
 const CALLOUT_MAX_WAIT = 10.0
+
 # Seconds to wait after the game's last comms line to the ship, so a callout doesn't replace a line still being read
 # (the HUD shows one comms line at a time).
 const CALLOUT_AFTER_COMMS = 8.0
+
 # Oddities (CurrentGame.isOddity: a reward of their own) never called out, by specialName: bullets
 # (weapons/projectiles/projectile.gd).
 const CALLOUT_IGNORED_ODDITIES = ["ODDITY_BULLET"]
+
 # The groups whose objects the astrogator marks (hud/AutopilotOverlay.gd astrogatorTacticalMarkers names them inline).
 # An oddity in none of them is Anomalous.
 const CALLOUT_MARKABLE_GROUPS = ["ships", "tactical", "stations"]
+
 # Approximate figures are those of a random point in a circle around the contact, whose radius is this share of the
 # contact's distance × (1 − the speaking astrogator's experience; 0 when no astrogator speaks). As a share of the
 # distance, the bearing's error stays the same angle at any distance, and the circle never reaches the ship.
 const CALLOUT_ERROR_RADIUS = 0.2
+
 # An approximate distance is rounded to this many metres.
 const CALLOUT_DISTANCE_STEP = 100
+
 # Contacts first found nearer than this, in metres from the ship's centre (a ship the arm lets go of, something out of
 # the hold), aren't called out: the crew can see them.
 const CALLOUT_MIN_RANGE = 200
+
 # What the Pilot tab shows for a contact with no transponder, if its label can't be read.
 const CALLOUT_UIO_FALLBACK = "UIO"
 
 const _CALLOUT_TICK = 0.25 # seconds between two checks of the waiting callouts
 const _CALLOUT_UNITS_PER_METRE = 10.0 # the game shows 10 world units as 1 m
+
 # The ship zones the callouts work in: a dive (Game.gd _respawn_ship) and a simulator (the station's,
 # enceladus/Simulator/SimulationLayer.gd startSimulation).
 const _CALLOUT_ZONES = ["rings", "sim"]
 const _CALLOUT_ASTROGATOR = "CREW_OCCUPATION_ASTROGATOR"
 const _CALLOUT_PASSENGER = "CREW_OCCUPATION_PASSENGER" # listed with the crew, but never on the bridge
+
 # The Pilot tab's label for a transponder, whose placeholder (its text for none) is the UIO text.
 const _CALLOUT_UIO_SCENE = "res://hud/components/ShipOnOMSLabel.tscn"
 const _CALLOUT_UIO_PROPERTY = "placeholder"
@@ -69,6 +79,7 @@ const _CALLOUT_IDENTIFIED = "LIDARCONTACTCALLOUT_IDENTIFIED"
 const _CALLOUT_APPROXIMATE = "LIDARCONTACTCALLOUT_APPROXIMATE"
 const _CALLOUT_LIST = "LIDARCONTACTCALLOUT_LIST"
 const _CALLOUT_LIST_ITEM = "LIDARCONTACTCALLOUT_LIST_ITEM"
+
 # Each status's text.
 const _CALLOUT_NEW = "LIDARCONTACTCALLOUT_NEW"
 const _CALLOUT_UPDATED = "LIDARCONTACTCALLOUT_UPDATED"

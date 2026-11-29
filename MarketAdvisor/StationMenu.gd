@@ -7,9 +7,11 @@ extends "res://enceladus/EnceladusMenu.gd"
 
 # The settings: their model, shared with the settings screen and the market screen, which loads the save's values.
 const MarketAdvisor = preload("res://MarketAdvisor/Settings.gd")
+
 # The entry's text with its alert mark, a translation key of i18n/en.po, whose %s is the entry's own text in the game's
 # language.
 const _MA_ALERT = "MARKETADVISOR_ALERT"
+
 # The station's Mineral Market screen, among its right-hand screens (enceladus/Enceladus.tscn: the screens container's
 # hideOnFocusOf is "../../HBoxContainer/Options", this menu).
 const _MA_MARKET_SCREEN = "../../CanvasLayer/MarginContainer/MineralMarket"

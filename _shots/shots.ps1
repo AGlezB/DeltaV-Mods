@@ -35,13 +35,17 @@
 param(
 	# Only these mods' screenshots.
 	[string[]] $Mod = @(),
+
 	# Build the fixture save again (otherwise it is built only when missing).
 	[switch] $NewFixture,
+
 	# Run these steps once instead of shots.psd1; shot|<name> saves TempDir\shots\out\<name>.png (and so do ship and
 	# weapon steps, whose last field is the name).
 	[string[]] $Steps = @(),
+
 	# With -Steps: the mods to load (besides BootSkipLogos).
 	[string[]] $WithMods = @(),
+
 	# Seconds before a run is stopped, unless shots.psd1 sets the mod's own TimeoutSeconds.
 	[int] $TimeoutSeconds = 240
 )
@@ -56,6 +60,7 @@ $imageMaxBytes = 2MB # as wiki.ps1 allows
 $preflightSeconds = 30 # the one-frame check before each run takes a few
 $windowCheckMs = 50 # how often a running copy is checked for a visible window
 $alwaysLoaded = @('BootSkipLogos')
+
 # Placeholders in the steps: the station menu's entries and the screens they open (enceladus/Enceladus.tscn); in a
 # dive, the OMS's tabs (the ship's Hud, ships/RA-TRTL.tscn; its Inventory, hud/OMS.tscn; that scene's tabsPath).
 $placeholders = [ordered]@{
@@ -63,6 +68,7 @@ $placeholders = [ordered]@{
 	'{screens}' = 'EnceladusMenu/MenuContainer/MarginContainer/CanvasLayer/MarginContainer'
 	'{oms}' = 'ship:Hud/Inventory/MarginContainer/VBoxContainer/TabHintContainer/TabContainer'
 }
+
 # The steps that save a picture, and the field of each that names its view (ShotRenderer's steps):
 # shot|<view>[|x,y,w,h], ship|<model>|<view>, weapon|<system>|<model>|<slots>|<view>.
 $viewField = @{ shot = 1; ship = 2; weapon = 4 }
@@ -196,6 +202,7 @@ New-Item -ItemType Directory -Force $bin, $modsDir, $userDir, $out | Out-Null
 Copy-IfChanged (Join-Path $paths.GodotDir 'Godot_v3.6-stable_win64.exe') (Join-Path $bin 'Godot.exe')
 Copy-IfChanged (Join-Path $paths.GameDir 'Delta-V.pck') (Join-Path $bin 'Delta-V.pck')
 "[application]`n`nconfig/custom_user_dir_name=`"$userDirName`"`n" | Set-Content -LiteralPath (Join-Path $bin 'override.cfg') -NoNewline
+
 # The copy's settings: a window of a fixed size (never shown, but drawn at that size), no bloom (menu/Bloom.gd: 2 is
 # No Bloom; the game's default is full bloom), no tutorial, English, no sound, and the game's streaming mode, without
 # which it pauses whenever its window loses the focus (PauseLayer.gd _notification).

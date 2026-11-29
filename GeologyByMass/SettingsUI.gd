@@ -19,16 +19,21 @@ const GeologyByMass = preload("res://GeologyByMass/Settings.gd")
 const GAME_TOGGLE = "res://hud/components/MineralSystemToggle.tscn"
 const GAME_MINERAL_LABEL = "res://hud/components/MineralLabel.tscn"
 const GAME_SLIDER = "res://hud/components/PriceLabel.tscn"
+
 # The game's tooltip node (as hud/components/PriceLabel.tscn holds one): a child of a button shows the button's
 # tooltip on hover and when it gets the focus.
 const GAME_TOOLTIP = "res://menu/sfx/PlaySoundsOnTheseButtons.tscn"
+
 # The slider's value, the button the D-pad lands on, which A turns into the bar (hud/components/PriceLabel.tscn, as
 # hud/SystemMineralList.gd getChildOrLabel picks it).
 const GAME_SLIDER_VALUE = "Box/MarginContainer/Label"
+
 # The slider's bar, which A turns the value into (hud/components/PriceLabel.tscn).
 const GAME_SLIDER_BAR = "Box/HSlider"
+
 # The occupation whose crew estimate the masses (CurrentGame.occupations, as getCrewNumberWithRole counts it).
 const GAME_GEOLOGIST = "CREW_OCCUPATION_GEOLOGIST"
+
 # The geologist's Price prediction accuracy: its key in getCrewStats, and the game's text for its name, as Your Crew
 # shows it (enceladus/Crew.tscn GeologistPredictionLabel).
 const GAME_PREDICTION = "CREW_STATS_GEOLOGIST_PREDICTION"
@@ -39,16 +44,20 @@ const NO_GEOLOGIST = "GEOLOGYBYMASS_NO_GEOLOGIST"
 # (hud/SystemMineralList.gd modulateDisabled).
 const DIMMED = Color(1, 1, 1, 0.25)
 const MARGIN = 16
+
 # The gap between the tab's parts (the switch at the top, the line on what it does, the switch for the start of a dive,
 # the rows and the line on the geologist), in px: less than the OMS theme gives (hud/TNTRL-theme-inventory.tres
 # VBoxContainer separation), so that they all fit the OMS's height, the line on the geologist included. The game draws
 # its UI in screen pixels (project.godot sets no stretch mode), so the OMS is shorter in a smaller window.
 const SECTION_SPACING = 12
+
 # The width of each slider's bar, in px: wider than the game's Minimum value bar (hud/components/PriceLabel.tscn), so
 # each step is easier to hit.
 const SLIDER_WIDTH = 500
+
 # The gap between the switch and its label, in px.
 const TOGGLE_SPACING = 12
+
 # What each mineral's slider shows (its least mass, with the unit after it), what that mass is worth (as the info box
 # shows a value, hud/MineralMark.gd priceFormat), the geologist's Price prediction accuracy (as Your Crew shows it,
 # enceladus/Crew.tscn GeologistPredictionValue), and the line with its name, then its value (the game has no text for

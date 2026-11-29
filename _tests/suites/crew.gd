@@ -32,11 +32,13 @@ const PILOT_EN = "Pilot"
 const PILOT_DE = "Pilotin"
 const GEOLOGIST = "CREW_OCCUPATION_GEOLOGIST"
 const ASTROGATOR = "CREW_OCCUPATION_ASTROGATOR"
+
 # The jobs' names in the two test languages, in a different alphabetical order in each, and neither the game's
 # (CurrentGame.occupations); the German one isn't the keys' either. One English name is lowercase: sorted by case
 # (uppercase first), it would come last.
 const JOBS_EN = {PILOT: PILOT_EN, MECHANIC: "Mechanic", GEOLOGIST: "Geologist", ASTROGATOR: "astrogator"}
 const JOBS_DE = {PILOT: PILOT_DE, MECHANIC: "Technikerin", GEOLOGIST: "Geologin", ASTROGATOR: "Navigatorin"}
+
 # A German text for the mod's settings tooltip, which its en.po has only in English.
 const SETTINGS_TOOLTIP_DE = "Mit %s klicken: Einstellungen von %s"
 
@@ -45,6 +47,7 @@ const HIRE_FONT_COLOR = Color(0.8, 0.7, 0.6, 1.0)
 const HIRE_FRAME_BORDER = Color(2, 2, 2, 1)
 
 const SETTINGS_SCRIPT = "res://CrewCheapHireNotifier/Settings.gd"
+
 # The scripts the mod extends: once installed, its extensions load by these paths (take_over_path), and loading them by
 # their own path would parse them again on top of themselves.
 const MENU_SCRIPT = "res://enceladus/EnceladusMenu.gd"

@@ -15,6 +15,7 @@ const TurretLockableFacing = preload("res://TurretLockableFacing/Shared.gd")
 # The row's name and its switch's tooltip, in i18n/en.po.
 const _TLF_ROW = "TURRETLOCKABLEFACING_ROW"
 const _TLF_TOOLTIP = "TURRETLOCKABLEFACING_TOOLTIP"
+
 # The angle's text, with the value (and with "_TOOLTIP", its tooltip), in i18n/en.po.
 const _TLF_ANGLE = "TURRETLOCKABLEFACING_ANGLE"
 

@@ -37,11 +37,13 @@ const FIELD_SCRIPT = "res://harness/combat_field.gd"
 const PIRATE_SCRIPT = "res://story/PirateCombat.gd"
 const RING_SCENE = "res://Game.tscn"
 const MUSIC_BUS = "Music"
+
 # The suite's ship models, in Shipyard.ships order: the game's keys, each with the suite's ship scene but OBONTO (the
 # habitat, whose scene isn't under ships/); TRTL-R, a variant of TRTL, comes after another series.
 const MODELS = ["TRTL", "PROSPECTOR", "TRTL-R", "ATLAS", "OBONTO", "MADCERF", "DRONE"]
 const ALIASES = {"TRTL-R": "TRTL"}
 const OFFERED = ["TRTL", "TRTL-R", "PROSPECTOR", "ATLAS", "MADCERF", "DRONE"]
+
 # The models the game leaves without a name and a description of their own (their scenes keep ship-ctrl.gd's shipName),
 # which the mod's texts name.
 const UNNAMED = ["MADCERF", "TSUKUYOMI", "HYBRID", "ATLAS", "DRONE"]
@@ -52,6 +54,7 @@ var cg = null # the game's CurrentGame.gd (with the extension), in the tree
 var changes = 0 # settingsChanged signals counted
 var inventorySignals = [] # what inventoryModeChange was emitted with
 var S = {} # the mod's SETTINGS
+
 # Scripts whose metadata the suite sets or reads, held so they stay loaded (a script nothing references is freed, and
 # loaded again without its metadata).
 var pirateScript = null

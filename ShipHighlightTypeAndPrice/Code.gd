@@ -8,9 +8,11 @@ extends Node
 const SHIP_SCRIPT = "res://enceladus/SystemBuyUI.gd"
 const TYPE_COLOR = Color(1.0, 0.75, 0.35)
 const DIM_COLOR = Color(0.6, 0.6, 0.6)
+
 # How long a new entry is left before it is painted, in seconds: its labels are onready nodes, filled from its _ready
 # (enceladus/SystemBuyUI.gd addShip), which runs after the tree's node_added.
 const SETTLE_TIME = 0.3
+
 # The bold look: an outline this many pixels wide, in the type's color at this opacity.
 const BOLD_OUTLINE_SIZE = 1
 const BOLD_OUTLINE_ALPHA = 0.2

@@ -79,6 +79,7 @@
 			'shot|hire|950,110,622,235'
 		)
 	}
+
 	# The station menu with its alert mark, the Dealer screen with its badge, and the settings, in a run where every model
 	# is switched on (Select all) and then a day passes: the dealer's ship of the day comes up for sale. The settings
 	# screen closes with Esc, and its third row (the first ship's) is focused with the keyboard, so its description
@@ -105,6 +106,7 @@
 			'with:shot|settings|545,15,1055,735'
 		)
 	}
+
 	# The mod's OMS tab (DAP), in a dive (J opens the OMS), switched on where it is stored (Settings.gd: the HUD's
 	# mineralConfig, under the mod's id), the sliders at their defaults.
 	DroneAltPriorities = @{
@@ -117,6 +119,7 @@
 			'with:shot|settings|320,2,965,355'
 		)
 	}
+
 	# The mod's OMS tab (GBM), in a dive (J opens the OMS), with an example set where it is stored (Settings.gd: the
 	# HUD's mineralConfig, under the mod's id): the switch on, H2O switched on too (the other minerals' switches at their
 	# defaults, on), and least masses growing by 200 kg from the dearest mineral to the cheapest by the game's base prices
@@ -135,6 +138,7 @@
 			'shot|geologist|320,2,965,105'
 		)
 	}
+
 	# The HUD in a dive, once for each Head-Up Display of the Equipment screen (enceladus/Upgrades.tscn), in its
 	# order: the HUD is equipment, not tied to a ship model, and each one is its own layout (hud/Hud.tscn Huds, a
 	# hud/Display-*.tscn each; Eagle Prospector (metric mod) has Eagle Prospector's layout, only in other units, so it
@@ -204,6 +208,7 @@
 			'shot|tuning|560,570,1020,315'
 		)
 	}
+
 	# The station menu with its alert mark (the fixture's cash is above the default cash reserve's range), the Mineral
 	# Market (its header, and the mod's row at the bottom with the Shift badge beside the Trade button), and the settings
 	# (Shift+Click on the Trade button).
@@ -217,6 +222,7 @@
 			'with:shot|settings|545,15,1055,774'
 		)
 	}
+
 	# The station menu with its alert mark (the fixture's cash can buy Jameson's Insurance), and the settings.
 	ServiceNotifier = @{
 		Steps = @(
@@ -231,6 +237,7 @@
 			'load', 'wait|10'
 			'press|{menu}/OwnedShips', 'wait|4'
 			'shot|fleet|560,470,1020,275'
+
 			# The ship flown set apart from the spare of its model, so that every row of the dialog differs: less
 			# ammunition (bought back), a dearer autopilot (refunded), its mineral targeting and fewer crew aboard.
 			'with:set|/root/CurrentGame|state/ship/config/ammo/capacity|0'
@@ -250,6 +257,7 @@
 			'shot|fleet|560,470,1020,275'
 		)
 	}
+
 	# A used K37 TNTRL made and aged as the Dealer makes its used ships, then stored as a salvaged ship joins the fleet
 	# (ShotRenderer's used step: the same ship from the same seed in both runs), and Sell pressed on it: without the mod,
 	# the game's confirmation; with it, the mod's dialog, and the note at the bottom of the Fleet screen. Then the
@@ -286,6 +294,7 @@
 			'with:shot|settings|545,15,1055,320'
 		)
 	}
+
 	# The OMS Pilot tab (J opens the OMS) listing one object of each kind that carries a code, around the ship in a dive
 	# (ShotRenderer's transponders step): a ship with a THI Cargo Container, an NT Mining Companion and a B8 Claim Beacon
 	# out as drones, a lifepod floating alone, a destroyed ship's lifepod, an ATLAS's AI core, and three frozen bodies.
@@ -299,6 +308,7 @@
 			'shot|pilot|320,2,965,535'
 		)
 	}
+
 	# The mod's row at the bottom of the OMS Mechanic tab (J opens the OMS), which shows only on a ship with a turret:
 	# an ONMWG-650 bought for the fixture's ship at the Equipment screen (sold without a story event; the NDPT-4205
 	# isn't), then a dive, the tab scrolled to its end, and the facing lock switched on with its key. The crop starts at
@@ -316,6 +326,7 @@
 			'with:shot|mechanic|320,372,965,165'
 		)
 	}
+
 	# The ship's cabin light and the mod's row, first in the OMS Mechanic tab (J opens the OMS), in a dive on the
 	# fixture's ship, whose EMD-14 mass driver is a weapon the switch changes. With the mod, the switch is turned on first
 	# (Code.gd _wmpsSetOn), so the light is red and the row shows it on. The light's crop takes in the start of the HUD's

@@ -33,10 +33,13 @@ param(
 	# The mod's folder, at the repo root.
 	[Parameter(Mandatory)]
 	[string] $Mod,
+
 	# Where the zip goes. Default: TempDir of paths.local.psd1 (git-ignored; paths.example.psd1 is its template).
 	[string] $OutDir = '',
+
 	# Print the version and stop.
 	[switch] $VersionOnly,
+
 	# Run the release's checks and stop, building nothing.
 	[switch] $CheckOnly
 )
@@ -62,6 +65,7 @@ $numbers = foreach ($key in 'version_major', 'version_minor', 'version_bugfix')
 	$value.Groups[1].Value
 }
 $version = $numbers -join '.'
+
 # A test build's prerelease (MODDING.md, Packaging and releasing): version_prerelease="next-<n>" makes the version
 # <x.y.z>-next-<n>. Semver's prerelease characters only, as they also end up in the zip's name.
 $prerelease = [regex]::Match($section.Groups[1].Value, '(?m)^version_prerelease[ \t]*=(.*?)\r?$')

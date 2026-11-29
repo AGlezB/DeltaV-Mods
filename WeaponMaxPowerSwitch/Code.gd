@@ -22,24 +22,30 @@ extends "res://ships/ship-ctrl.gd"
 # best for mining and for fighting are the same, so it stays as tuned; so does the exhaust weapons' Thrust
 # (sfx/thruster.gd), whose highest adds no damage that counts.
 const _WMPS_HIGHEST = ["TUNE_MASSDRIVER_POWER", "TUNE_LASER_POWER", "TUNE_EMP_POWER"]
+
 # A pulse laser's Pulse frequency (weapons/laser.gd), by the laser's systemName, and which end it is set to while the
 # switch is on: the lower the frequency, the larger the kinetic part of each pulse. The CL-600P's pulses at its lowest
 # are all kinetic and strong enough to make a reactor leak; the CL-200AP's (its laser, SYSTEM_CL200P in
 # ships/modules/act-laser.tscn) never are, so it fights with heat, at its highest. Other lasers keep theirs.
 const _WMPS_FREQUENCY_KEY = "TUNE_LASER_FREQUENCY"
 const _WMPS_FREQUENCY = {"SYSTEM_CL600P": "min", "SYSTEM_CL200P": "max"}
+
 # A weapon's slotName, the game's key for its tuning, starts with this when it sits on a hardpoint (ships/WeaponSlot.gd
 # loadPlaceholder; ships/modules/PDT.gd _setSlotName for a turret's weapon).
 const _WMPS_SLOT_PREFIX = "weaponSlot."
+
 # The cabin light's systemName (ships/CabinLight.gd), in every ship the player can fly.
 const _WMPS_CABIN_LIGHT = "SYSTEM_ADRENALINE_BOOSTER"
+
 # The cabin light's colour while the switch is on: the hue of the Mechanic tab's red (hud/SystemList.gd colorErr), at
 # full brightness so the light keeps its strength.
 const _WMPS_LIGHT_COLOR = Color(1, 0.17, 0.17)
 
 var _wmpsOn = false
+
 # The ends the switch sets: the weapon's slotName -> {Tuning entry: value}. Null until worked out (_wmpsWeapons).
 var _wmpsEnds = null
+
 # The cabin lights tinted while the switch is on, with the colours they had: node -> [modulate, its light's color].
 var _wmpsLightWas = {}
 

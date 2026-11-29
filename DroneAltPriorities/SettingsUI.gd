@@ -14,11 +14,14 @@ extends Tabs
 const GAME_TOGGLE = "res://hud/components/MineralSystemToggle.tscn"
 const GAME_NAME_LABEL = "res://hud/components/MineralLabel.tscn"
 const GAME_SLIDER = "res://hud/components/PriceLabel.tscn"
+
 # The slider's value, the button the D-pad lands on, which A turns into the bar (hud/components/PriceLabel.tscn, as
 # hud/SystemMineralList.gd getChildOrLabel picks it).
 const GAME_SLIDER_VALUE = "Box/MarginContainer/Label"
+
 # The slider's bar, which A turns the value into (hud/components/PriceLabel.tscn).
 const GAME_SLIDER_BAR = "Box/HSlider"
+
 # Ends a text's key to make the key of its description, as the game's Tuning screen makes them (Tuning.gd tuningChanged).
 const DESCRIPTION_SUFFIX = "_DESC"
 const GAME_TOOLTIPS = "res://menu/sfx/PlaySoundsOnTheseButtons.tscn"
@@ -29,9 +32,11 @@ const RESET = "DRONEALTPRIORITIES_RESET"
 # (hud/SystemMineralList.gd modulateDisabled).
 const DIMMED = Color(1, 1, 1, 0.25)
 const MARGIN = 16
+
 # The width of each slider's bar, in px: wider than the game's Minimum value bar (hud/components/PriceLabel.tscn), so
 # each step is easier to hit.
 const SLIDER_WIDTH = 500
+
 # The gap between the switch and its label, in px.
 const TOGGLE_SPACING = 12
 

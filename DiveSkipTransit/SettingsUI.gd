@@ -13,26 +13,33 @@ const DiveSkipTransit = preload("res://DiveSkipTransit/Settings.gd")
 const GAME_SHOWER = "res://enceladus/Shower.tscn"
 const GAME_HEADER = "res://enceladus/HeaderWithMoney.tscn"
 const GAME_TUNING_ITEMS = "res://enceladus/Tuning/TuningItems.tscn"
+
 # The live Tuning screen's description window (enceladus/Tuning.tscn), whose frame the description's copies: the
 # margins around it (and their theme), its panel, and the margins inside it.
 const GAME_WINDOW_MARGIN = "VB/WindowMargin"
 const GAME_WINDOW = "VB/WindowMargin/Window"
 const GAME_WINDOW_INSIDE = "VB/WindowMargin/Window/VBoxContainer/MarginContainer"
+
 # The groups, in display order: the `group` of the settings in it, and its title, a translation key of i18n/en.po.
 const GROUPS = [
 	["transit", "DIVESKIPTRANSIT_GROUP_TRANSIT"],
 	["skip", "DIVESKIPTRANSIT_GROUP"],
 ]
+
 # Ends a setting's label to make the translation key of its description, as the game's Tuning screen makes them
 # (Tuning.gd tuningChanged).
 const DESCRIPTION_SUFFIX = "_DESC"
+
 # The lines of text the description's window keeps room for, so the groups below don't move as the description
 # changes; a longer one makes it grow.
 const DESCRIPTION_LINES = 5
+
 # The note between the description and the groups: a translation key of i18n/en.po, whose %s is the mark.
 const REMASS_NOTE = "DIVESKIPTRANSIT_REMASS_NOTE"
+
 # Ends the name of each switch whose skip charges remass (a `remass` setting), and starts the note that explains it.
 const REMASS_MARK = "(*)"
+
 # The opacity of a row while it doesn't apply (a `dimmedWhen` setting whose switch is on).
 const DIMMED = 0.4
 

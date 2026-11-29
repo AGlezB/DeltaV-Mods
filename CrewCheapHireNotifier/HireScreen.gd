@@ -12,17 +12,21 @@ const CrewCheapHireNotifier = preload("res://CrewCheapHireNotifier/Settings.gd")
 # second is the limit, or, in a full job (isJobFull), the salary of your best-paid crew member in it.
 const _CHEAP_HIRE_LIMIT_TOOLTIP = "CREWCHEAPHIRENOTIFIER_LIMIT_TOOLTIP"
 const _CHEAP_HIRE_FULL_TOOLTIP = "CREWCHEAPHIRENOTIFIER_FULL_TOOLTIP"
+
 # Its second line: the first %d is how many crew members with the job you have hired (crewCount), the second its crew
 # limit.
 const _CHEAP_HIRE_HIRED_TOOLTIP = "CREWCHEAPHIRENOTIFIER_HIRED_TOOLTIP"
+
 # The badge's text, a translation key of i18n/en.po: the %s is the capitals of the mod's name, the first %d how many
 # crew members with the job you have hired (crewCount), the second its crew limit.
 const _CHEAP_HIRE_BADGE_TEXT = "CREWCHEAPHIRENOTIFIER_BADGE"
+
 # What follows a salary, as the game writes one (enceladus/CrewBio.gd fillData).
 const _CHEAP_HIRE_CURRENCY = " E$"
 
 # The badge's node name in an entry, so that a refresh finds the badge it made.
 const _CHEAP_HIRE_BADGE = "CrewCheapHireNotifierBadge"
+
 # The badges' script: their tooltip as their only interaction.
 const _CHEAP_HIRE_BADGE_SCRIPT = preload("res://CrewCheapHireNotifier/Badge.gd")
 

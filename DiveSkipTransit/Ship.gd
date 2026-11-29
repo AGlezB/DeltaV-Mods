@@ -10,6 +10,7 @@ extends "res://ships/ship-ctrl.gd"
 
 # The settings (which skips are on), shared with the settings screen, and the code the skips share.
 const DiveSkipTransit = preload("res://DiveSkipTransit/Settings.gd")
+
 # The game's waits in fastTravelTo: before the jump (3.5 s, then 1.5 s once the clock has moved), and after it.
 const _DST_ASTROGATION_BEFORE_JUMP = 5.0
 const _DST_ASTROGATION_AFTER_JUMP = 1.5

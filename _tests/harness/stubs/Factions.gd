@@ -11,6 +11,7 @@ const noFaction = "noFaction"
 
 # As the game's: the factions whose dispositions ignore the save's adjustments.
 var frozenFactions = ["player", "helpless", "ai.berserk"]
+
 # What each faction feels towards another, as a test sets it: dispositions[faction][to] = {"hostility": …, "fear": …};
 # none set is no interest, every value 0.
 var dispositions = {}

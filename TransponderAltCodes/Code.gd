@@ -41,21 +41,27 @@ const MODEL_CODES = {
 	"ATLAS": "ATLS", # the ATLAS drone
 	"OBONTO": "OBNT", # the Obonto habitat
 }
+
 # A model missing from MODEL_CODES (added by a game update or another mod) gets the first letters and digits of its
 # key, upper case, padded with this to the length of the codes above.
 const MODEL_CODE_PAD = "X"
+
 # The serial after the model's code: this many characters, each drawn from the seed among SERIAL_CHARS.
 const SERIAL_LENGTH = 5
+
 # Digits and capitals without I, O and Q, which read like 1 and 0 (as vehicle identification numbers leave them out).
 const SERIAL_CHARS = "0123456789ABCDEFGHJKLMNPRSTUVWXYZ"
 
 # Added to the code of the ship a lifepod left (the game gives the pod the ship's code), or to a random ship's for a
 # lifepod found floating.
 const LIFEPOD_SUFFIX = "-LPD"
+
 # Added to the code of the ATLAS drone its AI core left.
 const AI_CORE_SUFFIX = "-AIC"
+
 # Added to the code a group of frozen bodies shares: their beacon shows it so, and each body adds its initials.
 const CREW_SUFFIX = "-CRW"
+
 # The drones a ship launches: the type in the game's code ("{ship}-CC{nr}") and the mod's ("{ship}-CGO-{nr}").
 # CC: THI Cargo and Monocargo Containers; CS: the NT Mining Companion; CB: the B8 Claim Beacon.
 const DRONE_CODES = {

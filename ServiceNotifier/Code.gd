@@ -10,22 +10,27 @@ extends "res://enceladus/EnceladusMenu.gd"
 # The settings: their model, shared with the settings screen.
 const ServiceNotifier = preload("res://ServiceNotifier/Settings.gd")
 const _SN_SETTINGS_UI = preload("res://ServiceNotifier/SettingsUI.gd")
+
 # Translation keys of i18n/en.po. The entry's text with its alert mark, whose %s is the entry's own text in the game's
 # language; and the Shift badge's tooltip, whose first %s is the key to hold while clicking the entry, the second the
 # mod's name.
 const _SN_ALERT = "SERVICENOTIFIER_ALERT"
 const _SN_SETTINGS_TOOLTIP = "SERVICENOTIFIER_SETTINGS_TOOLTIP"
+
 # The same while the game is played with a gamepad (Badge.gd setShiftTooltips): the button to press, the one to hold,
 # the mod's name.
 const _SN_SETTINGS_TOOLTIP_PAD = "SERVICENOTIFIER_SETTINGS_TOOLTIP_PAD"
+
 # The Services screen (enceladus/Services.tscn) in the screens container, and the box of its rows (enceladus/ServiceUI.gd,
 # one per service) in it.
 const _SN_SERVICES_SCREEN = "Services"
+
 # The menu's Services entry (enceladus/EnceladusMenu.tscn), and the Tuning screen among the station's screens, whose
 # description window the settings screen copies.
 const _SN_SERVICES_ENTRY = "Services"
 const _SN_TUNING_SCREEN = "Tuning"
 const _SN_SERVICE_ROWS = "VB/MarginContainer/ScrollContainer/MarginContainer/Items"
+
 # The badges' script: their look, and their tooltip as their only interaction.
 const _SN_BADGE_SCRIPT = preload("res://ServiceNotifier/Badge.gd")
 

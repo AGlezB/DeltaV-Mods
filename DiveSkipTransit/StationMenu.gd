@@ -6,15 +6,19 @@ extends "res://enceladus/EnceladusMenu.gd"
 # The settings (which skips are on): their model, shared with the settings screen and the skips.
 const DiveSkipTransit = preload("res://DiveSkipTransit/Settings.gd")
 const _DST_SETTINGS_UI = preload("res://DiveSkipTransit/SettingsUI.gd")
+
 # Translation key of i18n/en.po: the Shift badge's tooltip, whose first %s is the key to hold while clicking the entry,
 # the second the mod's name.
 const _DST_SETTINGS_TOOLTIP = "DIVESKIPTRANSIT_SETTINGS_TOOLTIP"
+
 # The same while the game is played with a gamepad (Badge.gd setShiftTooltips): the button to press, the one to hold,
 # the mod's name.
 const _DST_SETTINGS_TOOLTIP_PAD = "DIVESKIPTRANSIT_SETTINGS_TOOLTIP_PAD"
+
 # The station's Tuning screen among its right-hand screens (enceladus/Enceladus.tscn), whose frame and place the
 # settings screen copies.
 const _DST_TUNING_SCREEN = "Tuning"
+
 # The badges' script: their look, and their tooltip as their only interaction.
 const _DST_BADGE_SCRIPT = preload("res://DiveSkipTransit/Badge.gd")
 

@@ -23,6 +23,7 @@ const SETTINGS = {
 		"type": "choice",
 		"group": "enemies",
 	},
+
 	# How many of them come; the row shows the ship picked.
 	"number": {
 		"label": "COMBATSIMULATOR_NUMBER",
@@ -37,6 +38,7 @@ const SETTINGS = {
 		"format": "%d",
 		"group": "enemies",
 	},
+
 	# On: all the enemies on one bearing, CombatLayer.gd GROUP_SPACING apart; off: each on a bearing of its own.
 	"grouped": {
 		"label": "COMBATSIMULATOR_GROUPED",
@@ -44,6 +46,7 @@ const SETTINGS = {
 		"type": "bool",
 		"group": "enemies",
 	},
+
 	# The closest an enemy spawns, in m; the farthest is CombatLayer.gd SPAWN_SPREAD more.
 	"distance": {
 		"label": "COMBATSIMULATOR_DISTANCE",
@@ -57,6 +60,7 @@ const SETTINGS = {
 		"format": "%d",
 		"group": "enemies",
 	},
+
 	# On: the enemies' weapons fire nothing (Hardpoint.gd, Turret.gd).
 	"disabledWeapons": {
 		"label": "COMBATSIMULATOR_DISABLED_WEAPONS",
@@ -64,6 +68,7 @@ const SETTINGS = {
 		"type": "bool",
 		"group": "enemies",
 	},
+
 	# The red channel of the ring map wherever the field asks (CombatMap.gd).
 	"chaos": {
 		"label": "COMBATSIMULATOR_CHAOS",
@@ -77,6 +82,7 @@ const SETTINGS = {
 		"format": "%.1f",
 		"group": "area",
 	},
+
 	# The blue channel of the ring map wherever the field asks (CombatMap.gd).
 	"density": {
 		"label": "COMBATSIMULATOR_DENSITY",
@@ -90,6 +96,7 @@ const SETTINGS = {
 		"format": "%.1f",
 		"group": "area",
 	},
+
 	# The share of its tanks' capacity your ship starts with.
 	"remass": {
 		"label": "COMBATSIMULATOR_REMASS",
@@ -113,19 +120,24 @@ const FORMAT_VERSION = 1
 # the enemies whose weapons it disabled (Hardpoint.gd, Turret.gd).
 const SHIP_META = "CombatSimulatorShip"
 const DISARMED_META = "CombatSimulatorDisarmed"
+
 # World units in a metre: the game shows 10 world units as 1 m.
 const UNITS_PER_METRE = 10.0
+
 # Where the ship scenes are: a model in Shipyard.ships whose scene is elsewhere isn't a ship (the habitat, OBONTO,
 # story/habitat/Habitat.tscn) and isn't offered.
 const SHIP_SCENES = "res://ships/"
+
 # The translation keys of i18n/en.po that name a model the game leaves unnamed (its scene keeps ship-ctrl.gd's
 # default shipName, SHIP_TRTL, or names a key the game's texts lack, as the racing drone's SHIP_DRONE): this prefix,
 # the model's key, and for its description DESCRIPTION_SUFFIX after that.
 const MODEL_NAME_PREFIX = "COMBATSIMULATOR_MODEL_"
+
 # Ends a translation key to make that of its description: a setting's label, as the game's Tuning screen makes them
 # (Tuning.gd tuningChanged), a ship's name, as the Dealer does (Dealer.gd displayShip), and the names above. Shared by
 # the dialog (SettingsUI.gd) and its ship list (ShipList.gd).
 const DESCRIPTION_SUFFIX = "_DESC"
+
 # The game's Tuning groups (enceladus/Tuning/TuningItems.tscn), which the dialog's settings and its ship list are built
 # from.
 const GAME_TUNING_ITEMS = "res://enceladus/Tuning/TuningItems.tscn"

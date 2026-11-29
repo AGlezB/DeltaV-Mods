@@ -14,6 +14,7 @@ signal systemPoll()
 
 const PART = "res://harness/repairs_part.gd"
 const SLOT_PART = "res://harness/repairs_slot_part.gd"
+
 # slot -> piece -> its systems: [key, name, price, fix price, fix hours, replace hours, on the slot]. RCS_B's systems are
 # worth less than the Equipment screen's price for it, as some of the game's are.
 const PIECES = {
@@ -42,8 +43,10 @@ const PIECES = {
 		"LIDAR_A": [["lidar", "SYSTEM_LIDAR", 6000, 600, 2, 1, true]],
 	},
 }
+
 # Systems on no slot.
 const FIXED = [["cabin", "SYSTEM_CABIN", 10000, 1000, 2, 3, false]]
+
 # What every damage can take (the game's systems: getDamageCapacity); the config keeps each damage as a number.
 const CAPACITY = 1000.0
 

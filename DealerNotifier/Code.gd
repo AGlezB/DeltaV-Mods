@@ -15,12 +15,15 @@ const _DN_SETTINGS_UI = preload("res://DealerNotifier/SettingsUI.gd")
 # the second the mod's name.
 const _DN_ALERT = "DEALERNOTIFIER_ALERT"
 const _DN_SETTINGS_TOOLTIP = "DEALERNOTIFIER_SETTINGS_TOOLTIP"
+
 # The same while the game is played with a gamepad (Badge.gd setShiftTooltips): the button to press, the one to hold,
 # the mod's name.
 const _DN_SETTINGS_TOOLTIP_PAD = "DEALERNOTIFIER_SETTINGS_TOOLTIP_PAD"
+
 # The station's Dealer screen among its right-hand screens (enceladus/Enceladus.tscn), whose frame and place the
 # settings screen copies.
 const _DN_DEALER_SCREEN = "Dealer"
+
 # The badges' script: their look, and their tooltip as their only interaction.
 const _DN_BADGE_SCRIPT = preload("res://DealerNotifier/Badge.gd")
 

@@ -30,11 +30,13 @@ const SPECS = {
 	"SYSTEM_MAIN_ENGINE_K37": [15000, 1000, 12, 4],
 	"SYSTEM_MAIN_ENGINE_PNTR": [7000, 200, 8, 4],
 }
+
 # The hull's own systems: [node name, system name, price, fix price, fix hours, replacement hours].
 const BUILT_IN = [
 	["reactor", "SYSTEM_REACTOR", 80000, 5000, 48, 48],
 	["Hud", "SYSTEM_HUD_TNTRL", 6000, 500, 4, 1],
 ]
+
 # The slots with no system of their own: each value's price (Shipyard.gd getNumericValueOfConfig).
 const NUMS = {
 	"capacitor.capacity": {500.0: 25000, 1500.0: 90000},

@@ -23,6 +23,7 @@ const GeologyByMass = preload("res://GeologyByMass/Settings.gd")
 # The Minimum value control's button, which opens its bar, and the bar (hud/components/PriceLabel.tscn).
 const _GEOLOGY_BY_MASS_VALUE = "Box/MarginContainer/Label"
 const _GEOLOGY_BY_MASS_BAR = "Box/HSlider"
+
 # The node meta where each control the mod disables keeps the game's state of what the mod changes.
 const _GEOLOGY_BY_MASS_GAME = "_geologyByMassGame"
 

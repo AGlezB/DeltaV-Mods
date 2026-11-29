@@ -4,9 +4,11 @@
 @{
 	# The game's folder: Delta-V.exe and mods\.
 	GameDir = 'C:\path\to\dV Rings of Saturn'
+
 	# Generated and temporary files: zips being deployed, test runs, the decompiled game (gdre\), the wiki's screenshot
 	# runs (shots\). Never the repo.
 	TempDir = 'C:\path\to\temp\delta-v'
+
 	# Godot 3.6 (Godot_v3.6-stable_win64.exe) and GDRE Tools.
 	GodotDir = 'C:\path\to\godot'
 }

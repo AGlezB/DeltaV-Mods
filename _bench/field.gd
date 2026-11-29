@@ -24,6 +24,7 @@ signal rockAdded(rock)
 var scenes # the scene reader (scenes.gd)
 var gameRoot = ""
 var ship = null
+
 # One chaos for the whole field (TheRing.gd getChaosAt): the drift and spin of the roids placed, and the grade shift of
 # the chunks (spawnAsteroidByClass, adjustedClass). 0.5 leaves grades uniform and loses no chunk to a negative shift.
 var chaos = 0.5

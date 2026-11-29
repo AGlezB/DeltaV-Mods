@@ -17,6 +17,7 @@ const SN_SETTINGS_SCRIPT = "res://ServiceNotifier/Settings.gd"
 const SN_UI_SCRIPT = "res://ServiceNotifier/SettingsUI.gd"
 const SN_SCREEN = "ServiceNotifierSettings"
 const SN_ROW_SWITCH = "HBoxContainer/Value"
+
 # The rows, in the Services screen's order: the scene, then the values set on it (its node is named by its
 # serviceName).
 const ROWS = [

@@ -75,6 +75,7 @@ const FIXTURE_MONEY = 3000000
 const USED_BUILD_SEED = 1000
 const USED_DAMAGE_LIMIT = 1.0
 const USED_STEADY = 2.0
+
 # The appraise step's copy of a stored ship waits APPRAISE_SETTLE seconds once set up, so that every status its systems
 # work out later (thrusters and weapons in physics) has been worked out.
 const APPRAISE_SETTLE = 3.0
@@ -93,6 +94,7 @@ const SCENARIO_SPOTS = {
 	"core": Vector2(8000, -4500),
 	"bodies": Vector2(-8000, -4500),
 }
+
 # A ship with drones: an Antonoff-Titan K225, a miner, every hardpoint empty but three bays, with a THI Cargo Container,
 # an NT Mining Companion and a B8 Claim Beacon. Their docks (ships/modules/ClaimOwner.gd) let the drones go a physics
 # frame after entering the tree, and code them from the ship's code; SCENARIO_DRONES_SECONDS is left for that.
@@ -100,14 +102,17 @@ const SCENARIO_CARRIER = "AT225"
 const SCENARIO_FACTION = "civilian" # ship-ctrl.gd's default faction
 const SCENARIO_BAYS = {"leftBay1": "SYSTEM_EXSTORAGE-L", "leftBay2": "SYSTEM_SCOOP-L", "leftBay3": "SYSTEM_CLAIM-L"}
 const SCENARIO_DRONES_SECONDS = 1.0
+
 # A lifepod floating alone (story/LifepodIsFloating.gd makes one of this scene, which gives itself a code), and the
 # lifepod of a destroyed ship of SCENARIO_WRECK (ship-ctrl.gd vanish: its scene's lifepod, with the ship's code).
 const SCENARIO_LIFEPOD = "res://ships/Lifepod.tscn"
 const SCENARIO_WRECK = "COTHON"
+
 # The AI core an ATLAS drone leaves: its lifepod scene (ships/drone/ATLAS.tscn), with the drone's code and faction.
 const SCENARIO_CORE = "res://ships/drone/AICore.tscn"
 const SCENARIO_CORE_SHIP = "ATLAS"
 const SCENARIO_CORE_FACTION = "ai"
+
 # Frozen bodies, from the ring's own event (story/DeadBody.gd makeAt: a talking beacon and the bodies, all with one
 # code), in the ring scene: the beacon and the first SCENARIO_BODIES bodies, in a row SCENARIO_BODY_SPACING apart. The
 # beacon is placed, as the event places it, but not identified: the LIDAR doesn't see its collision layer.
@@ -127,6 +132,7 @@ const PICTURE_NAME = "Wiki Picture"
 const PICTURE_SETTLE = 0.5 # seconds a ship is drawn before its picture is taken, so its looks have settled
 const PICTURE_SETUP_LIMIT = 20.0 # seconds to wait for a ship's setup before giving up
 const PICTURE_FRAMES = 3 # frames drawn after the view changes, before the picture is taken
+
 # A ship's hardpoints in its config: weaponSlot.<slot>.type holds what is mounted (ships/WeaponSlot.gd), SYSTEM_NONE
 # is nothing; a ship's scene gives it hardpoints as nodes with the hardpoint script, or as placeholders of its scene.
 const HARDPOINTS = "weaponSlot"
@@ -136,6 +142,7 @@ const HARDPOINT_SCRIPT = "res://ships/WeaponSlot.gd"
 const HARDPOINT_SCENE = "res://weapons/WeaponSlot.tscn"
 const KEEP_MOUNTED = "-" # a weapon step's system that keeps what the ship's scene mounts
 const UNITS_PER_METRE = 10.0 # the game shows 10 world units as 1 m
+
 # The overlays are drawn on a canvas layer above the ones the game's environment tone-maps (WorldEnvironmentHDR.tscn
 # background_canvas_max_layer), so they keep their colours; the background, on one below the ship.
 const OVERLAY_LAYER = 20
@@ -189,12 +196,14 @@ const CLOSE_WIDTH = 0.8
 const CLOSE_HEIGHT = 0.5
 const CLOSE_BOTTOM = 0.06
 const WIDE_MARGIN = 0.08
+
 # Where mass drivers' slugs fly on past the AI's aim (massdriver.gd boresight range; they have no lifetime), the cone
 # goes on, fainter, to this many times that range.
 const ENDLESS_REACH = 1.5
 const MARKER_PX = 7.0 # least radius of the ship's marker in the wide view
 const TURRET_ARC_PX = 70.0 # radius of a turret's arcs in the close-up
 const TURN_SECONDS = 1.0 # the turret's turn drawn: how far it turns in this time from rest, either way
+
 # The physics layers of a turret's pick-up area (project.godot 2d_physics layer names): rock; ship, ships-small,
 # ships-large and drone.
 const LAYER_ROCKS = 1

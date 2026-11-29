@@ -27,23 +27,30 @@ const GAME_FIELD = "res://AsteroidField.tscn"
 const GAME_BULLET_TIMER = "res://BulletTimer.tscn"
 const GAME_MUSIC = "res://music/Music.tscn"
 const GAME_ENVIRONMENT = "res://WESpace.tscn"
+
 # The field's node in the ring scene, and the intersection masks the ring scene gives it.
 const GAME_RING_FIELD = "AsteroidField"
 const GAME_FIELD_MASKS = ["oddityIntersectionTest", "asteroidIntersectionTest"]
+
 # The ring scene's cursor layer, whose fadeTime the station's cursor takes during a run.
 const GAME_RING_MOUSE = "MouseLayer"
+
 # The ring scene's root value for the arrival cutscene's length (Game.gd totalCutsceneTime), for the prefill; the
 # fallback, for when the scene doesn't set it, is the value Game.tscn sets (GAME.md, Cutscene).
 const GAME_ARRIVAL_SECONDS = "totalCutsceneTime"
 const ARRIVAL_SECONDS_FALLBACK = 16.0
+
 # The simulator's container and viewport scripts.
 const GAME_UPSCALE = "res://enceladus/MarginViewportUpscale.gd"
 const GAME_VIEWPORT = "res://enceladus/Simulator/ViewportWithProxy.gd"
+
 # BulletTimer's own notifications layer: the station has one (NotificationLayer), and each notification would show
 # twice.
 const GAME_BULLET_TIMER_NOTIFICATIONS = "NotificationsLayer"
+
 # The random events of the rings (story/TheRing.tscn), where the Big Bad Wolf's builder has its values.
 const GAME_EVENTS = "res://story/TheRing.tscn"
+
 # The Music bus, whose first effect (a low-pass filter) the dive's pause menu switches on.
 const MUSIC_BUS = "Music"
 
@@ -89,6 +96,7 @@ const BUILDERS = {
 		"node": "BigBadWolf",
 	},
 }
+
 # Models the game builds new, as story/RingRace.gd builds its racers (Shipyard.createShipByName, age 0). Any other
 # model gets the used build or default config the game gives it as a derelict or miner (createShipBuildByName).
 const NEW_BUILDS = ["ATLAS", "DRONE", "PROSPECTOR-BALD"]
@@ -99,17 +107,21 @@ const ENEMY_FACTION = "pirate"
 # (hud/Leaving Rings.gd) would show.
 const SPOT_SAMPLES = 400
 const SPOT_EDGE_MARGIN = 5
+
 # Where the enemies spawn, in m: from the Distance setting to that plus SPAWN_SPREAD; grouped ones side by side,
 # GROUP_SPACING apart. With the largest Distance and the most grouped enemies (SETTINGS.number max), the farthest stays
 # inside the AI's awareness (ships/AI.tscn ShipArea, 6.4 km), so they come for the player.
 const SPAWN_SPREAD = 1000
 const GROUP_SPACING = 300
+
 # How far the field may move a spot taken by a rock (AsteroidSpawner.gd spawnByBlueprint's spawnPointRandomness), in
 # m, and how many spots are drawn before an enemy is given up.
 const PLACEMENT_RANDOMNESS = 100
 const PLACEMENT_TRIES = 8
+
 # The fade in and out, in seconds.
 const FADE_SECONDS = 1.0
+
 # How long the prefill may spawn for in each frame, in ms: the rest of its spawns wait for the next frame, so a start
 # doesn't stall the game.
 const PREFILL_FRAME_MS = 8

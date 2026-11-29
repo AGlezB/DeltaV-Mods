@@ -33,6 +33,7 @@ const SETTINGS = {
 		"unit": "%",
 		"shown": 100,
 	},
+
 	# How many crew members with a job you want: once you have that many, the job is full (isJobFull).
 	"crewLimit": {
 		"label": "CREWCHEAPHIRENOTIFIER_CREW_LIMIT",

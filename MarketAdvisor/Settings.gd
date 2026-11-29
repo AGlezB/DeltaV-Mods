@@ -11,8 +11,10 @@ signal settingsChanged()
 # The mineral cash is kept in, by the name the game gives it (CurrentGame.mineralPrices), unless every mineral is
 # traded (tradeAll).
 const MAIN_MINERAL = "Be"
+
 # What ends a number for each power of a thousand: 10^3 is K, 10^6 M, 10^9 B.
 const THOUSANDS_SUFFIXES = ["", "K", "M", "B"]
+
 # The cash reserve's range as the screens write it (floorText), a translation key of i18n/en.po.
 const RANGE = "MARKETADVISOR_RANGE"
 
@@ -31,6 +33,7 @@ const SETTINGS = {
 		"type": "bool",
 		"group": "cash",
 	},
+
 	# The cash reserve is this amount times ten to the power below (floorCash), so any floor from 10K to 9B is a few
 	# steps of two sliders. 10 would be 1 at the next power up.
 	"cashAmount": {
@@ -45,6 +48,7 @@ const SETTINGS = {
 		"format": "%d",
 		"group": "cash",
 	},
+
 	# The screen shows it as the power of ten it stands for (formatFloor of 1).
 	"cashPower": {
 		"label": "MARKETADVISOR_CASH_POWER",
@@ -59,6 +63,7 @@ const SETTINGS = {
 		"group": "cash",
 		"power": true,
 	},
+
 	# How far the cash may stray from the cash reserve, up or down, as a fraction of it, before the Trade button trades
 	# (floorRange): small changes in the cash then don't make it sell ore at a bad price, or buy at a high one, only to
 	# match the reserve exactly.
@@ -74,6 +79,7 @@ const SETTINGS = {
 		"format": "%d",
 		"group": "cash",
 	},
+
 	# Whether cash is kept in every mineral the market trades instead of MAIN_MINERAL alone (parkingMinerals).
 	"tradeAll": {
 		"label": "MARKETADVISOR_TRADE_ALL",
@@ -82,6 +88,7 @@ const SETTINGS = {
 		"group": "trade",
 		"descriptionArg": MAIN_MINERAL,
 	},
+
 	# Whether the ore in storage beyond the parked tonnes is sold too, on its best day of the stay.
 	"sellOre": {
 		"label": "MARKETADVISOR_SELL_ORE",
@@ -89,6 +96,7 @@ const SETTINGS = {
 		"type": "bool",
 		"group": "trade",
 	},
+
 	# Whether the station menu's Mineral Market entry shows the alert mark while the advice is to trade now
 	# (StationMenu.gd).
 	"alertMark": {
@@ -105,6 +113,7 @@ const SETTINGS = {
 const FORMAT_VERSION = 2
 
 var cfg = {}
+
 # The tonnes the Trade button bought to keep cash in and hasn't sold back, by mineral; null for a save that has no
 # record yet.
 var parked = null

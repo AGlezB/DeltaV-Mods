@@ -26,6 +26,7 @@ const H = 3600.0
 const NOW = 5000 # the in-game time
 const SCREEN_SIZE = Vector2(1920, 1080) # the window, which the dialog's width follows
 const OLD_WIDTH_SHARE = 0.4 # the share of the screen the dialog's contents took before they followed their texts
+
 # The Equipment screen's items: slot, system, price, and numVal where given.
 const ITEMS = [
 	["weaponSlot.main.type", "SYSTEM_NONE", 0],

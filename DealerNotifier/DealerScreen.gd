@@ -13,16 +13,20 @@ const DealerNotifier = preload("res://DealerNotifier/Settings.gd")
 
 # Translation key of i18n/en.po: the badge's tooltip.
 const _DN_BADGE_TOOLTIP = "DEALERNOTIFIER_BADGE_TOOLTIP"
+
 # The badge's node name in an entry's name, so that a refresh finds the badge it made.
 const _DN_BADGE = "DealerNotifierBadge"
+
 # An entry's nodes (enceladus/SystemBuyUI.tscn): the ship's name, which holds the badge; its Buy button, whose frame
 # the badge copies; the label in the colour the badge takes; the picture, whose theme has the small font.
 const _DN_ENTRY_NAME = "HBox/ShipName"
 const _DN_ENTRY_BUY = "HBox/Buy"
 const _DN_ENTRY_OWNED = "HBox/V/Owned"
 const _DN_ENTRY_PICTURE = "HBox/Margin"
+
 # The badges' script: their tooltip as their only interaction.
 const _DN_BADGE_SCRIPT = preload("res://DealerNotifier/Badge.gd")
+
 # The age under which a Dealer entry marks its ship NEW, in seconds (enceladus/SystemBuyUI.gd checkPrice, with the ship
 # not owned and pristine: a ship that young always is, as CurrentGame.gd ageToDamageWithSeed damages none under ten
 # years).

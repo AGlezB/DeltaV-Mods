@@ -19,30 +19,37 @@ const ShipRepairAdvisor = preload("res://ShipRepairAdvisor/Settings.gd")
 const _SRA_ADVISOR = preload("res://ShipRepairAdvisor/Advisor.gd")
 const _SRA_SETTINGS_UI = preload("res://ShipRepairAdvisor/SettingsUI.gd")
 const _SRA_PARK_DIALOG = preload("res://ShipRepairAdvisor/ParkDialog.gd")
+
 # The badges' script: their look, and their tooltip as their only interaction.
 const _SRA_BADGE_SCRIPT = preload("res://ShipRepairAdvisor/Badge.gd")
+
 # The Shift badge's tooltip, a translation key of i18n/en.po: %s the Shift key, %s the mod's name. And the same while
 # the game is played with a gamepad (Badge.gd setShiftTooltips): the button to press, the one to hold, the mod's name.
 const _SRA_SETTINGS_TOOLTIP = "SHIPREPAIRADVISOR_SETTINGS_TOOLTIP"
 const _SRA_SETTINGS_TOOLTIP_PAD = "SHIPREPAIRADVISOR_SETTINGS_TOOLTIP_PAD"
+
 # The game's tooltip node (with its sounds), as each of the screen's rows instances it.
 const _SRA_GAME_TOOLTIPS = "res://menu/sfx/PlaySoundsOnTheseButtons.tscn"
+
 # The station's right-hand screens (this screen's siblings, enceladus/Enceladus.tscn) the mod uses: the Tuning screen,
 # whose description window the settings screen copies; the Equipment screen, where Park buys; the Fleet screen, whose
 # colours for money Park's confirmation takes.
 const _SRA_TUNING = "Tuning"
 const _SRA_EQUIPMENT = "Upgrades"
 const _SRA_FLEET = "Owned"
+
 # The Fleet screen's colours for money (Dealer.gd displayShip: coming in in colorPlus, going out in colorMinus), and
 # Dealer.gd's own values, used only where the screen has none.
 const _SRA_COLOR_PLUS = "colorPlus"
 const _SRA_COLOR_MINUS = "colorMinus"
 const _SRA_COLOR_PLUS_FALLBACK = Color(0.5, 1.0, 0.5, 1)
 const _SRA_COLOR_MINUS_FALLBACK = Color(1.0, 0.5, 0.5, 1)
+
 # The screen's title (enceladus/Repairs.tscn), a translation key the label translates itself, which the settings
 # screen's header takes; and the margins around the list of rows, which make room for the mod's row under it.
 const _SRA_HEADER_TITLE = "HeaderWithMoney/VBoxContainer2/Label"
 const _SRA_LIST_MARGIN = "MarginContainer"
+
 # Translation keys of i18n/en.po. The buttons; the target's value in the table (%s the target, in %); the table's names
 # under the target's, in order (what the insurance pays, what the cash pays, the two together, the maintenance time); an
 # amount of money (%s). The target's name is the setting's own (Settings.gd SETTINGS.target.label).
@@ -55,6 +62,7 @@ const _SRA_TOTAL_COST = "SHIPREPAIRADVISOR_TOTAL_COST"
 const _SRA_TIME = "SHIPREPAIRADVISOR_TIME"
 const _SRA_TABLE = [_SRA_INSURANCE_COST, _SRA_CASH_COST, _SRA_TOTAL_COST, _SRA_TIME]
 const _SRA_MONEY = "SHIPREPAIRADVISOR_MONEY"
+
 # Park's confirmation: the question (%s the condition); its lines' names (the time's is the table's); money coming in,
 # going out and none (%s the amount); the notes: the money missing (%s), the systems nothing brings to the condition
 # (%s the condition, %s the list), and each of them in the list (%s its name, %s its condition).
@@ -69,43 +77,56 @@ const _SRA_PARK_NEEDED = "SHIPREPAIRADVISOR_PARK_NEEDED"
 const _SRA_PARK_UNREACHABLE = "SHIPREPAIRADVISOR_PARK_UNREACHABLE"
 const _SRA_PARK_SYSTEM = "SHIPREPAIRADVISOR_PARK_SYSTEM"
 const _SRA_LIST_SEPARATOR = ", "
+
 # The decimals of a condition the confirmation names, rounded down, so that one just short of the target never reads
 # as the target; and how far above float error the rounding looks, so that 99.7 worked out as 99.6999… still reads
 # 99.7.
 const _SRA_CONDITION_DECIMALS = 1
 const _SRA_CONDITION_GUARD = 0.000001
+
 # The condition Park leaves every member of a slot at, in %.
 const _SRA_PARK_TARGET = 100.0
+
 # The cash's part shows in this colour while it would leave the cash below zero: the rows' colorBad
 # (enceladus/SystemShipRepairUI.gd, the failed inspection's), read from a row; this is the game's, for a screen without
 # rows.
 const _SRA_WARNING_FALLBACK = Color(1.0, 0.1, 0.1, 1)
+
 # The gap between the list of rows and the mod's row, in px.
 const _SRA_ROW_GAP = 8
+
 # The most Fix clicks a system's plan looks ahead: each one halves its damage, so past these, nothing is left to fix.
 const _SRA_MAX_CLICKS = 20
+
 # The most rounds of presses each step of the buttons makes, each one press per row at most, or one purchase, as a
 # safeguard against a step that doesn't do what the plan expects.
 const _SRA_MAX_ROUNDS = 60
+
 # The physics frames a round waits after its presses before reading the systems again: thrusters and the arm work out
 # their condition on the next one (Tool.deferCallInPhysics from thruster.gd and DockingArm.gd computeStatus).
 const _SRA_SETTLE_FRAMES = 2
+
 # The most physics frames Park waits, after a purchase, for the station to build the ship again (Upgrades.gd buy, then
 # Enceladus.gd shipChanged, which ends in CurrentGame's playerShipChanged once the ship is set up), as a safeguard.
 const _SRA_SHIP_WAIT_FRAMES = 600
+
 # The trial ship Park's confirmation reads the repairs on (_sraParkExact): its place, a viewport of its own on this screen,
 # with its own world, never drawn; and the frames it gets to set itself up (its systems load into it once it is in the
 # tree).
 const _SRA_TRIAL_NODE = "ShipRepairAdvisorTrial"
 const _SRA_TRIAL_SIZE = Vector2(2, 2)
 const _SRA_TRIAL_FRAMES = 300
+
 # Replace is offered only below this condition (SystemShipRepairUI.gd isReplaceable).
 const _SRA_REPLACE_BELOW = 99.5
+
 # The share of a system's condition its listed damage must leave unexplained before the plan takes it as damage no
 # repair clears (DockingArm.gd doComputeStatus counts an overheat its damage list doesn't show), above float error.
 const _SRA_UNEXPLAINED = 0.001
+
 # The least rise of a system's condition, in %, that counts a press as a repair.
 const _SRA_PROGRESS = 0.01
+
 # What a round of presses works towards: the Repair button's plan, Park's Fixes before trading in, Park's repairs.
 const _SRA_ROUNDS_REPAIR = 0
 const _SRA_ROUNDS_PARK_FIXES = 1

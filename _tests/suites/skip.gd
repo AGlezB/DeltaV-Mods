@@ -24,6 +24,7 @@ const FISSION = "res://ships/Reactor.gd"
 const FUSION = "res://ships/modules/FusionReactor.gd"
 const TOLERANCE = 0.001
 const SETTINGS_FILE = "res://skip_settings.cfg" # the mod's settings file during the suite, in its own project
+
 # ships/ship-ctrl.gd escapeTheRing: the autopilot's desired velocity on the way out, in world units/s.
 const ESCAPE_VELOCITY = Vector2(-5000, 0)
 const DIVE_KEY = "ENCELADUS_RETURN_TO_RING" # the dive entry's text (enceladus/EnceladusMenu.tscn)

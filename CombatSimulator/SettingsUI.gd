@@ -24,17 +24,21 @@ const ShipList = preload("res://CombatSimulator/ShipList.gd")
 # The theme of the Tuning screen and of the simulator's button (enceladus/Simulator/LaunchVRButton.tscn), for the
 # tabs' contents when the Tuning screen is missing.
 const GAME_THEME = "res://menu/MenuTheme.tres"
+
 # The Crew screen's theme (its tabs), its tab hints (with the gamepad's buttons) and its tabs' script.
 const GAME_TAB_THEME = "res://menu/SubMenuTheme.tres"
 const GAME_TAB_HINTS = "res://hud/TabHintContainer.tscn"
 const GAME_TABS_SCRIPT = "res://menu/TabsWithGamepadControl.gd"
+
 # The live Tuning screen's description window (enceladus/Tuning.tscn), whose frame the descriptions' copy: the margins
 # around it (and their theme), its panel, and the margins inside it.
 const GAME_WINDOW_MARGIN = "VB/WindowMargin"
 const GAME_WINDOW = "VB/WindowMargin/Window"
 const GAME_WINDOW_INSIDE = "VB/WindowMargin/Window/VBoxContainer/MarginContainer"
+
 # A Tuning row's name, the button that shows its key (enceladus/Tuning/TuningFloatValue.tscn, TuningBoolValue.tscn).
 const GAME_ROW_NAME = "HBoxContainer/Name"
+
 # The groups of the first tab, in display order: the `group` of the settings in it, and its title, a translation key of
 # i18n/en.po. The ship (a "choice") has the second tab.
 const GROUPS = [
@@ -42,22 +46,27 @@ const GROUPS = [
 	["area", "COMBATSIMULATOR_GROUP_AREA"],
 	["ship", "COMBATSIMULATOR_GROUP_SHIP"],
 ]
+
 # The first tab's title and the buttons: translation keys of i18n/en.po. The ship tab's title is the Ship setting's
 # label.
 const TITLE = "COMBATSIMULATOR_TITLE"
 const START = "COMBATSIMULATOR_START"
 const CANCEL = "COMBATSIMULATOR_CANCEL"
+
 # The tabs, by their place.
 const SETTINGS_TAB_INDEX = 0
 const SHIP_TAB_INDEX = 1
+
 # The lines of text each description window shows; a longer text scrolls.
 const DESCRIPTION_LINES = 6
+
 # The right stick scrolls the description window of the tab shown, as it scrolls the game's lists: its actions
 # (project.godot) and the game's speed at full tilt, in px per second (enceladus/ScrollWithAnalog.gd scrollSpeed). The
 # D-pad can't, since nothing in the window takes the focus.
 const DESCRIPTION_SCROLL_UP = "ui_scroll_up2"
 const DESCRIPTION_SCROLL_DOWN = "ui_scroll_down2"
 const DESCRIPTION_SCROLL_SPEED = 800.0
+
 # The layer it draws on: the station screens', the CanvasLayer holding the Tuning screen (enceladus/Enceladus.tscn,
 # EnceladusMenu's inner CanvasLayer), below the cursor's MouseLayer. This is that layer's number in the scene, for when
 # the Tuning screen is missing.

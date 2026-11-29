@@ -54,9 +54,11 @@ const ARM_PROPERTIES = {
 	"conDist": 600, # DockingArm.tscn:22
 	"mass": 500, # DockingArm.tscn:23
 }
+
 # SalvageArm.tscn:41-43, the arm sections (Arm.gd; armLength 300 from Arm.gd:3).
 const ARM_NODE_ROTATION = 1.5708
 const ARM_NODE_MAX_VELOCITY = 800
+
 # SalvageArm.tscn:47-56 with the shape of DockingArm.tscn:12; collision_mask SalvageArm.tscn:48.
 const DOCK_AREA_POSITION = Vector2(0, -450)
 const DOCK_AREA_MASK = 4673
@@ -79,6 +81,7 @@ const CHUNK_RADIUS = 10.4048
 # recomputed by the game every frame); the chunk is the user's 2.8 t one. Both can be set per run.
 const SHIP_MASS = 109.29
 const CHUNK_MASS = 2.8
+
 # Turning inertia Godot works out for a 109.29 t body with the hull polygon (claude.ai measurement), scaled with
 # the mass.
 const SHIP_INERTIA_PER_TONNE = 168887.14 / 109.29

@@ -20,6 +20,7 @@ extends "res://harness/suite.gd"
 
 const MARKET_KEY = "ENCELADUS_MINERAL_MARKET"
 const SERVICES_KEY = "ENCELADUS_SERVICES"
+
 # Test names of the two entries, and the Services rows' cooldown text (ServiceUI.gd formats it with the time left), in
 # two languages.
 const ENTRY_TEXTS = {
@@ -35,6 +36,7 @@ const PARKED_ROW = "Details/HeaderWithMoney/VBoxContainer/MarketAdvisorParked"
 const SCREEN = "MarketAdvisorSettings"
 const DAY = 86400
 const HOUR = 3600
+
 # The Services screen's rows with a monthly fee, as enceladus/Services.tscn sets them: each row's scene, then the values
 # set on it (its node is named by its serviceName).
 const SERVICES = [

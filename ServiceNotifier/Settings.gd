@@ -32,6 +32,7 @@ const KINDS = {
 		"description": "SERVICENOTIFIER_COOLDOWN_DESC",
 		"withCooldown": true,
 	},
+
 	# Services that pay a faction compensation (enceladus/ServiceUIFactionChange.gd factionBased): their price follows
 	# the faction's hostility and fear towards the player, which buying one sets to 0, so it costs nothing and can't be
 	# bought until the faction is hostile or afraid again.

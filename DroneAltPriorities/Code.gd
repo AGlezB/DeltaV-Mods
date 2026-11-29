@@ -31,8 +31,10 @@ const DroneAltPriorities = preload("res://DroneAltPriorities/Settings.gd")
 
 # What a criterion at 0 counts as, so that one missing figure doesn't zero a chunk's whole score.
 const SCORE_FLOOR = 0.01
+
 # The current target keeps its place unless another chunk scores more than (1 + this) times as much.
 const KEEP_TARGET_MARGIN = 1.0
+
 # The plant's range is in metres and positions in world units, 10 to the metre (weapons/drone-plant.gd scanForTarget).
 const WORLD_UNITS_PER_METRE = 10
 

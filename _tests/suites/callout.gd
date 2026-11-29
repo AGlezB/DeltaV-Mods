@@ -23,11 +23,13 @@ const CONVERSATION = "res://comms/ConversationPlayer.gd"
 const PILOT_FIGURES = "res://hud/components/ShipOnOMSBearingDistance.tscn"
 const UIO_LABEL = "res://hud/components/ShipOnOMSLabel.tscn"
 const UIO_SCRIPT = "res://hud/components/ShipOnOMSLabel.gd"
+
 # The game's crew occupations (CurrentGame.gd occupations, and the passengers listed with the crew).
 const ASTROGATOR = "CREW_OCCUPATION_ASTROGATOR"
 const PILOT = "CREW_OCCUPATION_PILOT"
 const MECHANIC = "CREW_OCCUPATION_MECHANIC"
 const PASSENGER = "CREW_OCCUPATION_PASSENGER"
+
 # The game's comms line (comms/MessageLine.tscn): its text, who it is from, and the speaker's face.
 const MESSAGE = "H/Message"
 const FROM = "H/MarginContainer/From"

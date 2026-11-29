@@ -16,6 +16,7 @@ const CombatSimulator = preload("res://CombatSimulator/Settings.gd")
 const GAME_ROW = "HBoxContainer"
 const GAME_ROW_SWITCH = "HBoxContainer/Value"
 const GAME_ROW_RESET = "HBoxContainer/Reset"
+
 # A Dealer entry (enceladus/SystemBuyUI.tscn, never added to the tree): the size of its picture and the sprite that
 # shows it, the width of its Buy button, and the viewport its ship is drawn in (camera, lights, environment).
 const GAME_ENTRY = "res://enceladus/SystemBuyUI.tscn"
@@ -23,20 +24,25 @@ const GAME_ENTRY_PICTURE = "HBox/Margin"
 const GAME_ENTRY_SPRITE = "HBox/Margin/Sprite"
 const GAME_ENTRY_BUY = "HBox/Buy"
 const GAME_ENTRY_VIEWPORT = "HBox/ViewportContainer/Viewport"
+
 # The faction of the dealer's ships (CurrentGame.gd createShipInstanceWithCache), which the ships drawn here get too.
 const GAME_DEALER_FACTION = "dealer"
+
 # A ship's hardpoints in its config: weaponSlot.<hardpoint>.type holds what is mounted (ships/WeaponSlot.gd _getType),
 # and SYSTEM_NONE is nothing: a hardpoint's default (WeaponSlot.gd `default`), the Equipment screen's None
 # (enceladus/Upgrades/WeaponSlotUpgrade.tscn).
 const GAME_HARDPOINTS = "weaponSlot"
 const GAME_HARDPOINT_SYSTEM = "type"
 const GAME_NO_SYSTEM = "SYSTEM_NONE"
+
 # The hardpoint script and scene: a ship's scene gives it hardpoints as nodes with the script, or as placeholders of the
 # scene.
 const GAME_HARDPOINT_SCRIPT = "res://ships/WeaponSlot.gd"
 const GAME_HARDPOINT_SCENE = "res://weapons/WeaponSlot.tscn"
+
 # The title of the group of the ships whose series has no other ship in the list: a translation key of i18n/en.po.
 const OTHERS_LABEL = "COMBATSIMULATOR_OTHERS"
+
 # How long a ship is drawn before its picture is taken, in seconds, so its looks have settled. The Dealer takes its
 # entries' pictures at the end of a flicker (enceladus/Flicker.tscn).
 const PICTURE_DELAY = 0.5

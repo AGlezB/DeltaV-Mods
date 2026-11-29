@@ -15,26 +15,35 @@ const _CS_COMBAT_LAYER = preload("res://CombatSimulator/CombatLayer.gd")
 
 # The simulator's button, as every screen that has one instances it (Tuning, Equipment, the Dealer and the Fleet).
 const _CS_LAUNCH_VR_BUTTON = "res://enceladus/Simulator/LaunchVRButton.tscn"
+
 # The simulator's layer, a child of the station root (enceladus/Enceladus.tscn).
 const _CS_SIMULATION_LAYER = "SimulationLayer"
+
 # The Tuning screen among the station's right-hand screens, whose frame the dialog copies.
 const _CS_TUNING = "Tuning"
+
 # What each screen's _on_LaunchVR_pressed sends the simulator: Tuning and Equipment (Tuning.gd, Upgrades.gd) their
 # previewedConfig, the Dealer and the Fleet (Dealer.gd) their currentConfig.
 const _CS_CONFIGS = ["previewedConfig", "currentConfig"]
+
 # The simulator's action (the button's shortcut).
 const _CS_ACTION = "jury_rig"
+
 # The Shift badge's tooltip, a translation key of i18n/en.po: %s the Shift key, the mod's name. And the same while the
 # game is played with a gamepad (Badge.gd setShiftTooltips): the button to press, the one to hold, the mod's name.
 const _CS_TOOLTIP = "COMBATSIMULATOR_TOOLTIP"
 const _CS_TOOLTIP_PAD = "COMBATSIMULATOR_TOOLTIP_PAD"
+
 # The game's tooltip node (with its sounds), as the station's menus and entries instance it.
 const _CS_GAME_TOOLTIPS = "res://menu/sfx/PlaySoundsOnTheseButtons.tscn"
+
 # Where the simulator's button holds the game's key glyph showing its key (the J, in a box anchored to its right edge),
 # whose place the Shift badge mirrors.
 const _CS_KEY_HINT = "MarginContainer/ContextSensitiveControlDisplay"
+
 # The badges' script: their look, and their tooltip as their only interaction.
 const _CS_BADGE_SCRIPT = preload("res://CombatSimulator/Badge.gd")
+
 # The Shift badge's node name in a button.
 const _CS_SHIFT_BADGE = "CombatSimulatorShiftBadge"
 

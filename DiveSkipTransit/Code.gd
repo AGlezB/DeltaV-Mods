@@ -26,16 +26,21 @@ extends "res://Game.gd"
 
 # The settings (which skips are on), shared with the settings screen, and the code the skips share.
 const DiveSkipTransit = preload("res://DiveSkipTransit/Settings.gd")
+
 # The heading Game.gd _process turns the ship to before the arrival ends: into the rings.
 const _DST_RING_HEADING = PI / 2
+
 # The ship's forward axis in its own frame, which the escape heading points out of the rings: a hull points up
 # (ship-ctrl.gd: Vector2(0, -1).rotated(rotation)), and a thruster's push is its own up (sfx/thruster.gd
 # getLocalThrustVector).
 const _DST_FORWARD = Vector2(0, -1)
+
 # The game's speed while Space is held in a cutscene (Game.gd _process): above it, the transit plays without sound.
 const _DST_SPACE_SPEED = 3.0
+
 # The master bus, which the game mutes while its window is out of focus (Settings.gd _notification).
 const _DST_MASTER_BUS = 0
+
 # The game's notification panel in the ring scene (BulletTimer.tscn's Notifications, achievement/Notifications.gd): its
 # `animation` plays each notice ("acquired", "lost", "inTransit", a level-up, …) and queues the next.
 const _DST_NOTICES = "BulletTimer/NotificationsLayer/Notifications"

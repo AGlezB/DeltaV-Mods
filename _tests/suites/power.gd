@@ -30,8 +30,10 @@ const DAMAGE_LABEL = "res://hud/components/DamageLabel.gd"
 const SOUND = "res://harness/power_sound.gd"
 const READER = "res://harness/power_reader.gd"
 const SYSTEM = "res://harness/power_system.gd"
+
 # The Mechanic tab's list as hud/OMS.tscn sets it (its OMS node, the only SystemList.gd with toggleSystem on).
 const LIST_VALUES = {"toggleSystem": true, "detailedDamage": 3, "minSize": 28, "hotkeysFirst": false}
+
 # A cabin light's colours as a ship's scene could set them (any but the mod's), so that their return shows.
 const SCENE_MODULATE = Color(0.9, 0.95, 1, 1)
 const SCENE_LIGHT = Color(1, 0.9, 0.8, 1)

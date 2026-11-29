@@ -17,14 +17,17 @@ const ShipRepairAdvisor = preload("res://ShipRepairAdvisor/Settings.gd")
 const GAME_SHOWER = "res://enceladus/Shower.tscn"
 const GAME_HEADER = "res://enceladus/HeaderWithMoney.tscn"
 const GAME_TUNING_ITEMS = "res://enceladus/Tuning/TuningItems.tscn"
+
 # The live Tuning screen's description window (enceladus/Tuning.tscn), whose frame the description's copies: the
 # margins around it (and their theme), its panel, and the margins inside it.
 const GAME_WINDOW_MARGIN = "VB/WindowMargin"
 const GAME_WINDOW = "VB/WindowMargin/Window"
 const GAME_WINDOW_INSIDE = "VB/WindowMargin/Window/VBoxContainer/MarginContainer"
+
 # The title of a group of the game's Tuning parts (enceladus/Tuning/TuningItems.tscn), which names the equipment its
 # sliders tune there; the screen has one setting, so its group needs none.
 const GAME_GROUP_TITLE = "Label"
+
 # A slider row's line (enceladus/Tuning/TuningFloatValue.tscn: its name, value, unit and reset button), the row's
 # slider, and the line's parts: the estimates' rows are copies of the line.
 const GAME_ROW_LINE = "HBoxContainer"
@@ -32,14 +35,18 @@ const GAME_ROW_SLIDER = "HSlider"
 const GAME_ROW_NAME = "HBoxContainer/Name"
 const GAME_ROW_VALUE = "HBoxContainer/Value"
 const GAME_ROW_RESET = "HBoxContainer/Reset"
+
 # The setting the estimates' rows go under and follow.
 const ESTIMATED_SETTING = "target"
+
 # The names of the estimates' rows, translation keys of i18n/en.po.
 const FAILURE_RATE = "SHIPREPAIRADVISOR_FAILURE_RATE"
 const PERFORMANCE_LOSS = "SHIPREPAIRADVISOR_PERFORMANCE_LOSS"
+
 # Ends a setting's label to make the translation key of its description, as the game's Tuning screen makes them
 # (Tuning.gd tuningChanged).
 const DESCRIPTION_SUFFIX = "_DESC"
+
 # The lines of text the description's window keeps room for, so the rows below don't move as the description changes;
 # a longer one makes it grow.
 const DESCRIPTION_LINES = 5

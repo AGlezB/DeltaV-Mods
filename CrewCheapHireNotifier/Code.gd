@@ -9,14 +9,17 @@ const CrewCheapHireNotifier = preload("res://CrewCheapHireNotifier/Settings.gd")
 # entry, the second the mod's name.
 const _CHEAP_HIRE_ALERT = "CREWCHEAPHIRENOTIFIER_ALERT"
 const _CHEAP_HIRE_SETTINGS_TOOLTIP = "CREWCHEAPHIRENOTIFIER_SETTINGS_TOOLTIP"
+
 # The same while the game is played with a gamepad (Badge.gd setShiftTooltips): the button to press, the one to hold,
 # the mod's name.
 const _CHEAP_HIRE_SETTINGS_TOOLTIP_PAD = "CREWCHEAPHIRENOTIFIER_SETTINGS_TOOLTIP_PAD"
+
 # The station's Tuning screen among its right-hand screens (enceladus/Enceladus.tscn), whose frame and place the
 # settings screen copies.
 const _CHEAP_HIRE_TUNING_SCREEN = "Tuning"
 
 const _CHEAP_HIRE_SETTINGS_UI = preload("res://CrewCheapHireNotifier/SettingsUI.gd")
+
 # The badges' script: their look, and their tooltip as their only interaction.
 const _CHEAP_HIRE_BADGE_SCRIPT = preload("res://CrewCheapHireNotifier/Badge.gd")
 

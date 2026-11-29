@@ -10,8 +10,10 @@ extends ConfirmationDialog
 # The game's keys for the buttons (the Fleet entries' Buy confirmation, BuyConfirm and BuyCancel).
 const OK_TEXT = "OK"
 const CANCEL_TEXT = "CANCEL"
+
 # The widest the question and the notes may be on one line, as a share of the screen's width: beyond, they wrap.
 const MAX_WIDTH_SHARE = 0.5
+
 # The least space between a line's name and its value, in heights of the lines' font.
 const COLUMN_GAP = 2.0
 

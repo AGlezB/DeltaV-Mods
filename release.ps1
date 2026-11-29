@@ -39,6 +39,7 @@
 param(
 	# Where the zips and notes go. Default: a new release-<time> folder in TempDir of paths.local.psd1.
 	[string] $OutDir = '',
+
 	# Build and print, publish nothing.
 	[switch] $DryRun
 )
@@ -131,6 +132,7 @@ function Get-BundleNotes($Entries)
 
 $results = [Collections.Generic.List[string]]::new()
 $failed = $false
+
 # What All mods holds: per mod, the version released now (or that would be, in a dry run), else its newest release.
 $bundle = [Collections.Generic.List[object]]::new()
 $mods = Get-ChildItem -LiteralPath $repo -Directory | Where-Object {

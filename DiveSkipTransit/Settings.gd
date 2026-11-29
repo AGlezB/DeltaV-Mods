@@ -25,6 +25,7 @@ const SETTINGS = {
 		"remass": true,
 		"group": "transit",
 	},
+
 	# The transit's speed while it isn't skipped, without holding Space (Code.gd); above the game's Space speed it plays
 	# without sound. The most is the game's Space speed times the physics steps Godot 3 runs in one frame (8), so that
 	# every step keeps the size the game's own fast-forward gives it.
@@ -40,6 +41,7 @@ const SETTINGS = {
 		"group": "transit",
 		"dimmedWhen": "skipTransit",
 	},
+
 	# The station's launch sequence (Station.gd).
 	"skipLaunch": {
 		"label": "DIVESKIPTRANSIT_SKIP_LAUNCH",
@@ -47,6 +49,7 @@ const SETTINGS = {
 		"type": "bool",
 		"group": "skip",
 	},
+
 	# Astrogation inside the ring (Ship.gd, and its title card in Code.gd): the turbines, and the speed change.
 	"skipAstrogation": {
 		"label": "DIVESKIPTRANSIT_SKIP_ASTROGATION",
@@ -55,6 +58,7 @@ const SETTINGS = {
 		"remass": true,
 		"group": "skip",
 	},
+
 	# The rescue cutscene, out of remass (Code.gd).
 	"skipRescue": {
 		"label": "DIVESKIPTRANSIT_SKIP_RESCUE",
@@ -62,6 +66,7 @@ const SETTINGS = {
 		"type": "bool",
 		"group": "skip",
 	},
+
 	# The game over cutscene after a meltdown (Code.gd).
 	"skipGameOver": {
 		"label": "DIVESKIPTRANSIT_SKIP_GAME_OVER",
@@ -69,6 +74,7 @@ const SETTINGS = {
 		"type": "bool",
 		"group": "skip",
 	},
+
 	# The station's fade-in on arrival, which keeps the menu disabled (Station.gd).
 	"skipStationFadeIn": {
 		"label": "DIVESKIPTRANSIT_SKIP_STATION_FADE_IN",
@@ -86,10 +92,13 @@ const FORMAT_VERSION = 3
 # The fission reactor, whose turbine burns remass every physics frame (ships/Reactor.gd _physics_process). The fusion
 # reactor's (ships/modules/FusionReactor.gd) burns none.
 const REACTOR_SCRIPT = "res://ships/Reactor.gd"
+
 # World units in a metre: the game shows 10 world units as 1 m.
 const UNITS_PER_METRE = 10.0
+
 # Kilograms in a tonne: the game's ship masses are in t (ships/ship-ctrl.gd computeCurrentMass).
 const KG_PER_TONNE = 1000.0
+
 # The notices of the game's notification panel, as achievement/Notifications.gd _ready connects them: the autoload, its
 # signal and the panel's handler. Not the money's: the station's panel hides it (enceladus/Enceladus.tscn
 # suppresMoney), as the station shows the money itself.
@@ -106,6 +115,7 @@ const NOTICES = [
 
 var cfg = {}
 var filePath = "" # the settings file: user://<the mod's id>.cfg unless set otherwise
+
 # Not a setting, and not saved: the notices the ring scene's panel was still showing or had queued when the ring scene
 # went to the station (Code.gd goToEnceladus), each [handler, args], for the station's panel to show (Station.gd).
 var carriedNotices = []

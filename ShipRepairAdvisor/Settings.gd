@@ -50,6 +50,7 @@ const ESTIMATE_LOSS_LINEAR = 1.0 / 9.0
 const ESTIMATE_LOSS_SQUARE = 0.47
 const FAILURE_DECIMALS = 2
 const LOSS_DECIMALS = 1
+
 # Added before rounding, in units of the last decimal, so that a value meant to be exactly halfway, a hair under it in
 # floating point, rounds up.
 const ESTIMATE_ROUNDING_GUARD = 0.000001

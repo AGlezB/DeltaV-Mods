@@ -4,6 +4,7 @@ extends Node
 # shown, e.g. "K37 TNTRL"), then by price.
 
 const SHIP_SCRIPT = "res://enceladus/SystemBuyUI.gd"
+
 # How long the entries added together are collected before one sort, in seconds.
 const SETTLE_TIME = 0.3
 

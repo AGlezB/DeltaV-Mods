@@ -49,12 +49,15 @@ enum { KIND_DERELICT, KIND_SHIP, KIND_OTHER, KIND_CHUNK, KIND_ROID }
 # - a ship's scene puts it in this group (every ship model's; the game counts them apart from the "drones" group:
 #   Game.gd, CurrentGame.gd, TheRing.gd); lifepods, containers, the NT Mining Companion and the claim beacon aren't in it;
 const SHIP_GROUP = "ships"
+
 # - ATLAS, the racing drone, the locust drones and the mines are in that group, but their scenes give them this model
 #   (ships/drone/*.tscn), as the containers and the claim beacon have: they count as other objects;
 const DRONE_MODEL = "DRONE"
+
 # - a ship's faction reads this for a derelict, and for any ship out of remass or power (ship-ctrl.gd _getFaction,
 #   isHelpless);
 const DERELICT_FACTION = "helpless"
+
 # - a chunk's script and a roid's (no game script extends either; a mod extending one keeps its path).
 const CHUNK_SCRIPT = "res://asteroids/mineral.gd"
 const ROID_SCRIPT = "res://asteroids/asteroid.gd"

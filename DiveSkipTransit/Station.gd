@@ -6,6 +6,7 @@ extends "res://enceladus/Enceladus.gd"
 
 # The settings (which skips are on), shared with the settings screen, and the code the skips share.
 const DiveSkipTransit = preload("res://DiveSkipTransit/Settings.gd")
+
 # The station's notification panel (achievement/Notifications.tscn, as the ring scene's), above the fade-in and
 # letting clicks through.
 const _DST_STATION_NOTICES = "NotificationLayer/Notifications"

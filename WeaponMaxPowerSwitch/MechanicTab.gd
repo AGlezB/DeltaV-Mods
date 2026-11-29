@@ -17,6 +17,7 @@ const WeaponMaxPowerSwitch = preload("res://WeaponMaxPowerSwitch/Shared.gd")
 # The row's name and its switch's tooltip, in i18n/en.po.
 const _WMPS_ROW = "WEAPONMAXPOWERSWITCH_ROW"
 const _WMPS_TOOLTIP = "WEAPONMAXPOWERSWITCH_TOOLTIP"
+
 # How many times in a row the key plays the ship's alarm: switching on (the weapons to their highest power), and
 # switching off (the emergency is over). The same sound and pitch both ways, so the count holds in bullet time, which
 # lowers the alarm's pitch.

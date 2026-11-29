@@ -37,6 +37,7 @@ param(
 	[double] $Minutes,
 	[string] $Candidate = '',
 	[string[]] $Params = @(''),
+
 	# A mod's release zip, or a mod folder of the repo packaged as one, whose Code.gd runs over the game's drone plant
 	# with its switch on and its default settings (Run mode).
 	[string] $ModZip,
@@ -90,6 +91,7 @@ if (-not $Pdw) { $Pdw = $scenario.Pdw }
 if (-not $Spots) { $Spots = $scenario.Spots }
 if (-not $Geologist) { $Geologist = $scenario.Geologist }
 if ($ParamsFile) { $Params = @(Get-Content -LiteralPath $ParamsFile | Where-Object { $_.Trim() -and -not $_.StartsWith('#') }) }
+
 # A short, stable name for a parameter set (String.GetHashCode changes from one PowerShell process to the next).
 function Get-ShortHash([string] $Text)
 {
@@ -232,9 +234,11 @@ function Add-Job([string] $Label, [string[]] $BenchArgs)
 	$jobs.Add([pscustomobject]@{ Label = $Label; Args = @('--path', $project, '--no-window', '--disable-render-loop',
 		'--audio-driver', 'Dummy', '--fixed-fps', '60', "--game=$GameSource", "--out=$out", "--label=$Label") + $BenchArgs })
 }
+
 # key=value,key=value: Windows strips the quotes JSON would need on the command line.
 function Get-Tuning([string] $Type) { return ($scenario.Tuning[$Type].GetEnumerator() | Sort-Object Key | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ',' }
 function Get-Speed([string] $Type) { return $scenario.Speed[$Type] }
+
 # --spot and --spot-name for a run at that speed (m/s), and the geologist; a high-chaos spot also passes its course's
 # chaos and the densest spot's density (the scenario's density is always the densest).
 function Get-SpotArgs([string] $Kind, [double] $Speed)

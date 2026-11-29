@@ -29,6 +29,7 @@ const MINERALS_KEY = "ENCELADUS_MINERAL_MARKET"
 const SERVICES_KEY = "ENCELADUS_SERVICES"
 const MANIFEST = "res://DealerNotifier/Mod.manifest"
 const SETTINGS_SCRIPT = "res://DealerNotifier/Settings.gd"
+
 # The scripts the mod extends: once installed, its extensions load by these paths (take_over_path).
 const MENU_SCRIPT = "res://enceladus/EnceladusMenu.gd"
 const DEALER_SCRIPT = "res://enceladus/Dealer.gd"
@@ -52,6 +53,7 @@ const SCENES = {
 }
 const ALIASES = {"TRTL-R": "TRTL", "PROSPECTOR-VP": "PROSPECTOR"}
 const POOL = ["TRTL", "TRTL", "TRTL-R", "PROSPECTOR-VP", "KITSUNE", "KITSUNE", "NOSCENE"]
+
 # Each model's names, as its scene gives them (shipName, baseShipName): set in the scene; in the scene it inherits from
 # (TRTL-R's base); left to the script's defaults (PROSPECTOR, and EIME's base), which only an instance gives.
 const NAMES = {
@@ -63,13 +65,16 @@ const NAMES = {
 	"KITSUNE": ["TEST_SHIP_KITSUNE", "TEST_SHIP_KITSUNE"],
 }
 const MADE_FOR_NAMES = 2 # PROSPECTOR and EIME: a name only an instance gives
+
 # The names in the two test languages. One English name is lowercase: sorted by case, it would come last.
 const NAMES_EN = {"TEST_SHIP_TRTL": "Tortoise", "TEST_SHIP_TRTL_R": "runner", "TEST_SHIP_DEFAULT": "Eagle", "TEST_SHIP_PROSPECTOR_VP": "Vulture", "TEST_SHIP_EIME": "Model E", "TEST_SHIP_KITSUNE": "Fox"}
 const NAMES_DE = {"TEST_SHIP_TRTL": "Kroete", "TEST_SHIP_TRTL_R": "Renner", "TEST_SHIP_DEFAULT": "Seeadler", "TEST_SHIP_PROSPECTOR_VP": "Geier", "TEST_SHIP_EIME": "Modell E", "TEST_SHIP_KITSUNE": "Fuchs"}
+
 # The settings screen's groups in each language: [title key, the models' rows in order]; null stands for the mod's
 # OTHERS_LABEL.
 const GROUPS_EN = [["TEST_SHIP_DEFAULT", ["PROSPECTOR", "PROSPECTOR-VP"]], ["TEST_SHIP_TRTL", ["TRTL-R", "TRTL"]], [null, ["KITSUNE", "EIME"]]]
 const GROUPS_DE = [["TEST_SHIP_TRTL", ["TRTL", "TRTL-R"]], ["TEST_SHIP_DEFAULT", ["PROSPECTOR-VP", "PROSPECTOR"]], [null, ["KITSUNE", "EIME"]]]
+
 # A German text for the mod's settings tooltip, which its en.po has only in English.
 const SETTINGS_TOOLTIP_DE = "Mit %s klicken: Einstellungen von %s"
 
@@ -77,6 +82,7 @@ const SETTINGS_TOOLTIP_DE = "Mit %s klicken: Einstellungen von %s"
 # model) fits a system on its left hardpoint, with settings of the hardpoint's own, as the Antonoff-Titan K225's fits
 # THI Cargo Containers, and has thrusters and propellant; the others fit nothing.
 const DEALER_CONFIGS = {"TRTL": {"config": {"weaponSlot": {"left": {"type": "SYSTEM_TEST_CONTAINER", "config": {"test": true}}}, "propulsion": {"rcs": "SYSTEM_TEST_RCS"}, "fuel": {"capacity": 30000.0, "initial": 30000.0}}}}
+
 # The config two models' ships enter the tree with: the dealer's, with every hardpoint empty. TRTL
 # (harness/dealer/trtl.tscn): its inline left hardpoint, where the dealer fits a system, keeping its other settings; its
 # main one, a placeholder that leaves its slot to the hardpoint scene and has a gun as its default; not its other

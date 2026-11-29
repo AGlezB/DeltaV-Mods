@@ -15,8 +15,10 @@ const DealerNotifier = preload("res://DealerNotifier/Settings.gd")
 const GAME_SHOWER = "res://enceladus/Shower.tscn"
 const GAME_HEADER = "res://enceladus/HeaderWithMoney.tscn"
 const GAME_TUNING_ITEMS = "res://enceladus/Tuning/TuningItems.tscn"
+
 # What gives the game's buttons their sounds and tooltips; it takes over the buttons beside it.
 const GAME_BUTTON_SOUNDS = "res://menu/sfx/PlaySoundsOnTheseButtons.tscn"
+
 # A Dealer entry (enceladus/SystemBuyUI.tscn, never added to the tree): the size of its picture and the sprite that
 # shows it, the width of its Buy button, and the viewport its ship is drawn in (camera, lights, environment).
 const GAME_ENTRY = "res://enceladus/SystemBuyUI.tscn"
@@ -24,43 +26,54 @@ const GAME_ENTRY_PICTURE = "HBox/Margin"
 const GAME_ENTRY_SPRITE = "HBox/Margin/Sprite"
 const GAME_ENTRY_BUY = "HBox/Buy"
 const GAME_ENTRY_VIEWPORT = "HBox/ViewportContainer/Viewport"
+
 # A Tuning switch's own nodes (enceladus/Tuning/TuningBoolValue.tscn): its row, the reset button and the switch.
 const GAME_ROW = "HBoxContainer"
 const GAME_ROW_RESET = "Reset"
 const GAME_ROW_VALUE = "Value"
+
 # The live Dealer screen's description window, whose frame the description's copies: the margins around it (and their
 # theme), its panel and least size, the margins inside it, and the box of its two texts.
 const GAME_WINDOW_MARGIN = "VB/VBoxContainer/WindowMargin"
 const GAME_WINDOW = "VB/VBoxContainer/WindowMargin/TabHintContainer/Window"
 const GAME_WINDOW_INSIDE = "VB/VBoxContainer/WindowMargin/TabHintContainer/Window/DEALER_TAB_DESC/MarginContainer"
 const GAME_WINDOW_TEXTS = GAME_WINDOW_INSIDE + "/VBoxContainer/HBoxContainer/VBoxContainer"
+
 # The faction of the dealer's ships (CurrentGame.gd createShipInstanceWithCache), which the ships drawn here get too.
 const GAME_DEALER_FACTION = "dealer"
+
 # A ship's hardpoints in its config: weaponSlot.<hardpoint>.type holds what is mounted (ships/WeaponSlot.gd _getType),
 # and SYSTEM_NONE is nothing: a hardpoint's default (WeaponSlot.gd `default`), the Equipment screen's None
 # (enceladus/Upgrades/WeaponSlotUpgrade.tscn).
 const GAME_HARDPOINTS = "weaponSlot"
 const GAME_HARDPOINT_SYSTEM = "type"
 const GAME_NO_SYSTEM = "SYSTEM_NONE"
+
 # The hardpoint script and scene: a ship's scene gives it hardpoints as nodes with the script, or as placeholders of the
 # scene.
 const GAME_HARDPOINT_SCRIPT = "res://ships/WeaponSlot.gd"
 const GAME_HARDPOINT_SCENE = "res://weapons/WeaponSlot.tscn"
+
 # The title of the group of the ships whose series has no other ship in the list: a translation key of i18n/en.po.
 const OTHERS_LABEL = "DEALERNOTIFIER_OTHERS"
+
 # The buttons under the ships: translation keys of i18n/en.po.
 const SELECT_ALL = "DEALERNOTIFIER_SELECT_ALL"
 const SELECT_NONE = "DEALERNOTIFIER_SELECT_NONE"
+
 # Ends a ship's name key to make that of its description, as the Dealer does (Dealer.gd displayShip).
 const DESCRIPTION_SUFFIX = "_DESC"
+
 # The lines of text the description window keeps room for where the live Dealer screen gives no height for its own.
 const DESCRIPTION_LINES = 6
+
 # The right stick scrolls the description window, as it scrolls the game's lists: its actions (project.godot) and the
 # game's speed at full tilt, in px per second (enceladus/ScrollWithAnalog.gd scrollSpeed). The list below has no
 # ScrollWithAnalog of its own: the D-pad moves through it, and the list follows the focus.
 const DESCRIPTION_SCROLL_UP = "ui_scroll_up2"
 const DESCRIPTION_SCROLL_DOWN = "ui_scroll_down2"
 const DESCRIPTION_SCROLL_SPEED = 800.0
+
 # How long a ship is drawn before its picture is taken, in seconds, so its looks have settled. The Dealer takes its
 # entries' pictures at the end of a flicker (enceladus/Flicker.tscn).
 const PICTURE_DELAY = 0.5

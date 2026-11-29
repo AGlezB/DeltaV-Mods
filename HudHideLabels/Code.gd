@@ -9,6 +9,7 @@ extends Node
 # that title. HUD_LIDAR is the LIDAR's title: hud/HardwareLabel.gd replaces it with the LIDAR's
 # name in its _ready.
 const HIDDEN_KEYS = ["HUD_VISUAL_FEED", "HUD_LIDAR", "HUD_REMOTE_SCAN", "HUD_CARGO"]
+
 # Only labels inside these scenes: the station screens (enceladus/Upgrades.tscn, Tuning.tscn)
 # reuse the HUD's cargo hold and remote scanner, and the J screen (hud/OMS.tscn) has its own.
 const DISPLAY_PREFIX = "res://hud/Display-"

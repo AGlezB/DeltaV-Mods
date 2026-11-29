@@ -13,16 +13,20 @@ const ServiceNotifier = preload("res://ServiceNotifier/Settings.gd")
 const GAME_SHOWER = "res://enceladus/Shower.tscn"
 const GAME_HEADER = "res://enceladus/HeaderWithMoney.tscn"
 const GAME_TUNING_ITEMS = "res://enceladus/Tuning/TuningItems.tscn"
+
 # The live Tuning screen's description window (enceladus/Tuning.tscn), whose frame the description's copies: the
 # margins around it (and their theme), its panel, and the margins inside it.
 const GAME_WINDOW_MARGIN = "VB/WindowMargin"
 const GAME_WINDOW = "VB/WindowMargin/Window"
 const GAME_WINDOW_INSIDE = "VB/WindowMargin/Window/VBoxContainer/MarginContainer"
+
 # A switch row's switch (enceladus/Tuning/TuningBoolValue.tscn).
 const GAME_ROW_SWITCH = "HBoxContainer/Value"
+
 # Ends a service's name to make the translation key of its offer, where its row names none, as the Services screen
 # makes it (enceladus/ServiceUI.gd view).
 const GAME_OFFER_SUFFIX = "_OFFER"
+
 # The lines of text the description's window keeps room for, so the groups below don't move as the description
 # changes: the longest, The Twins', with its offer; a longer one makes it grow.
 const DESCRIPTION_LINES = 8

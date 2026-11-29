@@ -48,48 +48,64 @@ const _SSA_BADGE = preload("res://ShipSaleAdvisor/Badge.gd")
 # the slots, and the Tuning screen, whose description window the settings screen copies.
 const _SSA_EQUIPMENT = "Upgrades"
 const _SSA_TUNING = "Tuning"
+
 # The settings screen's node among the station's screens (SettingsUI.gd setup).
 const _SSA_SETTINGS_NODE = "ShipSaleAdvisorSettings"
+
 # The entry's nodes the mod reads (enceladus/SystemBuyUI.tscn): its Sell button; the node in the Fleet screen's prose
 # theme (enceladus/Subwindow.theme, as the ship's description), whose Label font the dialog's rows take.
 const _SSA_SELL = "HBox/Sell"
 const _SSA_PROSE = "HBox/Margin"
+
 # The Fleet screen's column the note goes at the bottom of (enceladus/Dealer.tscn).
 const _SSA_FLEET_COLUMN = "VB"
+
 # The game's key for the dialog's Cancel (the entry's sell confirmation, SellCancel).
 const _SSA_CANCEL = "CANCEL"
+
 # The crew occupation whose members make fixes faster (SystemShipRepairUI.gd getMechanicMultiplier) and get the XP.
 const _SSA_MECHANIC = "CREW_OCCUPATION_MECHANIC"
+
 # What one Fix click leaves of each damage (SystemShipRepairUI.gd repairStepAmount: it takes half away), and how far
 # past its capacity a damage can be and still be fixed (maxDamageThatCanBeFixed; beyond, the piece can only be
 # replaced).
 const _SSA_FIX_SHARE = 0.5
 const _SSA_FIXABLE_DAMAGE = 1.5
+
 # The most Fix clicks planned on one piece: the repair limit stops them long before (each halves what is left).
 const _SSA_MAX_CLICKS = 30
+
 # How far a piece's shortfall from 100 % (as a share) may exceed its worst listed damage before the rest counts as a
 # shortfall no click lowers (_ssaClicks): float error stays under it.
 const _SSA_UNEXPLAINED = 0.001
+
 # The frames the trial ship gets to set itself up (its systems load into it once it is in the tree).
 const _SSA_TRIAL_FRAMES = 300
+
 # The trial ship's place: a viewport of its own on the Fleet screen, with its own world, never drawn.
 const _SSA_TRIAL_NODE = "ShipSaleAdvisorTrial"
 const _SSA_TRIAL_SIZE = Vector2(2, 2)
+
 # The Fleet screen's colours for money, and Dealer.gd's own values, used only where the screen has none.
 const _SSA_COLOR_MINUS = "colorMinus"
 const _SSA_COLOR_PLUS = "colorPlus"
 const _SSA_COLOR_MINUS_FALLBACK = Color(1.0, 0.5, 0.5, 1)
 const _SSA_COLOR_PLUS_FALLBACK = Color(0.5, 1.0, 0.5, 1)
+
 # The game's maintenance label, whose colour the warning takes, and its value, used only where the scene can't be read.
 const _SSA_WARNING_SCENE = "res://enceladus/MaintainenceLabel.tscn"
 const _SSA_WARNING_FALLBACK = Color(1.0, 1.0, 0.26, 1)
+
 # The widest the dialog's contents may be, as a share of the screen's width: they are only as wide as their texts need.
 const _SSA_MAX_WIDTH_SHARE = 0.5
+
 # The space between a row's name and its value, in heights of the rows' font.
 const _SSA_COLUMN_GAP = 2.0
+
 # The dialog's node, and the action of its Sell button.
 const _SSA_DIALOG_NODE = "ShipSaleAdvisorDialog"
 const _SSA_SELL_ACTION = "ShipSaleAdvisorSell"
+
 # The texts (i18n/en.po).
 const _SSA_TEXT_INTRO = "SHIPSALEADVISOR_INTRO"
 const _SSA_TEXT_SALE_NOW = "SHIPSALEADVISOR_SALE_NOW"

@@ -7,6 +7,7 @@ extends Reference
 # Mod.manifest.
 
 signal settingsChanged()
+
 # The dealer's stock, or the ships seen in it, changed: newShips() may give something else.
 signal stockChanged()
 
@@ -26,6 +27,7 @@ const SETTINGS = {
 		"default": true,
 		"group": "DEALERNOTIFIER_CONDITION",
 	},
+
 	# Whether a watched model's used ships (all the others) mark the Dealer entry.
 	"watchUsed": {
 		"label": "DEALERNOTIFIER_USED",
@@ -33,6 +35,7 @@ const SETTINGS = {
 		"default": true,
 		"group": "DEALERNOTIFIER_CONDITION",
 	},
+
 	# Whether a ship of this model marks the station menu's Dealer entry when it comes up for sale.
 	"watched": {
 		"label": "DEALERNOTIFIER_WATCHED",
@@ -48,9 +51,11 @@ const SETTINGS = {
 const FORMAT_VERSION = 2
 
 var cfg = {}
+
 # Transponders of the ships in the dealer that never mark: those it had while the Dealer screen was open, and those it
 # had when their model was switched on. Kept down to what the dealer has (setStock), and saved.
 var known = []
+
 # What the dealer had at its last refresh, one {model, transponder, used} per ship for sale (DealerScreen.gd). Not
 # saved: the station rebuilds it as it loads, and loadFromState empties it.
 var stock = []

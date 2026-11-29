@@ -6,10 +6,12 @@ extends Label
 # _showKeys): Shift+Click with keyboard and mouse, the gamepad twin (Badge.gd isPadShortcut) with a gamepad.
 
 const Badge = preload("res://ShipSaleAdvisor/Badge.gd")
+
 # Translation keys of i18n/en.po: the note with keyboard and mouse, whose %s are the Shift key and the mod's name; with a
 # gamepad, whose %s are the button to hold, the one to press and the mod's name.
 const TEXT_KEYS = "SHIPSALEADVISOR_NOTE"
 const TEXT_PAD = "SHIPSALEADVISOR_NOTE_PAD"
+
 # The node's name on the Fleet screen, so that one entry adds it and the others find it.
 const NODE_NAME = "ShipSaleAdvisorNote"
 

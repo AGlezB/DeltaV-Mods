@@ -33,6 +33,7 @@ extends Reference
 # How many times the slots taken down and the clicks are chosen again from each other: a click can make a slot worth
 # taking down, and taking a slot down makes its pieces' clicks worth more.
 const ROUNDS = 4
+
 # The least difference in E$ the comparisons count, so that float error (1 - 0.9 is a hair under 0.1) neither drops a
 # step worth exactly the minimum gain nor takes a click worth exactly its price.
 const PRECISION = 0.01

@@ -7,6 +7,7 @@ const CREW_SCRIPT = "res://enceladus/CrewBio.gd"
 const JOB_COLOR = Color(1.0, 0.95, 0.5)
 const SALARY_COLOR = Color(1.0, 0.75, 0.35)
 const DIM_COLOR = Color(0.6, 0.6, 0.6)
+
 # How long a new entry is left before it is painted, in seconds: its labels are onready nodes, filled by fillData from
 # its _ready (enceladus/CrewBio.gd), which runs after the tree's node_added.
 const SETTLE_TIME = 0.3

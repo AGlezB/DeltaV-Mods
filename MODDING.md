@@ -471,6 +471,15 @@ A mod reaching 1.0.0 adds its page, and its lines in Home and the sidebar; remov
   "method")`, `PoolVector2Array`, `xform`, `extents`, `add_color_override`.
 - Tabs; UTF-8 without BOM; LF line endings (`.gitattributes` enforces them whatever `core.autocrlf` says). Script
   extensions use the game's camelCase, the observer mods snake_case: match the file.
+- **A comment on a declaration has a blank line above it**, so that it never reads as part of the line before it. A
+  declaration here is a constant, a variable, a function, a signal, an enum or an inner class; a parameter of a
+  PowerShell script or function; an entry of a dictionary or list kept as data (`SETTINGS`, a `.psd1` file) or of a
+  file the code reads (a `.po` text, a workflow's key); and a statement at the top level of a PowerShell script,
+  outside any function. Declarations that share one comment stay together under it. A comment on the first entry of a
+  list, directly under the line that opens the list (`const SETTINGS = {`, `param(`, `@{`), has no blank line above
+  it. A comment inside a function's body, between two of its lines, needs none. This holds in every file of the repo
+  that is code, or that the code reads and has comments (`.psd1`, `.po`, the workflows' `.yml`, `project.godot`, the
+  bench's sweep lists); not in Markdown.
 - **File names in a mod folder**:
   - `ModMain.gd` only hooks the mod in, and keeps its name (the game runs only zip entries named `modmain*.gd`): a
     script extension calls `installScriptExtension("res://<ModName>/Code.gd")`, an observer adds a node with

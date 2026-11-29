@@ -17,23 +17,29 @@ signal _maAdviceChanged(tradeNow)
 const MarketAdvisor = preload("res://MarketAdvisor/Settings.gd")
 const _MA_ADVISOR = preload("res://MarketAdvisor/Advisor.gd")
 const _MA_SETTINGS_UI = preload("res://MarketAdvisor/SettingsUI.gd")
+
 # The badges' script: their look, and their tooltip as their only interaction.
 const _MA_BADGE_SCRIPT = preload("res://MarketAdvisor/Badge.gd")
+
 # The Shift badge's tooltip, a translation key of i18n/en.po: %s the Shift key, %s the mod's name. And the same while
 # the game is played with a gamepad (Badge.gd setShiftTooltips): the button to press, the one to hold, the mod's name.
 const _MA_SETTINGS_TOOLTIP = "MARKETADVISOR_SETTINGS_TOOLTIP"
 const _MA_SETTINGS_TOOLTIP_PAD = "MARKETADVISOR_SETTINGS_TOOLTIP_PAD"
+
 # The game's tooltip node (with its sounds), as each of the market's slider rows instances it.
 const _MA_GAME_TOOLTIPS = "res://menu/sfx/PlaySoundsOnTheseButtons.tscn"
+
 # The Tuning screen among the station's right-hand screens (the market's siblings), whose description window the
 # settings screen copies.
 const _MA_TUNING = "Tuning"
 
 # Each slider row's price chart (enceladus/MineralSellSlider.tscn), whose day, history and forecast the advice reads.
 const _MA_CHART = "VBoxContainer/MarginContainer/Chart"
+
 # The history points a mineral's average is taken from, spread evenly over the chart's history: the chart draws one a
 # day, but the average barely moves with fewer, and each costs a price computation.
 const _MA_AVERAGE_SAMPLES = 60
+
 # Translation keys of i18n/en.po. The button; a mineral's tonnes (%s the tonnes, %s the mineral); the trades to make
 # now (%s their tonnes); the cash they leave (%s); a trade to wait for (%s the mineral, %s the date); a parking
 # mineral sold well below its average (%s); the parking minerals full (%s them, %s the tonnes); the floor out of reach
@@ -54,14 +60,18 @@ const _MA_VS_AVERAGE = "MARKETADVISOR_VS_AVERAGE"
 const _MA_LOWER = "MARKETADVISOR_LOWER"
 const _MA_HIGHER = "MARKETADVISOR_HIGHER"
 const _MA_SAME = "MARKETADVISOR_SAME"
+
 # The caption of the parked row in the header, a translation key of i18n/en.po.
 const _MA_PARKED = "MARKETADVISOR_PARKED"
+
 # The market's box under its header (enceladus/MineralMarket.tscn `Details`), and in it the margins around the list of
 # sliders, whose sides the mod's row keeps.
 const _MA_DETAILS = "Details"
 const _MA_LIST_MARGIN = "MarginContainer"
+
 # How faint the line comparing the prices with their averages is under the advice: a share of the full opacity.
 const _MA_PRICES_OPACITY = 0.6
+
 # The header (enceladus/HeaderWithMoney.tscn): the box at its right with your cash (`Money`, enceladus/InGameMoney.gd)
 # and the game's own hidden row for your insurance (`Insurence`: a caption, `InsuranceLabel`, and a value, `Insurance`,
 # with its `Pinger` sound), which the parked row copies.
@@ -71,8 +81,10 @@ const _MA_HEADER_ROW = "Insurence"
 const _MA_HEADER_CAPTION = "InsuranceLabel"
 const _MA_HEADER_VALUE = "Insurance"
 const _MA_HEADER_SOUND = "Insurance/Pinger"
+
 # The header's title, a translation key the label translates itself, which the settings screen's header takes.
 const _MA_HEADER_TITLE = _MA_DETAILS + "/HeaderWithMoney/MarketLabel"
+
 # How your cash is written where the header has no `Money` label to read it from (InGameMoney.gd `format`).
 const _MA_MONEY_FORMAT_FALLBACK = "%s E$"
 

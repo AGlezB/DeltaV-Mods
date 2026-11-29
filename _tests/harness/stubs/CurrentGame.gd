@@ -23,6 +23,7 @@ signal moodChange(mood, delta)
 signal inventoryModeChange(state)
 signal pauseGame(how)
 signal inGameTimePassed(delta)
+
 # The notices of the game's notification panel (achievement/Notifications.gd), as CurrentGame.gd declares them:
 # DiveSkipTransit connects each by its count of arguments.
 signal poiDiscovered(name, type, param)
@@ -75,6 +76,7 @@ var playtime = {} # what addPlaytime() added, by name
 var usedShipsPool = [] # the models the dealer draws its used ships from, as the game's; the dealer suite fills it
 var forSale = [] # the ships getShipsAvailableForSale() returns; the dealer suite fills it
 var ownedShips = [] # the ships getOwnedShips() returns (Fleet's list); the dealer suite fills it
+
 # What ShipSaleAdvisor's Prepare and the Repairs screen's rows (ShipRepairAdvisor's buttons) reach: the stored ships'
 # instances by hash (the sale suite fills it) and the lock around them, the crew's repair limit (in %) and mechanics
 # (counted by getCrewNumberWithRole besides those hired), and what giveXp() was given: [talent, experience, inactive,
@@ -84,6 +86,7 @@ var shipMutex = Mutex.new()
 var repairLimit = 99.5
 var mechanics = 0
 var xp = []
+
 # The transponder suite's own CurrentGame (the game's script, with TransponderAltCodes' extension): this stub hands it
 # menu/NewGamePlus.gd's transponder calls, and the members this stub doesn't have (_get, _set).
 var game = null
@@ -405,6 +408,7 @@ const mineralPriceMargin = 0.01
 var playerInfluenceLookbackDays = 180
 var playerInfluenceSaleDividor = 2000000000
 var playerInfluenceCache = {}
+
 # The crew's Price prediction accuracy (CREW_STATS_GEOLOGIST_PREDICTION): the game's deriveStats gives 0.1 without a
 # geologist.
 var predictionAccuracy = 0.1

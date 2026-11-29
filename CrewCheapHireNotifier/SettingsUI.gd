@@ -12,24 +12,31 @@ const CrewCheapHireNotifier = preload("res://CrewCheapHireNotifier/Settings.gd")
 const GAME_SHOWER = "res://enceladus/Shower.tscn"
 const GAME_HEADER = "res://enceladus/HeaderWithMoney.tscn"
 const GAME_TUNING_ITEMS = "res://enceladus/Tuning/TuningItems.tscn"
+
 # A Tuning row's value label (enceladus/Tuning/TuningFloatValue.tscn).
 const GAME_ROW_VALUE = "HBoxContainer/Value"
+
 # The live Tuning screen's description window (enceladus/Tuning.tscn), whose frame the description's copies: the
 # margins around it (and their theme), its panel, and the margins inside it.
 const GAME_WINDOW_MARGIN = "VB/WindowMargin"
 const GAME_WINDOW = "VB/WindowMargin/Window"
 const GAME_WINDOW_INSIDE = "VB/WindowMargin/Window/VBoxContainer/MarginContainer"
+
 # The script of a crew entry, whose colours for a better, a worse and an equal stat the crew limit rows' value takes
 # (_colorCrewLimit).
 const GAME_CREW_ENTRY = "res://enceladus/CrewBio.gd"
+
 # Ends a setting's label to make the translation key of its description, as the game's Tuning screen makes them
 # (Tuning.gd tuningChanged).
 const DESCRIPTION_SUFFIX = "_DESC"
+
 # The lines of text the description's window keeps room for, so the groups below don't move as the description
 # changes; a longer one makes it grow.
 const DESCRIPTION_LINES = 5
+
 # The title of the group of the settings that are not per job: a translation key of i18n/en.po.
 const GROUP_LABEL = "CREWCHEAPHIRENOTIFIER_GROUP"
+
 # A crew limit row's value, a translation key of i18n/en.po: the first %s is how many crew members with the row's job
 # you have hired, the second the crew limit the row sets (_hiredFormat).
 const CREW_LIMIT_VALUE = "CREWCHEAPHIRENOTIFIER_CREW_LIMIT_VALUE"

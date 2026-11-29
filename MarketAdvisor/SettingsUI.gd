@@ -17,11 +17,13 @@ const MarketAdvisor = preload("res://MarketAdvisor/Settings.gd")
 const GAME_SHOWER = "res://enceladus/Shower.tscn"
 const GAME_HEADER = "res://enceladus/HeaderWithMoney.tscn"
 const GAME_TUNING_ITEMS = "res://enceladus/Tuning/TuningItems.tscn"
+
 # The live Tuning screen's description window (enceladus/Tuning.tscn), whose frame the description's copies: the
 # margins around it (and their theme), its panel, and the margins inside it.
 const GAME_WINDOW_MARGIN = "VB/WindowMargin"
 const GAME_WINDOW = "VB/WindowMargin/Window"
 const GAME_WINDOW_INSIDE = "VB/WindowMargin/Window/VBoxContainer/MarginContainer"
+
 # A slider row's line (enceladus/Tuning/TuningFloatValue.tscn: its name, value, unit and reset button), the row's
 # slider, and the line's parts: the power of ten's row shows its value its own way, and the cash reserve's row is a
 # copy of the line.
@@ -30,17 +32,21 @@ const GAME_ROW_SLIDER = "HSlider"
 const GAME_ROW_NAME = "HBoxContainer/Name"
 const GAME_ROW_VALUE = "HBoxContainer/Value"
 const GAME_ROW_RESET = "HBoxContainer/Reset"
+
 # The groups, in display order: the `group` of the settings in it, and its title, a translation key of i18n/en.po.
 const GROUPS = [
 	["cash", "MARKETADVISOR_GROUP_CASH"],
 	["trade", "MARKETADVISOR_GROUP_TRADE"],
 ]
+
 # The group whose rows make the cash reserve, and the translation key of the name of the row under them.
 const CASH_GROUP = "cash"
 const CASH_TOTAL = "MARKETADVISOR_CASH_TOTAL"
+
 # Ends a setting's label to make the translation key of its description, as the game's Tuning screen makes them
 # (Tuning.gd tuningChanged).
 const DESCRIPTION_SUFFIX = "_DESC"
+
 # The lines of text the description's window keeps room for, so the groups below don't move as the description
 # changes; a longer one makes it grow.
 const DESCRIPTION_LINES = 5
