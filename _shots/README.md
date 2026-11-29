@@ -1,11 +1,12 @@
 # Screenshots for the users' wiki
 
-`shots.ps1` (PowerShell 7) takes the users' wiki's "without the mod / with the mod" pictures of the station screens,
-and of the OMS and the HUD in a dive it starts (for TransponderAltCodes, with objects of its own around the ship: see
-*The transponder scenario*), by running the real game, in an isolated copy, and saves them in
-`_wiki\images\` (see MODDING.md *The users' wiki*). It also draws the game's ships and weapons alone, with what a combat
-page needs over them (see *Ship and weapon pictures*). Pictures that depend on what is around the ship (the info boxes
-by the chunks) are taken by hand, with bloom off as in the runs.
+`shots.ps1` (PowerShell 7) takes the users' wiki's "without the mod / with the mod" pictures of the station screens, and
+of the OMS and the HUD in a dive it starts (for TransponderAltCodes, with objects of its own around the ship: see [The
+transponder scenario](#the-transponder-scenario)), by running the real game, in an isolated copy, and saves them in
+`_wiki\images\` (see MODDING.md [The users' wiki](../MODDING.md#the-users-wiki)). It also draws the game's ships and
+weapons alone, with what a combat page needs over them (see [Ship and weapon pictures](#ship-and-weapon-pictures)).
+Pictures that depend on what is around the ship (the info boxes by the chunks) are taken by hand, with bloom off as in
+the runs.
 
 ```powershell
 .\_shots\shots.ps1                                    # every mod in shots.psd1
@@ -18,8 +19,9 @@ by the chunks) are taken by hand, with bloom off as in the runs.
 Each mod runs twice from the same save, without the mod and with it, about half a minute each, a minute with a dive
 (HudHideLabels dives once per HUD, so each of its runs takes several minutes); a run with nothing to shoot (every view
 only the mod has) is skipped. The game plays without sound, and never shows on screen or takes the focus, so the runs
-can go on while you work: see *Hidden runs*. Before each run the copy starts once for a single frame: if a script
-doesn't load (ShotRenderer's or a mod's), the run stops there, in a few seconds, instead of waiting for its timeout.
+can go on while you work: see [Hidden runs](#hidden-runs). Before each run the copy starts once for a single frame: if a
+script doesn't load (ShotRenderer's or a mod's), the run stops there, in a few seconds, instead of waiting for its
+timeout.
 
 ## Hidden runs
 
@@ -73,16 +75,16 @@ ShipSortByTypeAndPrice); the arm mods have their diagrams.
   adds to the fleet a used ship made and aged as the Dealer makes its used ships, from a seed, so both runs get the same
   damaged ship, stored as a salvaged ship joins the fleet, then builds the station again from that state without saving
   (ShipSaleAdvisor's pictures); with the Fleet screen open, `appraise` prints, for each stored ship, what Sell pays and
-  what the ship is worth, system by system (GAME.md *Fleet*). `buy` buys a piece for a slot through the Equipment
-  screen's own Buy, only if the screen offers it (TurretLockableFacing's picture needs a ship with a turret, which the
-  fixture's ship hasn't). Make a state with the game's own ways, as `used` and `buy` do,
-  rather than by writing values into it: a value written into a ship's config after the station has built that ship
-  makes a state the game never has. For a dive: `dive` (from the station into the ring scene, without the Dive entry
-  point screen, which saves, then until the arrival cutscene is over) and `transponders` (see *The transponder
-  scenario*); there `action|jury_rig` is J, the OMS.
-  A path starting with `ship:` starts at the player's ship, and `ship:.` is the ship itself. `ship` and `weapon` draw a
-  ship, or a weapon mounted on one, alone (see *Ship and weapon pictures*). It prints `SHOTRENDERER done` after the last
-  step: a run that ends without it fails.
+  what the ship is worth, system by system (GAME.md [Fleet](../GAME.md#fleet)). `buy` buys a piece for a slot through
+  the Equipment screen's own Buy, only if the screen offers it (TurretLockableFacing's picture needs a ship with a
+  turret, which the fixture's ship hasn't). Make a state with the game's own ways, as `used` and `buy` do, rather than
+  by writing values into it: a value written into a ship's config after the station has built that ship makes a state
+  the game never has. For a dive: `dive` (from the station into the ring scene, without the Dive entry point screen,
+  which saves, then until the arrival cutscene is over) and `transponders` (see [The transponder
+  scenario](#the-transponder-scenario)); there `action|jury_rig` is J, the OMS. A path starting with `ship:` starts at
+  the player's ship, and `ship:.` is the ship itself. `ship` and `weapon` draw a ship, or a weapon mounted on one, alone
+  (see [Ship and weapon pictures](#ship-and-weapon-pictures)). It prints `SHOTRENDERER done` after the last step: a run
+  that ends without it fails.
 - **`shots.psd1`**: the steps of each mod. `shot|<view>|x,y,w,h` saves that part of the window as
   `<Mod>-<view>-without.png` and `-with.png`; a step starting with `with:` runs only with the mod, and a view shot that
   way is saved once, as `<Mod>-<view>.png`. `ship|<model>|<view>` and `weapon|<system>|<model>|<slots>|<view>` are
@@ -157,9 +159,9 @@ the wiki to say what it measures.
   entry closes it too, but leaves that entry's screen open: pressed next, another entry's screen opens over it. Most
   runs open their settings last.
 - After a game update, run it, with `-NewFixture`, only for a mod whose pictures the update makes wrong: where it
-  changes what the mod acts on (a title HudHideLabels hides is gone, renamed or already hidden by the game itself),
-  not where it changes anything else on screen (MODDING.md *The users' wiki*, *Keeping it up to date*). When
-  `wiki.ps1` names a rendered picture to re-take, run the mod's shots again.
+  changes what the mod acts on (a title HudHideLabels hides is gone, renamed or already hidden by the game itself), not
+  where it changes anything else on screen (MODDING.md [The users' wiki](../MODDING.md#the-users-wiki), its paragraph
+  Keeping it up to date). When `wiki.ps1` names a rendered picture to re-take, run the mod's shots again.
 - A new view: find its place with `-Steps`, full-window shots in `TempDir\shots\out`, then add the steps and the crop
   to `shots.psd1`. Ship and weapon pictures are tried the same way:
   `-Steps 'load', 'wait|5', 'weapon|SYSTEM_MWG|TRTL|main|mwg' -WithMods CombatSimulator`.

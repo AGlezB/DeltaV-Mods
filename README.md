@@ -48,7 +48,7 @@ The two arm mods work together or alone.
 ## Mods that change how the game plays
 
 These change how something works in a dive, compared to vanilla. Each one's wiki page says what, in short, as does the
-*Warning* in its README.
+Warning section of its README.
 
 - [ArmAltTargetSelection](../../wiki/ArmAltTargetSelection#changes-how-the-game-plays): which targets the arm takes, and which one first.
 - [ArmAltPullBehavior](../../wiki/ArmAltPullBehavior#changes-how-the-game-plays): how the arm brings a chunk in and holds it, on ships with a
@@ -81,7 +81,7 @@ Before reporting a bug in those parts of the game to the game's developers, chec
 mods.
 
 ## Install
-1. Download the zip of each mod you want from the [newest release](../../releases/latest), *All mods*, which holds the
+1. Download the zip of each mod you want from the [newest release](../../releases/latest), All mods, which holds the
    newest version of every mod.
 2. In the game folder (next to `Delta-V.exe`), create a folder named `mods`.
 3. Put the zips in it. Do not unzip them. A mod's newer zip has the same name as the older one, and replaces it. Keep
@@ -93,9 +93,10 @@ Mods are unofficial and can break after game updates. Keep a backup of your save
 
 ## For modders
 
-How the code is laid out, how the game loads a mod and how these mods hook in, the conventions they follow and the
-game's terms are in [MODDING.md](MODDING.md); how the game works behind those terms, in [GAME.md](GAME.md); the test
-harness, in [`_tests/README.md`](_tests/README.md).
+How the code is laid out, how the game loads a mod and how these mods hook in, and the conventions they follow are in
+[MODDING.md](MODDING.md); the game's terms, in [GLOSSARY.md](GLOSSARY.md); how the game works behind them, in
+[GAME.md](GAME.md); every random event of the rings, in [EVENTS.md](EVENTS.md) (spoilers); the test harness, in
+[`_tests/README.md`](_tests/README.md).
 
 ## About
 Made with the help of AI (Claude, by Anthropic).

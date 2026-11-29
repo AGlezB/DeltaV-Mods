@@ -48,7 +48,8 @@ in normal play. Only the drone settings change from one run to another.
 ## Running it
 
 PowerShell 7, from the repo root; Godot, the decompiled game and the work folder come from `paths.local.psd1`
-(MODDING.md *Folders outside the repo*), or from `-GodotPath`, `-GameSource`, `-DecompiledRoot`, `-WorkDir`.
+(MODDING.md [Folders outside the repo](../MODDING.md#folders-outside-the-repo)), or from `-GodotPath`, `-GameSource`,
+`-DecompiledRoot`, `-WorkDir`.
 
 ```powershell
 .\_bench\bench.ps1 -Mode Pdw                    # PDW tuning calibration, both types
@@ -64,16 +65,16 @@ PowerShell 7, from the repo root; Godot, the decompiled game and the work folder
 field: the field accounts for most of the spread between runs, so paired differences tell sets apart with a few
 seeds where plain averages need many. The folders it reads must include vanilla's runs of those seeds.
 
-`-Pdw`, `-Spots` (`densest`, `be`, `be-chaos`), `-Seeds` and `-Geologist` (talent and experience: `0.1,0.1`)
-override `scenario.psd1`; `-Repeat` runs each seed that many times (the runs aren't
-exactly repeatable, see *Determinism*); `-Minutes` sets the run length; `-Parallel` how many Godot processes run at
-once. `-Candidate <file>` installs a candidate ranking from `candidates\` over the game's `drone-plant.gd` (as a mod's
-script extension would), with each parameter set of `-Params` or of `-ParamsFile` (one per line, `#` for comments):
+`-Pdw`, `-Spots` (`densest`, `be`, `be-chaos`), `-Seeds` and `-Geologist` (talent and experience: `0.1,0.1`) override
+`scenario.psd1`; `-Repeat` runs each seed that many times (the runs aren't exactly repeatable, see
+[Determinism](#determinism)); `-Minutes` sets the run length; `-Parallel` how many Godot processes run at once.
+`-Candidate <file>` installs a candidate ranking from `candidates\` over the game's `drone-plant.gd` (as a mod's script
+extension would), with each parameter set of `-Params` or of `-ParamsFile` (one per line, `#` for comments):
 `key=value,key=value` lists, which `candidates\dap.gd` describes. `-Mod <ModName>` (the repo's folder, packaged as a
 release zip in the work folder) or `-ModZip <zip>` (a release zip) runs the mod itself instead: its `Code.gd` over the
-game's script, as the game's loader installs it, with its switch on and its default settings in the ship's
-`hud.config`. The Tuning travels the same way (Windows strips the
-quotes JSON would need). The ring map's spots are found once per game version and kept in the work folder.
+game's script, as the game's loader installs it, with its switch on and its default settings in the ship's `hud.config`.
+The Tuning travels the same way (Windows strips the quotes JSON would need). The ring map's spots are found once per
+game version and kept in the work folder.
 
 Results go to `TempDir\bench\results\<time>-<mode>\`: per run a CSV row (`all.csv` gathers them), a per-chunk log
 (`<run>-chunks.csv`), a picture of the whole run from above (`<run>-run.png`: the ship's path, where roids were added,

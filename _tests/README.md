@@ -3,105 +3,99 @@
 The repository's own test harness (it ships in no zip). The folder names and conventions it uses are in
 [MODDING.md](../MODDING.md).
 
-`_tests\run.ps1` (PowerShell 7) tests the mods listed below in a headless Godot 3.6, in a few seconds. It assembles
-a Godot project in `TempDir\tests\project` from `_tests\`; the game's own `DockingArm.gd`, `Arm.gd`,
-`CabinLight.gd`, `Boot.gd`, `LIDAR.gd`, `PitchAdjustedAudio.gd`, `HardwareLabel.gd`, `EnceladusMenu.gd`,
-`HidingMarginContainer.gd`, `AnalogControlSlider.gd`, `TuningFloatValue.gd`, `TuningBoolValue.gd`, `TuningItems.gd`,
-`Hud.gd`, `OMS.gd`,
+`_tests\run.ps1` (PowerShell 7) tests the mods listed below in a headless Godot 3.6, in a few seconds. It assembles a
+Godot project in `TempDir\tests\project` from `_tests\`; the game's own `DockingArm.gd`, `Arm.gd`, `CabinLight.gd`,
+`Boot.gd`, `LIDAR.gd`, `PitchAdjustedAudio.gd`, `HardwareLabel.gd`, `EnceladusMenu.gd`, `HidingMarginContainer.gd`,
+`AnalogControlSlider.gd`, `TuningFloatValue.gd`, `TuningBoolValue.gd`, `TuningItems.gd`, `Hud.gd`, `OMS.gd`,
 `TabsWithGamepadControl.gd`, `PriceLabel.gd`, `RepeatingHSlider.gd`, `MineralLabel.gd`, `MineralSystemToggle.gd`,
-`SystemMineralList.gd`, `HireableCrew.gd`, `CrewBio.gd`, `CurrentCrewManagement.gd`, `PlaySoundsOnTheseButtons.gd`, `SystemBuyUI.gd`,
-`SystemShipUpgradeUI.gd`, `Dealer.gd`, `Game.gd`, `Enceladus.gd`, `TransponderOnIntro.gd`, `ship-ctrl.gd`, `Reactor.gd`,
-`FusionReactor.gd`, `CurrentGame.gd`, `body.gd`, `ClaimOwner.gd`, `ClaimBeacon-1.gd`, `ClaimBeaconForeign.gd`,
-`NewGamePlus.gd`, `WeaponSlot.gd`, `PauseLayer.gd`, `PDT.gd`, `Video.gd`, `GravimetricReadout.gd`, `massdriver.gd`,
-`TheRing.gd`, `MarginViewportUpscale.gd`, `ViewportWithProxy.gd`, `NoBulletTime.gd`, `CanvasHidding.gd`, `MouseLayer.gd`,
-`drone-plant.gd`, `MineralMarket.gd`, `MineralSellSlider.gd`, `MineralPriceChart.gd`, `MarketChartPrice.gd`,
-`InGameMoney.gd`, `ServiceUI.gd`, `ServiceUIInsurance.gd`, `ServiceUIFactionChange.gd`, `Repairs.gd`,
-`SystemShipRepairUI.gd`, `SpecificDamageLabel.gd`, `ScrollWithAnalog.gd`, `Tool.gd`, `gdunzip.gd`, `MessageLine.gd`,
-`Player.gd`, `ConversationPlayer.gd`, `Display-K37.gd`, `ShipOnOMSLabel.gd`, `ShipOnOMSBearingDistance.gd`,
-`SystemList.gd`, `DamageLabel.gd`, `laser.gd`, `emp.gd`,
-`Shower.tscn`, audio buses (`default_bus_layout.tres`), the skill
-icons `CrewBio.gd` preloads and a Fleet entry's Use icon (`enceladus/Upgrades/switch.png`; their `.png.import` and
-imported `.stex`, so they load without an import step), copied from the decompiled source on every run and never
-committed, since they are the game's; a stub mineral scene with the chunk radius read from the game's; bare stubs of
-the two scenes `LIDAR.gd` preloads; and stubs of the Tuning scenes (`TuningFloatValue.tscn`, `TuningItems.tscn`,
-`TuningBoolValue.tscn`, with the game's scripts, node paths and connections, and `HeaderWithMoney.tscn`, with your
-cash, `Money.tscn`, and the hidden insurance row, both on the game's `InGameMoney.gd`), of a Hire
-screen entry (`CrewBio.tscn`, with a portrait stub,
-`harness/crew_video.gd`, and the game's tooltip node, `PlaySoundsOnTheseButtons`), of the Geologist tab's parts
-(`MineralSystemToggle.tscn`, `MineralLabel.tscn`, `PriceLabel.tscn`, `MineralSystemLabel.tscn`, `PercentLabel.tscn`),
-of a Fleet entry (`SystemBuyUI.tscn`, with the
-Use and OK icons, the confirmation's frame and margins, the confirmation animations read from the game's scene, the
-game's themes for the entry, its labels' grid and its thumbnail margin (`menu/MenuTheme.tres`, `hud/TNTRL-theme.tres`,
-`enceladus/Subwindow.theme`, and every font, stylebox and image they load, found by following their `res://` paths),
-so its sizes and looks are the game's, its picture's sprite placement and its Buy button's margins read from the
-game's scene, and a
-flicker stub, `harness/fleet_flicker.gd`) and of an Equipment item (`SystemShipUpgradeUI.tscn`) with the game's node
-paths and scripts but no theme, textures or sounds (beyond those named); a stub of the Dealer screen (`Dealer.tscn`)
-built from the game's: its root with `Dealer.gd`, its theme, anchors and the node paths the scene sets, the Shower,
-and a node at every path `Dealer.gd` reads and at their parents (the game's type, or the root type of the scene
-instanced there), with the game's sizes, margins, themes and frames where its scene sets them; its entries are
-`harness/dealer_entry.tscn`, the Fleet entry stub with the game's tooltip node. Fleet (`Owned.tscn`) is that stub
-with the game's values for it, and `harness/station_dealer.tscn` and `station_owned.tscn` are the two with the
-station's (`Enceladus.tscn`: size, size flags, frame, lists); a stub of a ship's hardpoint (`weapons/WeaponSlot.tscn`),
-the game's root with `WeaponSlot.gd` and the values it sets, without the systems' placeholders; and a stub of the ring
-scene (`Game.tscn`)
-built from the game's: its root node with `Game.gd` and the scene's values, the title card player with the game's
-autoplay, process mode and `intro`, `exit`, `helpless`, `gameover` and `fasttravel` animations, a node at every path
-those drive (the game's type where the scene declares one, the transponder label with `TransponderOnIntro.gd`) and an
-asteroid field that records the `despawnAllAsteroids` calls of `exit` and the rescue ship's spawn
-(`harness/skip_field.gd`), the masks the scene gives that field, and the cursor's layer with the game's `MouseLayer.gd`
-and the scene's fade time (CombatSimulator reads both from the scene's state); the method keys on the root call
-`Game.gd`'s own. For CombatSimulator: the simulator's button (`enceladus/Simulator/LaunchVRButton.tscn`, the game's
-root with its theme and shortcut, without the key hint), stubs of what its arena instances (`AsteroidField.tscn` on
-`harness/combat_field.gd`, `BulletTimer.tscn` on `harness/combat_bullet_timer.gd` with its notifications layer,
-`music/Music.tscn` with the game's pause mode, a bare `WESpace.tscn`), a ship scene under `ships/`
-(`ships/CombatTestShip.tscn`, `harness/combat_ship.gd`, in the ships group and without gravity, with what the ship list
-asks of a ship whose picture it draws, as the Dealer screen stub's ship has), the pirate event at
-its game path (`story/PirateCombat.gd`, a copy of `harness/combat_pirate.gd`: the game's preloads its loot), the game's
-tooltip node (`menu/sfx/PlaySoundsOnTheseButtons.tscn`: its script, paths and nodes, without the sounds and theme), a
-bare stub of the projectile `massdriver.gd` preloads, and stand-ins of the two maps `TheRing.gd` preloads
-(`ring/ring-map.png`, `ring-veins.png`): small ImageTextures in text resources that the PNGs' `.import` files point to,
-so they load without an import step (the game's map is a 4 MB lossy texture), the map's red growing across it, its blue
-down it and its green changing from pixel to pixel. Also bare stubs of the two scenes
+`SystemMineralList.gd`, `HireableCrew.gd`, `CrewBio.gd`, `CurrentCrewManagement.gd`, `PlaySoundsOnTheseButtons.gd`,
+`SystemBuyUI.gd`, `SystemShipUpgradeUI.gd`, `Dealer.gd`, `Game.gd`, `Enceladus.gd`, `TransponderOnIntro.gd`,
+`ship-ctrl.gd`, `Reactor.gd`, `FusionReactor.gd`, `CurrentGame.gd`, `body.gd`, `ClaimOwner.gd`, `ClaimBeacon-1.gd`,
+`ClaimBeaconForeign.gd`, `NewGamePlus.gd`, `WeaponSlot.gd`, `PauseLayer.gd`, `PDT.gd`, `Video.gd`,
+`GravimetricReadout.gd`, `massdriver.gd`, `TheRing.gd`, `MarginViewportUpscale.gd`, `ViewportWithProxy.gd`,
+`NoBulletTime.gd`, `CanvasHidding.gd`, `MouseLayer.gd`, `drone-plant.gd`, `MineralMarket.gd`, `MineralSellSlider.gd`,
+`MineralPriceChart.gd`, `MarketChartPrice.gd`, `InGameMoney.gd`, `ServiceUI.gd`, `ServiceUIInsurance.gd`,
+`ServiceUIFactionChange.gd`, `Repairs.gd`, `SystemShipRepairUI.gd`, `SpecificDamageLabel.gd`, `ScrollWithAnalog.gd`,
+`Tool.gd`, `gdunzip.gd`, `MessageLine.gd`, `Player.gd`, `ConversationPlayer.gd`, `Display-K37.gd`, `ShipOnOMSLabel.gd`,
+`ShipOnOMSBearingDistance.gd`, `SystemList.gd`, `DamageLabel.gd`, `laser.gd`, `emp.gd`, `Shower.tscn`, audio buses
+(`default_bus_layout.tres`), the skill icons `CrewBio.gd` preloads and a Fleet entry's Use icon
+(`enceladus/Upgrades/switch.png`; their `.png.import` and imported `.stex`, so they load without an import step), copied
+from the decompiled source on every run and never committed, since they are the game's; a stub mineral scene with the
+chunk radius read from the game's; bare stubs of the two scenes `LIDAR.gd` preloads; and stubs of the Tuning scenes
+(`TuningFloatValue.tscn`, `TuningItems.tscn`, `TuningBoolValue.tscn`, with the game's scripts, node paths and
+connections, and `HeaderWithMoney.tscn`, with your cash, `Money.tscn`, and the hidden insurance row, both on the game's
+`InGameMoney.gd`), of a Hire screen entry (`CrewBio.tscn`, with a portrait stub, `harness/crew_video.gd`, and the game's
+tooltip node, `PlaySoundsOnTheseButtons`), of the Geologist tab's parts (`MineralSystemToggle.tscn`,
+`MineralLabel.tscn`, `PriceLabel.tscn`, `MineralSystemLabel.tscn`, `PercentLabel.tscn`), of a Fleet entry
+(`SystemBuyUI.tscn`, with the Use and OK icons, the confirmation's frame and margins, the confirmation animations read
+from the game's scene, the game's themes for the entry, its labels' grid and its thumbnail margin
+(`menu/MenuTheme.tres`, `hud/TNTRL-theme.tres`, `enceladus/Subwindow.theme`, and every font, stylebox and image they
+load, found by following their `res://` paths), so its sizes and looks are the game's, its picture's sprite placement
+and its Buy button's margins read from the game's scene, and a flicker stub, `harness/fleet_flicker.gd`) and of an
+Equipment item (`SystemShipUpgradeUI.tscn`) with the game's node paths and scripts but no theme, textures or sounds
+(beyond those named); a stub of the Dealer screen (`Dealer.tscn`) built from the game's: its root with `Dealer.gd`, its
+theme, anchors and the node paths the scene sets, the Shower, and a node at every path `Dealer.gd` reads and at their
+parents (the game's type, or the root type of the scene instanced there), with the game's sizes, margins, themes and
+frames where its scene sets them; its entries are `harness/dealer_entry.tscn`, the Fleet entry stub with the game's
+tooltip node. Fleet (`Owned.tscn`) is that stub with the game's values for it, and `harness/station_dealer.tscn` and
+`station_owned.tscn` are the two with the station's (`Enceladus.tscn`: size, size flags, frame, lists); a stub of a
+ship's hardpoint (`weapons/WeaponSlot.tscn`), the game's root with `WeaponSlot.gd` and the values it sets, without the
+systems' placeholders; and a stub of the ring scene (`Game.tscn`) built from the game's: its root node with `Game.gd`
+and the scene's values, the title card player with the game's autoplay, process mode and `intro`, `exit`, `helpless`,
+`gameover` and `fasttravel` animations, a node at every path those drive (the game's type where the scene declares one,
+the transponder label with `TransponderOnIntro.gd`) and an asteroid field that records the `despawnAllAsteroids` calls
+of `exit` and the rescue ship's spawn (`harness/skip_field.gd`), the masks the scene gives that field, and the cursor's
+layer with the game's `MouseLayer.gd` and the scene's fade time (CombatSimulator reads both from the scene's state); the
+method keys on the root call `Game.gd`'s own. For CombatSimulator: the simulator's button
+(`enceladus/Simulator/LaunchVRButton.tscn`, the game's root with its theme and shortcut, without the key hint), stubs of
+what its arena instances (`AsteroidField.tscn` on `harness/combat_field.gd`, `BulletTimer.tscn` on
+`harness/combat_bullet_timer.gd` with its notifications layer, `music/Music.tscn` with the game's pause mode, a bare
+`WESpace.tscn`), a ship scene under `ships/` (`ships/CombatTestShip.tscn`, `harness/combat_ship.gd`, in the ships group
+and without gravity, with what the ship list asks of a ship whose picture it draws, as the Dealer screen stub's ship
+has), the pirate event at its game path (`story/PirateCombat.gd`, a copy of `harness/combat_pirate.gd`: the game's
+preloads its loot), the game's tooltip node (`menu/sfx/PlaySoundsOnTheseButtons.tscn`: its script, paths and nodes,
+without the sounds and theme), a bare stub of the projectile `massdriver.gd` preloads, and stand-ins of the two maps
+`TheRing.gd` preloads (`ring/ring-map.png`, `ring-veins.png`): small ImageTextures in text resources that the PNGs'
+`.import` files point to, so they load without an import step (the game's map is a 4 MB lossy texture), the map's red
+growing across it, its blue down it and its green changing from pixel to pixel. Also bare stubs of the two scenes
 `ship-ctrl.gd` preloads (`sfx/WeldingSparks.tscn`, `ships/modules/EVAflight.tscn`) and of the three the story claim
-beacons preload (`ships/drone/ClaimBeacon.tscn`, `ClaimBeaconForeign.tscn`, `story/DummyBeacon.tscn`), the game's
-ship models (`harness/transponder_models.gd`, written from the keys of `ships` in `ships/Shipyard.gd`), and the
-station's fade-in (`Enceladus.tscn`'s `FadeInCRT`) as an Animation resource of its own (`harness/station_fadein.tres`).
-For MarketAdvisor: stubs of the Mineral Market (`MineralMarket.tscn`, with the menu theme), its slider rows
+beacons preload (`ships/drone/ClaimBeacon.tscn`, `ClaimBeaconForeign.tscn`, `story/DummyBeacon.tscn`), the game's ship
+models (`harness/transponder_models.gd`, written from the keys of `ships` in `ships/Shipyard.gd`), and the station's
+fade-in (`Enceladus.tscn`'s `FadeInCRT`) as an Animation resource of its own (`harness/station_fadein.tres`). For
+MarketAdvisor: stubs of the Mineral Market (`MineralMarket.tscn`, with the menu theme), its slider rows
 (`MineralSellSlider.tscn`), their price charts (`Minerals/MineralPriceChart.tscn`) and the charts' labels
 (`MarketChartPrice.tscn`), with the game's node paths, scripts, values and connections. For MarketAdvisor and
 ServiceNotifier: stubs of a row of the Services screen, its insurance row and its compensation row (`ServiceUI.tscn`,
-`ServiceUIInsurance.tscn`, `ServiceUIFactionChange.tscn`), likewise. For ShipRepairAdvisor: the game's Repairs screen (`Repairs.tscn`,
-without its insurance row's sound, which would need an import step), its rows (`SystemShipRepairUI.tscn`) and their
-damage labels (`SpecificDamageLabel.tscn`), copied, and bare stubs of the four scenes they instance (`SmoothScrollTo.tscn`,
-with the `focusAt` the rows set on it and the `scrollWhenEntering` the comms line sets, `Flicker.tscn`,
-`MoveScrollerToMatchThese.tscn`, and `MaintainenceLabel.tscn`, with the game's key). For LidarContactCallout: the
-game's comms line (`comms/MessageLine.tscn`), copied, with its theme (`hud/TNTRL-theme-inventory.tres`, followed as the
-Fleet entry's themes are) and its light, control hint icon and incoming sound (their `.import` files and imported
-resources), and bare stubs of the three scenes it instances: the reply line (`comms/PlayerReply.tscn`, never made), the
-speaker's face (`faces/FaceSprite.tscn`, with the `fullName` and `gender` `MessageLine.gd` sets and the nodes the line's
-scene edits) and the control hint (`hud/components/ContextSensitiveControlDisplay.tscn`, with the members and nodes the
-line's scene sets); the hang-up icon `ConversationPlayer.gd` preloads; and the Pilot tab's label and its bearing and
-distance (`hud/components/ShipOnOMSLabel.tscn`, `ShipOnOMSBearingOrDistance.tscn`, `ShipOnOMSBearingDistance.tscn`),
-copied. For TurretLockableFacing and WeaponMaxPowerSwitch: the OMS Mechanic tab's on/off switch and damage cell
-(`hud/components/PowerToggleCheckBox.tscn`, `DamageLabel.tscn`), copied. The `CurrentGame` stub holds
-the game's market code: the prices drawn from a save's seed and moved by the trades in its log (`state.logs`, which
-`logEvent` keeps as the game keeps it where a suite gives the state one), the stored minerals, and the price chart's
-prediction error; and the game's crew levels (`translateLevel`), who is in the dive crew (`isCrewMemberActive`) and
-on leave (`isCrewOnLeave`), the crew stats (`getCrewStats`, without the game's cache: the best talent and experience
-per occupation, with morale) and the one derived stat a mod reads, the geologist's Price prediction accuracy
-(`deriveStats`); and the
-game's `getMoney`, with the insurance where asked (the Repairs screen's Replace); and, for ShipSaleAdvisor and
-ShipRepairAdvisor, the game's `changeMoney` with the insurance paying first where asked, the stored ships' instances
-(`ownedShipInstances`, `removeOwnedShipByHash`) and their lock (`shipMutex`), a repair limit a suite sets
-(`getRepairLimit`), and the XP given (`giveXp`, recorded); the game's count of the crew by occupation
+`ServiceUIInsurance.tscn`, `ServiceUIFactionChange.tscn`), likewise. For ShipRepairAdvisor: the game's Repairs screen
+(`Repairs.tscn`, without its insurance row's sound, which would need an import step), its rows
+(`SystemShipRepairUI.tscn`) and their damage labels (`SpecificDamageLabel.tscn`), copied, and bare stubs of the four
+scenes they instance (`SmoothScrollTo.tscn`, with the `focusAt` the rows set on it and the `scrollWhenEntering` the
+comms line sets, `Flicker.tscn`, `MoveScrollerToMatchThese.tscn`, and `MaintainenceLabel.tscn`, with the game's key).
+For LidarContactCallout: the game's comms line (`comms/MessageLine.tscn`), copied, with its theme
+(`hud/TNTRL-theme-inventory.tres`, followed as the Fleet entry's themes are) and its light, control hint icon and
+incoming sound (their `.import` files and imported resources), and bare stubs of the three scenes it instances: the
+reply line (`comms/PlayerReply.tscn`, never made), the speaker's face (`faces/FaceSprite.tscn`, with the `fullName` and
+`gender` `MessageLine.gd` sets and the nodes the line's scene edits) and the control hint
+(`hud/components/ContextSensitiveControlDisplay.tscn`, with the members and nodes the line's scene sets); the hang-up
+icon `ConversationPlayer.gd` preloads; and the Pilot tab's label and its bearing and distance
+(`hud/components/ShipOnOMSLabel.tscn`, `ShipOnOMSBearingOrDistance.tscn`, `ShipOnOMSBearingDistance.tscn`), copied. For
+TurretLockableFacing and WeaponMaxPowerSwitch: the OMS Mechanic tab's on/off switch and damage cell
+(`hud/components/PowerToggleCheckBox.tscn`, `DamageLabel.tscn`), copied. The `CurrentGame` stub holds the game's market
+code: the prices drawn from a save's seed and moved by the trades in its log (`state.logs`, which `logEvent` keeps as
+the game keeps it where a suite gives the state one), the stored minerals, and the price chart's prediction error; and
+the game's crew levels (`translateLevel`), who is in the dive crew (`isCrewMemberActive`) and on leave
+(`isCrewOnLeave`), the crew stats (`getCrewStats`, without the game's cache: the best talent and experience per
+occupation, with morale) and the one derived stat a mod reads, the geologist's Price prediction accuracy
+(`deriveStats`); and the game's `getMoney`, with the insurance where asked (the Repairs screen's Replace); and, for
+ShipSaleAdvisor and ShipRepairAdvisor, the game's `changeMoney` with the insurance paying first where asked, the stored
+ships' instances (`ownedShipInstances`, `removeOwnedShipByHash`) and their lock (`shipMutex`), a repair limit a suite
+sets (`getRepairLimit`), and the XP given (`giveXp`, recorded); the game's count of the crew by occupation
 (`getCrewNumberWithRole`), plus mechanics a suite sets without hiring anyone; and, for LidarContactCallout, the game's
-`getCrew` and `isOddity`.
-The game's `Shipyard` (which makes the rescue ship, recorded; for the `dealer` suite, the ship models' scenes, aliases
-and default configs (`getDefaultConfigByName`, falling back to the base model's, as the game's), and a
-`createShipByConfig` that records each config, keeps it and its `config` by reference and, as the game's, registers a
-transponder for a config without one; and, as the game's, the build `stripEmpheralsFromConfig` keys codes by,
-`getBuildConfigByName`, `createShipBuildByName`, and a `createShipByName` that makes a model with a scene from its
+`getCrew` and `isOddity`. The game's `Shipyard` (which makes the rescue ship, recorded; for the `dealer` suite, the ship
+models' scenes, aliases and default configs (`getDefaultConfigByName`, falling back to the base model's, as the game's),
+and a `createShipByConfig` that records each config, keeps it and its `config` by reference and, as the game's,
+registers a transponder for a config without one; and, as the game's, the build `stripEmpheralsFromConfig` keys codes
+by, `getBuildConfigByName`, `createShipBuildByName`, and a `createShipByName` that makes a model with a scene from its
 default config), `K2RGB`, `Factions` (with the game's `frozenFactions`, and the dispositions a suite sets, read and
 adjusted with the game's `getDispositionTowards` and `adjustFactionDisposition`, for the Services screen's compensation
 rows), `Namer` (fixed names: "Ann Bell", a ship name from its seed), `Agenda` (which the game's `CurrentGame.gd` names),
@@ -111,15 +105,15 @@ compile. The drone bench (`_bench\README.md`) reuses these stubs and the mod loa
 scripts read and what the mods' badges read (`Settings` particle settings, its `control` enum and a `controlScheme` that
 emits `controlSchemeChaged` on a change, as the game's, `Factions.noFaction`, `CurrentGame.isInSimulatiorRange`).
 `CurrentGame` and `Achivements` also declare the signals the game's notification panel connects, with the game's
-arguments, since DiveSkipTransit connects each by its count of arguments. A
-script compiled once the autoloads exist has its calls on them checked against the stubs' scripts, arguments included,
-so the stubs take the game's arguments (`Shipyard.createShipByName`); one compiled while they are being created, from a
-`ModMain`'s `_init`, isn't checked (found with the game's `CurrentGame.gd`). It packages each mod as a release zip is
-laid out (MODDING.md *Packaging and releasing*, without the `LICENSE` copy) and loads the zips as `ModLoader.gd` does,
+arguments, since DiveSkipTransit connects each by its count of arguments. A script compiled once the autoloads exist has
+its calls on them checked against the stubs' scripts, arguments included, so the stubs take the game's arguments
+(`Shipyard.createShipByName`); one compiled while they are being created, from a `ModMain`'s `_init`, isn't checked
+(found with the game's `CurrentGame.gd`). It packages each mod as a release zip is laid out (MODDING.md [Packaging and
+releasing](../MODDING.md#packaging-and-releasing), without the `LICENSE` copy) and loads the zips as `ModLoader.gd` does,
 at the same moment (`_tests\harness\loader.gd` is the `ModLoader` autoload, and loads in its `_init`; the autoloads keep
 the game's order), so the zip layout is tested too. Logs: `TempDir\tests\logs`. Godot and these folders come from
-`paths.local.psd1` (MODDING.md *Folders outside the repo*), or from the parameters `-GodotPath`, `-DecompiledRoot`,
-`-GameSource` and `-WorkDir`.
+`paths.local.psd1` (MODDING.md [Folders outside the repo](../MODDING.md#folders-outside-the-repo)), or from the parameters
+`-GodotPath`, `-DecompiledRoot`, `-GameSource` and `-WorkDir`.
 
 ```powershell
 .\_tests\run.ps1                                               # every suite, its own mods, the game's order
