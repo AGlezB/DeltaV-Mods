@@ -79,10 +79,10 @@ also explains every ship and weapon of the game in a fight.
 - **Installed from `_init`:** `ModMain.gd`'s `_init` runs while the engine creates the autoloads, before it creates
   `CurrentGame` (after `ModLoader` in the game's `project.godot`) from `res://CurrentGame.gd`, so the autoload gets the
   extension. None of the game scripts extended here preloads a scene, so installing them loads no script a later mod
-  extends. There is no extension of `ships/Shipyard.gd`, which preloads every ship scene: MODDING.md *How the game
-  loads a mod* says why. Autoloads are read with `get()` and `set()` (`Shipyard.get("ships")`,
-  `CurrentGame.get("_csArena")`): the mod's scripts are compiled while the autoloads after `ModLoader` are still null,
-  and Godot would work out `"key" in CurrentGame` then, failing.
+  extends. There is no extension of `ships/Shipyard.gd`, which preloads every ship scene: MODDING.md [How the game loads
+  a mod](../MODDING.md#how-the-game-loads-a-mod-resmodloadergd-an-autoload) says why. Autoloads are read with `get()`
+  and `set()` (`Shipyard.get("ships")`, `CurrentGame.get("_csArena")`): the mod's scripts are compiled while the
+  autoloads after `ModLoader` are still null, and Godot would work out `"key" in CurrentGame` then, failing.
 - **The station** (`Code.gd` extends `res://enceladus/Enceladus.gd`). Its `_ready` (Godot runs the game's first; the
   extension doesn't call it) loads the save's settings (`loadFromState()`), makes the dialog, then the arena, which
   takes the simulator's layer (`_CS_SIMULATION_LAYER`) and the dialog's theme (`pageTheme`), adds the arena right after
@@ -262,28 +262,28 @@ also explains every ship and weapon of the game in a fight.
   nothing, `canEventBeAt` allows nothing, `howManyShips` counts the arena's ships. `pickSpot(samples, margin)` returns
   the ring's pixel closest to the dialog's chaos and density out of `SPOT_SAMPLES` random ones at least
   `SPOT_EDGE_MARGIN` from the ring's edges, so the HUD reads that spot and every run differs.
-- **The settings model** (`Settings.gd`, a `Reference`) has the API MODDING.md *Conventions* describes (`shared()`,
-  `SETTINGS`, `cfg`, `getValue` / `setValue`, `toShown` / `fromShown`, `loadFromState` / `saveToState`,
-  `FORMAT_VERSION`, `modId()`, `modName()`, `modVersion()`), with a third type, `"choice"` (the ship: a model key of
-  `Shipyard.ships`), and `namedBy`, which names the `"choice"` setting whose model names a setting's row in the dialog.
-  `setValue` takes a bool for a switch, a number for a slider (snapped to its step, kept in its range) and an offered
-  model for the ship, anything else giving the default, and only on a change saves and emits `settingsChanged`. The save
-  keeps it in `CurrentGame.state.ui` under the mod's id: `formatVersion`, `modVersion` and each setting. Below the
-  settings, what the scripts share: `SHIP_META` and `DISARMED_META`, the metadata the arena sets on its ships;
-  `UNITS_PER_METRE`; `DESCRIPTION_SUFFIX` and `GAME_TUNING_ITEMS`, for the dialog and its ship list; and the ship
-  models, `models()` (every model of `Shipyard.ships` whose scene is under `SHIP_SCENES`, so not the habitat, each
-  series together), `series(model)` (`Shipyard.getShipAlias`), `modelName(model)` (the mod's own key,
+- **The settings model** (`Settings.gd`, a `Reference`) has the API MODDING.md [Conventions](../MODDING.md#conventions)
+  describes (`shared()`, `SETTINGS`, `cfg`, `getValue` / `setValue`, `toShown` / `fromShown`, `loadFromState` /
+  `saveToState`, `FORMAT_VERSION`, `modId()`, `modName()`, `modVersion()`), with a third type, `"choice"` (the ship: a
+  model key of `Shipyard.ships`), and `namedBy`, which names the `"choice"` setting whose model names a setting's row in
+  the dialog. `setValue` takes a bool for a switch, a number for a slider (snapped to its step, kept in its range) and
+  an offered model for the ship, anything else giving the default, and only on a change saves and emits
+  `settingsChanged`. The save keeps it in `CurrentGame.state.ui` under the mod's id: `formatVersion`, `modVersion` and
+  each setting. Below the settings, what the scripts share: `SHIP_META` and `DISARMED_META`, the metadata the arena sets
+  on its ships; `UNITS_PER_METRE`; `DESCRIPTION_SUFFIX` and `GAME_TUNING_ITEMS`, for the dialog and its ship list; and
+  the ship models, `models()` (every model of `Shipyard.ships` whose scene is under `SHIP_SCENES`, so not the habitat,
+  each series together), `series(model)` (`Shipyard.getShipAlias`), `modelName(model)` (the mod's own key,
   `MODEL_NAME_PREFIX` and the model's key, where `i18n/en.po` has one, for the models the game leaves unnamed; else the
   scene's `shipName`, from the scene's state, or from a ship instanced and freed where the scene leaves it to the ship's
   script) and `modelDescription(model)` (`DESCRIPTION_SUFFIX` after it).
 - **The texts.** `i18n/en.po` holds every text the mod shows, under keys that start with `COMBATSIMULATOR_`, loaded in
   `ModMain.gd` with `load()` and `TranslationServer.add_translation`, as the game loads its own (the mod loader's
   `addTranslationsFromCSV` reads nothing from a mod's zip).
-- **Stacking.** The extensions keep the rules MODDING.md *The two ways these mods hook in* sets, so other mods can
-  extend the same game scripts: `_ready`, `_input` and `_notification` never call the parent's, every function they
-  override calls the parent's, and their members start with `_cs` or `_CS_` (besides the preloads, named for the mod).
-  The transponders the fight's new ships register, by whatever code makes them, leave the save again with the save
-  guard's other tables.
+- **Stacking.** The extensions keep the rules MODDING.md [The two ways these mods hook
+  in](../MODDING.md#the-two-ways-these-mods-hook-in) sets, so other mods can extend the same game scripts: `_ready`,
+  `_input` and `_notification` never call the parent's, every function they override calls the parent's, and their
+  members start with `_cs` or `_CS_` (besides the preloads, named for the mod). The transponders the fight's new ships
+  register, by whatever code makes them, leave the save again with the save guard's other tables.
 - Members of the station's extension (`Code.gd`): `CombatSimulator`, `_CS_SETTINGS_UI`, `_CS_COMBAT_LAYER` and
   `_CS_BADGE_SCRIPT` (preloads), `_CS_LAUNCH_VR_BUTTON`, `_CS_SIMULATION_LAYER`, `_CS_TUNING`, `_CS_CONFIGS`,
   `_CS_ACTION`, `_CS_TOOLTIP`, `_CS_TOOLTIP_PAD`, `_CS_GAME_TOOLTIPS`, `_CS_KEY_HINT`, `_CS_SHIFT_BADGE`, `_csButtons`,

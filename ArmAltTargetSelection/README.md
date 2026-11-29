@@ -5,10 +5,10 @@ target. Station dock arms are left alone.
 
 ![What the mod changes, shown on the Eagle-Prospector-VP](../_wiki/images/ArmAltTargetSelection-area.png)
 
-*Eagle-Prospector-VP, arm base at the white dot, ship facing right. Cyan: the area the mod gives the arm,
+Eagle-Prospector-VP, arm base at the white dot, ship facing right. Cyan: the area the mod gives the arm,
 a polygon of `AREA_SEGMENTS` straight segments (the dots). Orange: the buffer area, the part of it beyond the arm's
 45 m reach. Purple: the first 7 m ahead of the arm base, whose targets are taken last among targets of their
-kind. Dashed rectangle: the game's own area.*
+kind. Dashed rectangle: the game's own area.
 
 ## Warning
 This mod changes how the game plays. Compared to vanilla, the AR-1500 arm on your ship:

@@ -1,5 +1,9 @@
 # ArmAltTargetSelection - Changes
 
+## 1.3.2
+- README: the picture's caption is plain text instead of italics, which in the repository's docs now mark only text the
+  game shows.
+
 ## 1.3.1
 - The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
   no behaviour changed.

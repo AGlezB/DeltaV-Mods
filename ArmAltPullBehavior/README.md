@@ -12,12 +12,12 @@ does nothing at all and the game's own arm handling applies.
 
 ![While not feeding, shown on the Eagle-Prospector-VP](../_wiki/images/ArmAltPullBehavior-not-feeding.png)
 
-*Eagle-Prospector-VP, facing up, worked out in the test harness with the mod's own code: paths of a 3 t chunk, the ship
+Eagle-Prospector-VP, facing up, worked out in the test harness with the mod's own code: paths of a 3 t chunk, the ship
 still, coloured by speed. Red: the red line. Yellow: the grinder's rotors; grey: the hull; black dot: the arm base;
 square: the dock slot; light grey: what the arm can reach. First picture, feeding (excavator key held): crosses, the
 gate points; shaded, the straight zone; dark lines, the steepest straight ways in, and circles, where they cross the
 red line. Second picture, not feeding: blue, how far in the mod holds a light chunk while the ship turns or brakes.
-Close-ups of the grinder on the right. On an excavator (the EIME) the opening is the gap between the claw tips.*
+Close-ups of the grinder on the right. On an excavator (the EIME) the opening is the gap between the claw tips.
 
 ## Warning
 This mod changes how the game plays. Compared to vanilla, on ships with a grinder or an excavator, the AR-1500 arm:
@@ -224,7 +224,7 @@ check that it also happens without the mod.
   `JOIN_DISTANCE_FACTOR`, `TURN_SHARE`. The game shows 10 units as 1 m.
 - The game unlocks the arm (`locked`, so neither its pull nor the mod's acts) while a target is more than `maxDist`
   (35 m on the AR-1500) from the dock slot, nearer to that the faster it moves relative to it, or more than two arm
-  lengths from the arm base (`DockingArm.gd` `_physics_process`; see GAME.md *Arm* in the repository).
+  lengths from the arm base (`DockingArm.gd` `_physics_process`; see GAME.md [Arm](../GAME.md#arm) in the repository).
 - Tested outside the game, in a headless Godot 3.6 with the game's scripts (`DockingArm.gd`, `Tool.gd` ...) and stub
   scenes, including a simulated Eagle-Prospector-VP with the arm's real placement and values, the real rotor positions
   and hull (and the turning inertia Godot works out from it), a 109 t and a 330 t ship, 2.8 t, 3 t and 5 t chunks,

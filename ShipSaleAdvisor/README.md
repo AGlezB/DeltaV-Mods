@@ -85,7 +85,7 @@ it costs. Shift+Click on the sell button opens its settings.
   (`CurrentGame.gd` `getOwnedShips`). Its systems are the list it made at its setup, which the Fleet screen's ships
   never refresh (`getSystems`), and Sell prices the ship by that very list (`Dealer.gd` `sell`: `getShipValue()` times
   `shipSellMarkdown`). A stored ship's damage doesn't change while it is stored, and its parts work out their condition
-  from the saved damage before that list is made, so the list is right (GAME.md *Fleet*).
+  from the saved damage before that list is made, so the list is right (GAME.md [Fleet](../GAME.md#fleet)).
 - **The slots** (`_ssaSlots`), from the Equipment screen, the node `Upgrades` next to the Fleet screen
   (`enceladus/Enceladus.tscn`): `getItems()` by `slot`, as `Upgrades.gd` `updatePricesAndAvailability` reads the
   player's ship, but against the stored one: the item fitted (`_ssaInstalled`), the items available to that ship

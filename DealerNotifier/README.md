@@ -139,14 +139,14 @@ the Dealer screen. You pick the ships with Shift+Click on Dealer.
   inherits from (`get_node_instance(0)` of an inherited scene's root). Where the scenes leave a value to
   `ships/ship-ctrl.gd`'s default (`RA-TRTL.tscn`'s `shipName`), one ship is instanced, never added to the tree, read and
   freed. The names are kept for the session.
-- **The settings model** has the API MODDING.md *Conventions* describes (`shared()`, `SETTINGS`, `cfg`, `getValue` /
-  `setValue`, `loadFromState` / `saveToState`, `modId()`, `modName()`, `modVersion()`), with three switches, in the
-  screen's order as `SETTINGS` lists them: `watchNew` and `watchUsed`, which aren't per model and have a `group`, the
-  translation key of the title of the screen's group they show in, then `watched`, that has `perModel` (a value for each
-  model, a dictionary by model key in `cfg`, all sharing its default). Anything that isn't a bool gives the default, so
-  a save edited by hand can't break anything. The autoloads are read with `get()` (`CurrentGame.get("usedShipsPool")`,
-  `Shipyard.get("ships")`): the mod's scripts are compiled while the autoloads after `ModLoader` are still null, and
-  Godot would work out `"key" in CurrentGame` then, failing.
+- **The settings model** has the API MODDING.md [Conventions](../MODDING.md#conventions) describes (`shared()`,
+  `SETTINGS`, `cfg`, `getValue` / `setValue`, `loadFromState` / `saveToState`, `modId()`, `modName()`, `modVersion()`),
+  with three switches, in the screen's order as `SETTINGS` lists them: `watchNew` and `watchUsed`, which aren't per
+  model and have a `group`, the translation key of the title of the screen's group they show in, then `watched`, that
+  has `perModel` (a value for each model, a dictionary by model key in `cfg`, all sharing its default). Anything that
+  isn't a bool gives the default, so a save edited by hand can't break anything. The autoloads are read with `get()`
+  (`CurrentGame.get("usedShipsPool")`, `Shipyard.get("ships")`): the mod's scripts are compiled while the autoloads
+  after `ModLoader` are still null, and Godot would work out `"key" in CurrentGame` then, failing.
 - **The save:** in `CurrentGame.state.ui` under the mod's id from `Mod.manifest`: `formatVersion` (`FORMAT_VERSION`),
   `modVersion`, `watchNew`, `watchUsed`, `watched` (a copy of the dictionary by model) and `known` (a copy of the
   list). A save without `watchNew` or `watchUsed` (one made before them) gets their defaults.

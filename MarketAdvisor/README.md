@@ -28,7 +28,7 @@ a trade is due.
 - **The best day:** while your ship is in maintenance (repairs and new equipment keep it at the station until a time),
   the advice can wait: it sells on a later day of the stay when the chart forecasts a higher price then, and buys on one
   with a lower price, naming the mineral and the date. With the ship ready, it trades now. The forecast is the chart's,
-  as good as your crew's geologist makes it (GAME.md *Mineral Market*).
+  as good as your crew's geologist makes it (GAME.md [Mineral Market](../GAME.md#mineral-market)).
 - **The header:** a row right under your cash, *Parked in ore:*, with what the parked tonnes would sell for today. It
   is the game's own row for your insurance, which the market's header keeps hidden, copied, with a space's width more
   between its caption and its value, so the value stays clear of the colon.
@@ -64,11 +64,12 @@ a trade is due.
   mark),
   `Advisor.gd` (the advice), `Badge.gd` (the badge), `SettingsUI.gd` (the settings screen) and `Settings.gd` (the
   settings model the others share). The texts are in `i18n/en.po`.
-- **The market** (GAME.md *Mineral Market*): one slider row per mineral of `CurrentGame.mineralPrices`
-  (`enceladus/MineralSellSlider.gd`, the market's `minerals`), each trading whole tonnes (`multiplier`) at the day's
-  price (`price`), the same buying and selling, up to `maxOre` held. A move of the slider trades the difference from
-  the tonnes held, changes the money and logs the trade. Each row's chart (`enceladus/MineralPriceChart.gd`) shows a
-  point a day, its last `lookAhead` hours a forecast blended by the crew's prediction error.
+- **The market** (GAME.md [Mineral Market](../GAME.md#mineral-market)): one slider row per mineral of
+  `CurrentGame.mineralPrices` (`enceladus/MineralSellSlider.gd`, the market's `minerals`), each trading whole tonnes
+  (`multiplier`) at the day's price (`price`), the same buying and selling, up to `maxOre` held. A move of the slider
+  trades the difference from the tonnes held, changes the money and logs the trade. Each row's chart
+  (`enceladus/MineralPriceChart.gd`) shows a point a day, its last `lookAhead` hours a forecast blended by the crew's
+  prediction error.
 - Script extension of `res://enceladus/MineralMarket.gd` (`Code.gd`), the script of the station's Mineral Market
   screen (`enceladus/MineralMarket.tscn`). The tag `group = MineralMarket` in `Mod.manifest` names it.
   - `_ready()` (the game's runs first and builds the slider rows) loads the save's settings (`loadFromState()`: the
@@ -141,18 +142,18 @@ a trade is due.
   script has neither): the menu is ready before the screens, so `_ready` only takes the shared settings, whose save
   values the market loads; on `NOTIFICATION_TRANSLATION_CHANGED` it writes the entry's text again, since a marked one
   holds translated text. Without the market screen there is no mark. It leaves every other entry alone.
-- **The settings model** (`Settings.gd`) has the API MODDING.md *Conventions* describes (`shared()`, `SETTINGS`, `cfg`,
-  `getValue` / `setValue`, `loadFromState` / `saveToState`, `modId()`, `modName()`, `modVersion()`, `toShown()` /
-  `fromShown()`). Each setting has a `type` (`"bool"` or `"float"`, a slider with `min`, `max`, `step`, `unit`, `format`
-  and `shown`, the factor from the stored value to the one shown: the tolerance is stored as a fraction and shown in
-  percent) and a `group`; the power of ten's has `power` (its row shows the power it stands for) and *Trade all ores* a
-  `descriptionArg` (`MAIN_MINERAL`). `floorCash()` gives the reserve, `floorRange()` its range in whole E$ (the reserve
-  less and plus its tolerance's share of it), and `floorText()` the range as the screens show it (`RANGE`, or the
-  reserve alone where the range has none to give: a tolerance of 0, or a reserve of 0). The static `formatCash()` writes
-  any whole amount with the largest of `THOUSANDS_SUFFIXES` that fits and no trailing zeros, or in scientific notation;
-  `formatFloor()` writes an amount times a power of ten through it. `parkingMinerals()` gives the minerals cash is kept
-  in. A slider's value is clamped and snapped to its step, a switch's a bool; anything else gives the default, so a save
-  edited by hand can't break anything.
+- **The settings model** (`Settings.gd`) has the API MODDING.md [Conventions](../MODDING.md#conventions) describes
+  (`shared()`, `SETTINGS`, `cfg`, `getValue` / `setValue`, `loadFromState` / `saveToState`, `modId()`, `modName()`,
+  `modVersion()`, `toShown()` / `fromShown()`). Each setting has a `type` (`"bool"` or `"float"`, a slider with `min`,
+  `max`, `step`, `unit`, `format` and `shown`, the factor from the stored value to the one shown: the tolerance is
+  stored as a fraction and shown in percent) and a `group`; the power of ten's has `power` (its row shows the power it
+  stands for) and *Trade all ores* a `descriptionArg` (`MAIN_MINERAL`). `floorCash()` gives the reserve, `floorRange()`
+  its range in whole E$ (the reserve less and plus its tolerance's share of it), and `floorText()` the range as the
+  screens show it (`RANGE`, or the reserve alone where the range has none to give: a tolerance of 0, or a reserve of 0).
+  The static `formatCash()` writes any whole amount with the largest of `THOUSANDS_SUFFIXES` that fits and no trailing
+  zeros, or in scientific notation; `formatFloor()` writes an amount times a power of ten through it.
+  `parkingMinerals()` gives the minerals cash is kept in. A slider's value is clamped and snapped to its step, a
+  switch's a bool; anything else gives the default, so a save edited by hand can't break anything.
 - **The save:** in `CurrentGame.state.ui` under the mod's id from `Mod.manifest`: `formatVersion` (`FORMAT_VERSION`),
   `modVersion`, one value per setting, and `parked` (whole tonnes by mineral, through `getParked` / `setParked`, which
   store without `settingsChanged`: not a setting). A save without `parked` takes its holdings of the parking minerals

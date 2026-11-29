@@ -1,5 +1,9 @@
 # CombatSimulator - Changes
 
+## 1.2.4
+- README: the sections of the repository's docs it points to are links instead of italics, which in those docs now mark
+  only text the game shows.
+
 ## 1.2.3
 - The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
   no behaviour changed.

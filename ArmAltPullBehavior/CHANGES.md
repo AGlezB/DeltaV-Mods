@@ -1,5 +1,9 @@
 # ArmAltPullBehavior - Changes
 
+## 1.7.2
+- README: the picture's caption is plain text, and the section of the repository's docs it points to is a link,
+  instead of italics, which in those docs now mark only text the game shows.
+
 ## 1.7.1
 - The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
   no behaviour changed.

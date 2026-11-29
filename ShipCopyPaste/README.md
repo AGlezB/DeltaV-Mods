@@ -116,8 +116,8 @@ screen's prices.
   portraits (`enceladus/CurrentCrew.gd`, on `employmentChanged`) follow.
 - **Applying**, as `Upgrades.gd` `buy()` does, for the whole plan at once, each part only if switched on: each item's
   `clearDamageInSlot(slot)` and `setConfig(slot, value)` on the player's ship, whose `shipConfig` is
-  `CurrentGame.state.ship.config`; then the settings; then the crew; then `CurrentGame.changeMoney(-total)` (without
-  insurance, as the Equipment screen), one `logEvent("LOG_EVENT_UPGRADE", …)` with every item, and
+  `CurrentGame.state.ship.config`; then the settings; then the crew; then `CurrentGame.changeMoney(-total)` (insurance
+  doesn't count, as on the Equipment screen), one `logEvent("LOG_EVENT_UPGRADE", …)` with every item, and
   `addShipMaintanenceTime(sum)` when there is any. The settings: the other ship's `tuning`, plus the current ship's own
   entries for the pieces kept (a slot-mounted piece's are filed under `<slot>_<system>`: `WeaponSlot.gd`,
   `ThrusterSlot.gd` `loadPlaceholder`), and none of the other ship's for a kept piece the current ship has none for;

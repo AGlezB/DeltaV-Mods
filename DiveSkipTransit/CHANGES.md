@@ -1,5 +1,9 @@
 # DiveSkipTransit - Changes
 
+## 1.1.5
+- README: the sections of the repository's docs it points to are links instead of italics, which in those docs now mark
+  only text the game shows.
+
 ## 1.1.4
 - The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
   no behaviour changed.

@@ -1,5 +1,9 @@
 # MarketAdvisor - Changes
 
+## 1.3.6
+- README: the sections of the repository's docs it points to are links instead of italics, which in those docs now mark
+  only text the game shows.
+
 ## 1.3.5
 - The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
   no behaviour changed.

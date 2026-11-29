@@ -1,5 +1,9 @@
 # ShipCopyPaste - Changes
 
+## 1.2.3
+- README: the money for a copy comes from the cash alone, worded as "insurance doesn't count" instead of "without
+  insurance", which read unclearly.
+
 ## 1.2.2
 - The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
   no behaviour changed.

@@ -14,12 +14,12 @@ Before reporting a bug with the drones' choice of chunks to the game's developer
 the mod.
 
 ## What it does and why
-- **What:** each plant of nanodrones works on one target at a time, and picks again every few seconds. The game's
-  rule: the Obonto USV-GOT recon drone's priority queue first; otherwise, among the chunks in the plant's reach that
-  pass its filters (its row of the Geologist tab, the Tuning range, the ones no other system of the ship has taken),
-  tug plants take the one with the most mass x speed², haul plants the most mass x |desired - velocity|² / distance
-  (GAME.md *Nanodrones*). With the mod's switch on, the queue and which chunks are eligible stay the game's; only the
-  choice among them changes.
+- **What:** each plant of nanodrones works on one target at a time, and picks again every few seconds. The game's rule:
+  the Obonto USV-GOT recon drone's priority queue first; otherwise, among the chunks in the plant's reach that pass its
+  filters (its row of the Geologist tab, the Tuning range, the ones no other system of the ship has taken), tug plants
+  take the one with the most mass x speed², haul plants the most mass x |desired - velocity|² / distance (GAME.md
+  [Nanodrones](../GAME.md#nanodrones)). With the mod's switch on, the queue and which chunks are eligible stay the
+  game's; only the choice among them changes.
 - **The score:** each eligible chunk gets three figures, all from what the player can see:
   - *Ore value*: the base price per kg (`CurrentGame.mineralPrices`) of the best ore the geologist found in it;
   - *Ore mass*: the kg of ore the geologist found in it (the minerals the HUD can mark, not the water around them);
@@ -107,17 +107,17 @@ the mod.
   the tab, and once A turns a value into its bar, left and right are the bar's. The values are filled in when the tab
   enters the tree and whenever it shows, only where they differ, so opening it stores nothing.
 - **The settings model** (`Settings.gd`, a `Reference`) keeps its values in a game system's config, as MODDING.md
-  *Conventions* describes: one instance per ship, made from the ship by each script that reads it (each plant, the HUD),
-  with no shared instance and no signal, since they all read the same entry: a change applies at each plant's next pick.
-  `ENABLED` describes the switch (label, default) and `WEIGHTS` the sliders, in the tab's order (key, label, default,
-  min, max, step, unit and `shown`, the factor from the stored weight to the one shown). `available()`: the ship's
-  `hud.config` exists. `isEnabled()` / `setEnabled(how)`, `weight(key)` (a slider's description), `keys()`,
-  `getWeight(key)` / `setWeight(key, value)`, `toShown(key, value)` / `fromShown(key, shown)`, and `reset()`, which
-  erases the entry, so the ship reads as one that never had it. Reading never writes, and gives the defaults where
-  nothing is stored; a weight is clamped and snapped to its step, anything that isn't a number gives the default, so a
-  save edited by hand can't break anything; a setter writes only a change. `modId()`, `modName()` and `modVersion()`
-  read `Mod.manifest`. Scripts reach it through the preload constant `DroneAltPriorities`, never `Settings`, which would
-  hide the game's autoload.
+  [Conventions](../MODDING.md#conventions) describes: one instance per ship, made from the ship by each script that
+  reads it (each plant, the HUD), with no shared instance and no signal, since they all read the same entry: a change
+  applies at each plant's next pick. `ENABLED` describes the switch (label, default) and `WEIGHTS` the sliders, in the
+  tab's order (key, label, default, min, max, step, unit and `shown`, the factor from the stored weight to the one
+  shown). `available()`: the ship's `hud.config` exists. `isEnabled()` / `setEnabled(how)`, `weight(key)` (a slider's
+  description), `keys()`, `getWeight(key)` / `setWeight(key, value)`, `toShown(key, value)` / `fromShown(key, shown)`,
+  and `reset()`, which erases the entry, so the ship reads as one that never had it. Reading never writes, and gives the
+  defaults where nothing is stored; a weight is clamped and snapped to its step, anything that isn't a number gives the
+  default, so a save edited by hand can't break anything; a setter writes only a change. `modId()`, `modName()` and
+  `modVersion()` read `Mod.manifest`. Scripts reach it through the preload constant `DroneAltPriorities`, never
+  `Settings`, which would hide the game's autoload.
 - **Where they are kept:** in the HUD's `mineralConfig`, the dict the ship's config holds as `hud.config`
   (`HUD_CONFIG`; `Hud.gd` `_ready`), under the mod's id from `Mod.manifest`, changed in place as `Hud.gd`
   `setMinValue` changes the Minimum value. So the game saves, loads and carries them with the ship (written as JSON,
