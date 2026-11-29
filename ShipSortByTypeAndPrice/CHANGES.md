@@ -1,5 +1,9 @@
 # ShipSortByTypeAndPrice - Changes
 
+## 1.0.8
+- The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
+  no behaviour changed.
+
 ## 1.0.7
 - Licensed under the MIT License instead of the GNU GPLv3: the LICENSE in the zip and the README's *About* and
   *Disclaimer* say so.

@@ -1,5 +1,9 @@
 # ArmAltPullBehavior - Changes
 
+## 1.7.1
+- The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
+  no behaviour changed.
+
 ## 1.7.0
 - While the arm holds a target, the player's ship turns no faster than the arm can hold the target through, so a turn
   started right after a grab doesn't make the arm let go: the flight computer caps the turn at the speed whose pull

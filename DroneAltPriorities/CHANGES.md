@@ -1,5 +1,9 @@
 # DroneAltPriorities - Changes
 
+## 1.1.3
+- The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
+  no behaviour changed.
+
 ## 1.1.2
 - The README and the code's comments no longer name other mods: where the mod meets another one, they say what it
   does there in general terms.

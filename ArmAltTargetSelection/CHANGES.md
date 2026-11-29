@@ -1,5 +1,9 @@
 # ArmAltTargetSelection - Changes
 
+## 1.3.1
+- The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
+  no behaviour changed.
+
 ## 1.3.0
 - The arm takes targets by kind first: derelicts, then other ships, then every other object (lifepods, containers,
   drones, AI cores, frozen bodies, ...), then chunks, then roids. The strip next to the arm base and the score

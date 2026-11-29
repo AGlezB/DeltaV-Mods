@@ -1,5 +1,9 @@
 # WeaponMaxPowerSwitch - Changes
 
+## 1.0.4
+- The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
+  no behaviour changed.
+
 ## 1.0.3
 - The README no longer names other mods: where the mod meets another one, it says what it does there in general
   terms.

@@ -1,5 +1,9 @@
 # GeologyByMass - Changes
 
+## 2.1.3
+- The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
+  no behaviour changed.
+
 ## 2.1.2
 - The switch above the mineral rows now puts every mineral's switch back to its default when a dive starts, as it was
   meant to: every mineral on but H2O, as the switches start. It used to switch them all on, H2O too. It now reads
