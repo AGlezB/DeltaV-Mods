@@ -320,7 +320,8 @@ WeaponMaxPowerSwitch.
   ship (its AI target, both ways) and the switch off again. The start of a dive, on ships of the game's `ship-ctrl.gd`
   built as `Game.gd` `_respawn_ship` builds the player's (in the rings, `initialize` on), calling the mod's `_ready`
   directly (a direct call runs the most derived only, not the game's, which needs a whole ship): with its switch on,
-  every mineral switched on, H2O too, the switch at the top, the least masses and the switch itself as they were;
+  every mineral's switch back to its default (the trace minerals on, H2O off, from switches set otherwise), the switch
+  at the top, the least masses and the switch itself as they were;
   nothing changed or stored with its switch off, for the station's ship (no zone), the simulator's (`sim`), a teleport's
   copy (`initialize` off) or another ship, nor for a ship whose HUD keeps no Geologist tab settings. The Geologist tab: off, as the game shows it (the HUD's and
   the arm's Minimum value, not the dock's; each row's mineral switches), and that column's title as the game's, taking
@@ -337,8 +338,9 @@ WeaponMaxPowerSwitch.
   and mod versions, both switches (kept through the other changes) and every mineral's mass and switch, the game's keys
   untouched; a JSON round trip; a format-1 entry (`minMass`, read as the least masses) and a format-2 entry (`baseMass`
   plus each `extraMass`, the base alone without one, capped at the slider's most), the switch for the start of a dive
-  at its default, reading storing nothing, and the rewrite on the first change. A preheated ship
-  (its HUD builds the OMS before loading `mineralConfig`) gets the tab with its stored values. And the texts of
+  at its default, reading storing nothing, and the rewrite on the first change; a format-3 entry's `allAtDive` read as
+  the switch for the start of a dive, storing nothing, and rewritten as `resetAtDive` on the first change. A preheated
+  ship (its HUD builds the OMS before loading `mineralConfig`) gets the tab with its stored values. And the texts of
   `i18n/en.po`, also in a language without them. With DiveSkipTransit too, in either order (both extend
   `ship-ctrl.gd`), the same checks pass. The control checks (the OMS keeps its four tabs; the HUD asks its ship with its
   own row; the ship judges by value against the Minimum value; the Geologist tab shows the HUD's and the arm's Minimum
@@ -1114,7 +1116,7 @@ WeaponMaxPowerSwitch.
   WeaponMaxPowerSwitch too, in both load orders; 1 control check with `-Mods @()`),
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 40 (3 control checks with `-Mods @()`), `hud` 13 (the same with
   LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 167 (171 with CrewPerfectSort too, in both load
-  orders; the same 167 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 106 (the same with
+  orders; the same 167 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 107 (the same with
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
   5 control checks with `-Mods @()`),
   `fleet` 98 (the same with ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too, and with ShipSaleAdvisor too, in

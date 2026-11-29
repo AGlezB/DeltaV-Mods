@@ -40,12 +40,12 @@ game's developers, check that it also happens without the mod.
 - **The overridden controls disabled:** while the switch is on, the Geologist tab disables and dims the mineral
   switches and the *Minimum value* of the rows the mod judges, since they no longer count, as the game dims a switch a
   row can't use. They stay in place, with their values; switched off, they work again, as they were.
-- **All minerals back at each dive:** the switch above the minerals, *Enable all minerals at the start of a dive*,
-  turns every mineral's switch back on, H2O too, when a dive starts. During a dive you may switch minerals off as the
-  hold fills, to keep the arm and the drones on the ones still worth the space; the switches are kept with the ship,
-  so the next dive would start with that narrowed set although the hold is empty again. It leaves the switch at the
-  top and the least masses alone. Off, the switches carry over from one dive to the next. The simulator and the
-  station don't count as a dive.
+- **The mineral switches back to their defaults at each dive:** the switch above the minerals, *Start every dive with
+  the mineral switches at their defaults*, puts every mineral's switch back to its default when a dive starts: every
+  mineral on but H2O, as the switches start. During a dive you may switch minerals off as the hold fills, to keep the
+  arm and the drones on the ones still worth the space; the switches are kept with the ship, so the next dive would
+  start with that narrowed set although the hold is empty again. It leaves the switch at the top and the least masses
+  alone. Off, the switches carry over from one dive to the next. The simulator and the station don't count as a dive.
 - **When it applies:** every time the game asks. Each info box checks again by itself about once a second, the arm
   each time it picks a target, and each drone plant at each of its scans, so a change shows within a second, as a
   change in the Geologist tab does. A chunk not yet identified is left to the game, which judges it by the row's
@@ -55,8 +55,9 @@ game's developers, check that it also happens without the mod.
 - **Settings:** on the OMS tab right after the Geologist tab.
   - The switch at the top: on, the mod's switches and masses decide; off, the Geologist tab's rows do, as without the
     mod.
-  - Under the line on what it does, *Enable all minerals at the start of a dive*: on, every mineral's switch turns on
-    when a dive starts. Dimmed with the rows while the switch at the top is off; it still works.
+  - Under the line on what it does, *Start every dive with the mineral switches at their defaults*: on, every
+    mineral's switch goes back to its default when a dive starts. Dimmed with the rows while the switch at the top is
+    off; it still works.
   - Then one row per mineral of the Geologist tab's columns, H2O too: its switch, its name, a slider with its least
     mass in kg, and what that mass is worth.
   - At the bottom, the line on the geologist aboard, brought up to date, with the worths, each time the tab shows.
@@ -70,7 +71,7 @@ game's developers, check that it also happens without the mod.
     that never had them starts from the defaults, as it does for the *Minimum value*. A ship's masses from before the
     least masses keep their thresholds: a mineral's base plus its extra mass becomes its least mass, up to the slider's
     most.
-  - The switch's default is `ENABLED`, the switch for the start of a dive's `ALL_AT_DIVE`, and each mineral slider's
+  - The switch's default is `ENABLED`, the switch for the start of a dive's `RESET_AT_DIVE`, and each mineral slider's
     default, range, step and unit are `MIN_MASS`, all at the top of `GeologyByMass/Settings.gd`, inside the zip.
 
 ## For modders
@@ -107,12 +108,12 @@ game's developers, check that it also happens without the mod.
   player's ship anew (`_respawn_ship` -> `CurrentGame.recreatePlayerShip`, which hands it the saved config itself,
   `state.ship.config`) with `zone` "rings" and `initialize` true, then adds it to the tree. The HUD is a child of the
   ship, so by the ship's `_ready` it has made its `mineralConfig`, where the settings live. For such a ship
-  (`playerControlled`), `Settings.gd` `diveStarted()` switches every mineral on when `ALL_AT_DIVE` is. The game's other
-  builds of the player's ship don't match: the station's (`enceladus/Enceladus.gd`, `Upgrades.gd`, no zone), the
-  simulator's (`zone` "sim") and the copy that replaces it after a teleport mid-dive (`_respawn_ship` with `previous`
-  sets `initialize` false). A save always loads at the station (`menu/TitleMenu.gd`), so only a new dive reaches the
-  ring scene. The mod's tab is built later, on the ship's `instance` (deferred), so it shows the switches as the dive's
-  start left them.
+  (`playerControlled`), `Settings.gd` `diveStarted()` puts every mineral's switch back to its default while
+  `RESET_AT_DIVE` is on. The game's other builds of the player's ship don't match: the station's
+  (`enceladus/Enceladus.gd`, `Upgrades.gd`, no zone), the simulator's (`zone` "sim") and the copy that replaces it
+  after a teleport mid-dive (`_respawn_ship` with `previous` sets `initialize` false). A save always loads at the
+  station (`menu/TitleMenu.gd`), so only a new dive reaches the ring scene. The mod's tab is built later, on the ship's
+  `instance` (deferred), so it shows the switches as the dive's start left them.
 - **The tab:** the HUD builds the OMS (`hud/OMS.tscn`) in `instance()`, replacing its `Inventory` placeholder. The
   mod's `instance()` (`OmsScreen.gd`) calls the parent's, then adds its tab with `call_deferred`: a preheated ship's
   HUD calls `instance()` from its `_ready` before it loads `mineralConfig` from the ship, and the tab shows the values
@@ -126,7 +127,7 @@ game's developers, check that it also happens without the mod.
   and `hud/components/PriceLabel.tscn`, the *Minimum value* control, for the sliders, with the mod's format
   (`MASS_FORMAT` and the unit), range, step and bar width (`SLIDER_WIDTH` in `SettingsUI.gd`), and its tooltip on both
   the bar (`GAME_SLIDER_BAR`) and the value (`GAME_SLIDER_VALUE`, the button the D-pad lands on). Between the line on
-  what the tab does and the grid, the switch for the start of a dive (`_allAtDive`, the same switch, with its label
+  what the tab does and the grid, the switch for the start of a dive (`_resetAtDive`, the same switch, with its label
   beside it), dimmed with the grid while the switch at the top is off. The tab's parts stand `SECTION_SPACING` apart,
   less than the OMS theme's gap, so that they fit the OMS's height, the line on the geologist included: the game draws
   its UI in screen pixels (`project.godot` sets no stretch mode), so the OMS is shorter in a smaller window. The
@@ -170,12 +171,13 @@ game's developers, check that it also happens without the mod.
 - **The settings model** (`Settings.gd`, a `Reference`): made from the ship, since the values belong to it, by each
   script that reads them, on first use: the ship's rule (`Code.gd`), the HUD's tab (`OmsScreen.gd`) and the Geologist
   tab (`GeologistTab.gd`). They read and write the same entry, so a change on the tab applies at once, with no
-  signal. `ENABLED`, `ALL_AT_DIVE`, `MINERAL_SWITCH` and `MIN_MASS` describe the switch at the top, the switch for the
+  signal. `ENABLED`, `RESET_AT_DIVE`, `MINERAL_SWITCH` and `MIN_MASS` describe the switch at the top, the switch for the
   start of a dive, the mineral switches and the sliders (label, which is the tooltip of a mineral's switch and slider;
   for the two switches, their default; for the sliders, default, min, max, step and unit; one description for every
   mineral). `minerals()` lists the minerals with a row: every mineral of `CurrentGame.mineralPrices`, in the order of
-  the Geologist tab's columns, H2O too. `isEnabled()` / `setEnabled(how)`, `isAllAtDive()` / `setAllAtDive(how)`,
-  `diveStarted()` (with `ALL_AT_DIVE` on, every mineral's switch on, each written only on a change),
+  the Geologist tab's columns, H2O too. `isEnabled()` / `setEnabled(how)`, `isResetAtDive()` / `setResetAtDive(how)`,
+  `diveStarted()` (with `RESET_AT_DIVE` on, every mineral's switch set to its default, `mineralDefault(mineral)`
+  below, each written only on a change),
   `isMineralOn(mineral)` / `setMineralOn(mineral, how)`, whose default
   (`mineralDefault(mineral)`) is the game's own for a new row (`CurrentGame.traceMinerals`, as `Hud.gd`,
   `DockingArm.gd` and `drone-plant.gd` `_ready` start theirs), `getMinMass(mineral)` / `setMinMass(mineral, kg)`, and
@@ -189,13 +191,13 @@ game's developers, check that it also happens without the mod.
   (`HUD_CONFIG`; `Hud.gd` `_ready`), under the mod's id from `Mod.manifest`, changed in place as `Hud.gd`
   `setMinValue` changes the *Minimum value*. So the game saves, loads and carries them with the ship
   (`CurrentGame.state.ship.config`, written as JSON, so numbers come back as floats). The entry holds `formatVersion`
-  (`FORMAT_VERSION`), `modVersion`, `enabled`, `allAtDive`, `minMass` (kg by mineral) and `mineralOn` (on or off by
-  mineral), every mineral's written at each change. An entry of this format without `allAtDive` reads it as its
-  default, so it needed no new format. Format 1 kept each mineral's least mass in `minMass` too; format 2 kept a base for
-  every mineral in `baseMass` and each mineral's extra mass on top of it in `extraMass`: an entry with `extraMass`
-  reads each least mass as the base plus the extra, clamped to the slider's range, which keeps every threshold up to
-  the slider's most. Neither had `mineralOn`, which reads as the defaults. The next change rewrites the entry in the
-  current format. The game reads only its own keys there (`minerals`, `minValue`, `albedo`). A saved key renamed
+  (`FORMAT_VERSION`), `modVersion`, `enabled`, `resetAtDive`, `minMass` (kg by mineral) and `mineralOn` (on or off by
+  mineral), every mineral's written at each change. Format 3 kept the switch for the start of a dive as `allAtDive`,
+  which reads as `resetAtDive`; an entry with neither reads it as its default. Format 1 kept each mineral's least mass
+  in `minMass` too; format 2 kept a base for every mineral in `baseMass` and each mineral's extra mass on top of it in
+  `extraMass`: an entry with `extraMass` reads each least mass as the base plus the extra, clamped to the slider's
+  range, which keeps every threshold up to the slider's most. Neither had `mineralOn`, which reads as the defaults. The
+  next change rewrites the entry in the current format. The game reads only its own keys there (`minerals`, `minValue`, `albedo`). A saved key renamed
   without a migration, or a new id, would lose the saved values.
 - Overrides, ordinary functions that fall through to the parent with `.name()`: `isValidMineralTarget(object, config)`
   in `Code.gd`, `instance()` in `OmsScreen.gd`, `updateSystems(systems)` in `GeologistTab.gd`. `Code.gd` also has a

@@ -1,5 +1,19 @@
 # GeologyByMass - Changes
 
+## 2.1.2
+- The switch above the mineral rows now puts every mineral's switch back to its default when a dive starts, as it was
+  meant to: every mineral on but H2O, as the switches start. It used to switch them all on, H2O too. It now reads
+  *Start every dive with the mineral switches at their defaults* (was *Enable all minerals at the start of a dive*); a
+  ship that had it on keeps it on.
+- `Settings.gd`: `ALL_AT_DIVE` renamed `RESET_AT_DIVE`, and `isAllAtDive()` / `setAllAtDive()` renamed
+  `isResetAtDive()` / `setResetAtDive()`; `diveStarted()` sets each switch to `mineralDefault()`. `FORMAT_VERSION`
+  bumped: the saved entry holds the switch as `resetAtDive`; format 3's `allAtDive` is still read, and the first change
+  rewrites the entry.
+- `SettingsUI.gd`: `_allAtDive`, `_allAtDiveRow` and `_onAllAtDiveToggled()` renamed `_resetAtDive`, `_resetAtDiveRow`
+  and `_onResetAtDiveToggled()`.
+- Text `GEOLOGYBYMASS_ALL_AT_DIVE` renamed `GEOLOGYBYMASS_RESET_AT_DIVE`, and reworded.
+- README: the switch, its members and the saved entry.
+
 ## 2.1.1
 - The README no longer names other mods: where the mod meets another one, it says what it does there in general
   terms.

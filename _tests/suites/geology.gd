@@ -124,13 +124,13 @@ func gameShip(script, hudConfig, player = true):
 
 # A ship as Game.gd _respawn_ship builds the player's, of the game's ship-ctrl.gd (with the mod, its extension), out of
 # the tree: in `zone`, with `initialize`, its HUD's row holding the mod's entry (under `modId`) with the switch at the
-# top on, Be's least mass `kg`, every mineral switched off but Fe, and the switch for the start of a dive `allAtDive`.
-func diveShip(modId, kg, allAtDive, zone, initialize = true, player = true):
+# top on, Be's least mass `kg`, every mineral switched off but Fe, and the switch for the start of a dive `resetAtDive`.
+func diveShip(modId, kg, resetAtDive, zone, initialize = true, player = true):
 	var switches = {}
 	for m in CurrentGame.mineralPrices:
 		switches[m] = m == "Fe"
 	var hudConfig = row(CurrentGame.traceMinerals)
-	hudConfig[modId] = {"modVersion": "stored", "enabled": true, "allAtDive": allAtDive, "minMass": {"Be": kg}, "mineralOn": switches}
+	hudConfig[modId] = {"modVersion": "stored", "enabled": true, "resetAtDive": resetAtDive, "minMass": {"Be": kg}, "mineralOn": switches}
 	var s = gameShip(load(SHIP), hudConfig, player)
 	s.zone = zone
 	s.initialize = initialize
@@ -392,41 +392,42 @@ func run():
 	check("the switch's label stands the tab's TOGGLE_SPACING after it, once laid out", header is HBoxContainer and title is Label and title != toggle and gap == tab.TOGGLE_SPACING, gap)
 	check("each slider shows its stored mass, and after it what that mass is worth at the day's price, as VALUE_FORMAT", values)
 	check("the rows are dimmed while the switch is off, and not while it is on", (grid.modulate == Color.white) == settings.isEnabled() and (settings.isEnabled() or grid.modulate.a < 1.0), grid.modulate)
-	var allAtDive = tab._allAtDive
-	var allAtDiveRow = allAtDive.get_parent()
-	var allAtDiveLabel = allAtDiveRow.get_child(allAtDiveRow.get_child_count() - 1)
+	var resetAtDive = tab._resetAtDive
+	var resetAtDiveRow = resetAtDive.get_parent()
+	var resetAtDiveLabel = resetAtDiveRow.get_child(resetAtDiveRow.get_child_count() - 1)
 	var box = grid.get_parent()
-	var above = box.get_child(allAtDiveRow.get_index() - 1)
-	var allAtDiveGap = allAtDiveLabel.rect_position.x - (allAtDive.rect_position.x + allAtDive.rect_size.x)
-	check("between the line on what it does and the rows, the switch for the start of a dive: the Geologist tab's (MineralSystemToggle), showing the stored state (ALL_AT_DIVE's default at first), its label ALL_AT_DIVE's, TOGGLE_SPACING after it", allAtDive is CheckButton and allAtDive.get_script().resource_path == "res://hud/components/MineralSystemToggle.gd" and allAtDive.pressed == settings.isAllAtDive() and allAtDive.pressed == model.ALL_AT_DIVE.default and allAtDiveRow is HBoxContainer and allAtDiveRow.get_parent() == box and allAtDiveRow.get_index() == grid.get_index() - 1 and above is Label and above.text == tab.HINT and allAtDiveLabel is Label and allAtDiveLabel != allAtDive and allAtDiveLabel.text == model.ALL_AT_DIVE.label and allAtDiveGap == tab.TOGGLE_SPACING, [allAtDiveRow.get_index(), grid.get_index(), allAtDiveGap])
-	var sectionGap = allAtDiveRow.rect_position.y - (above.rect_position.y + above.rect_size.y)
+	var above = box.get_child(resetAtDiveRow.get_index() - 1)
+	var resetAtDiveGap = resetAtDiveLabel.rect_position.x - (resetAtDive.rect_position.x + resetAtDive.rect_size.x)
+	check("between the line on what it does and the rows, the switch for the start of a dive: the Geologist tab's (MineralSystemToggle), showing the stored state (RESET_AT_DIVE's default at first), its label RESET_AT_DIVE's, TOGGLE_SPACING after it", resetAtDive is CheckButton and resetAtDive.get_script().resource_path == "res://hud/components/MineralSystemToggle.gd" and resetAtDive.pressed == settings.isResetAtDive() and resetAtDive.pressed == model.RESET_AT_DIVE.default and resetAtDiveRow is HBoxContainer and resetAtDiveRow.get_parent() == box and resetAtDiveRow.get_index() == grid.get_index() - 1 and above is Label and above.text == tab.HINT and resetAtDiveLabel is Label and resetAtDiveLabel != resetAtDive and resetAtDiveLabel.text == model.RESET_AT_DIVE.label and resetAtDiveGap == tab.TOGGLE_SPACING, [resetAtDiveRow.get_index(), grid.get_index(), resetAtDiveGap])
+	var sectionGap = resetAtDiveRow.rect_position.y - (above.rect_position.y + above.rect_size.y)
 	check("the tab's parts stand its SECTION_SPACING apart, once laid out", box.get_constant("separation") == tab.SECTION_SPACING and sectionGap == tab.SECTION_SPACING, sectionGap)
 
 	var before = settings.isEnabled()
 	toggle.pressed = not before
 	check("pressing the switch stores it, in the HUD's mineralConfig", settings.isEnabled() == (not before) and hud.mineralConfig.get(modId, {}).get("enabled") == (not before))
 	toggle.pressed = true
-	check("switched on, the rows and the switch for the start of a dive are not dimmed", grid.modulate == Color.white and allAtDiveRow.modulate == Color.white, [grid.modulate, allAtDiveRow.modulate])
+	check("switched on, the rows and the switch for the start of a dive are not dimmed", grid.modulate == Color.white and resetAtDiveRow.modulate == Color.white, [grid.modulate, resetAtDiveRow.modulate])
 	toggle.pressed = false
-	check("switched off, the rows and the switch for the start of a dive are dimmed", grid.modulate.a < 1.0 and allAtDiveRow.modulate == grid.modulate, [grid.modulate, allAtDiveRow.modulate])
+	check("switched off, the rows and the switch for the start of a dive are dimmed", grid.modulate.a < 1.0 and resetAtDiveRow.modulate == grid.modulate, [grid.modulate, resetAtDiveRow.modulate])
 	tab._switches["H2O"].pressed = true
 	check("pressing a mineral's switch stores it", settings.isMineralOn("H2O") and hud.mineralConfig[modId].get("mineralOn", {}).get("H2O") == true, hud.mineralConfig[modId])
 	tab._switches["H2O"].pressed = false
 	check("and pressing it again stores that", not settings.isMineralOn("H2O") and hud.mineralConfig[modId].mineralOn.H2O == false)
-	allAtDive.pressed = not model.ALL_AT_DIVE.default
-	check("pressing the switch for the start of a dive stores it", settings.isAllAtDive() == (not model.ALL_AT_DIVE.default) and hud.mineralConfig[modId].get("allAtDive") == (not model.ALL_AT_DIVE.default), hud.mineralConfig[modId])
-	allAtDive.pressed = model.ALL_AT_DIVE.default
-	check("and pressing it again stores that", settings.isAllAtDive() == model.ALL_AT_DIVE.default and hud.mineralConfig[modId].allAtDive == model.ALL_AT_DIVE.default)
+	resetAtDive.pressed = not model.RESET_AT_DIVE.default
+	check("pressing the switch for the start of a dive stores it", settings.isResetAtDive() == (not model.RESET_AT_DIVE.default) and hud.mineralConfig[modId].get("resetAtDive") == (not model.RESET_AT_DIVE.default), hud.mineralConfig[modId])
+	resetAtDive.pressed = model.RESET_AT_DIVE.default
+	check("and pressing it again stores that", settings.isResetAtDive() == model.RESET_AT_DIVE.default and hud.mineralConfig[modId].resetAtDive == model.RESET_AT_DIVE.default)
 	# A dive starting while the tab isn't showing (Settings.gd diveStarted, which Code.gd calls): the tab shows it.
-	settings.setAllAtDive(true)
+	settings.setResetAtDive(true)
 	settings.setMineralOn(CurrentGame.traceMinerals[0], false)
+	settings.setMineralOn("H2O", true)
 	settings.diveStarted()
 	yield(reopen(tabs, index), "completed")
-	var shownAllOn = allAtDive.pressed
+	var shownDefaults = resetAtDive.pressed
 	for m in minerals:
-		shownAllOn = shownAllOn and tab._switches[m].pressed
-	check("each time the tab shows, it shows the switches as a dive's start left them: every mineral on, H2O too", shownAllOn and tab._switches["H2O"].pressed)
-	settings.setAllAtDive(model.ALL_AT_DIVE.default)
+		shownDefaults = shownDefaults and tab._switches[m].pressed == settings.mineralDefault(m)
+	check("each time the tab shows, it shows the switches as a dive's start left them: each at its default, H2O off", shownDefaults and tab._switches[CurrentGame.traceMinerals[0]].pressed and not tab._switches["H2O"].pressed)
+	settings.setResetAtDive(model.RESET_AT_DIVE.default)
 	for m in minerals:
 		settings.setMineralOn(m, settings.mineralDefault(m))
 	yield(reopen(tabs, index), "completed")
@@ -524,13 +525,13 @@ func run():
 	for i in minerals.size() + 2:
 		yield(tapJoy(JOY_DPAD_DOWN), "completed")
 		walk.append(tabs.get_focus_owner())
-	check("gamepad: down goes from it to the switch for the start of a dive, then through each mineral's switch, and stays on the last", walk == [allAtDive] + switchColumn + [switchColumn[lastRow]], walk)
+	check("gamepad: down goes from it to the switch for the start of a dive, then through each mineral's switch, and stays on the last", walk == [resetAtDive] + switchColumn + [switchColumn[lastRow]], walk)
 	walk = []
-	allAtDive.grab_focus()
+	resetAtDive.grab_focus()
 	for button in [JOY_DPAD_LEFT, JOY_DPAD_RIGHT, JOY_DPAD_UP]:
 		yield(tapJoy(button), "completed")
 		walk.append(tabs.get_focus_owner())
-	check("gamepad: left and right stay on the switch for the start of a dive, up goes back to the switch at the top", walk == [allAtDive, allAtDive, toggle], walk)
+	check("gamepad: left and right stay on the switch for the start of a dive, up goes back to the switch at the top", walk == [resetAtDive, resetAtDive, toggle], walk)
 	walk = []
 	for i in [0, lastRow]:
 		switchColumn[i].grab_focus()
@@ -554,7 +555,7 @@ func run():
 		for i in minerals.size():
 			yield(tapJoy(JOY_DPAD_UP), "completed")
 			walk.append(tabs.get_focus_owner())
-	check("gamepad: up goes back through either column, and from the first row to the switch for the start of a dive", walk == upValues.slice(1, lastRow) + [allAtDive] + upSwitches.slice(1, lastRow) + [allAtDive], walk)
+	check("gamepad: up goes back through either column, and from the first row to the switch for the start of a dive", walk == upValues.slice(1, lastRow) + [resetAtDive] + upSwitches.slice(1, lastRow) + [resetAtDive], walk)
 	check("gamepad: walking the tab changes nothing", same(hud.mineralConfig.get(modId, {}), beforeWalk), hud.mineralConfig.get(modId))
 
 	# The HUD: its info boxes ask the ship, with the HUD's row, whatever the switch
@@ -708,13 +709,14 @@ func run():
 	# Called directly, it runs the mod's alone (a direct call takes the most derived), not the game's, which needs a whole
 	# ship.
 	var diving = diveShip(modId, k, true, "rings")
+	diving.shipConfig.hud.config[modId].mineralOn["H2O"] = true
 	diving._ready()
 	var dived = diving._geologyByMass()
-	var allOn = true
+	var divedDefaults = true
 	for m in dived.minerals():
-		allOn = allOn and dived.isMineralOn(m)
-	check("a dive starts (the player's ship in the rings, initialize on), the switch for it on: every mineral switched on, H2O too", allOn and dived.isMineralOn("H2O"), diving.shipConfig.hud.config[modId].mineralOn)
-	check("and the switch at the top, the least masses and the switch for the start of a dive as they were", dived.isEnabled() and dived.getMinMass("Be") == k and dived.getMinMass("Fe") == float(mass.default) and dived.isAllAtDive())
+		divedDefaults = divedDefaults and dived.isMineralOn(m) == dived.mineralDefault(m)
+	check("a dive starts (the player's ship in the rings, initialize on), the switch for it on: every mineral's switch back to its default, the trace minerals on and H2O off", divedDefaults and dived.isMineralOn(CurrentGame.traceMinerals[0]) and not dived.isMineralOn("H2O"), diving.shipConfig.hud.config[modId].mineralOn)
+	check("and the switch at the top, the least masses and the switch for the start of a dive as they were", dived.isEnabled() and dived.getMinMass("Be") == k and dived.getMinMass("Fe") == float(mass.default) and dived.isResetAtDive())
 	var untouched = []
 	for built in [diveShip(modId, k, false, "rings"), diveShip(modId, k, true, ""), diveShip(modId, k, true, "sim"), diveShip(modId, k, true, "rings", false), diveShip(modId, k, true, "rings", true, false)]:
 		var beforeDive = JSON.print(built.shipConfig)
@@ -742,12 +744,12 @@ func run():
 	var hud2 = makeHud(ship2)
 	var s2 = hud2._geologyByMass()
 	var config = hud2.mineralConfig
-	var defaults = s2.isEnabled() == enabledDesc.default and s2.isAllAtDive() == model.ALL_AT_DIVE.default
+	var defaults = s2.isEnabled() == enabledDesc.default and s2.isResetAtDive() == model.RESET_AT_DIVE.default
 	for m in s2.minerals():
 		defaults = defaults and s2.getMinMass(m) == float(mass.default) and s2.isMineralOn(m) == CurrentGame.traceMinerals.has(m) and s2.mineralDefault(m) == CurrentGame.traceMinerals.has(m)
 	check("a ship without the mod's entry gets the defaults, the switches the game's own for a new row", defaults)
 	s2.setEnabled(enabledDesc.default)
-	s2.setAllAtDive(model.ALL_AT_DIVE.default)
+	s2.setResetAtDive(model.RESET_AT_DIVE.default)
 	s2.setMinMass("Be", mass.default)
 	s2.setMineralOn("Be", true)
 	s2.setMineralOn("H2O", false)
@@ -764,19 +766,19 @@ func run():
 	check("a mass set is clamped to the range, snapped to a step, a non-number gives the default", low == mass.min and high == mass.max and between == mass.min + mass.step and text == float(mass.default), [low, high, between, text])
 	var game = {"minerals": config.minerals.duplicate(), "minValue": config.minValue, "albedo": config.albedo}
 	s2.setEnabled(not enabledDesc.default)
-	s2.setAllAtDive(not model.ALL_AT_DIVE.default)
+	s2.setResetAtDive(not model.RESET_AT_DIVE.default)
 	s2.setMinMass("Be", k)
 	s2.setMineralOn("H2O", true)
 	var entry = config.get(modId, {})
 	var everyMineral = entry.get("minMass", {}).keys() == s2.minerals() and entry.get("mineralOn", {}).keys() == s2.minerals()
-	check("stored under the mod's id, with the format and the mod's version, both switches, and every mineral's mass and switch", entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("modVersion") == manifestVersion() and s2.modVersion() == manifestVersion() and entry.get("enabled") == (not enabledDesc.default) and entry.get("allAtDive") == (not model.ALL_AT_DIVE.default) and entry.get("minMass", {}).get("Be") == k and entry.get("mineralOn", {}).get("H2O") == true and everyMineral and entry.size() == 6, entry)
+	check("stored under the mod's id, with the format and the mod's version, both switches, and every mineral's mass and switch", entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("modVersion") == manifestVersion() and s2.modVersion() == manifestVersion() and entry.get("enabled") == (not enabledDesc.default) and entry.get("resetAtDive") == (not model.RESET_AT_DIVE.default) and entry.get("minMass", {}).get("Be") == k and entry.get("mineralOn", {}).get("H2O") == true and everyMineral and entry.size() == 6, entry)
 	check("the Geologist tab's own settings are untouched", config.minerals == game.minerals and config.minValue == game.minValue and config.albedo == game.albedo and config.size() == 4, config.keys())
 	check("stored in the ship's config itself (hud.config), as the game's are", ship2.getConfig("hud.config") == config and ship2.shipConfig.hud.config.has(modId))
 	var ship3 = makeShip(JSON.parse(JSON.print(ship2.shipConfig)).result)
 	var s3 = makeHud(ship3)._geologyByMass()
-	check("after a save and load (JSON) the values are back", s3.isEnabled() == (not enabledDesc.default) and s3.isAllAtDive() == (not model.ALL_AT_DIVE.default) and s3.getMinMass("Be") == k and s3.isMineralOn("H2O") and s3.isMineralOn("Fe"), [s3.isEnabled(), s3.isAllAtDive(), s3.getMinMass("Be"), s3.isMineralOn("H2O")])
-	config[modId] = {"enabled": "yes", "allAtDive": 1, "minMass": {"Be": mass.min - mass.step, "Fe": "lots", "Pd": mass.max * 2, "V": mass.min + mass.step * 2.6}, "mineralOn": {"Be": "yes", "H2O": true, "Fe": false}}
-	check("a hand-edited entry is clamped, snapped, and non-values give the defaults", s2.isEnabled() == enabledDesc.default and s2.isAllAtDive() == model.ALL_AT_DIVE.default and s2.getMinMass("Be") == mass.min and s2.getMinMass("Fe") == float(mass.default) and s2.getMinMass("Pd") == mass.max and s2.getMinMass("V") == mass.min + 3 * mass.step and s2.isMineralOn("Be") and s2.isMineralOn("H2O") and not s2.isMineralOn("Fe"), [s2.isEnabled(), s2.getMinMass("Be"), s2.getMinMass("Fe"), s2.getMinMass("Pd"), s2.getMinMass("V"), s2.isMineralOn("Be")])
+	check("after a save and load (JSON) the values are back", s3.isEnabled() == (not enabledDesc.default) and s3.isResetAtDive() == (not model.RESET_AT_DIVE.default) and s3.getMinMass("Be") == k and s3.isMineralOn("H2O") and s3.isMineralOn("Fe"), [s3.isEnabled(), s3.isResetAtDive(), s3.getMinMass("Be"), s3.isMineralOn("H2O")])
+	config[modId] = {"enabled": "yes", "resetAtDive": 1, "minMass": {"Be": mass.min - mass.step, "Fe": "lots", "Pd": mass.max * 2, "V": mass.min + mass.step * 2.6}, "mineralOn": {"Be": "yes", "H2O": true, "Fe": false}}
+	check("a hand-edited entry is clamped, snapped, and non-values give the defaults", s2.isEnabled() == enabledDesc.default and s2.isResetAtDive() == model.RESET_AT_DIVE.default and s2.getMinMass("Be") == mass.min and s2.getMinMass("Fe") == float(mass.default) and s2.getMinMass("Pd") == mass.max and s2.getMinMass("V") == mass.min + 3 * mass.step and s2.isMineralOn("Be") and s2.isMineralOn("H2O") and not s2.isMineralOn("Fe"), [s2.isEnabled(), s2.getMinMass("Be"), s2.getMinMass("Fe"), s2.getMinMass("Pd"), s2.getMinMass("V"), s2.isMineralOn("Be")])
 	config[modId] = {"enabled": true, "minMass": [1, 2], "mineralOn": "all"}
 	var notDictionaries = true
 	for m in s2.minerals():
@@ -790,10 +792,10 @@ func run():
 	var oldSwitches = true
 	for m in s2.minerals():
 		oldSwitches = oldSwitches and s2.isMineralOn(m) == s2.mineralDefault(m)
-	check("a format-1 entry's minMass reads as the least masses, the switches as their defaults", s2.isEnabled() and s2.getMinMass("Be") == k and s2.getMinMass("Fe") == float(mass.default) and oldSwitches and s2.isAllAtDive() == model.ALL_AT_DIVE.default)
+	check("a format-1 entry's minMass reads as the least masses, the switches as their defaults", s2.isEnabled() and s2.getMinMass("Be") == k and s2.getMinMass("Fe") == float(mass.default) and oldSwitches and s2.isResetAtDive() == model.RESET_AT_DIVE.default)
 	s2.setMinMass("Fe", changed)
 	entry = config.get(modId, {})
-	check("its first change stores it in this format", entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("enabled") == true and entry.get("allAtDive") == model.ALL_AT_DIVE.default and entry.get("minMass", {}).get("Be") == k and entry.get("minMass", {}).get("Fe") == changed and entry.get("mineralOn", {}).get("H2O") == false and entry.size() == 6, entry)
+	check("its first change stores it in this format", entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("enabled") == true and entry.get("resetAtDive") == model.RESET_AT_DIVE.default and entry.get("minMass", {}).get("Be") == k and entry.get("minMass", {}).get("Fe") == changed and entry.get("mineralOn", {}).get("H2O") == false and entry.size() == 6, entry)
 	var base = mass.step # a base and an extra mass, and a pair whose sum is past the range
 	var extra = k
 	var stored2 = {"formatVersion": 2, "modVersion": "stored", "enabled": true, "baseMass": base, "extraMass": {"Be": extra, "Pt": mass.max}}
@@ -805,10 +807,17 @@ func run():
 	check("reading it stores nothing", same(config[modId], stored2), config[modId])
 	s2.setMineralOn("V", false)
 	entry = config.get(modId, {})
-	check("its first change stores it in this format, with every mineral's least mass", entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("minMass", {}).get("Be") == base + extra and entry.get("minMass", {}).get("Fe") == base and entry.get("mineralOn", {}).get("V") == false and entry.get("allAtDive") == model.ALL_AT_DIVE.default and not entry.has("baseMass") and not entry.has("extraMass") and entry.size() == 6, entry)
+	check("its first change stores it in this format, with every mineral's least mass", entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("minMass", {}).get("Be") == base + extra and entry.get("minMass", {}).get("Fe") == base and entry.get("mineralOn", {}).get("V") == false and entry.get("resetAtDive") == model.RESET_AT_DIVE.default and not entry.has("baseMass") and not entry.has("extraMass") and entry.size() == 6, entry)
+	# Format 3 kept the switch for the start of a dive as allAtDive.
+	var stored3 = {"formatVersion": 3, "modVersion": "stored", "enabled": true, "allAtDive": not model.RESET_AT_DIVE.default, "minMass": {"Be": k}, "mineralOn": {"H2O": true}}
+	config[modId] = stored3.duplicate(true)
+	var read3 = s2.isResetAtDive() == (not model.RESET_AT_DIVE.default) and same(config[modId], stored3)
+	s2.setMinMass("Fe", changed)
+	entry = config.get(modId, {})
+	check("a format-3 entry's allAtDive reads as the switch for the start of a dive, storing nothing; its first change stores it in this format, as resetAtDive", read3 and entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("resetAtDive") == (not model.RESET_AT_DIVE.default) and not entry.has("allAtDive") and entry.get("minMass", {}).get("Be") == k and entry.get("mineralOn", {}).get("H2O") == true and entry.size() == 6, entry)
 
 	# A preheated ship: the HUD's _ready builds the OMS before it loads mineralConfig from the ship
-	var stored = {"formatVersion": model.FORMAT_VERSION, "modVersion": "stored", "enabled": not enabledDesc.default, "allAtDive": not model.ALL_AT_DIVE.default, "minMass": {"Be": k}, "mineralOn": {"H2O": true, "Be": false}}
+	var stored = {"formatVersion": model.FORMAT_VERSION, "modVersion": "stored", "enabled": not enabledDesc.default, "resetAtDive": not model.RESET_AT_DIVE.default, "minMass": {"Be": k}, "mineralOn": {"H2O": true, "Be": false}}
 	var hot = {"minerals": CurrentGame.traceMinerals.duplicate(), "minValue": 0, "albedo": 0}
 	hot[modId] = stored
 	var ship4 = makeShip({"hud": {"config": hot}}, true)
@@ -820,12 +829,12 @@ func run():
 	if tab4 != null:
 		var beSlider = tab4._sliders.get("Be")
 		var beValue = tab4._values.get("Be")
-		check("and it shows the ship's stored values", tab4._toggle.pressed == stored.enabled and tab4._allAtDive.pressed == stored.allAtDive and tab4._switches.H2O.pressed and not tab4._switches.Be.pressed and tab4._switches.Fe.pressed and beSlider != null and beSlider.value == k and beValue != null and beValue.text == worthText(tab4, "Be", k) and (tab4._grid.modulate == Color.white) == stored.enabled, [tab4._toggle.pressed, beSlider.value if beSlider != null else null, beValue.text if beValue != null else null])
+		check("and it shows the ship's stored values", tab4._toggle.pressed == stored.enabled and tab4._resetAtDive.pressed == stored.resetAtDive and tab4._switches.H2O.pressed and not tab4._switches.Be.pressed and tab4._switches.Fe.pressed and beSlider != null and beSlider.value == k and beValue != null and beValue.text == worthText(tab4, "Be", k) and (tab4._grid.modulate == Color.white) == stored.enabled, [tab4._toggle.pressed, beSlider.value if beSlider != null else null, beValue.text if beValue != null else null])
 		check("and stores nothing on its own", hud4.mineralConfig[modId] == stored and stored.modVersion == "stored")
 
 	# The texts (i18n/en.po), also in a language without them (Godot's fallback, en)
 	var ui = load(UI)
-	var keys = [tabName, enabledDesc.label, ui.HINT, model.ALL_AT_DIVE.label, model.MINERAL_SWITCH.label, mass.label, ui.NO_GEOLOGIST]
+	var keys = [tabName, enabledDesc.label, ui.HINT, model.RESET_AT_DIVE.label, model.MINERAL_SWITCH.label, mass.label, ui.NO_GEOLOGIST]
 	var translated = true
 	for key in keys:
 		translated = translated and tr(key) != key

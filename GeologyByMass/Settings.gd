@@ -1,12 +1,12 @@
 extends Reference
 
 # GeologyByMass's settings for one ship, shared by Code.gd (the ship's rule), OmsScreen.gd and SettingsUI.gd (the
-# mod's OMS tab): the switch at the top of the tab, the switch that turns every mineral on when a dive starts, and for
-# each mineral a switch and the least mass. They live where the game keeps the HUD's Geologist tab settings, the
-# ship's config "hud.config" (hud/Hud.gd _ready: its mineralConfig), under the mod's id from Mod.manifest, and are
-# changed in place, as Hud.gd setMinValue changes the Minimum value. So they are saved, loaded and carried with the
-# ship exactly as the game's own are, and the rule reads the same entry the tab writes. Reading never writes: a ship
-# that never had the mod's entry gets the defaults.
+# mod's OMS tab): the switch at the top of the tab, the switch that puts every mineral's switch back to its default
+# when a dive starts, and for each mineral a switch and the least mass. They live where the game keeps the HUD's
+# Geologist tab settings, the ship's config "hud.config" (hud/Hud.gd _ready: its mineralConfig), under the mod's id
+# from Mod.manifest, and are changed in place, as Hud.gd setMinValue changes the Minimum value. So they are saved,
+# loaded and carried with the ship exactly as the game's own are, and the rule reads the same entry the tab writes.
+# Reading never writes: a ship that never had the mod's entry gets the defaults.
 
 # The switch: on, the mod's mineral switches and masses decide which identified chunks pass every row of the Geologist
 # tab (the info boxes, the arm, the drones), in place of each row's mineral switches and Minimum value. The default is
@@ -16,10 +16,11 @@ const ENABLED = {
 	"default": false,
 }
 
-# The switch above the minerals: on, every mineral's switch is turned on when a dive starts (diveStarted, from Code.gd),
-# Water too, so a set narrowed during a dive doesn't carry over to the next. The default is declared here only.
-const ALL_AT_DIVE = {
-	"label": "GEOLOGYBYMASS_ALL_AT_DIVE",
+# The switch above the minerals: on, every mineral's switch goes back to its default (mineralDefault) when a dive starts
+# (diveStarted, from Code.gd), so the switches changed during a dive don't carry over to the next. The default is
+# declared here only.
+const RESET_AT_DIVE = {
+	"label": "GEOLOGYBYMASS_RESET_AT_DIVE",
 	"default": false,
 }
 
@@ -42,10 +43,11 @@ const MIN_MASS = {
 }
 
 # The layout of the saved entry. Renaming a saved key without a migration is a major version. Format 1 (the first
-# release's) kept each mineral's least mass in "minMass", as format 3 does; format 2 kept a base for every mineral in
-# "baseMass" and each mineral's extra mass on top of it in "extraMass", whose sum reads as the least mass; neither had
-# mineral switches, which read as their defaults.
-const FORMAT_VERSION = 3
+# release's) kept each mineral's least mass in "minMass", as formats 3 and 4 do; format 2 kept a base for every mineral
+# in "baseMass" and each mineral's extra mass on top of it in "extraMass", whose sum reads as the least mass; neither
+# had mineral switches, which read as their defaults. Format 3 kept the switch for the start of a dive as "allAtDive",
+# which reads as "resetAtDive" (missing, as its default).
+const FORMAT_VERSION = 4
 
 const HUD_CONFIG = "hud.config" # the HUD's mineralConfig in the ship's config (Hud.gd getSlotName("config"))
 
@@ -74,22 +76,22 @@ func setEnabled(how):
 		return
 	_entry().enabled = how
 
-func isAllAtDive() -> bool:
-	return _allAtDiveIn(_saved())
+func isResetAtDive() -> bool:
+	return _resetAtDiveIn(_saved())
 
-func setAllAtDive(how):
+func setResetAtDive(how):
 	how = bool(how)
-	if not available() or how == isAllAtDive():
+	if not available() or how == isResetAtDive():
 		return
-	_entry().allAtDive = how
+	_entry().resetAtDive = how
 
-# At the start of a dive (Code.gd): with ALL_AT_DIVE on, every mineral's switch on. The switch at the top and the least
-# masses stay as they are.
+# At the start of a dive (Code.gd): with RESET_AT_DIVE on, every mineral's switch back to its default. The switch at
+# the top and the least masses stay as they are.
 func diveStarted():
-	if not available() or not isAllAtDive():
+	if not available() or not isResetAtDive():
 		return
 	for mineral in minerals():
-		setMineralOn(mineral, true)
+		setMineralOn(mineral, mineralDefault(mineral))
 
 # A mineral's switch before anything is stored: the game's own default for a new row, on for the trace minerals
 # (CurrentGame.traceMinerals; Hud.gd, DockingArm.gd and drone-plant.gd _ready), so off for Water.
@@ -155,14 +157,15 @@ func _saved() -> Dictionary:
 	var saved = config.get(modId())
 	return saved if saved is Dictionary else {}
 
-# The switch, a mineral's switch and its least mass in a saved entry (`saved`, from _saved), of any format.
+# The switch, the switch for the start of a dive, a mineral's switch and its least mass in a saved entry (`saved`, from
+# _saved), of any format.
 func _enabledIn(saved: Dictionary) -> bool:
 	var enabled = saved.get("enabled", ENABLED.default)
 	return enabled if enabled is bool else ENABLED.default
 
-func _allAtDiveIn(saved: Dictionary) -> bool:
-	var allAtDive = saved.get("allAtDive", ALL_AT_DIVE.default)
-	return allAtDive if allAtDive is bool else ALL_AT_DIVE.default
+func _resetAtDiveIn(saved: Dictionary) -> bool:
+	var resetAtDive = saved.get("resetAtDive", saved.get("allAtDive", RESET_AT_DIVE.default))
+	return resetAtDive if resetAtDive is bool else RESET_AT_DIVE.default
 
 func _switchIn(saved: Dictionary, mineral) -> bool:
 	var switches = saved.get("mineralOn")
@@ -189,7 +192,7 @@ func _entry() -> Dictionary:
 		"formatVersion": FORMAT_VERSION,
 		"modVersion": modVersion(),
 		"enabled": _enabledIn(saved),
-		"allAtDive": _allAtDiveIn(saved),
+		"resetAtDive": _resetAtDiveIn(saved),
 		"minMass": masses,
 		"mineralOn": switches,
 	}

@@ -1,12 +1,12 @@
 extends Tabs
 
-# GeologyByMass's OMS tab: the switch at the top, a line on what it does, the switch that turns every mineral on when a
-# dive starts, then one row per mineral of the Geologist tab's columns, Water too: its switch, its name, its least mass
-# slider and what that mass is worth at the day's price; at the bottom, a line on the geologist aboard, whose estimates
-# the masses are judged on. Built from that tab's own parts (hud/SystemMineralList.gd): its on/off switches, its
-# mineral names, coloured the same way, and its Minimum value slider, which keeps the game's focus and controller
-# handling (press the value to edit it, left and right to change it, accept or cancel to leave). A `Tabs` node, as
-# every page of the OMS is (hud/OMS.tscn).
+# GeologyByMass's OMS tab: the switch at the top, a line on what it does, the switch that puts every mineral's switch
+# back to its default when a dive starts, then one row per mineral of the Geologist tab's columns, Water too: its
+# switch, its name, its least mass slider and what that mass is worth at the day's price; at the bottom, a line on the
+# geologist aboard, whose estimates the masses are judged on. Built from that tab's own parts
+# (hud/SystemMineralList.gd): its on/off switches, its mineral names, coloured the same way, and its Minimum value
+# slider, which keeps the game's focus and controller handling (press the value to edit it, left and right to change
+# it, accept or cancel to leave). A `Tabs` node, as every page of the OMS is (hud/OMS.tscn).
 #
 # With a gamepad: the D-pad goes down from the switch at the top, through the switch for the start of a dive, into the
 # rows, up and down a column (the switches, or the sliders' values), and left and right between a row's switch and its
@@ -60,8 +60,8 @@ const STAT_FORMAT = "%s: %s"
 
 var _settings
 var _toggle
-var _allAtDive
-var _allAtDiveRow
+var _resetAtDive
+var _resetAtDiveRow
 var _grid
 var _switches = {} # by mineral
 var _sliders = {} # by mineral
@@ -98,17 +98,17 @@ func setup(settings):
 	hint.autowrap = true
 	box.add_child(hint)
 
-	_allAtDiveRow = HBoxContainer.new()
-	_allAtDiveRow.add_constant_override("separation", TOGGLE_SPACING)
-	box.add_child(_allAtDiveRow)
-	_allAtDive = load(GAME_TOGGLE).instance()
-	_allAtDive.pressed = settings.isAllAtDive()
-	_allAtDive.connect("toggled", self, "_onAllAtDiveToggled")
-	_allAtDiveRow.add_child(_allAtDive)
-	var allAtDiveLabel = Label.new()
-	allAtDiveLabel.text = GeologyByMass.ALL_AT_DIVE.label
-	allAtDiveLabel.size_flags_vertical = SIZE_SHRINK_CENTER
-	_allAtDiveRow.add_child(allAtDiveLabel)
+	_resetAtDiveRow = HBoxContainer.new()
+	_resetAtDiveRow.add_constant_override("separation", TOGGLE_SPACING)
+	box.add_child(_resetAtDiveRow)
+	_resetAtDive = load(GAME_TOGGLE).instance()
+	_resetAtDive.pressed = settings.isResetAtDive()
+	_resetAtDive.connect("toggled", self, "_onResetAtDiveToggled")
+	_resetAtDiveRow.add_child(_resetAtDive)
+	var resetAtDiveLabel = Label.new()
+	resetAtDiveLabel.text = GeologyByMass.RESET_AT_DIVE.label
+	resetAtDiveLabel.size_flags_vertical = SIZE_SHRINK_CENTER
+	_resetAtDiveRow.add_child(resetAtDiveLabel)
 
 	_grid = GridContainer.new()
 	_grid.columns = 4
@@ -158,12 +158,12 @@ func _linkFocus():
 	for mineral in _settings.minerals():
 		switches.append(_switches[mineral])
 		values.append(_sliders[mineral].get_node(GAME_SLIDER_VALUE))
-	_link(_toggle, _toggle, _allAtDive, _toggle, _toggle)
-	_link(_allAtDive, _toggle, switches[0], _allAtDive, _allAtDive)
+	_link(_toggle, _toggle, _resetAtDive, _toggle, _toggle)
+	_link(_resetAtDive, _toggle, switches[0], _resetAtDive, _resetAtDive)
 	for i in switches.size():
 		var last = min(i + 1, switches.size() - 1)
-		_link(switches[i], _allAtDive if i == 0 else switches[i - 1], switches[last], switches[i], values[i])
-		_link(values[i], _allAtDive if i == 0 else values[i - 1], values[last], switches[i], values[i])
+		_link(switches[i], _resetAtDive if i == 0 else switches[i - 1], switches[last], switches[i], values[i])
+		_link(values[i], _resetAtDive if i == 0 else values[i - 1], values[last], switches[i], values[i])
 
 func _link(node, top, bottom, left, right):
 	node.focus_neighbour_top = node.get_path_to(top)
@@ -195,9 +195,9 @@ func _refresh():
 	if _settings == null or not is_inside_tree():
 		return
 	_toggle.pressed = _settings.isEnabled()
-	var allAtDive = _settings.isAllAtDive()
-	if _allAtDive.pressed != allAtDive:
-		_allAtDive.pressed = allAtDive
+	var resetAtDive = _settings.isResetAtDive()
+	if _resetAtDive.pressed != resetAtDive:
+		_resetAtDive.pressed = resetAtDive
 	for mineral in _sliders:
 		var on = _settings.isMineralOn(mineral)
 		if _switches[mineral].pressed != on:
@@ -232,15 +232,15 @@ func _geologistLine() -> String:
 
 func _dim():
 	var shade = Color.white if _settings.isEnabled() else DIMMED
-	_allAtDiveRow.modulate = shade
+	_resetAtDiveRow.modulate = shade
 	_grid.modulate = shade
 
 func _onEnabledToggled(how):
 	_settings.setEnabled(how)
 	_dim()
 
-func _onAllAtDiveToggled(how):
-	_settings.setAllAtDive(how)
+func _onResetAtDiveToggled(how):
+	_settings.setResetAtDive(how)
 
 func _onMineralToggled(how, mineral):
 	_settings.setMineralOn(mineral, how)

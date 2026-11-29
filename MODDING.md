@@ -114,10 +114,10 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
    - DroneAltPriorities: `Code.gd` → `weapons/drone-plant.gd` (the nanodrone plants' choice of target); `OmsScreen.gd`
      → `hud/Hud.gd` (its OMS tab, added right after the Geologist tab as GeologyByMass adds its own).
    - GeologyByMass: `Code.gd` → `ships/ship-ctrl.gd` (the rule every row of the Geologist tab is judged by,
-     `isValidMineralTarget`, and its switch that turns every mineral on in its tab when the player's ship is built for a
-     dive, from `_ready`); `OmsScreen.gd` → `hud/Hud.gd` (its OMS tab, added right after the Geologist tab from
-     `instance()`); `GeologistTab.gd` → `hud/SystemMineralList.gd` (the Geologist tab's rows, whose mineral switches and
-     Minimum values it disables and dims while its switch is on).
+     `isValidMineralTarget`, and its switch that puts every mineral's switch in its tab back to its default when the
+     player's ship is built for a dive, from `_ready`); `OmsScreen.gd` → `hud/Hud.gd` (its OMS tab, added right after
+     the Geologist tab from `instance()`); `GeologistTab.gd` → `hud/SystemMineralList.gd` (the Geologist tab's rows,
+     whose mineral switches and Minimum values it disables and dims while its switch is on).
    - LidarContactCallout: `Code.gd` → `hud/Hud.gd` (the player's HUD in a dive or a simulator, whose comms line it
      adds its callouts to, as `gotMessage` adds the game's lines).
    - LidarLouderPing: `Code.gd` → `hud/LIDAR.gd`.
