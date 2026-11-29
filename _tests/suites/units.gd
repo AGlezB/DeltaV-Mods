@@ -555,6 +555,76 @@ func run():
 	yield(get_tree(), "physics_frame")
 
 	yield(vp(), "completed")
+	if hasP:
+		turnCap()
+
+# Not in the claude.ai unit tests: PullBehavior's cap on the ship's turn (Ship.gd), on ships of the game's ship-ctrl.gd
+# with its extension (and any other mod's on top), out of the tree, as the game's flight computer reads it. Its arms are
+# of the mod's own script (Code.gd), out of the tree, given their ship and set up by its _ready alone, with their limits
+# (_turnLimit, which the hold suite checks on the real rig) set by hand. The game's autopilotControl returns at once
+# with lastDelta 0, and its aiControl on a ship without power, so only the mod's part of each runs.
+func turnCap():
+	var shipScript = load("res://ships/ship-ctrl.gd")
+	# The mod's arm script, in the chain under DockingArm.gd's path (its own path was taken over, so loading that would
+	# make a new script on top of the chain): the one declaring TURN_SHARE.
+	var armScript = load("res://ships/modules/DockingArm.gd")
+	while armScript != null and not "TURN_SHARE" in armScript.get_script_constant_map():
+		armScript = armScript.get_base_script()
+	var ship = RigidBody2D.new()
+	ship.set_script(shipScript)
+	ship.playerControlled = true
+	ship.lastDelta = 0.0
+	# The HUD's Tuning, which the ship reads under its HUD's node name (ship-ctrl.gd _ready sets layerHudName), at a
+	# value that isn't the game's default (autopilotMaxRotation), so the Tuning's own shows.
+	ship.layerHudName = "Hud"
+	var tuned = deg2rad(120.0)
+	ship.shipConfig = {"tuning": {"Hud": {"TUNE_MAX_ROTATION": rad2deg(tuned)}}}
+	var arms = []
+	for systemName in ["SYSTEM_SALVAGE_ARM", "SYSTEM_SALVAGE_ARM", "SYSTEM_DOCKING_ARM"]:
+		var arm = Node2D.new()
+		arm.set_script(armScript)
+		arm.systemName = systemName
+		arm.ship = ship
+		arm._ready()
+		arms.append(arm)
+	arms[0]._ready()
+	check("turn cap: each salvage arm adds itself to its ship's arms once, another arm doesn't (Code.gd _ready)", ship._apbArms == [arms[0], arms[1]], str(ship._apbArms))
+	check("turn cap: holding nothing, no cap: the turn to a heading at the Tuning's Autopilot angular velocity limit", ship._apbTurnCap() == INF and is_equal_approx(ship.getMaxRotationVelocity(), tuned), "%s, %s" % [ship._apbTurnCap(), ship.getMaxRotationVelocity()])
+	arms[0]._turnLimit = 0.5
+	arms[1]._turnLimit = 0.3
+	arms[2]._turnLimit = 0.1
+	check("turn cap: the lowest limit of the ship's salvage arms caps the turn to a heading", is_equal_approx(ship._apbTurnCap(), 0.3) and is_equal_approx(ship.getMaxRotationVelocity(), 0.3), str(ship.getMaxRotationVelocity()))
+	var keys = []
+	for asked in [2.0 * PI, -2.0 * PI, 0.1]:
+		ship.fbwRotationVelocity = asked
+		ship.autopilotControl(1.0 / 60.0)
+		keys.append(ship.fbwRotationVelocity)
+	check("turn cap: the fly-by-wire turn keys' turn capped both ways, a slower one kept (autopilotControl)", is_equal_approx(keys[0], 0.3) and is_equal_approx(keys[1], -0.3) and is_equal_approx(keys[2], 0.1), str(keys))
+	var rates = []
+	for asked in [1.0, -1.0, 0.1, null]:
+		ship.autopilotDesiredAngularVelocity = asked
+		ship.aiControl(1.0 / 60.0)
+		rates.append(ship.autopilotDesiredAngularVelocity)
+	check("turn cap: the turn rate the autopilot asks for capped both ways, a slower one and none kept (aiControl)", is_equal_approx(rates[0], 0.3) and is_equal_approx(rates[1], -0.3) and is_equal_approx(rates[2], 0.1) and rates[3] == null, str(rates))
+	arms[0]._turnLimit = 5.0
+	arms[1]._turnLimit = 5.0
+	check("turn cap: a limit above the Tuning's leaves the Tuning's", is_equal_approx(ship.getMaxRotationVelocity(), tuned), str(ship.getMaxRotationVelocity()))
+	arms[1]._turnLimit = 0.3
+	arms[1].free()
+	check("turn cap: an arm that is gone is skipped", is_equal_approx(ship._apbTurnCap(), 5.0), str(ship._apbTurnCap()))
+	arms[0]._turnLimit = 0.3
+	ship.cutscene = true
+	ship.fbwRotationVelocity = 2.0 * PI
+	ship.autopilotControl(1.0 / 60.0)
+	check("turn cap: none in a cutscene, where the game flies the ship", ship._apbTurnCap() == INF and is_equal_approx(ship.fbwRotationVelocity, 2.0 * PI), str(ship.fbwRotationVelocity))
+	ship.cutscene = false
+	ship.playerControlled = false
+	ship.autopilotDesiredAngularVelocity = 1.0
+	ship.aiControl(1.0 / 60.0)
+	check("turn cap: none on a ship the player doesn't fly", ship._apbTurnCap() == INF and is_equal_approx(ship.getMaxRotationVelocity(), tuned) and is_equal_approx(ship.autopilotDesiredAngularVelocity, 1.0), str(ship.autopilotDesiredAngularVelocity))
+	arms[0].free()
+	arms[2].free()
+	ship.free()
 
 # Not in the claude.ai unit tests: the real Eagle-Prospector-VP rig (harness/rig.gd), and the inertia moving.gd uses.
 func vp():

@@ -151,8 +151,13 @@ WeaponMaxPowerSwitch.
   with the opening), the EIME's claws, the corridor's edge (pulled straight in exactly while in line with the opening),
   closed beak, switching ship types, cost, a target held at the dock slot while the ship accelerates (pushed along with
   it, never ahead of it, the ship taking the opposite push: the 1.3.0 bug flung it away). Plus 4 checks on the real
-  Eagle-Prospector-VP rig, including the hull inertia `moving` uses. A group whose mod is not loaded runs "control"
-  checks of the game alone.
+  Eagle-Prospector-VP rig, including the hull inertia `moving` uses, and 9 of PullBehavior's cap on the ship's turn
+  (`Ship.gd`), on a ship of the game's `ship-ctrl.gd` (with the extension, and any other mod's on top) out of the tree,
+  with arms of the mod's own script given their limits by hand: each salvage arm adds itself to its ship once, another
+  arm doesn't; holding nothing, the turn to a heading at the Tuning's Autopilot angular velocity limit; the lowest arm's
+  limit caps it, and a limit above the Tuning's leaves the Tuning's; the fly-by-wire turn keys' turn and the turn rate
+  the autopilot asks for are capped both ways, a slower one kept; an arm that is gone is skipped; no cap in a cutscene or on
+  a ship the player doesn't fly. A group whose mod is not loaded runs "control" checks of the game alone.
 - `still` (9 cases, `suites/still.gd`, the claude.ai `arm/real.gd`) and `moving` (16 cases, `suites/moving.gd`, its
   `arm/real_move.gd`): ArmAltPullBehavior bringing a chunk in on a simulated Eagle-Prospector-VP, standing still, held
   in place, cruising at 10–40 m/s or turning, feeding or not; two start points are where the author's in-game logs
@@ -177,7 +182,9 @@ WeaponMaxPowerSwitch.
   the chunk during it, so the mod sees the ship a frame ahead): the ship's speed at the point times a frame; feeding
   while turning and braking starts at 20 m/s forward to keep that offset small. Combinations beyond the arm's strength
   even held closest, and a 15 t target turning while braking, are notes, not checks. And while the mod pulls, the arm's
-  power (its OMS entry) shows what the pull draws, by the game's formula.
+  power (its OMS entry) shows what the pull draws, by the game's formula. The ship's turn limit (`_turnLimit`, which
+  `units` checks the cap of): with the chunk held at the dock slot and the ship still, the turn whose pull outwards on
+  it takes `TURN_SHARE` of the arm's strength at its distance from the ship's centre; none with the arm switched off.
 - `dive` (`suites/dive.gd`, the claude.ai `dive/main.gd`): the player's Adrenaline booster (the game's `CabinLight.gd`)
   starts disabled; another ship's booster, other cabin-light systems and a light with no ship are untouched; switching
   it on sticks; it gives adrenaline only when enabled. The control check (the game alone starts it enabled) runs on the
@@ -1094,9 +1101,10 @@ WeaponMaxPowerSwitch.
   or on a ship not the player's; with the list hidden (the OMS closed), it switches all the same; in bullet time the
   alarm slowed as the ship's own, the same both ways. With a gamepad, the switch takes the focus and shows its tooltip
   through the game's tooltip node, and A switches on and off with the click. A ship without an alarm switches
-  silently. With DiveSkipTransit and GeologyByMass too (all three extend `ship-ctrl.gd`), in every load order, and with
-  DiveDisableAdrenalineBooster too (it extends `CabinLight.gd`), in both, the same checks pass. The control checks
-  (with `-Mods @()`): a mass driver fires at its Tuning; the Mechanic tab lists only the ship's systems.
+  silently. With DiveSkipTransit, GeologyByMass and ArmAltPullBehavior too (all four extend `ship-ctrl.gd`), in every
+  load order, and with DiveDisableAdrenalineBooster too (it extends `CabinLight.gd`), in both, the same checks pass.
+  The control checks (with `-Mods @()`): a mass driver fires at its Tuning; the Mechanic tab lists only the ship's
+  systems.
 - `_tests\harness\rig.gd` builds the arm's node tree as the game nests it, with the values in
   `_tests\harness\vp_data.gd`; each cites its scene file and line, so re-check them after a game update. The ship
   is a stub moved by hand (it takes the arm's impulses and torque; inertia from the hull); the rotors don't collide.
@@ -1111,8 +1119,9 @@ WeaponMaxPowerSwitch.
   button added to the root (cause not found); in `crew` it does, so the hover is checked there only (`Badge.gd` is the
   same file in every mod). `harness\dive_ship.gd` is the ship `dive` gives the game's `CabinLight.gd`: what it and
   DiveDisableAdrenalineBooster read.
-- **Baseline** (both arm load orders give the same results): `units` 114 checks with both arm mods (64 with PullBehavior
-  alone, 61 with TargetSelection alone), `still` 9, `moving` 16, `hold` 63, `dive` 8 (the same with
+- **Baseline** (both arm load orders give the same results): `units` 123 checks with both arm mods (73 with PullBehavior
+  alone, the same with DiveSkipTransit, GeologyByMass and WeaponMaxPowerSwitch too, in every load order; 61 with
+  TargetSelection alone), `still` 9, `moving` 16, `hold` 65, `dive` 8 (the same with
   WeaponMaxPowerSwitch too, in both load orders; 1 control check with `-Mods @()`),
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 40 (3 control checks with `-Mods @()`), `hud` 13 (the same with
   LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 167 (171 with CrewPerfectSort too, in both load
@@ -1134,7 +1143,7 @@ WeaponMaxPowerSwitch.
   `-Mods @()`), `repairs` 156 (2 control checks with `-Mods @()`), `callout` 89 (the same with DroneAltPriorities and
   GeologyByMass too, in every load order; 3 control checks with `-Mods @()`), `turret` 101 (the same with
   CombatSimulator too, and with WeaponMaxPowerSwitch too, in both load orders; 2 control checks with `-Mods @()`),
-  `power` 67 (the same with DiveSkipTransit and GeologyByMass too, in every load order, and with
+  `power` 67 (the same with DiveSkipTransit, GeologyByMass and ArmAltPullBehavior too, in every load order, and with
   DiveDisableAdrenalineBooster too, and with TurretLockableFacing too, in both; 2 control checks with `-Mods @()`), all
   passing; `units` gives 11 control
   checks with `-Mods @()`; `-Matrix` gives 16 of 16 in every combination.

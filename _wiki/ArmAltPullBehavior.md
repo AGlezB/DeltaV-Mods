@@ -1,5 +1,5 @@
 Your ship's arm brings each chunk into the Grinder or Excavator along a smooth curve, clear of the rotors, the claws and
-the hull, and holds it steady while you turn and thrust.
+the hull, and holds it steady while you turn and thrust, slowing your turns to what it can hold.
 
 ## What changes
 
@@ -18,8 +18,14 @@ the normal game.
 - **When you turn or brake:** a chunk lighter than 10 t (every chunk of ore, lifepods, drones) is held closer to the
   ship, so the turn doesn't pull it out of the arm's reach; it goes back out a few seconds after. A derelict ship the
   arm holds stays where it is, so it never bumps into yours.
-- **Hard turns:** the arm still has its limits. A turn or a burn stronger than the arm swings the chunk out, and if it
-  goes past the arm's reach, the arm lets go of it.
+- **Turning while the arm holds something:** your ship turns no faster than the arm can hold what it holds, so you can
+  grab a chunk and turn at once to line up on the next one without losing it. The autopilot turns the ship more slowly
+  when you turn with the mouse, with the turn keys while the Fly-by-wire system is on (in the Tuning), or when the
+  autopilot steers by itself. The farther from your ship's centre the arm holds it, the slower you turn, so a chunk
+  pulled in closer lets you turn faster. With nothing held, your ship turns as the Autopilot angular velocity limit in
+  the Tuning says.
+- **Hard turns:** the arm still has its limits. A burn stronger than the arm, a knock, or the turn keys while the
+  Fly-by-wire system is off can swing the chunk out, and if it goes past the arm's reach, the arm lets go of it.
 - **Same cost:** the mod's pull uses as much power, and wears the arm as much, as the game's own.
 
 ![While feeding: the paths a chunk takes into the Grinder of an Eagle-Prospector-VP, coloured by speed](images/ArmAltPullBehavior-feeding.png)
@@ -42,7 +48,8 @@ Compared to the normal game, on ships with a Grinder or an Excavator, your arm:
 - while you don't feed, holds the chunk steady in front of the ship while you thrust and turn, and holds a light one
   closer while you turn or brake;
 - keeps a held chunk moving with the hull, so turning the ship doesn't fling it away or push it into the rotors or
-  claws.
+  claws;
+- while it holds something, slows your ship's turns to what it can hold.
 
 On other ships nothing changes. If the arm does something wrong, try again without the mod before you report a bug to
 the game's developers.

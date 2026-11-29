@@ -1,5 +1,20 @@
 # ArmAltPullBehavior - Changes
 
+## 1.7.0
+- While the arm holds a target, the player's ship turns no faster than the arm can hold the target through, so a turn
+  started right after a grab doesn't make the arm let go: the flight computer caps the turn at the speed whose pull
+  outwards on the target (its turning speed squared times its distance from the ship's centre) takes `TURN_SHARE` of
+  the arm's strength, less for a worn or overheated arm, the lowest of the ship's arms counting. The turn to a heading
+  (mouse steering), the fly-by-wire turn keys and the turn rate the EIAA-1337 Autopilot asks for are capped; the turn
+  keys without fly-by-wire, knocks, other ships and cutscenes aren't. `TURN_SHARE` was tuned in the real game, on the
+  Vulture Prospector.
+- New file `Ship.gd`, a script extension of `ships/ship-ctrl.gd` (every ship), installed after `Code.gd`: overrides
+  `getMaxRotationVelocity`, `autopilotControl` and `aiControl`, each calling the parent's; new members `_apbArms` and
+  `_apbTurnCap`.
+- `Code.gd`: new constant `TURN_SHARE`, member `_turnLimit` and functions `_strength` (which `_updateCloser` now uses
+  too) and `_updateTurnLimit`; each arm adds itself to its ship's `_apbArms` in `_ready`.
+- The README says so: the summary, the *Warning*, a new section 5 (the ship's turn), *For modders*.
+
 ## 1.6.3
 - The README no longer names other mods: where the mod meets another one, it says what it does there in general
   terms.

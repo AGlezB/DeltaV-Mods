@@ -48,6 +48,13 @@ const TURN_FACTOR = 0.5
 # How close to the join point, in chunk radii, a target that has come round to within the margin of the steepest
 # straight path is taken along that path (see _pathAt).
 const JOIN_DISTANCE_FACTOR = 2.0
+# While the arm holds a target, the share of the arm's strength that the ship's turn may take at the target (its turning
+# speed squared times its distance from the ship's centre): the ship's flight computer turns it no faster than that
+# (see _updateTurnLimit, Ship.gd). What loses a target is mostly the end of a turn, which the flight computer stops far
+# faster than the arm can slow the target: the target slides on sideways, about this share times half its distance from
+# the ship's centre, before the arm brings it back. Tuned value: the highest share at which, in the real game, the arm
+# kept chunks of up to about 4.5 t and derelicts through turns started at the moment of the grab.
+const TURN_SHARE = 1.0
 
 var _active = false # a salvage arm on a ship
 var _radius = 0.0 # a mineral chunk's radius
@@ -68,10 +75,14 @@ var _closer = 0.0 # how far the place the target is held at has moved in from th
 var _parkAt = Vector2() # not feeding: the place the target is held at (see _outside)
 var _claws = {} # each excavator's claws, by the excavator's instance id (see _clawsOf)
 var _drawn = 0.0 # the energy the mod's pull drew this physics frame (see _cost), shown as the arm's power
+var _turnLimit = INF # the fastest turn (rad/s) the ship may make while the arm holds its target (see _updateTurnLimit)
 
 func _ready():
 	_active = systemName == "SYSTEM_SALVAGE_ARM" and ship != null
 	if _active:
+		# the ship's flight computer reads _turnLimit (Ship.gd)
+		if "_apbArms" in ship and not ship._apbArms.has(self):
+			ship._apbArms.append(self)
 		_maxThrust = maxThrust
 		_radius = _readChunkRadius()
 		if _radius <= 0.0:
@@ -464,14 +475,30 @@ func _updateCloser(delta):
 	if not Tool.ov(target) or target.mass >= CLOSER_MASS_LIMIT:
 		_closer = 0.0
 		return
-	var mass = target.mass
-	var strength = max(thrust, mass * targetMassThrust) * maxVelocity / easeDistance * (1.0 / mass + 1.0 / ship.mass)
+	var strength = _strength(target.mass)
 	var distance = areaDockSlot.global_position.distance_to(ship.global_position)
 	var turning = abs(ship.angular_velocity) / (CLOSER_FULL_SHARE * sqrt(strength / distance)) if distance > 0.0 else 0.0
 	var out = (areaDockSlot.global_position - global_position).normalized()
 	var backwards = max(0.0, - _shipAccel.dot(out)) / (CLOSER_FULL_SHARE * strength)
 	var want = clamp(turning + backwards, 0.0, 1.0)
 	_closer = want if want > _closer else max(want, _closer - delta / CLOSER_RELEASE_TIME)
+
+# The arm's strength on a target of mass `mass`, at rest relative to the hull: what the game's formula gives at a speed
+# difference of maxVelocity (never more than the arm's maxThrust), as the acceleration it gives the target relative to
+# the hull (a share 1/mass + 1/ship's mass of the force, see _forceFor).
+func _strength(mass: float) -> float:
+	return min(_maxThrust, max(thrust, mass * targetMassThrust) * maxVelocity / easeDistance) * (1.0 / mass + 1.0 / ship.mass)
+
+# The fastest steady turn the arm can hold its target through where it is now (_turnLimit), within TURN_SHARE of its
+# strength: the turn pulls the target outwards by its turning speed squared times its distance from the ship's centre.
+# A worn or overheated arm pulls weaker on average (see _cost), so its limit is lower. As a light target is held closer
+# while the ship turns (see _updateCloser), its distance shrinks and the limit rises.
+func _updateTurnLimit():
+	var r = target.global_position.distance_to(ship.global_position)
+	if r < 0.001:
+		return
+	var weakening = (1.0 + wearCache) / 2.0 * overheatCache if damageModel else 1.0
+	_turnLimit = sqrt(TURN_SHARE * _strength(target.mass) * weakening / r)
 
 # Measures the ship's acceleration over the last frame (`delta`), from the change in its velocity, leaving out what the
 # mod's own last impulse did to it (the ship got the opposite of it), so only the rest counts: its thrusters, knocks,
@@ -516,10 +543,12 @@ func _shipVelocityAt(point: Vector2) -> Vector2:
 # Runs before the original _physics_process. Does nothing for a ship the mod does not cover (see
 # _entry), so the game's own handling applies.
 # While the mod pulls the target (see _outside), the original pull is switched off (maxThrust 0) and
-# replaced by _pullTo, which costs what the game's pull would (_cost): energy, wear and weakening.
+# replaced by _pullTo, which costs what the game's pull would (_cost): energy, wear and weakening; and the ship's turn
+# is limited to what the arm can hold the target through (_updateTurnLimit).
 func _physics_process(delta):
 	if not _active or delta <= 0:
 		return
+	_turnLimit = INF
 	_measureShip(delta)
 	_updateCloser(delta)
 	var entry = _entry()
@@ -530,6 +559,7 @@ func _physics_process(delta):
 	maxThrust = _maxThrust if side == null else 0.0
 	if side != null and enabled and locked and not hardLocked and nodeArm.hasGrab() and Tool.claim(ship):
 		if Tool.claim(target):
+			_updateTurnLimit()
 			var tv = target.linear_velocity
 			var rel = _shipVelocityAt(target.global_position) - (tv if tv != null else Vector2())
 			var impulse = _pullTo(side, rel, delta)

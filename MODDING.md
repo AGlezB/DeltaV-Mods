@@ -70,7 +70,9 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   LidarContactCallout `Hud.gd`, LidarLouderPing `LIDAR.gd`, TurretLockableFacing `PDT.gd` and `SystemList.gd`,
   WeaponMaxPowerSwitch `ship-ctrl.gd` and `SystemList.gd`).
   That is why CombatSimulator has no Shipyard extension; none of the game scripts the mods extend preloads a ship
-  scene.
+  scene. ArmAltPullBehavior, first in path order, loads `ships/ship-ctrl.gd` that way, with the two scenes it preloads
+  (`sfx/WeldingSparks.tscn`, `ships/modules/EVAflight.tscn`), whose scripts no mod extends (an extension of one of
+  them would miss those scenes).
 - `Mod.manifest` is not read by the game's loader.
 - The loader also has `addTranslationsFromCSV`, `appendNodeInScene` and `saveScene` (unused so far; the harness's
   loader offers `addTranslationsFromCSV` too). **`addTranslationsFromCSV` reads nothing from a mod's zip**: a file in
@@ -85,7 +87,9 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
    `installScriptExtension("res://<ModName>/<file>")` for each, in the order below (for the mods that extend
    `CurrentGame.gd`, before the engine creates the autoload), and, in a mod with texts of its own, loads its
    `i18n/en.po` (see *How the game loads a mod*). The mods, each file → the game script it extends:
-   - ArmAltPullBehavior and ArmAltTargetSelection: `Code.gd` → `ships/modules/DockingArm.gd`.
+   - ArmAltPullBehavior: `Code.gd` → `ships/modules/DockingArm.gd`; `Ship.gd` → `ships/ship-ctrl.gd` (every ship's
+     script, whose flight computer turns the player's ship no faster than its arms can hold their targets through).
+   - ArmAltTargetSelection: `Code.gd` → `ships/modules/DockingArm.gd`.
    - BootSkipLogos: `Code.gd` → `Boot.gd`.
    - CombatSimulator: `CurrentGame.gd` → `CurrentGame.gd` (the autoload, which holds the running arena and keeps what
      its ships do out of the save); `Code.gd` → `enceladus/Enceladus.gd` (the station, where Shift+Click on the
@@ -223,12 +227,15 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   GeologyByMass ← LidarContactCallout. It overrides `instance()` as they do, calling the parent's first and deferring
   its set-up, and adds no tab, so its place in the chain changes nothing. Its member names must stay distinct from
   theirs. Loaded together in `callout` (every order).
-- DiveSkipTransit (`Ship.gd`), GeologyByMass (`Code.gd`) and WeaponMaxPowerSwitch (`Code.gd`) all extend
-  `ships/ship-ctrl.gd`, every ship's script, from `_init`: by path the chain is game ← DiveSkipTransit ← GeologyByMass ←
-  WeaponMaxPowerSwitch. They override different functions (DiveSkipTransit `fastTravelTo`, GeologyByMass
-  `isValidMineralTarget`, WeaponMaxPowerSwitch `getTunedValue`); GeologyByMass also has a `_ready`, which Godot runs at
-  every level, and the other two have none. Their member names must stay distinct. Loaded together
-  in `geology` (the first two, both orders), and all three in `skip` and `power` (every order).
+- ArmAltPullBehavior (`Ship.gd`), DiveSkipTransit (`Ship.gd`), GeologyByMass (`Code.gd`) and WeaponMaxPowerSwitch
+  (`Code.gd`) all extend `ships/ship-ctrl.gd`, every ship's script, from `_init`: by path the chain is game ←
+  ArmAltPullBehavior ← DiveSkipTransit ← GeologyByMass ← WeaponMaxPowerSwitch. They override different functions
+  (ArmAltPullBehavior `getMaxRotationVelocity`, `autopilotControl` and `aiControl`, each calling the parent's;
+  DiveSkipTransit `fastTravelTo`, GeologyByMass `isValidMineralTarget`, WeaponMaxPowerSwitch `getTunedValue`, which
+  ArmAltPullBehavior's `getMaxRotationVelocity` reaches through the game's, for a Tuning entry WeaponMaxPowerSwitch
+  leaves as it is); GeologyByMass also has a `_ready`, which Godot runs at every level, and the others have none. Their
+  member names must stay distinct. Loaded together, each time in every order: DiveSkipTransit and GeologyByMass in
+  `geology`, the three but ArmAltPullBehavior in `skip`, all four in `power` and in `units`.
 - DiveDisableAdrenalineBooster extends `ships/CabinLight.gd`, whose nodes WeaponMaxPowerSwitch (`Code.gd`) tints red
   while its switch is on (their `modulate` and their spotlight's `color`): DiveDisableAdrenalineBooster only switches the
   booster off when a dive starts (`enabled`), and the game's script never sets a colour, so both apply. Loaded together
@@ -748,6 +755,13 @@ spawn rules, what decides what) is in [GAME.md](GAME.md), in a section of the sa
   `ATLAS`): faction `ai`, no crew, two MWG emitters (see *EMP*), no EMP shielding. A random event of the rings brings
   it to ask to audit the player's ship (`comms/conversation/AtlasConversation.tscn`), and it turns hostile if refused.
   Destroyed, it leaves an AI core, an oddity. Details: [GAME.md](GAME.md#atlas).
+- **Autopilot** (`SLOT_AUTOPILOT`, a slot of the Equipment screen, held in the config's `autopilot.type`): the ship's
+  flight computer (the game's words, `TUNE_FBW_DESC`), which fires the thrusters to fly the heading and velocity asked
+  of it (`ships/ship-ctrl.gd` `autopilotControl`): the MLF, MA-337, NDCI, EIAA-1337 and ER-42 Autopilots
+  (`SYSTEM_AUTOPILOT_MK1`, `_MK2`, `_MK3`, `_MK4`, `_RTYPE`) and the Autopilot dummy plug (`SYSTEM_AUTOPILOT_NONE`).
+  It turns to the heading mouse steering sets, no faster than the Tuning's Autopilot angular velocity limit
+  (`TUNE_MAX_ROTATION`), and, with the Fly-by-wire system on (`TUNE_FBW`), flies the turn and thrust keys too.
+  ArmAltPullBehavior caps its turns while an arm holds a target. Details: [GAME.md](GAME.md#autopilot).
 - **Chaos**: no text of its own in `en.po`. A value from 0 to 1 for each spot of the rings: the red channel of the
   ring map (`ring/ring-map.png`, one pixel per km, depth across and the way around the ring down, wrapping), read by
   `TheRing.gd` `getChaosAt`; its blue channel is the density (`getRawDensityAt`). Random events of the rings need a

@@ -44,6 +44,7 @@ func run():
 	note("ship %.2f t, chunk %.2f t; at the dock slot (%.1f m from the ship's centre): turn %.1f deg/s, turning acceleration %.2f rad/s^2, acceleration %.1f m/s^2; held closest (%.1f m): turn %.1f deg/s, turning acceleration %.2f rad/s^2" % [shipMass, chunkMass, slotR / 10.0, rad2deg(wmax), strength / slotR, amax / 10.0, closestR / 10.0, rad2deg(sqrt(strength / closestR)), strength / closestR])
 	probe.field.queue_free()
 	yield(get_tree(), "physics_frame")
+	yield(limit(), "completed")
 	# holding, not feeding
 	for s in [0.5, 0.75, 1.0]:
 		yield(hold("turning at %d%%, spinning up at 0.3 rad/s^2" % int(s * 100), s, "turn", 0.0, 0.3, 8.0, "near"), "completed")
@@ -149,6 +150,39 @@ func hold(label, turnShare, kind, accelShare, ramp, length, expect, mass = null)
 			check("hold: " + label + ": held at the dock slot", not lost and inMost < 0.01 and steady <= VP.CHUNK_RADIUS and end <= VP.CHUNK_RADIUS, details)
 		_:
 			note("hold: " + label + ": " + details)
+	rig.field.queue_free()
+	yield(get_tree(), "physics_frame")
+
+# The fastest turn the ship's flight computer may make while the arm holds its target (Code.gd _turnLimit, which
+# Ship.gd caps the turn at; the units suite checks that cap on ships of the game's ship-ctrl.gd): with the chunk held at
+# the dock slot and the ship still, the turn whose pull outwards on it (the turning speed squared times its distance
+# from the ship's centre) is TURN_SHARE of the arm's strength (never more than its maxThrust), weakened as a worn or
+# overheated arm's pull is; with the arm switched off, none.
+func limit():
+	var rig = Rig.build(self, {"shipMass": shipMass})
+	var ship = rig.ship
+	var arm = rig.arm
+	var chunk = Rig.chunk(rig.field, arm.areaDockSlot.global_position - ship.global_position, chunkMass)
+	yield(get_tree(), "physics_frame")
+	if not arm.queue.has(chunk):
+		arm.queue.append(chunk)
+	arm.target = chunk
+	arm.feed = 0.0
+	var held = 0
+	for i in 600:
+		yield(get_tree(), "physics_frame")
+		if arm.locked and arm.nodeArm.hasGrab() and arm.maxThrust == 0.0:
+			held += 1
+			if held >= 120:
+				break
+	var f = min(arm._maxThrust, max(arm.thrust, chunkMass * arm.targetMassThrust) * arm.maxVelocity / arm.easeDistance)
+	var weakening = (1.0 + arm.wearCache) / 2.0 * arm.overheatCache if arm.damageModel else 1.0
+	var r = (chunk.global_position - ship.global_position).length()
+	var expected = sqrt(arm.TURN_SHARE * f * (1.0 / chunkMass + 1.0 / shipMass) * weakening / r)
+	check("turn limit: holding a chunk at the dock slot, TURN_SHARE of the arm's strength at its distance from the ship's centre", held >= 120 and abs(arm._turnLimit - expected) <= 0.01 * expected, "%.1f deg/s, expected %.1f deg/s at %.1f m (held %d frames)" % [rad2deg(arm._turnLimit), rad2deg(expected), r / 10.0, held])
+	arm.enabled = false
+	yield(frames(2), "completed")
+	check("turn limit: with the arm switched off, none", arm._turnLimit == INF, str(arm._turnLimit))
 	rig.field.queue_free()
 	yield(get_tree(), "physics_frame")
 

@@ -85,6 +85,33 @@ of it is `DockingArm.gd` `_physics_process`.
   here 250,000 E$ (`ODDITY_AICORE`, "Quantum computer retrieval reward"). The drone itself has a transponder, so
   holding it with the arm never adds it to the fleet (`CurrentGame.isShipSalvageable`, see *Salvage claim*).
 
+## Autopilot
+
+All of it is `ships/ship-ctrl.gd`.
+
+- Who flies: every physics frame, the player's ship outside cutscenes reads the controls (`manualControl`), then, while
+  `autopilot` is on, the autopilot flies it (`autopilotControl`); with it off, the thrusters fire as the controls left
+  them (`executeThrusterFire`). An AI ship runs `aiControl`, then the autopilot. Mouse steering
+  (`autopilot_orient_to_mouse`) switches `autopilot` on and points the heading to fly, `autopilotDesiredRotation`, at
+  the mouse. A turn, thrust or strafe key switches it off; then the current heading and velocity are the ones to hold.
+- The turn to a heading: the autopilot aims for a turning speed of √(max(0, angle left − Autopilot leeway tolerance)
+  × turning acceleration × (0.15 + Autopilot sensor confidence)) (`TUNE_ACCURANCY`, `TUNE_MAX_LEEWAY`; the turning
+  acceleration is 1, or for the MA-337, EIAA-1337 and ER-42 half the one they have observed), at most
+  `getMaxRotationVelocity`, the Tuning's Autopilot angular velocity limit (`TUNE_MAX_ROTATION`; by default the ship's
+  `autopilotMaxRotation`, π/2 rad/s in `ship-ctrl.gd`), lower for a damaged AI ship (`careFactor`). It fires the
+  turning thrusters by how far the ship's turning speed is from that, so the speed drops as the heading nears and the
+  turn ends abruptly (on a Vulture Prospector, in about 0.4 s, measured in the game).
+- Fly-by-wire: with the Fly-by-wire system on (`TUNE_FBW`, on by default) and a powered autopilot that has it (the
+  NDCI, EIAA-1337 and ER-42: `hasFbw`), the turn keys set `fbwRotationVelocity` to a full turn a second either way, and
+  the thrust and strafe keys a velocity to fly, both flown by `autopilotControl(delta, true)`; that turn is added to
+  the turn to a heading with no cap. Without it, each key fires its thrusters at full power (`fireMatching`).
+- The EIAA-1337 also flies the player's ship by the AI's rules: `autopilotControl` runs `aiControl` while the player
+  neither steers nor uses fly-by-wire, and the turn rate that sets, `autopilotDesiredAngularVelocity`, replaces the turn
+  to a heading.
+- What each computes (`autopilotControl`): the MLF solves thrust only, the MA-337 also observes the ship's turning,
+  the NDCI only computes the turn, the EIAA-1337 and the ER-42 all three. The Autopilot dummy plug does nothing
+  outside cutscenes, and an autopilot without power (`isAutopilotPowered`) doesn't fly the ship.
+
 ## Chaos
 
 Random events of the rings need a minimum chaos where they spawn (each event's `chaosLimit` in `story/TheRing.tscn`;

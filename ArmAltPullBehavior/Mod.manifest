@@ -2,14 +2,14 @@
 
 name="ArmAltPullBehavior"
 id="AGlezB.ArmAltPullBehavior"
-description="Changes how the ship's AR-1500 arm brings a target in and holds it."
+description="Changes how the ship's AR-1500 arm brings a target in and holds it, and slows the ship's turns to what the arm can hold."
 author="AGlezB"
 
 [version]
 
 version_major=1
-version_minor=6
-version_bugfix=3
+version_minor=7
+version_bugfix=0
 
 [tags]
 

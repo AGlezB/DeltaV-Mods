@@ -2,8 +2,8 @@
 
 Changes how the AR-1500 salvage arm (`SYSTEM_SALVAGE_ARM` on a ship) brings a target in and holds it: while feeding,
 along a path into the grinder or excavator that keeps clear of the rotors, claws and hull, without stopping at the
-opening; while not feeding, at the dock slot, steady against the ship's thrust and turns. Station dock arms are left
-alone.
+opening; while not feeding, at the dock slot, steady against the ship's thrust and turns. While the arm holds a target,
+the player's ship turns no faster than the arm can hold it through. Station dock arms are left alone.
 
 **Only ships with a grinder or an excavator are covered.** On any other ship (the OCP-209, for one) the mod
 does nothing at all and the game's own arm handling applies.
@@ -26,7 +26,9 @@ This mod changes how the game plays. Compared to vanilla, on ships with a grinde
 - while not feeding, holds the chunk at the dock slot itself, making up for the ship's thrust and turns as far as the
   arm's strength allows, and holds a light one closer to the ship while the ship turns or brakes;
 - measures a chunk's speed against the hull, so turning the ship doesn't fling it away or push it into the rotors /
-  claws.
+  claws;
+- while it holds a target, slows the ship's turns to what it can hold the target through: the flight computer turns
+  the ship no faster than that, with the mouse, the fly-by-wire turn keys and the autopilot.
 
 On other ships (the OCP-209, for one) nothing changes. Before reporting a bug with the arm to the game's developers,
 check that it also happens without the mod.
@@ -130,7 +132,36 @@ check that it also happens without the mod.
   it, hence the mass limit; accelerating forwards pushes the target towards the ship, where it needs room ahead of the
   intake, so that doesn't bring it in.
 
-### 5. Cost of the mod's pull
+### 5. The ship's turn while the arm holds a target
+- **What:** while the mod pulls a target, feeding or not, the player's ship turns no faster than the arm can hold the
+  target through: the turning speed whose pull outwards on the target (that speed squared times the target's distance
+  from the ship's centre) takes `TURN_SHARE` of the arm's strength at rest relative to the hull (see 3), less for a worn
+  or overheated arm, whose pull is weaker (see 6). With two arms holding, the lower limit counts. The ship's flight
+  computer applies it (`ships/ship-ctrl.gd` `autopilotControl`) to:
+  - the turn to a heading, such as the one mouse steering sets, which the game caps at the Tuning's Autopilot angular
+    velocity limit (`getMaxRotationVelocity`, `TUNE_MAX_ROTATION`): the lower of the two caps counts;
+  - the fly-by-wire turn keys (`fbwRotationVelocity`, which `manualControl` sets to a full turn a second, added to the
+    turn to a heading with no cap of the game's);
+  - the turn rate the EIAA-1337 Autopilot asks for (`autopilotDesiredAngularVelocity`, which `aiControl` sets and which
+    replaces the turn to a heading).
+
+  Not capped: the turn keys without fly-by-wire, which fire the thrusters directly (`manualControl`); a knock; other
+  ships; cutscenes, where the game flies the ship. A light target held closer while the ship turns (see 4) is nearer the
+  ship's centre, so the limit rises as it comes in.
+- **Why:** to grab a chunk and turn at once to line up on the next, without feeding (feeding while turning lets chunks
+  escape the hold). Without a limit the ship turns as fast as its Tuning allows, which can be faster than the arm can
+  hold the target, and the arm lets go of it. What loses a target is mostly the end of a turn: the flight computer stops
+  the ship in a fraction of a second, far faster than the arm can slow the target, which slides on sideways, about
+  `TURN_SHARE` times half its distance from the ship's centre, before the arm brings it back.
+- **The value:** tuned in the real game, on a Vulture Prospector with its arm at its lowest power limit and physics at
+  165 and 60 steps a second: chunks grabbed while closing at 5 to 15 m/s, then turns of 45°, 90° and 180° with the
+  mouse, and with the fly-by-wire key, started the moment the arm grabbed them. `TURN_SHARE` is the highest share that
+  lost no chunk of beryllium, vanadium, tungsten, platinum or palladium (up to about 4.5 t); higher shares lost some.
+  Iron chunks, about 7 t, can still be lost: the arm's power limit holds them weaker than the formula assumes. Held
+  derelicts (the K37 TNTRL, the Vulture Prospector, the Cothon-212 and the EIME) were never lost; with one of them held,
+  the ship's thrusters turn it more slowly than any limit would.
+
+### 6. Cost of the mod's pull
 - **What:** the mod's pull costs what the game's own pull costs, with the game's own formula: energy, capped by the arm's
   power limit; wear, which grows with the square of the power used (added on the game's random 1% of frames, scaled
   to the same average); and the weakening of a worn or overheated arm. An arm that holds nothing is not worn, as in
@@ -138,7 +169,7 @@ check that it also happens without the mod.
 - **Why:** the game wears the arm only through its own pull, which the mod switches off while it pulls a target.
   Without this, the mod's pull would be free and always at full strength.
 
-### 6. Ships it does not cover
+### 7. Ships it does not cover
 - **What:** a ship without a grinder or excavator (with their two rotors / claws) is left to the game: the arm's
   `maxThrust` is restored and nothing is added. The rotors / claws are looked up on every physics frame and nothing is
   remembered about a ship, so switching ships takes effect at once.
@@ -146,11 +177,18 @@ check that it also happens without the mod.
   targets in through an opening in its side, not through a grinder or claws.
 
 ## For modders
-- Script extension of `res://ships/modules/DockingArm.gd` (`installScriptExtension` in `ModMain.gd`). The tag
-  `group = DockingArm` in `Mod.manifest` names that game script.
-- Overrides `_ready` (reads the chunk radius) and `_physics_process`. Neither calls the parent's: Godot runs them at
-  every level of the script chain, the base first for `_ready`, and the child first for `_physics_process`, which
-  switches the base pull off (`maxThrust = 0`) while the mod pulls the target.
+- Script extension of `res://ships/modules/DockingArm.gd` (`Code.gd`), and of `res://ships/ship-ctrl.gd`, every ship's
+  script (`Ship.gd`, for the cap on the ship's turn), installed in that order (`installScriptExtension` in
+  `ModMain.gd`). The tag `group = DockingArm` in `Mod.manifest` names the first.
+- `Code.gd` overrides `_ready` (reads the chunk radius, and adds the arm to its ship's `_apbArms`) and
+  `_physics_process`. Neither calls the parent's: Godot runs them at every level of the script chain, the base first
+  for `_ready`, and the child first for `_physics_process`, which switches the base pull off (`maxThrust = 0`) while
+  the mod pulls the target, and works out the ship's turn limit (`_turnLimit`).
+- `Ship.gd` overrides `getMaxRotationVelocity` (the cap on the turn to a heading), `autopilotControl` (which caps
+  `fbwRotationVelocity` before the game's) and `aiControl` (which caps `autopilotDesiredAngularVelocity` after the
+  game's), each calling the parent's; members `_apbArms` (the ship's arms, each of which adds itself) and `_apbTurnCap`
+  (the lowest `_turnLimit` of those arms, on the player's ship outside cutscenes; `INF` otherwise). Other mods may
+  extend `ship-ctrl.gd` for other functions: keep your member names different.
 - Functions: `_readChunkRadius`; `_entry` (the measurements: the tip, half the opening, the red line and the front of the
   rotors / claws; null where the mod does not apply); `_clawsOf` (an excavator's claws, found once per excavator, since
   `find_node` searches the whole excavator and `_entry` runs every physics frame); `_frontPoint`; `_outside` (where the target must go; null where
@@ -159,6 +197,8 @@ check that it also happens without the mod.
   needs, given through the game's formula); `_roomFor` (the speed a bend and a turn leave room for); `_shorten` (the
   overload priority); `_parkVelocity` (the speed towards a place it is held at); `_forceFor` (the force for an
   acceleration relative to the hull, the ship's give included); `_updateCloser` (how far in a light target is held);
+  `_strength` (the arm's strength on a target at rest relative to the hull, as an acceleration relative to it);
+  `_updateTurnLimit` (the ship's turn limit while the mod pulls the target);
   `_measureShip` (the ship's acceleration without the mod's own push); `_cost` (the game's energy, power limit, wear
   and weakening for an impulse); `_shipVelocityAt` (the velocity of the ship's hull at a point) and `_showPower` (the
   arm's `power`, which its OMS entry shows: the game's `_physics_process`, which runs right after the mod's, sets it
@@ -168,11 +208,12 @@ check that it also happens without the mod.
   slot rather than moved forward first), `_feedIn` (feeding, in line with the opening), `_passThrough` (straight forward
   without slowing down), `_way` (the path while feeding), `_lastTarget`, `_shipSeen`, `_lastShipVelocity`,
   `_lastImpulse`, `_shipAccel`, `_closer`, `_parkAt` (the place a target is held at), `_claws` (each excavator's claws,
-  by its instance id) and `_drawn` (the energy the mod's pull drew this physics frame). If you stack another mod on
+  by its instance id), `_drawn` (the energy the mod's pull drew this physics frame) and `_turnLimit` (the fastest turn
+  the ship may make, in rad/s; `INF` while the mod doesn't pull the target). If you stack another mod on
   `DockingArm.gd`, keep your member names different.
 - The mod reads the arm's `feed` (the excavator command), `feedVelocity`, `areaDockSlot` (its dock slot), `maxVelocity`,
-  `easeDistance`, `thrust`, `targetMassThrust`, `fullThrust` and `maxVelocityConsidered`, and the ship's `mass`,
-  `linear_velocity` and `angular_velocity`.
+  `easeDistance`, `thrust`, `targetMassThrust`, `fullThrust`, `maxVelocityConsidered`, `damageModel`, `wearCache` and
+  `overheatCache`, and the ship's `mass`, `linear_velocity`, `angular_velocity`, `cutscene` and `isPlayerControlled()`.
 - Everything is taken from the game: the ship's `grinder1node` / `grinder2node` (grinder) or `Claw Left` / `Claw Right`
   (excavator) found through `ship.hasSystem`, their collision shapes, the ship's own collision shapes (its hull), and
   the arm's own values. No list of ship models is needed.
@@ -180,7 +221,7 @@ check that it also happens without the mod.
 - Constants at the top of `ArmAltPullBehavior/Code.gd` inside the zip: `ENTRY_SYSTEMS`,
   `CHUNK_RADIUS_CLEARENCE_FACTOR`, `CHUNK_SCENE`, `CHUNK_RADIUS_FALLBACK`, `RESPONSE_RATE`, `ACCEL_SMOOTHING`,
   `BRAKE_SHARE`, `CLOSER_MASS_LIMIT`, `CLOSER_FULL_SHARE`, `CLOSER_RELEASE_TIME`, `TURN_FACTOR`,
-  `JOIN_DISTANCE_FACTOR`. The game shows 10 units as 1 m.
+  `JOIN_DISTANCE_FACTOR`, `TURN_SHARE`. The game shows 10 units as 1 m.
 - The game unlocks the arm (`locked`, so neither its pull nor the mod's acts) while a target is more than `maxDist`
   (35 m on the AR-1500) from the dock slot, nearer to that the faster it moves relative to it, or more than two arm
   lengths from the arm base (`DockingArm.gd` `_physics_process`; see GAME.md *Arm* in the repository).
@@ -189,7 +230,9 @@ check that it also happens without the mod.
   and hull (and the turning inertia Godot works out from it), a 109 t and a 330 t ship, 2.8 t, 3 t and 5 t chunks,
   feeding and not feeding, with the ship still, cruising at 10 to 40 m/s, turning, accelerating and braking: a fed
   chunk first touches the rotors on their inner side in every case within the arm's strength, and a held one stays
-  near where it is held and comes back to the dock slot.
+  near where it is held and comes back to the dock slot. The turn limit is checked there on that rig, and the cap on
+  ships of the game's `ship-ctrl.gd`. `TURN_SHARE` was tuned in the real game, in hidden copies of it running a
+  Vulture Prospector from a save, with the mod (see 5).
 
 ## Install
 1. In the game folder (next to `Delta-V.exe`), create a folder named `mods`.
