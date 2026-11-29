@@ -24,7 +24,17 @@ polygon, part of the ship's collision).
 ## Arm
 
 Values are the AR-1500's (`ships/modules/SalvageArm.tscn` over `DockingArm.tscn` and `DockingArm.gd`'s defaults); all
-of it is `DockingArm.gd` `_physics_process`.
+of it is `DockingArm.gd`, `_physics_process` but where named.
+
+- Which target: the arm's `queue` holds the bodies in its area (`areaDockArea`) in the order they came in
+  (`addToQueue`, on the area's `body_entered`: rigid bodies beside the ship in its parent, not the ship itself, of at
+  most `massLimit`, 1500 t), and drops one that leaves the area. With no target, or one no longer valid, the arm takes
+  the first valid body in that order (`switchTarget`), and keeps it while it stays valid (`isValidTarget`: still in
+  the area, not in a cargo hold, not moving more than `maxVelocityConsidered` relative to the arm unless it is the
+  target already, a target the ship allows, `isValidSystemTarget`, and, as `pickupOnlyMineralTargets` is on, let
+  through by the arm's row of the Geologist tab, `isValidMineralTarget`). Nothing ranks the targets by kind or place: a
+  derelict, never taken in, gets to the front as the bodies ahead of it are taken in or leave the area, and is then
+  the arm's next target.
 
 - The pull: the arm wants its target moving, relative to the dock slot (`areaDockSlot`, 33.75 m ahead of the arm base),
   towards the dock slot at `maxVelocity` (20 m/s), slowing down over the last `easeDistance` (10 m), plus, while the
@@ -375,6 +385,13 @@ picture's whole viewport). The drone's code is the cradle's `transponderFormat` 
 number from 10 to 98, drawn from a hash of the ship's code and the cradle's name (`consistentClaim`), so a ship's
 drones get the same codes every time: `{ship}-CC{nr}` for the cargo containers, `-CS` for the NT Mining Companion,
 `-CB` for the B8 Claim Beacon.
+
+Every drone's scene, the player's and the NPC drones', sets `model = "DRONE"` or inherits it (`ships/drone/`, all but
+the AI core's). The groups tell them apart: the NPC drones (ATLAS, the racing drone, the locusts and the mines:
+`ATLAS.tscn`, `DroneMikeAI.tscn`, and `Drone.tscn` with the scenes built on it) are in `ships`, as every ship model's
+scene puts its ship; the cargo containers, the NT Mining Companion and the B8 Claim Beacon are in `drones` and
+`tactical`, which the game counts apart from the ships (`Game.gd`, `CurrentGame.gd`, `TheRing.gd`); a lifepod is in
+`pickable` and `tactical`, an AI core in `pickable`.
 
 ## EMP
 

@@ -145,7 +145,13 @@ WeaponMaxPowerSwitch.
 
 - `units` (`suites/units.gd`): the claude.ai unit tests (its `arm/main.gd`) nearly verbatim, on synthetic arms around
   the game's `DockingArm.gd`. TargetSelection: area geometry on turned, scaled and offset arms, reach, the strip, the
-  weighted pick, keeping the current target, switch off/on, intake and entry point. PullBehavior: where the pull goes
+  weighted pick, keeping the current target, switch off/on, intake and entry point; and the kinds of target, on bodies
+  marked as the mod's constants say the game marks them (ships in its group with a model and a faction getter, chunks
+  and roids carrying scripts put at its paths with `take_over_path`, which the harness's project doesn't hold): each
+  body's kind (a ship out of remass or power counts as a derelict, a drone as another object, a body with no script
+  too), and, in both queue orders, a derelict before a live ship, a live ship before a drone, any other object before
+  a chunk, a chunk before a roid, each from the strip against one lined up with the intake, and within a kind the
+  strip last and the better score first. PullBehavior: where the pull goes
   (20 cases: feeding or not, grinder or excavator, a block of hull; since 1.6.0 held at the dock slot by the mod while
   not feeding, and while feeding pulled along its path, kept off the hull, or straight in, never outwards, once in line
   with the opening), the EIME's claws, the corridor's edge (pulled straight in exactly while in line with the opening),
@@ -1119,8 +1125,8 @@ WeaponMaxPowerSwitch.
   button added to the root (cause not found); in `crew` it does, so the hover is checked there only (`Badge.gd` is the
   same file in every mod). `harness\dive_ship.gd` is the ship `dive` gives the game's `CabinLight.gd`: what it and
   DiveDisableAdrenalineBooster read.
-- **Baseline** (both arm load orders give the same results): `units` 123 checks with both arm mods (73 with PullBehavior
-  alone, the same with DiveSkipTransit, GeologyByMass and WeaponMaxPowerSwitch too, in every load order; 61 with
+- **Baseline** (both arm load orders give the same results): `units` 137 checks with both arm mods (73 with PullBehavior
+  alone, the same with DiveSkipTransit, GeologyByMass and WeaponMaxPowerSwitch too, in every load order; 75 with
   TargetSelection alone), `still` 9, `moving` 16, `hold` 65, `dive` 8 (the same with
   WeaponMaxPowerSwitch too, in both load orders; 1 control check with `-Mods @()`),
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 40 (3 control checks with `-Mods @()`), `hud` 13 (the same with

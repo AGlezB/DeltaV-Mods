@@ -1,5 +1,19 @@
 # ArmAltTargetSelection - Changes
 
+## 1.3.0
+- The arm takes targets by kind first: derelicts, then other ships, then every other object (lifepods, containers,
+  drones, AI cores, frozen bodies, ...), then chunks, then roids. The strip next to the arm base and the score
+  (`BALANCE`) now decide only among targets of one kind. This fixes the arm passing over a derelict in reach for
+  chunks: a ship's centre is far from its hull, and judged by it a derelict alongside, its centre often in the strip,
+  lost to any chunk, while the game goes for it as soon as the arm is free.
+- New `_targetKind` (a target's kind, one of the enum `KIND_DERELICT`, `KIND_SHIP`, `KIND_OTHER`, `KIND_CHUNK`,
+  `KIND_ROID`), and the constants of how the game marks each kind: `SHIP_GROUP`, `DRONE_MODEL` (ATLAS, the racing
+  drone, the locust drones and the mines count as other objects), `DERELICT_FACTION` (also any ship out of remass or
+  power),
+  `CHUNK_SCRIPT`, `ROID_SCRIPT`.
+- The manifest's description and the README (the picture's caption and its legend, *Warning*, sections 2 and 3, *For
+  modders*) say so.
+
 ## 1.2.8
 - The README and the code's comments no longer name other mods: where the mod meets another one, they say what it
   does there in general terms.

@@ -7,14 +7,15 @@ target. Station dock arms are left alone.
 
 *Eagle-Prospector-VP, arm base at the white dot, ship facing right. Cyan: the area the mod gives the arm,
 a polygon of `AREA_SEGMENTS` straight segments (the dots). Orange: the buffer area, the part of it beyond the arm's
-45 m reach. Purple: the first 7 m ahead of the arm base, whose targets are taken only when there is nothing
-else. Dashed rectangle: the game's own area.*
+45 m reach. Purple: the first 7 m ahead of the arm base, whose targets are taken last among targets of their
+kind. Dashed rectangle: the game's own area.*
 
 ## Warning
 This mod changes how the game plays. Compared to vanilla, the AR-1500 arm on your ship:
 - only takes targets it can reach, plus a little beyond straight ahead, not from the game's much larger area;
-- also takes targets right next to its base, but only when nothing else is in reach;
-- picks the target best lined up with the intake, not the one that came into range first;
+- also takes targets right next to its base, but only when no other target of their kind is in reach;
+- takes derelicts first, then other ships, then every other object, then chunks, then roids, and among targets of
+  one kind the one best lined up with the intake, not the one that came into range first;
 - drops its target and empties its queue as soon as it is switched off, and picks a fresh target when it is switched
   on again.
 
@@ -47,17 +48,30 @@ Before reporting a bug with the arm to the game's developers, check that it also
 ### 2. The strip next to the arm base
 - **What:** the game's own area starts some way ahead of the arm base (7 m for the AR-1500), so the strip
   between the two was never targetable. The new area covers it, but a target there is taken only if no other
-  target is valid. The edge is read from the game's own area before it is replaced.
+  target of its kind (see 3) is valid. The edge is read from the game's own area before it is replaced.
 - **Why:** a target there is close but awkward to bring in, right next to the ship. It is better than nothing,
-  but anything else in reach comes first.
+  but any other target of its kind in reach comes first. A kind that comes earlier still comes first: a derelict
+  alongside the ship, its centre often in the strip, comes before any chunk.
 
 ### 3. Target choice
-- **What:** the best target (among those outside the strip, see 2) has the lowest weighted sum of the
-  distance to the intake's centerline and the distance to the entry point. `BALANCE` sets the weight: `1.0` = only the centerline counts,
-  `0.5` = both equal, `0.0` = only the entry point. The game still keeps the
-  current target until it is lost or taken in.
-- **Why:** the game takes the first target in its queue, the one that entered the area first, wherever it is.
-  A target lined up with the intake is the easiest and quickest to bring in.
+- **What:** the kind of target comes first: derelicts, then other ships, then every other object (lifepods,
+  containers, drones, AI cores, frozen bodies, ...), then chunks, then roids. Among targets of one kind, the best
+  (among those outside the strip, see 2) has the lowest weighted sum of the distance to the intake's centerline and
+  the distance to the entry point. `BALANCE` sets the weight: `1.0` = only the centerline counts, `0.5` = both equal,
+  `0.0` = only the entry point. The game still keeps the current target until it is lost or taken in, so a derelict
+  that comes into reach waits until the target the arm already has is in.
+- **Why:** the game takes the first target in its queue, the one that entered the area first, wherever it is. A
+  derelict is never taken in, so it works its way to the front of the queue as the targets ahead of it are taken in
+  or leave the area, and the game goes for it as soon as the arm is free: here it comes first by its kind, since a
+  ship's centre is too far from its hull to judge it by where its centre is. Among the rest, every other object comes
+  before chunks (an oddity brings a reward of its own), and chunks, the ore the ship mines, before roids. Among
+  targets of one kind, the one lined up with the intake is the easiest and quickest to bring in.
+- **Kinds:** read from what the game gives each object (`_targetKind`). A ship is in the group every ship model's
+  scene puts it in (`SHIP_GROUP`), but ATLAS, the racing drone, the locust drones and the mines, in that group too,
+  have the model `DRONE_MODEL` and count as other objects; lifepods, containers, the NT Mining Companion and the B8
+  Claim Beacon aren't in the group. A derelict is a ship whose faction reads `DERELICT_FACTION`, as the game's
+  `ship-ctrl.gd` `_getFaction` gives for a derelict and for any ship out of remass or power (`isHelpless`). Chunks
+  and roids are told by their scripts (`CHUNK_SCRIPT`, `ROID_SCRIPT`), whose paths a mod extending them keeps.
 - **Entry point:** the middle between the grinder's two rotors (`grinder1node`, `grinder2node`), or between the
   excavator's two claws (`Claw Left`, `Claw Right`). Ships with neither (the OCP-209, which takes targets
   in through a side opening) use the ship's centre, which is the middle of that opening.
@@ -83,16 +97,19 @@ Before reporting a bug with the arm to the game's developers, check that it also
   `switchTarget` (the target choice). `_ready` and `_physics_process` never call the parent's: Godot runs them at
   every level of the script chain, the base first for `_ready`, and the child first for `_physics_process`.
   `switchTarget` calls the parent's (`.switchTarget()`) for arms the mod does not apply to.
-- Other functions are `_reach`, `_buildArea`, `_intakePosition` and `_targetingClawsOf` (an excavator's claws, found
+- Other functions are `_reach`, `_buildArea`, `_intakePosition`, `_targetingClawsOf` (an excavator's claws, found
   once per excavator: the game asks for a target every physics frame while the arm has none, and `find_node` searches
-  the whole excavator); members are `_targeting`, `_wasEnabled`, `_rear` (how far ahead of the arm base the game's
-  area started) and `_targetingClaws` (each excavator's claws, by its instance id). If you stack another mod on
-  `DockingArm.gd`, keep your member names different.
+  the whole excavator) and `_targetKind` (a target's kind: `KIND_DERELICT`, `KIND_SHIP`, `KIND_OTHER`, `KIND_CHUNK`
+  or `KIND_ROID`, an enum in the order the arm takes them); members are `_targeting`, `_wasEnabled`, `_rear` (how far
+  ahead of the arm base the game's area started) and `_targetingClaws` (each excavator's claws, by its instance id).
+  If you stack another mod on `DockingArm.gd`, keep your member and constant names different.
 - The area's `CollisionShape2D` gets a new `ConvexPolygonShape2D` in place of the game's `RectangleShape2D`;
   nothing in the game reads that shape, only the area's overlaps.
 - The mod only applies where `systemName == "SYSTEM_SALVAGE_ARM"` and the arm has a `ship`.
 - Constants at the top of `ArmAltTargetSelection/Code.gd` inside the zip:
-  `BUFFER_AREA_FACTOR`, `BALANCE`, `AREA_SEGMENTS`, `INTAKES`.
+  `BUFFER_AREA_FACTOR`, `BALANCE`, `AREA_SEGMENTS`, `INTAKES`. Below them, the game's marks of each kind of target
+  (`SHIP_GROUP`, `DRONE_MODEL`, `DERELICT_FACTION`, `CHUNK_SCRIPT`, `ROID_SCRIPT`) follow the game, not a choice of the
+  mod's.
 - Tested in the harness (`_tests\`, suite `units`): a headless Godot 3.6 with the game's scripts (`DockingArm.gd`,
   `Tool.gd` ...) and stub scenes. The real check is playing the game.
 

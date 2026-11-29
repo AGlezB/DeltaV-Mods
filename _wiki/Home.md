@@ -14,8 +14,8 @@ These pages explain what each mod does, for players. The code, and the notes for
 
 ### The arm
 
-- [ArmAltTargetSelection](ArmAltTargetSelection): your arm only goes for chunks it can really reach, and picks the
-  one that is easiest to bring in.
+- [ArmAltTargetSelection](ArmAltTargetSelection): your arm only goes for what it can really reach, takes derelicts
+  and other ships before anything else, and picks the chunk that is easiest to bring in.
 - [ArmAltPullBehavior](ArmAltPullBehavior): your arm brings each chunk into the grinder or excavator along a smooth
   curve, clear of the rotors, the claws and the hull, and holds it steady while you turn and thrust, slowing your turns
   to what it can hold.
@@ -84,8 +84,8 @@ buttons to use instead: highlight the entry or the button, hold the first and pr
 
 Most of these mods only change what you see on screen. These also change how something works in a dive:
 
-- [ArmAltTargetSelection](ArmAltTargetSelection#changes-how-the-game-plays): which chunks the arm goes for, and which
-  one first.
+- [ArmAltTargetSelection](ArmAltTargetSelection#changes-how-the-game-plays): what the arm goes for, and what
+  first.
 - [ArmAltPullBehavior](ArmAltPullBehavior#changes-how-the-game-plays): how the arm brings a chunk in and holds it, and
   how fast your ship turns while it does.
 - [DiveDisableAdrenalineBooster](DiveDisableAdrenalineBooster#changes-how-the-game-plays): the Adrenaline booster

@@ -125,6 +125,10 @@ func run():
 	r[0].queue_free()
 	yield(get_tree(), "physics_frame")
 
+	# ---- the kinds of target (TargetSelection takes derelicts, then other ships, other objects, chunks, roids)
+	if hasT:
+		yield(_kinds(), "completed")
+
 	# ---- selection (arm at (60, -20), reach 600, the circle centre moved BUFFER_AREA_FACTOR of it ahead, base line
 	# y = -20). C and D lie straight ahead (x = 0), E and F 10 ahead of the base line, just beyond / inside the circle.
 	r = make_arm(0.0, Vector2(60, -20), 0.0, Vector2(1, 1), Vector2(1500, 1500), Vector2(0, 0))
@@ -665,6 +669,86 @@ func _pick(arm, names):
 	for n in names:
 		arm.addToQueue(arm.get_parent().get_parent().get_node(n))
 	return arm.switchTarget()
+
+# TargetSelection's kinds of target, on the AR-1500 arm of the strip section: the kind comes first, then, within a
+# kind, the strip last and the better score. Ships are bodies in the mod's SHIP_GROUP with a model and a faction getter,
+# as ship-ctrl.gd has (a stranded one, out of remass or power, reads DERELICT_FACTION as a derelict does); a drone has
+# DRONE_MODEL. Chunks and roids carry scripts at the mod's CHUNK_SCRIPT and ROID_SCRIPT paths (take_over_path), as the
+# game's chunk and roid scenes do: the harness's project has neither game script, and nothing else in this suite loads
+# either path. Bodies outside the strip are placed from the reach circle's centre, which BUFFER_AREA_FACTOR moves.
+func _kinds():
+	var r = make_arm(0.0, Vector2(60, -20), 0.0, Vector2(0.75, 0.75), Vector2(633.553, 476.834), Vector2(0, -570))
+	add_child(r[0])
+	var arm = r[2]
+	r[1].cutscene = false
+	var group = _const(arm, "SHIP_GROUP")
+	var derelict = _const(arm, "DERELICT_FACTION")
+	var shipScript = _kindScript("extends RigidBody2D\nvar model = \"TRTL\"\nvar stranded = false\nvar faction = \"civilian\" setget , _getFaction\nfunc _getFaction():\n\treturn \"%s\" if stranded else faction\n" % derelict)
+	var chunkScript = _kindScript("extends RigidBody2D\n", _const(arm, "CHUNK_SCRIPT"))
+	var roidScript = _kindScript("extends RigidBody2D\n", _const(arm, "ROID_SCRIPT"))
+	var oddScript = _kindScript("extends RigidBody2D\nvar specialPrice = 1000\n")
+	var cy = -20 - _const(arm, "BUFFER_AREA_FACTOR", 0.0) * 2.0 * 0.75 * 300
+	# the strip: -89.9 < y < -20 ahead of the arm base at (60, -20); the entry point is the ship's centre (0, 0), the
+	# intake's centerline x = 0
+	var made = {}
+	for k in [["DerelictInStrip", Vector2(60, -50), shipScript, group, {"faction": derelict}, "KIND_DERELICT"],
+			["Stranded", Vector2(-200, cy - 335), shipScript, group, {"stranded": true}, "KIND_DERELICT"],
+			["DerelictOut", Vector2(300, cy - 235), shipScript, group, {"faction": derelict}, "KIND_DERELICT"],
+			["LiveLinedUp", Vector2(0, cy - 235), shipScript, group, {}, "KIND_SHIP"],
+			["LiveInStrip", Vector2(200, -60), shipScript, group, {}, "KIND_SHIP"],
+			["DroneLinedUp", Vector2(0, cy - 85), shipScript, group, {"model": _const(arm, "DRONE_MODEL")}, "KIND_OTHER"],
+			["OddInStrip", Vector2(-80, -40), oddScript, "", {}, "KIND_OTHER"],
+			["Plain", Vector2(-100, cy - 185), null, "", {}, "KIND_OTHER"],
+			["ChunkLinedUp", Vector2(0, cy - 155), chunkScript, "", {}, "KIND_CHUNK"],
+			["ChunkInStrip", Vector2(130, -70), chunkScript, "", {}, "KIND_CHUNK"],
+			["ChunkOff", Vector2(300, cy - 85), chunkScript, "", {}, "KIND_CHUNK"],
+			["RoidLinedUp", Vector2(0, cy - 315), roidScript, "", {}, "KIND_ROID"]]:
+		var b = RigidBody2D.new(); b.name = k[0]; b.gravity_scale = 0; b.position = k[1]
+		if k[2] != null:
+			b.set_script(k[2])
+		if k[3] != "":
+			b.add_to_group(k[3])
+		for p in k[4]:
+			b.set(p, k[4][p])
+		var cs = CollisionShape2D.new(); cs.shape = CircleShape2D.new(); cs.shape.radius = 1; b.add_child(cs)
+		r[0].add_child(b)
+		made[k[0]] = [b, _const(arm, k[5])]
+	for i in range(3): yield(get_tree(), "physics_frame")
+	var wrong = []
+	var invalid = []
+	for n in made:
+		if arm._targetKind(made[n][0]) != made[n][1]:
+			wrong.append(n)
+		if not arm.areaDockArea.overlaps_body(made[n][0]) or _pick(arm, [n]) != made[n][0]:
+			invalid.append(n)
+	check("kinds: derelicts (and a stranded ship), live ships, drones, oddities, a body with no script, chunks and roids are told apart", wrong.empty(), str(wrong))
+	check("kinds: each body is in the area, and taken alone", invalid.empty(), str(invalid))
+	for kc in [["a derelict in the strip before a live ship lined up", ["DerelictInStrip", "LiveLinedUp"], "DerelictInStrip"],
+			["a stranded ship (its faction getter) before a live ship", ["Stranded", "LiveLinedUp"], "Stranded"],
+			["a live ship in the strip before a drone lined up", ["LiveInStrip", "DroneLinedUp"], "LiveInStrip"],
+			["a drone before a chunk", ["DroneLinedUp", "ChunkLinedUp"], "DroneLinedUp"],
+			["an oddity in the strip before a chunk lined up", ["OddInStrip", "ChunkLinedUp"], "OddInStrip"],
+			["a body with no script before a chunk", ["Plain", "ChunkLinedUp"], "Plain"],
+			["a chunk in the strip before a roid lined up", ["ChunkInStrip", "RoidLinedUp"], "ChunkInStrip"],
+			["within a kind, the strip still comes last (chunks)", ["ChunkInStrip", "ChunkOff"], "ChunkOff"],
+			["within a kind, the strip still comes last (derelicts)", ["DerelictInStrip", "DerelictOut"], "DerelictOut"],
+			["within a kind, the better score wins (chunks)", ["ChunkOff", "ChunkLinedUp"], "ChunkLinedUp"],
+			["everything at once: the derelict", ["RoidLinedUp", "ChunkLinedUp", "ChunkInStrip", "Plain", "OddInStrip", "DroneLinedUp", "LiveInStrip", "LiveLinedUp", "DerelictInStrip"], "DerelictInStrip"],
+			["everything but derelicts: the live ship lined up", ["RoidLinedUp", "ChunkLinedUp", "ChunkInStrip", "Plain", "OddInStrip", "DroneLinedUp", "LiveInStrip", "LiveLinedUp"], "LiveLinedUp"]]:
+		var reversed = kc[1].duplicate(); reversed.invert()
+		var first = _pick(arm, kc[1]); var second = _pick(arm, reversed)
+		check("kinds: " + kc[0] + ", whatever the queue order", first == made[kc[2]][0] and second == made[kc[2]][0], "%s / %s" % [first.name if first else "none", second.name if second else "none"])
+	r[0].queue_free()
+	yield(get_tree(), "physics_frame")
+
+# A script made from `source`, put at `path` if given (see _kinds).
+func _kindScript(source, path = ""):
+	var s = GDScript.new()
+	s.source_code = source
+	s.reload()
+	if path != "":
+		s.take_over_path(path)
+	return s
 
 func _shape(b):
 	var c = CollisionShape2D.new(); c.shape = CircleShape2D.new(); c.shape.radius = 10; b.add_child(c)

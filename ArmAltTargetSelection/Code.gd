@@ -6,11 +6,14 @@
 # What and why:
 #  1. The game's dock area is a large rectangle, so the arm can pick targets it cannot reach. Its
 #     shape is replaced with the area the arm can reach (_buildArea), which also takes in the strip
-#     between the arm base and the game's area; targets there are taken only when there is nothing
-#     else (switchTarget).
+#     between the arm base and the game's area; targets there are taken last among targets of their
+#     kind (switchTarget).
 #  2. The game picks the first valid target in its queue, i.e. the one that entered the area first.
-#     Here the best target is the one closest to the intake's centerline and entry point, i.e. the
-#     one that is easiest to bring in (switchTarget).
+#     Here the kind of target comes first (_targetKind): derelicts, other ships, every other object,
+#     chunks, roids. A derelict, never taken in, stays at the front of the game's queue, so the game
+#     goes for it as soon as the arm is free; here it comes first by its kind, as a ship's centre is
+#     too far from its hull to judge it by. Within a kind, the best target is the one closest to the
+#     intake's centerline and entry point, i.e. the one that is easiest to bring in (switchTarget).
 #  3. The game keeps a target after the arm is switched off until the arm is retracted, and keeps
 #     the old queue when it is switched on. Here the target is dropped at once, the queue is kept
 #     empty while the arm is off, and it is rebuilt when the arm is switched on (_physics_process).
@@ -38,6 +41,23 @@ const AREA_SEGMENTS = 16
 
 # Systems that take targets in, tried in this order (see _intakePosition).
 const INTAKES = ["SYSTEM_GRINDER", "SYSTEM_EXCAVATOR"]
+
+# The kinds of target, in the order the arm takes them (see _targetKind, switchTarget).
+enum { KIND_DERELICT, KIND_SHIP, KIND_OTHER, KIND_CHUNK, KIND_ROID }
+
+# How the game marks each kind (see _targetKind):
+# - a ship's scene puts it in this group (every ship model's; the game counts them apart from the "drones" group:
+#   Game.gd, CurrentGame.gd, TheRing.gd); lifepods, containers, the NT Mining Companion and the claim beacon aren't in it;
+const SHIP_GROUP = "ships"
+# - ATLAS, the racing drone, the locust drones and the mines are in that group, but their scenes give them this model
+#   (ships/drone/*.tscn), as the containers and the claim beacon have: they count as other objects;
+const DRONE_MODEL = "DRONE"
+# - a ship's faction reads this for a derelict, and for any ship out of remass or power (ship-ctrl.gd _getFaction,
+#   isHelpless);
+const DERELICT_FACTION = "helpless"
+# - a chunk's script and a roid's (no game script extends either; a mod extending one keeps its path).
+const CHUNK_SCRIPT = "res://asteroids/mineral.gd"
+const ROID_SCRIPT = "res://asteroids/asteroid.gd"
 
 var _targeting = false # this arm is a salvage arm on a ship, i.e. the mod applies to it
 var _wasEnabled = true # `enabled` of the previous physics frame, to detect switching on
@@ -130,15 +150,30 @@ func _targetingClawsOf(excavator) -> Array:
 		_targetingClaws[id] = claws
 	return claws
 
-# Overrides the game's choice. Best = lowest weighted sum (BALANCE) of the distance to the intake's
-# centerline and the distance to the entry point. The intake's centerline is the line through the
-# entry point along the direction the arm faces (its local up): the ship's centerline for a grinder
-# or excavator at the front, and the line across the ship's side opening for the OCP-209, whose arm
-# mounts are turned. (The arm's `feedVelocity` is not used: it is tilted on the OCP-209.)
+# A target's kind (the KIND_* above, in the order the arm takes them): a ship that isn't a drone, a derelict if its
+# faction reads so; a chunk or a roid by its script; anything else (lifepods, containers, drones, AI cores, frozen
+# bodies, a body with no script) in between.
+func _targetKind(body) -> int:
+	if body.is_in_group(SHIP_GROUP) and body.get("model") != DRONE_MODEL:
+		return KIND_DERELICT if body.get("faction") == DERELICT_FACTION else KIND_SHIP
+	var script = body.get_script()
+	var path = script.resource_path if script != null else ""
+	if path == CHUNK_SCRIPT:
+		return KIND_CHUNK
+	if path == ROID_SCRIPT:
+		return KIND_ROID
+	return KIND_OTHER
+
+# Overrides the game's choice. The kind of target comes first (_targetKind). Within a kind, best =
+# lowest weighted sum (BALANCE) of the distance to the intake's centerline and the distance to the
+# entry point. The intake's centerline is the line through the entry point along the direction the
+# arm faces (its local up): the ship's centerline for a grinder or excavator at the front, and the
+# line across the ship's side opening for the OCP-209, whose arm mounts are turned. (The arm's
+# `feedVelocity` is not used: it is tilted on the OCP-209.)
 # A target in the strip between the arm base and the game's own area (closer than _rear ahead of the
-# base) is taken only if no other target is valid. The reach needs no check here: the game drops
-# whatever is not in the area (_buildArea). The game still keeps the current target until it is
-# lost or taken in.
+# base) is taken only if no other target of its kind is valid. The reach needs no check here: the
+# game drops whatever is not in the area (_buildArea). The game still keeps the current target until
+# it is lost or taken in.
 func switchTarget():
 	if not _targeting:
 		return .switchTarget()
@@ -147,17 +182,22 @@ func switchTarget():
 	var entry = _intakePosition()
 	var axis = Vector2(0, -1).rotated(global_rotation)
 	var best = null
+	var bestKind = KIND_ROID + 1
 	var bestScore = INF
 	var bestInStrip = true
 	for t in queue.duplicate():
 		if not isValidTarget(t):
 			continue
+		var kind = _targetKind(t)
+		if kind > bestKind:
+			continue
 		var inStrip = (t.global_position - global_position).dot(axis) < _rear
 		var side = abs(axis.cross(t.global_position - entry))
 		var dist = t.global_position.distance_to(entry)
 		var score = BALANCE * side + (1.0 - BALANCE) * dist
-		if (bestInStrip and not inStrip) or (inStrip == bestInStrip and score < bestScore):
+		if kind < bestKind or (bestInStrip and not inStrip) or (inStrip == bestInStrip and score < bestScore):
 			best = t
+			bestKind = kind
 			bestScore = score
 			bestInStrip = inStrip
 	return best

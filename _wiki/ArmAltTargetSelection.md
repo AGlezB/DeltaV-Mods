@@ -1,28 +1,36 @@
-Your ship's arm only goes for chunks it can really reach, and picks the one that is easiest to bring in.
+Your ship's arm only goes for what it can really reach, takes derelicts and other ships before anything else, and
+picks the chunk that is easiest to bring in.
 
 ## What changes
 
 The arm is the AR-1500 Manipulator: the robot arm some ships carry to grab chunks of ore and feed them into the
-ship's Grinder or Excavator.
+ship's Grinder or Excavator. It can also hold on to other things, such as a derelict (an abandoned ship you can bring
+home), a lifepod or a container.
 
 - **Where it looks.** Without the mod, the arm looks for chunks in a big box in front of the ship. The box reaches
   about 78.5 m ahead, but the arm only reaches 45 m, so it often picks a chunk it can't bring in yet. With the mod,
   the arm only looks where it can reach: a half circle in front of it, plus a little more straight ahead (up to
   4.5 m), because the Grinder or Excavator sits in front of the arm.
+- **What first.** Without the mod, the arm takes whatever came into range first. A derelict is never taken in, so it
+  soon gets to the front of the line, and the arm goes for it as soon as it is free. With the mod, the arm goes for
+  derelicts first, then other ships, then everything else (lifepods, containers, drones, frozen bodies and the like),
+  then chunks, and roids last.
+- **Which chunk first.** Among targets of one kind, such as the chunks, the arm takes the one best lined up with your
+  Grinder or Excavator: how well a chunk is lined up counts three times as much as how close it is to them. That
+  chunk is the quickest to bring in. Once the arm has picked a target, it keeps it until it is taken in or lost, as
+  in the game: a derelict that comes into reach waits until the chunk the arm has is in.
 - **Right in front of the ship.** Without the mod, the arm never takes anything in the first 7 m in front of it.
-  With the mod it does, but only when there is nothing else in reach: a chunk that close is awkward to bring in.
-- **Which chunk first.** Without the mod, the arm takes the chunk that came into range first, wherever it is. With
-  the mod, it takes the one best lined up with your Grinder or Excavator: how well a chunk is lined up counts three
-  times as much as how close it is to them. That chunk is the quickest to bring in. Once the arm has picked a chunk,
-  it keeps it until it is taken in or lost, as in the game.
-- **Switching the arm off.** When you switch the arm off, it lets go of its chunk and forgets the others at once.
-  When you switch it back on, it picks a fresh chunk.
+  With the mod it does, but last among targets of its kind: a chunk that close is awkward to bring in. A derelict
+  alongside your ship still comes before any chunk.
+- **Switching the arm off.** When you switch the arm off, it lets go of what it holds and forgets the rest at once.
+  When you switch it back on, it picks a fresh target.
 
 ![The Eagle-Prospector-VP from above, facing right: the arm's search box without the mod, and its half circle with the mod](images/ArmAltTargetSelection-area.png)
 
 The picture shows the Eagle-Prospector-VP from above, facing right, with the arm at the white dot. The dashed box is
 where the arm looks without the mod. The blue half circle is where it looks with the mod, and the orange edge is the
-little extra straight ahead. The purple strip right in front of the arm is used only when there is nothing else.
+little extra straight ahead. What is in the purple strip right in front of the arm comes last among targets of its
+kind.
 
 It works on every ship that carries the arm. On the OCP-209, whose arm points out of an opening in its side, the half
 circle points that way too.
@@ -31,10 +39,11 @@ circle points that way too.
 
 Compared to the normal game, your arm:
 
-- only takes chunks it can reach, plus a little more straight ahead, instead of from the game's much bigger box;
-- also takes chunks right in front of it, but only when nothing else is in reach;
-- picks the chunk best lined up with your Grinder or Excavator, not the one that came into range first;
-- lets go and forgets its chunks as soon as you switch it off.
+- only takes what it can reach, plus a little more straight ahead, instead of from the game's much bigger box;
+- also takes what is right in front of it, but only when nothing else of the same kind is in reach;
+- goes for derelicts first, then other ships, then everything else, then chunks, then roids, and among each kind for
+  the one best lined up with your Grinder or Excavator, not the one that came into range first;
+- lets go and forgets its targets as soon as you switch it off.
 
 If the arm does something wrong, try again without the mod before you report a bug to the game's developers.
 
