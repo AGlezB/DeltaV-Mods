@@ -627,7 +627,8 @@ Recovery Operations (`SERVICE_SALVAGE_LICENCE`, see [Salvage](#salvage)). Some c
 with a cooldown (`cooldownHours`: *The Twins* and the monthly ones), and the compensation rows
 (`enceladus/ServiceUIFactionChange.gd`: *Local Vilcy Branch*, *The Miner's Guild* and *Obonto Habitats*), which pay off
 a faction's hostility and fear towards the player and cost nothing until it holds a grudge again. ServiceNotifier marks
-the station menu's *Services* entry while one of those can be bought. Details: [GAME.md](GAME.md#services).
+the station menu's *Services* entry while one of those can be bought again, whether or not the player has the money.
+Details: [GAME.md](GAME.md#services).
 
 ## Shift badge
 

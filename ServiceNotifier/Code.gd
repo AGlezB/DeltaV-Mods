@@ -1,11 +1,11 @@
 extends "res://enceladus/EnceladusMenu.gd"
 
 # The station menu (enceladus/EnceladusMenu.gd). Its Services entry shows an alert mark (the " (*)" after its text)
-# while a service whose switch is on can be bought, as the game's own row for that service decides, and opens the mod's
-# settings with Shift+Click: a Shift badge beside the entry says so in its tooltip, and a plain click on the entry
-# still opens the Services screen. The services watched are those
-# that can't be bought again right after being bought (Settings.gd kindOf): those with a cooldown, and those that pay a
-# faction compensation.
+# while a service whose switch is on can be bought again, as the game's own row for that service decides, leaving out
+# what the player controls (the money), and opens the mod's settings with Shift+Click: a Shift badge beside the entry
+# says so in its tooltip, and a plain click on the entry still opens the Services screen. The services watched are
+# those that can't be bought again right after being bought (Settings.gd kindOf): those with a cooldown, and those that
+# pay a faction compensation.
 
 # The settings: their model, shared with the settings screen.
 const ServiceNotifier = preload("res://ServiceNotifier/Settings.gd")
@@ -33,6 +33,12 @@ const _SN_SERVICE_ROWS = "VB/MarginContainer/ScrollContainer/MarginContainer/Ite
 
 # The badges' script: their look, and their tooltip as their only interaction.
 const _SN_BADGE_SCRIPT = preload("res://ServiceNotifier/Badge.gd")
+
+# The conditions of a row (enceladus/ServiceUI.gd checkPrice) that the player controls, which the alert mark leaves out:
+# each a member of the row, and the value that lifts its condition while the row is checked. allowDebt: the price
+# against the money. A condition the player doesn't control (the cooldown, a compensation with nothing to pay, the story
+# condition), or one the mod doesn't know, isn't listed: the row decides it.
+const _SN_PLAYER_CONDITIONS = {"allowDebt": true}
 
 var _snButton = null
 var _snKey = ""
@@ -67,6 +73,8 @@ func _ready():
 		_snButton.connect("gui_input", self, "_snOnServicesInput")
 		_snShiftBadge = _snMakeShiftBadge(_snButton)
 		_snSettings.connect("settingsChanged", self, "_snQueue")
+		# The money doesn't decide the mark, but buying a service changes it first: that checks the services again after
+		# a purchase, a compensation's too, whose change of the faction's disposition has no signal of its own.
 		for signalName in ["dayPassed", "hourPassed", "moneyChanged", "moneyOrInsuranceChanged", "employmentChanged"]:
 			if CurrentGame.has_signal(signalName):
 				CurrentGame.connect(signalName, self, "_snQueue")
@@ -109,19 +117,34 @@ func _snRows() -> Array:
 			out.append(row)
 	return out
 
-# The game's own rows decide (enceladus/ServiceUI.gd checkPrice: the cooldown, the price against the money, a story
-# condition; a compensation costs nothing while there is none to pay), each run again here so it is current; a row
-# hidden or with its Buy button disabled can't be bought.
+# The game's own rows decide, leaving out the conditions the player controls (_snAvailable).
 func _snCheck():
 	_snQueued = false
 	_snDue = false
 	for row in _snRows():
 		if row.buyButton == null or not _snSettings.getValue("alert", row.serviceName):
 			continue
-		row.checkPrice()
-		if row.visible and not row.buyButton.disabled:
+		if _snAvailable(row):
 			_snDue = true
 	_snUpdate()
+
+# Whether a row can be bought again, as its own checkPrice decides (enceladus/ServiceUI.gd: the cooldown, the story
+# condition; a compensation costs nothing while there is none to pay), with the conditions of _SN_PLAYER_CONDITIONS
+# lifted: a row hidden or with its Buy button disabled even so can't. The row is then checked again as it was, so the
+# Services screen shows what the game shows, all within this call. A member the row lacks lifts nothing: its condition
+# counts.
+func _snAvailable(row) -> bool:
+	var kept = {}
+	for member in _SN_PLAYER_CONDITIONS:
+		if member in row:
+			kept[member] = row.get(member)
+			row.set(member, _SN_PLAYER_CONDITIONS[member])
+	row.checkPrice()
+	var available = row.visible and not row.buyButton.disabled
+	for member in kept:
+		row.set(member, kept[member])
+	row.checkPrice()
+	return available
 
 # Shift+Click opens the settings instead of the Services screen, and so does its gamepad twin on the highlighted entry
 # (Badge.gd isPadShortcut). A click's gui_input signal comes before the button's own _gui_input, and accepting the

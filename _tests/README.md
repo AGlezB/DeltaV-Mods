@@ -840,11 +840,13 @@ WeaponMaxPowerSwitch.
   manifest's id with the format and mod versions and the service's value, signalled once, as a copy; a value that
   isn't a bool giving the default; a JSON round trip; a hand-edited entry (only bool values kept) and one that isn't a
   dictionary. The mark: the texts of `i18n/en.po`; the Services entry's tooltip, on its Shift badge (the entry has none
-  of its own); none with no money, for the hotel, or for The Twins during their cooldown; the mark once it is over,
-  following a language change; none with The Twins' switch off; the mark for Jameson's Insurance and the simulator, none
-  with their switches off though both can be bought; the mark for Scrapwright Recovery Operations, none during its
-  cooldown; the mark while the miners hold a grudge, none once that is paid (the row costs nothing); back with a switch
-  on; none with the money below every price; a menu without the station's screens, no tooltip and no mark. The screen:
+  of its own); the mark with no money, which doesn't count; none for the hotel, or for the services during their
+  cooldowns; the mark once The Twins' cooldown is over, following a language change; none with The Twins' switch off;
+  the mark for Jameson's Insurance and the simulator once their cooldowns are over, none with their switches off; the
+  mark for Scrapwright Recovery Operations, none during its cooldown; the mark while the miners hold a grudge, none once
+  that is paid (the row costs nothing); back with a switch on; the mark with the money and once it is gone. Wherever the
+  money is below a marked row's price, the row is left as the game has it, its Buy button disabled and its `allowDebt`
+  off; with the money, its Buy button enabled. A menu without the station's screens: no tooltip and no mark. The screen:
   Shift+Click on a disabled entry does nothing, on the entry opens the settings and not the Services screen, storing
   nothing; the Services screen's frame; the header, then the description's window (copying the Tuning screen's), then a
   group per kind in `KINDS` order with a row per watched service in the screen's order, no hotel; each switch showing
@@ -1138,7 +1140,7 @@ WeaponMaxPowerSwitch.
   CombatSimulator too), `combat` 153 (the same with TransponderAltCodes too, and with TurretLockableFacing too, in both
   load orders; 8 control checks with `-Mods @()`),
   `drones` 69 (the same in both load orders, with DroneAltPriorities alone and with LidarContactCallout too; 3 control
-  checks with `-Mods @()`), `market` 125 (4 control checks with `-Mods @()`), `services` 52 (3 control checks with
+  checks with `-Mods @()`), `market` 125 (4 control checks with `-Mods @()`), `services` 53 (3 control checks with
   `-Mods @()`), `sale` 75 with ShipCopyPaste (in both load orders; 2 control checks with `-Mods ShipCopyPaste` and with
   `-Mods @()`), `repairs` 156 (2 control checks with `-Mods @()`), `callout` 89 (the same with DroneAltPriorities and
   GeologyByMass too, in every load order; 3 control checks with `-Mods @()`), `turret` 101 (the same with

@@ -1,10 +1,10 @@
 extends "res://suites/market.gd"
 
 # ServiceNotifier: the station menu's Services entry shows an alert mark while a service whose switch is on can be
-# bought, as the game's own row for it decides (enceladus/ServiceUI.gd checkPrice: its cooldown, its price against the
-# money, its story condition; a compensation, enceladus/ServiceUIFactionChange.gd, costs nothing while there is none to
-# pay), and opens the mod's settings with Shift+Click: a switch per service it watches (those with a cooldown or a
-# faction to compensate), in a group per kind, with a description.
+# bought again, as the game's own row for it decides with the money left out (enceladus/ServiceUI.gd checkPrice: its
+# cooldown, its story condition; a compensation, enceladus/ServiceUIFactionChange.gd, costs nothing while there is none
+# to pay), leaving the row as the game has it, and opens the mod's settings with Shift+Click: a switch per service it
+# watches (those with a cooldown or a faction to compensate), in a group per kind, with a description.
 #
 # The station is market.gd's (whose saves, time, clicks and translations this suite shares), without the Mineral
 # Market, with rows of the Services screen at the game's values (enceladus/Services.tscn): a hotel (bought again at
@@ -120,6 +120,14 @@ func serviceModel():
 	snSettings.loadFromState()
 	check("settings: an entry that isn't a dictionary gives the defaults", snSettings.cfg.alert.empty())
 
+# Whether every row watched has its Buy button disabled, and its allowDebt as the game set it, false: the rows as the
+# game has them with the money below their prices.
+func snRowsAsTheGameHasThem(s, services: Array) -> bool:
+	var asGame = true
+	for service in services:
+		asGame = asGame and s.services[service].buyButton.disabled and s.services[service].allowDebt == false
+	return asGame
+
 # The Services entry's alert mark, for each kind of row, and its tooltip.
 func serviceMark():
 	loadSave(gameStart() + 500 * DAY)
@@ -127,13 +135,15 @@ func serviceMark():
 	var s = station(false, ROWS)
 	yield(frames(5), "completed")
 	var menuKeys = s.menu
+	var cooldownServices = ["SERVICE_BAR_TWINS", "SERVICE_JAMESON", "SERVICE_SALVAGE_LICENCE", "SERVICE_SIMULATOR"]
 	check("menu: the mod's texts are loaded (i18n/en.po)", tr(menuKeys._SN_SETTINGS_TOOLTIP) != menuKeys._SN_SETTINGS_TOOLTIP and tr(menuKeys._SN_ALERT) != menuKeys._SN_ALERT)
 	check("menu: the Services entry's Shift badge has the tooltip, which tells about Shift+Click; the entry has none of its own", badgeTip(s.servicesEntry) == tr(menuKeys._SN_SETTINGS_TOOLTIP) % [OS.get_scancode_string(KEY_SHIFT), snManifestValue("mod_information", "name")] and s.servicesEntry.hint_tooltip == "", [badgeTip(s.servicesEntry), s.servicesEntry.hint_tooltip])
-	check("menu: no alert mark with no money", s.servicesEntry.text == SERVICES_KEY, s.servicesEntry.text)
-	CurrentGame.setUiValue("cooldown.SERVICE_BAR_TWINS", CurrentGame.getInGameTimestamp() + 10 * DAY)
+	check("menu: the alert mark with no money, which doesn't count; the rows as the game has them, Buy disabled", snMarked(s) and CurrentGame.getMoney() < s.services.SERVICE_BAR_TWINS.getPrice() and snRowsAsTheGameHasThem(s, cooldownServices), s.servicesEntry.text)
+	for service in cooldownServices:
+		CurrentGame.setUiValue("cooldown." + service, CurrentGame.getInGameTimestamp() + 10 * DAY)
 	CurrentGame.changeMoney(1000.0)
 	yield(frames(3), "completed")
-	check("menu: none for a hotel, which can be bought again at once, nor for The Twins in their cooldown", s.servicesEntry.text == SERVICES_KEY and not s.services.SERVICE_HOTEL_CAPSULES_MOON.buyButton.disabled and s.services.SERVICE_BAR_TWINS.buyButton.disabled, s.servicesEntry.text)
+	check("menu: none for a hotel, which can be bought again at once, nor for services in their cooldowns", s.servicesEntry.text == SERVICES_KEY and not s.services.SERVICE_HOTEL_CAPSULES_MOON.buyButton.disabled and s.services.SERVICE_BAR_TWINS.buyButton.disabled, s.servicesEntry.text)
 	CurrentGame.setUiValue("cooldown.SERVICE_BAR_TWINS", 0)
 	yield(advance(HOUR), "completed")
 	check("menu: the alert mark once The Twins' cooldown is over", snMarked(s), s.servicesEntry.text)
@@ -145,23 +155,26 @@ func serviceMark():
 	snSettings.setValue("alert", false, "SERVICE_BAR_TWINS")
 	yield(frames(3), "completed")
 	check("menu: none with The Twins' switch off", s.servicesEntry.text == SERVICES_KEY, s.servicesEntry.text)
-	CurrentGame.changeMoney(60000.0)
-	yield(frames(3), "completed")
-	check("menu: the alert mark while Jameson's Insurance and the simulator can be bought, their switches on at first", snMarked(s), s.servicesEntry.text)
+	CurrentGame.setUiValue("cooldown.SERVICE_JAMESON", 0)
+	CurrentGame.setUiValue("cooldown.SERVICE_SIMULATOR", 0)
+	yield(advance(HOUR), "completed")
+	var jameson = s.services.SERVICE_JAMESON
+	var simulator = s.services.SERVICE_SIMULATOR
+	check("menu: the alert mark once the cooldowns of Jameson's Insurance and the simulator are over, their switches on at first, with the money below both prices", snMarked(s) and CurrentGame.getMoney() < min(jameson.getPrice(), simulator.getPrice()) and snRowsAsTheGameHasThem(s, ["SERVICE_JAMESON", "SERVICE_SIMULATOR"]), s.servicesEntry.text)
 	snSettings.setValue("alert", false, "SERVICE_JAMESON")
 	snSettings.setValue("alert", false, "SERVICE_SIMULATOR")
 	yield(frames(3), "completed")
-	check("menu: none with their switches off, though both can be bought", s.servicesEntry.text == SERVICES_KEY and not s.services.SERVICE_JAMESON.buyButton.disabled and not s.services.SERVICE_SIMULATOR.buyButton.disabled, s.servicesEntry.text)
-	CurrentGame.changeMoney(300000.0)
-	yield(frames(3), "completed")
-	check("menu: the alert mark while Scrapwright Recovery Operations can be bought", snMarked(s), s.servicesEntry.text)
+	check("menu: none with their switches off", s.servicesEntry.text == SERVICES_KEY, s.servicesEntry.text)
+	CurrentGame.setUiValue("cooldown.SERVICE_SALVAGE_LICENCE", 0)
+	yield(advance(HOUR), "completed")
+	check("menu: the alert mark once Scrapwright Recovery Operations' cooldown is over, with the money below its price", snMarked(s) and snRowsAsTheGameHasThem(s, ["SERVICE_SALVAGE_LICENCE"]), s.servicesEntry.text)
 	CurrentGame.setUiValue("cooldown.SERVICE_SALVAGE_LICENCE", CurrentGame.getInGameTimestamp() + DAY)
 	yield(advance(HOUR), "completed")
 	check("menu: none while it is paid for (the game's cooldown)", s.servicesEntry.text == SERVICES_KEY, s.servicesEntry.text)
 	Factions.adjustFactionDisposition("civilian", "player", "hostility", 0.1)
 	yield(advance(HOUR), "completed")
 	var miners = s.services.SERVICE_MINERS
-	check("menu: the alert mark while the miners hold a grudge: a compensation to pay", snMarked(s) and miners.getPrice() > 0, [s.servicesEntry.text, miners.getPrice()])
+	check("menu: the alert mark while the miners hold a grudge: a compensation to pay, above the money", snMarked(s) and miners.getPrice() > CurrentGame.getMoney() and snRowsAsTheGameHasThem(s, ["SERVICE_MINERS"]), [s.servicesEntry.text, miners.getPrice()])
 	# What buying it does (ServiceUIFactionChange.gd buy): the hostility and fear towards the player back to 0.
 	Factions.adjustFactionDisposition("civilian", "player", "hostility", -0.1)
 	yield(advance(HOUR), "completed")
@@ -169,9 +182,12 @@ func serviceMark():
 	snSettings.setValue("alert", true, "SERVICE_JAMESON")
 	yield(frames(3), "completed")
 	check("menu: back with Jameson's Insurance's switch on", snMarked(s), s.servicesEntry.text)
+	CurrentGame.changeMoney(jameson.getPrice())
+	yield(frames(3), "completed")
+	check("menu: with the money, the alert mark and Jameson's Insurance's Buy enabled, as the game has it", snMarked(s) and not jameson.buyButton.disabled and jameson.allowDebt == false, s.servicesEntry.text)
 	CurrentGame.changeMoney(-CurrentGame.getMoney())
 	yield(frames(3), "completed")
-	check("menu: none once the money is below every price", s.servicesEntry.text == SERVICES_KEY, s.servicesEntry.text)
+	check("menu: once the money is gone, the alert mark still, and its Buy disabled again", snMarked(s) and snRowsAsTheGameHasThem(s, ["SERVICE_JAMESON"]), s.servicesEntry.text)
 	yield(freeStation(s), "completed")
 	# A menu without the station's screens: no tooltip, no mark, and Shift+Click is a plain click.
 	var bare = Control.new()

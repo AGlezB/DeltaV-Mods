@@ -5,25 +5,26 @@ such as The Twins or Jameson's Insurance, or a compensation to a faction. You pi
 Services.
 
 ## What it does and why
-- **What:** the station menu's Services entry gets a mark while a service whose switch is on can be bought: it reads as
-  the `SERVICENOTIFIER_ALERT` text says, with the entry's own text (in the game's language) in place of `%s`.
+- **What:** the station menu's Services entry gets a mark while a service whose switch is on can be bought again,
+  whether or not you have the money for it: it reads as the `SERVICENOTIFIER_ALERT` text says, with the entry's own
+  text (in the game's language) in place of `%s`.
 - **Which services:** those that can't be bought again right after you buy them. Every switch is on at first.
   - **After a cooldown:** The Twins (a day), and the three with a monthly fee: Jameson's Insurance, Scrapwright Recovery
     Operations and Minding Premium Virtual Flight Service (30 days each). Each marks the entry once its cooldown is
-    over, when you have the money.
+    over.
   - **Compensation:** Local Vilcy Branch, The Miner's Guild and Obonto Habitats. Each pays a faction to forget what you
     did to it: its price follows that faction's hostility and fear towards you, and buying it sets both back to
     nothing, so it costs nothing, and can't be bought, until you give that faction a new reason. Each marks the entry
-    while there is something to pay, when you have the money. The game sells Local Vilcy Branch only until the Big Bad
-    Wolf is destroyed.
+    while there is something to pay. The game sells Local Vilcy Branch only until the Big Bad Wolf is destroyed.
   - The hotels, which can be bought again at once, never mark it.
-- **As the game decides:** the mark follows the game's own row for each service on the Services screen: its cooldown,
-  its price against your money, and the story condition some rows have. So what marks the entry is exactly what the
-  Services screen would let you buy.
+- **As the game decides, money aside:** the mark follows the game's own row for each service on the Services screen:
+  its cooldown, what there is to pay for a compensation, and the story condition some rows have. Your money doesn't
+  count: earning it is up to you, so the mark tells you that a service is on offer again, and the Services screen still
+  greys it out while you can't pay for it.
 - **Read from the game:** the services are the Services screen's rows with a cooldown or a faction to compensate, in
   the screen's order, not a list in the mod. A service a game update adds of either kind gets its own switch by itself.
 - **When it updates:** as you arrive at the station, every in-game hour and day you spend there, when your money or
-  your insurance changes, when your crew changes (some prices count the crew), when you switch something on or off,
+  your insurance changes (as buying a service does), when your crew changes (some prices count the crew), when you switch something on or off,
   and when the game's language changes.
 - **Why:** so you know when The Twins can lift your crew's morale again, when a monthly service has run out, or when a
   faction can be paid off, without opening the Services screen to check.
@@ -65,10 +66,22 @@ Services.
   The tag `group = Services` in `Mod.manifest` names the part of the game it watches.
   - The watched rows (`_snRows()`) are the children of the Services screen's `_SN_SERVICE_ROWS` that have
     `serviceName`, `buyButton` and `checkPrice`, and a kind (`Settings.gd` `kindOf`).
-  - `_snCheck()` runs the game's `checkPrice()` of each watched row whose switch is on, so its state is current, and
-    marks the entry while one is visible with its Buy button enabled. It runs once per frame at most, deferred after
-    the game's own handlers (`_snQueue()`), on `CurrentGame`'s `dayPassed`, `hourPassed`, `moneyChanged`,
-    `moneyOrInsuranceChanged` and `employmentChanged`, and on the settings' `settingsChanged`.
+  - `_snCheck()` marks the entry while a watched row whose switch is on can be bought again (`_snAvailable()`). It runs
+    once per frame at most, deferred after the game's own handlers (`_snQueue()`), on `CurrentGame`'s `dayPassed`,
+    `hourPassed`, `moneyChanged`, `moneyOrInsuranceChanged` and `employmentChanged`, and on the settings'
+    `settingsChanged`. The money doesn't decide the mark, but buying a service changes it first, so the money's
+    signals check the services again after a purchase, a compensation's too, whose change of the faction's disposition
+    has no signal of its own.
+  - **The two kinds of condition.** A row's conditions (its `checkPrice`) are either the player's to change or not.
+    Those the player controls are left out: `_SN_PLAYER_CONDITIONS` lists them, each as a member of the row and the
+    value that lifts its condition, and holds only `allowDebt` (the price against the money). Those the player doesn't
+    control count: the cooldown, a compensation with nothing to pay, the story condition, and any condition the mod
+    doesn't know, such as one a game update or another mod adds to the rows, since the mod can't tell whether the
+    player controls it. A new condition the player controls, which a member of the row lifts, is one more entry there.
+  - `_snAvailable(row)` sets those members, runs the row's `checkPrice()` and reads whether the row is visible with its
+    Buy button enabled; then it puts every member back and runs `checkPrice()` again. All of it happens in one call, so
+    the Services screen shows what the game shows and no frame is drawn with a condition lifted. A member the row lacks
+    lifts nothing: its condition counts.
   - Overrides `_ready` and `_notification` (the game's script has neither). The station is built anew after every load
     and new game, so `_ready` loads the save's settings (`loadFromState()`); on `NOTIFICATION_TRANSLATION_CHANGED` it
     writes the entry's text again, since a marked entry holds translated text.
@@ -121,14 +134,15 @@ Services.
   hides its settings screen (`hidefoka`), as opening its own hides the others.
 - Members of the menu's extension (`Code.gd`): `ServiceNotifier`, `_SN_SETTINGS_UI` and `_SN_BADGE_SCRIPT`
   (preloads), `_SN_ALERT`, `_SN_SETTINGS_TOOLTIP` and `_SN_SETTINGS_TOOLTIP_PAD` (translation keys),
-  `_SN_SERVICES_SCREEN`, `_SN_SERVICES_ENTRY`, `_SN_TUNING_SCREEN`, `_SN_SERVICE_ROWS`, `_snButton`, `_snKey`,
-  `_snShiftBadge`, `_snScreens`, `_snServices`, `_snTuning`, `_snSettingsScreen`, `_snSettings`, `_snDue`,
-  `_snQueued`, `_snUpdate()`, `_snMakeShiftBadge()`, `_snQueue()`, `_snRows()`, `_snCheck()`, `_snOnServicesInput()`
-  and `_snOpenSettings()`.
+  `_SN_SERVICES_SCREEN`, `_SN_SERVICES_ENTRY`, `_SN_TUNING_SCREEN`, `_SN_SERVICE_ROWS`, `_SN_PLAYER_CONDITIONS`,
+  `_snButton`, `_snKey`, `_snShiftBadge`, `_snScreens`, `_snServices`, `_snTuning`, `_snSettingsScreen`, `_snSettings`,
+  `_snDue`, `_snQueued`, `_snUpdate()`, `_snMakeShiftBadge()`, `_snQueue()`, `_snRows()`, `_snCheck()`,
+  `_snAvailable()`, `_snOnServicesInput()` and `_snOpenSettings()`.
 - Tested outside the game in a headless Godot 3.6 with the game's `EnceladusMenu.gd`, `HidingMarginContainer.gd`,
   `ServiceUI.gd`, `ServiceUIInsurance.gd`, `ServiceUIFactionChange.gd`, the Tuning screen's groups and rows,
   `HeaderWithMoney.tscn` and `Shower.tscn`: the station built in code as its scene nests it, with stubs of the Services
-  rows' scenes at the game's values and of `Factions` (the `services` suite of the repository's test harness), the Shift
+  rows' scenes at the game's values and of `Factions` (the `services` suite of the repository's test harness), the mark
+  with the money below each price and the rows' Buy buttons as the game has them after each check, the Shift
   badge's text and tooltip with each control scheme and Shift+Click's gamepad twin with gamepad button events among its
   checks; with the other mods that extend `EnceladusMenu.gd` in every load order (the `dealer` suite); and in the game.
 

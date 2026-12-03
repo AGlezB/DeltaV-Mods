@@ -4,18 +4,20 @@ service once its month is up, or a side you can pay off.
 ## What changes
 
 - **The station menu.** Without the mod, the menu's Services entry always reads *Services*. With the mod, it reads
-  **Services (\*)** while one of the services you picked can be bought, so you don't have to open Services to check.
+  **Services (\*)** while one of the services you picked can be bought again, so you don't have to open Services to
+  check.
   A small badge beside the entry tells you how to open the mod's settings (see [Settings](#settings)).
 - **Which services.** Those you can't buy again right after buying them:
   - **After a cooldown**: The Twins, the bar that lifts your crew's morale, once a day; and once every 30 days
     Jameson's Insurance (more insurance, which pays for repairs before your money does), Scrapwright Recovery
     Operations (derelict ships brought to the rings for you to salvage) and Minding Premium Virtual Flight Service (the
-    simulator's ring scenario). Each one marks the entry once it can be bought again, if you have the money.
+    simulator's ring scenario). Each one marks the entry once it can be bought again.
   - **Compensation**: Local Vilcy Branch, The Miner's Guild and Obonto Habitats pay off the bounty hunters, the miners
-    or Obonto while they are hostile to you, or afraid of you. Each one marks the entry while there is something to pay
-    and you have the money. Once you pay, it costs nothing until you give them a new reason.
+    or Obonto while they are hostile to you, or afraid of you. Each one marks the entry while there is something to
+    pay. Once you pay, it costs nothing until you give them a new reason.
   - The hotels never mark it: you can stay at one again right away.
-- **As the game decides.** When the mark is there, the Services screen lets you buy that service.
+- **Your money doesn't count.** The mark tells you that a service is on offer again, whether or not you have the money
+  for it yet. The Services screen still greys out what you can't pay for.
 
 The mark updates when you arrive at the station, every in-game hour you spend there, and when your money or your crew
 changes.

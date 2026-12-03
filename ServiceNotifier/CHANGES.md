@@ -1,5 +1,17 @@
 # ServiceNotifier - Changes
 
+## 1.1.6
+- The Services entry is marked while a service can be bought again, whether or not you have the money for it: the mark
+  says the service is on offer again, and the Services screen still greys it out while you can't pay. A row's
+  conditions the player controls are left out, and only those: the money, for now. The cooldown, a compensation with
+  nothing to pay, the story condition and any condition the mod doesn't know still count.
+- `Code.gd`: new `_SN_PLAYER_CONDITIONS`, the members of a row that lift the conditions the player controls
+  (`allowDebt`), and `_snAvailable()`, which checks a row with them lifted, through the row's own `checkPrice`, then
+  puts the row back as the game has it.
+- `i18n/en.po`: `SERVICENOTIFIER_COOLDOWN_DESC` and `SERVICENOTIFIER_COMPENSATION_DESC` no longer say "when you have
+  the money".
+- README: the money doesn't count; the two kinds of condition, `_SN_PLAYER_CONDITIONS` and `_snAvailable()`.
+
 ## 1.1.5
 - README: the sections of the repository's docs it points to are links instead of italics, which in those docs now mark
   only text the game shows.

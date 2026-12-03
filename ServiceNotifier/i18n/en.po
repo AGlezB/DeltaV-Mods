@@ -6,8 +6,8 @@ msgstr ""
 "Language: en\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
-# The station menu's Services entry with its alert mark, while a service whose switch is on can be bought; %s is the
-# entry's own text.
+# The station menu's Services entry with its alert mark, while a service whose switch is on can be bought again; %s is
+# the entry's own text.
 msgid "SERVICENOTIFIER_ALERT"
 msgstr "%s (*)"
 
@@ -38,7 +38,7 @@ msgstr "After a cooldown"
 msgid "SERVICENOTIFIER_COOLDOWN_DESC"
 msgstr ""
 "Shows an alert mark on the Services entry of the station menu while %s can be bought: once its cooldown of %s is "
-"over, when you have the money.\n"
+"over.\n"
 "\n"
 "%s"
 
@@ -50,7 +50,6 @@ msgstr "Compensation"
 msgid "SERVICENOTIFIER_COMPENSATION_DESC"
 msgstr ""
 "Shows an alert mark on the Services entry of the station menu while %s can be bought: while there is compensation "
-"to pay, when you have the money. Once paid, there is nothing to pay until they are hostile to you, or afraid of "
-"you, again.\n"
+"to pay. Once paid, there is nothing to pay until they are hostile to you, or afraid of you, again.\n"
 "\n"
 "%s"
