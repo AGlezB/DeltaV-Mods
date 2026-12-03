@@ -67,7 +67,7 @@
 			'scroll|{screens}/Crew/TabHintContainer/Tabs/ENCELADUS_CREW_HIRE|700', 'wait|1'
 			'shot|hire|950,100,622,235'
 			'with:shiftclick|{menu}/Crew', 'wait|2'
-			'with:shot|settings|545,15,1055,750'
+			'with:shot|settings|545,15,1055,800'
 		)
 	}
 	CrewHighlightJobAndSalary = @{

@@ -7,4 +7,5 @@ func _init(modLoader = null):
 	if modLoader != null:
 		modLoader.installScriptExtension("res://CrewCheapHireNotifier/Code.gd")
 		modLoader.installScriptExtension("res://CrewCheapHireNotifier/HireScreen.gd")
+		modLoader.installScriptExtension("res://CrewCheapHireNotifier/YourCrewScreen.gd")
 		TranslationServer.add_translation(load("res://CrewCheapHireNotifier/i18n/en.po"))

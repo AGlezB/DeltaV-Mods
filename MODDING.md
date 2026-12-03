@@ -105,7 +105,8 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
    - CrewCheapHireNotifier: `Code.gd` → `enceladus/EnceladusMenu.gd` (the *Crew* entry; it also adds its settings screen
      to the station's right-hand screens, the children of `enceladus/HidingMarginContainer.gd`, copying the *Tuning*
      screen's frame and behaving like the game's screens); `HireScreen.gd` → `enceladus/HireableCrew.gd` (the *Hire*
-     screen).
+     screen); `YourCrewScreen.gd` → `enceladus/CurrentCrewManagement.gd` (*Your Crew*, where its *Mentor hiring* marks
+     each job's mentor).
    - CrewPerfectSort: `HireableCrewSorted.gd` → `enceladus/HireableCrew.gd`; `CurrentCrewManagementSorted.gd` →
      `enceladus/CurrentCrewManagement.gd`; `EvaCrewSorted.gd` → `CurrentGame.gd` (the autoload, which picks the crew a
      derelict's conversation offers for an EVA).
@@ -192,6 +193,12 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
 - CrewCheapHireNotifier (`HireScreen.gd`) and CrewPerfectSort (`HireableCrewSorted.gd`) both extend `HireableCrew.gd`
   and both override `fillCrew`, each calling the parent's first: by path the chain is game ← CrewCheapHireNotifier ←
   CrewPerfectSort, and CrewPerfectSort only reorders the entries, so the marks stay (both orders tested in `crew`).
+  Their member names must stay distinct.
+- CrewCheapHireNotifier (`YourCrewScreen.gd`) and CrewPerfectSort (`CurrentCrewManagementSorted.gd`) both extend
+  `CurrentCrewManagement.gd`, *Your Crew*, the same way: both override `fillCrew`, each calling the parent's first; by
+  path the chain is game ← CrewCheapHireNotifier ← CrewPerfectSort. CrewPerfectSort only reorders the entries, and
+  CrewCheapHireNotifier's mentor badge hangs inside an entry, so it moves with it (both orders tested in `crew`).
+  CrewCheapHireNotifier also overrides `_ready`, without calling the parent's, which CrewPerfectSort leaves alone.
   Their member names must stay distinct.
 - CrewHighlightJobAndSalary and CrewCheapHireNotifier (`HireScreen.gd`) both change the *Hire* screen's entries
   (`enceladus/CrewBio.gd`), each in its own way: CrewHighlightJobAndSalary, an observer, colours their Labels with
@@ -495,10 +502,11 @@ lines in Home and the sidebar; removing a mod removes them.
     game that isn't a screen, for the part (CombatSimulator's `PauseMenu.gd`, the pause menu; `Hardpoint.gd`,
     `ships/WeaponSlot.gd`). Every script extension is listed in [The two ways these mods hook
     in](#the-two-ways-these-mods-hook-in). Code more than one of them uses goes in `Settings.gd`, which they already
-    share (CrewCheapHireNotifier's rule, `limitFor` / `isCheapHire`; DiveSkipTransit's static helpers, `playThrough`,
-    `chargeDv`, `chargeSeconds`), and in a mod without one, in `Shared.gd`: static functions in a script never instanced
-    (`extends Reference`), reached through a preload constant named for the mod as `Settings.gd` is (CrewPerfectSort's
-    *Your Crew* order, `yourCrewBefore`). The code is never copied into each script.
+    share (CrewCheapHireNotifier's rules, `limitFor` / `isCheapHire` / `isMentor`, and its crew screens' badge,
+    `entryBadge`; DiveSkipTransit's static helpers, `playThrough`, `chargeDv`, `chargeSeconds`), and in a mod without
+    one, in `Shared.gd`: static functions in a script never instanced (`extends Reference`), reached through a preload
+    constant named for the mod as `Settings.gd` is (CrewPerfectSort's *Your Crew* order, `yourCrewBefore`). The code is
+    never copied into each script.
   - A script of the mod's own that isn't an extension is named for what it is: CombatSimulator's `CombatLayer.gd` (its
     arena, a layer the station's extension adds), `CombatMap.gd` (the arena's map, built on `TheRing.gd` with
     `extends` but never installed: a subclass made with `new()`, not a replacement of the game's script) and
@@ -534,12 +542,13 @@ lines in Home and the sidebar; removing a mod removes them.
       holds one value per job (CrewCheapHireNotifier's crew limit), all sharing its default, range and step. `label` is
       a translation key of the mod's `i18n/en.po`. A switch (DiveSkipTransit's skips) has `type: "bool"` and only
       `label` and `default` besides: no range, unit or conversion, and anything that isn't a bool gives its default; the
-      screen shows it with the game's *Tuning* switch. Where a mod's settings mix switches and sliders
-      (DiveSkipTransit's transit speed), each has a `type` (`"bool"` or `"float"`), and a slider its `min`, `max`,
-      `step`, `unit` and the `format` of the value shown; `group` puts it in one of the screen's groups, and
-      `dimmedWhen` names the switch while which it doesn't apply. `perModel` (DealerNotifier's ship switch) is `perJob`
-      for the ship models the dealer can offer; DealerNotifier's other switches, *New* and *Used*, aren't per model and
-      have a `group`. `perService` (ServiceNotifier's switch) is the same for the services it watches, by `serviceName`.
+      screen shows it with the game's *Tuning* switch. Where a mod's settings mix switches and sliders, each has a
+      `type` (`"bool"` or `"float"`), and a slider its `min`, `max`, `step` and `unit`: CrewCheapHireNotifier's
+      *Mentor hiring* among its sliders, which keep their `shown`, and DiveSkipTransit's transit speed among its
+      switches, with the `format` of the value shown; `group` puts a DiveSkipTransit setting in one of the screen's
+      groups, and `dimmedWhen` names the switch while which it doesn't apply. `perModel` (DealerNotifier's ship switch)
+      is `perJob` for the ship models the dealer can offer; DealerNotifier's other switches, *New* and *Used*, aren't per
+      model and have a `group`. `perService` (ServiceNotifier's switch) is the same for the services it watches, by `serviceName`.
       `var cfg`: the current values by key (a dictionary by job, model or service key for a per-job, per-model or
       per-service setting), set to the defaults in `_init`. `const FORMAT_VERSION`.
     - `jobs()`: the jobs a per-job setting has values for, the game's `CurrentGame.occupations`; `isPerJob(key)`.

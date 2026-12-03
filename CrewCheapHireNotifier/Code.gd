@@ -1,7 +1,7 @@
 extends "res://enceladus/EnceladusMenu.gd"
 
-# The settings (the salary threshold and tolerance, and the crew limit for each job): their model, shared with the
-# settings screen.
+# The settings (the salary threshold and tolerance, mentor hiring, and the crew limit for each job): their model,
+# shared with the settings screen.
 const CrewCheapHireNotifier = preload("res://CrewCheapHireNotifier/Settings.gd")
 
 # Translation keys of i18n/en.po. The Crew entry's text while someone cheap is for hire, whose %s is the entry's own
@@ -44,6 +44,8 @@ func _ready():
 	_cheapHireModel.connect("settingsChanged", self, "_updateCheapHire")
 	CurrentGame.connect("dayPassed", self, "_updateCheapHire")
 	CurrentGame.connect("employmentChanged", self, "_updateCheapHire")
+	# The crew's Education grows after dayPassed (daysPassed, grantXpAtStation), and the mentor is judged by it.
+	CurrentGame.connect("xpChanged", self, "_updateCheapHire")
 	# Enceladus.tscn: the screens container's hideOnFocusOf is "../../HBoxContainer/Options", this menu.
 	var screens = get_node_or_null("../../CanvasLayer/MarginContainer")
 	var tuning = screens.get_node_or_null(_CHEAP_HIRE_TUNING_SCREEN) if screens != null else null
@@ -76,10 +78,11 @@ func _makeCheapHireShiftBadge(button):
 	badge.setShiftTooltips(_CHEAP_HIRE_SETTINGS_TOOLTIP, _CHEAP_HIRE_SETTINGS_TOOLTIP_PAD, _cheapHireModel.modName())
 	return badge
 
-# The rule is the settings model's (isCheapHire), so the Hire screen (HireScreen.gd) marks the same people.
+# The rules are the settings model's (isCheapHire, isBetterMentor), so the Hire screen (HireScreen.gd) marks the same
+# people.
 func _cheapHireAvailable() -> bool:
 	for member in CurrentGame.getAvailableCrew():
-		if _cheapHireModel.isCheapHire(member):
+		if _cheapHireModel.isCheapHire(member) or _cheapHireModel.isBetterMentor(member):
 			return true
 	return false
 

@@ -1,5 +1,37 @@
 # CrewCheapHireNotifier - Changes
 
+## 1.11.0
+- New setting, *Mentor hiring*, a switch in the *Cheap hire alert* group, off at first. A job's mentor is the crew
+  member with the highest Education in it (of equals, the best-paid), towards whom the game raises everyone else's in
+  the job every day. While it is on:
+  - someone for hire with a higher Education than the job's mentor, whatever their salary, marks the Crew entry, and
+    gets a Hire screen badge saying so (`CREWCHEAPHIRENOTIFIER_MENTOR_BADGE`), whose tooltip gives both Educations
+    (`CREWCHEAPHIRENOTIFIER_MENTOR_TOOLTIP`);
+  - while the mentor is also the job's best-paid (equal counts), the job's limit is one more
+    (`CREWCHEAPHIRENOTIFIER_MENTOR_LIMIT`, on the badge, its tooltip and the *Crew limit* rows, coloured by that limit),
+    the mentor's salary is left out of the best-paid that cheap hires are judged by, and a hire counts only if they
+    earn no more than the mentor, whatever the threshold and the tolerance say: earning more, they would become the
+    best-paid, and the mentor would lose the extra place;
+  - *Your Crew* marks each job's mentor with a badge left of their Education (`CREWCHEAPHIRENOTIFIER_MENTOR`, or
+    `CREWCHEAPHIRENOTIFIER_MENTOR_SLOT` while they hold the extra place);
+  - a job with a *Crew limit* of 0, or nobody in it, has no mentor.
+- The mark and the badges also update when the crew's Education grows (`CurrentGame`'s `xpChanged`).
+- Fix: a crew member dismissed while still for hire shows on the Hire screen at once, with their badge, instead of on
+  the next day: the screen is filled again on every change of the crew (`employmentChanged`), and the menu was already
+  marked for them.
+- `CREWCHEAPHIRENOTIFIER_BADGE` and `CREWCHEAPHIRENOTIFIER_HIRED_TOOLTIP` take the limit as a text (`%s`), which may
+  hold the mentor's +1.
+- The saved settings hold the switch too (`FORMAT_VERSION` up by one); an older save loads with it off.
+- New script, `YourCrewScreen.gd`, a script extension of `enceladus/CurrentCrewManagement.gd` (*Your Crew*).
+- `Settings.gd`: each setting in `SETTINGS` has a `type` (`"float"` for a slider, `"bool"` for a switch);
+  `mentorHiring`; `jobLimit()`, `mentorOf()`, `hasMentorSlot()`, `isBetterMentor()` and `isMentor()`; the static
+  `entryBadge()`, the look the Hire screen's badge and *Your Crew*'s share, moved from `HireScreen.gd`
+  `_cheapHireBadge()`, with `_BADGE_SCRIPT` (was `HireScreen.gd` `_CHEAP_HIRE_BADGE_SCRIPT`).
+- `HireScreen.gd`: `_CHEAP_HIRE_MENTOR_TOOLTIP`, `_CHEAP_HIRE_MENTOR_BADGE`, `_CHEAP_HIRE_MENTOR_LIMIT`,
+  `_CHEAP_HIRE_PERCENT`, `_cheapHireLimitText()` and `_cheapHirePercent()`. `SettingsUI.gd`: `MENTOR_LIMIT` and
+  `_refreshCrewLimit()`; `_limitRows` replaces `_valueLabels`.
+- README: *Mentor hiring*, *Your Crew*'s badge, and the Hire screen filled again on a change of the crew.
+
 ## 1.10.4
 - The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
   no behaviour changed.

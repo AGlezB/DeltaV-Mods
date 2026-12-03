@@ -38,8 +38,12 @@ const DESCRIPTION_LINES = 5
 const GROUP_LABEL = "CREWCHEAPHIRENOTIFIER_GROUP"
 
 # A crew limit row's value, a translation key of i18n/en.po: the first %s is how many crew members with the row's job
-# you have hired, the second the crew limit the row sets (_hiredFormat).
+# you have hired, the second the limit the row sets (_hiredFormat).
 const CREW_LIMIT_VALUE = "CREWCHEAPHIRENOTIFIER_CREW_LIMIT_VALUE"
+
+# That limit while the row's job has a mentor slot (the settings model's hasMentorSlot): the %s is the crew limit, and
+# the text adds the mentor.
+const MENTOR_LIMIT = "CREWCHEAPHIRENOTIFIER_MENTOR_LIMIT"
 
 var lastFocus
 var _settings = CrewCheapHireNotifier.shared()
@@ -47,7 +51,7 @@ var _scroll = null
 var _items = null
 var _description = null # the description window's text
 var _keys = {} # the setting key of each row of the first group, by the row's label
-var _valueLabels = {} # the value label of each crew limit row, by job
+var _limitRows = {} # each crew limit row, by job
 var _colorAtLimit = Color(1, 1, 1) # the crew screens' colour for a better stat, read in setup
 var _colorOverLimit = Color(1, 1, 1) # their colour for a worse stat, read in setup
 var _colorBelowLimit = Color(1, 1, 1) # their colour for an equal stat, read in setup
@@ -165,7 +169,7 @@ func _fill():
 	_items.size_flags_horizontal = SIZE_EXPAND_FILL
 	_scroll.add_child(_items)
 	_keys = {}
-	_valueLabels = {}
+	_limitRows = {}
 	var general = {}
 	for key in CrewCheapHireNotifier.SETTINGS:
 		if not _settings.isPerJob(key):
@@ -185,7 +189,7 @@ func _fill():
 			if key == "crewLimit":
 				for row in group.get_children():
 					if "tuningItem" in row:
-						_valueLabels[row.tuningItem] = row.get_node(GAME_ROW_VALUE)
+						_limitRows[row.tuningItem] = row
 						_colorCrewLimit(row.tuningItem)
 	if _items.get_child_count() > 0:
 		Tool.deferCallWhenIdle(_items.get_child(0), "focus")
@@ -217,36 +221,53 @@ func _addGroup(title, key, rows):
 	group.connect("tuningChanged", self, "_onTuningChanged")
 	return group
 
-# One row of a setting, starting from `value`, in the units shown.
+# One row of a setting, starting from `value`, in the units shown: a slider, or the game's Tuning switch for a switch
+# (TuningItems.gd addTuneables builds either by `type`).
 func _row(key, value):
 	var setting = CrewCheapHireNotifier.SETTINGS[key]
-	return {
-		"type": "float",
-		"min": _settings.toShown(key, setting.min),
-		"max": _settings.toShown(key, setting.max),
-		"step": _settings.toShown(key, setting.step),
+	var row = {
+		"type": setting.type,
 		"default": _settings.toShown(key, setting.default),
 		"current": _settings.toShown(key, value),
-		"unit": setting.unit,
 		"testProtocol": "",
 	}
+	if setting.type == "float":
+		for field in ["min", "max", "step"]:
+			row[field] = _settings.toShown(key, setting[field])
+		row["unit"] = setting.unit
+	return row
 
 # The format of a crew limit row's value. The game's row shows its value as `format % value` where its description has
 # a format, on every move of its slider too (TuningFloatValue.gd changed), so the format holds the number hired and a
-# %d for the row's value: CREW_LIMIT_VALUE with the number in its first %s and "%d" in its second. The number is taken
-# as the screen opens, and the crew changes only on screens that close this one (a menu entry's focus, hidefoka).
+# %d for the row's value: CREW_LIMIT_VALUE with the number in its first %s and "%d" in its second, or MENTOR_LIMIT
+# around the "%d" while the job has a mentor slot. The number is taken as the screen opens, and the crew changes only
+# on screens that close this one (a menu entry's focus, hidefoka); the mentor slot follows the settings
+# (_refreshCrewLimit).
 func _hiredFormat(job) -> String:
-	return tr(CREW_LIMIT_VALUE) % [_settings.crewCount(job), "%d"]
+	var limit = tr(MENTOR_LIMIT) % "%d" if _settings.hasMentorSlot(job) else "%d"
+	return tr(CREW_LIMIT_VALUE) % [_settings.crewCount(job), limit]
+
+# A crew limit row's format and value, again, and its colour: after a change of its crew limit, which at 0 takes the
+# mentor slot away, and after a change of the mentor hiring switch. The row's slider wrote its value with the old
+# format already, if it moved.
+func _refreshCrewLimit(job):
+	var row = _limitRows.get(job)
+	if row == null:
+		return
+	row.tune["format"] = _hiredFormat(job)
+	row.get_node(GAME_ROW_VALUE).text = row.tune["format"] % row.tune.current
+	_colorCrewLimit(job)
 
 # A crew limit row's value in the crew screens' colours, set through `modulate` as CrewBio.gd compareStats colours a
-# stat: their worse-stat colour with more of the job hired than its limit, their better-stat colour with as many, and
-# their equal-stat colour with fewer.
+# stat: their worse-stat colour with more of the job hired than its limit (jobLimit: with the mentor's place, while the
+# job has one), their better-stat colour with as many, and their equal-stat colour with fewer.
 func _colorCrewLimit(job):
-	var label = _valueLabels.get(job)
-	if label == null:
+	var row = _limitRows.get(job)
+	if row == null:
 		return
+	var label = row.get_node(GAME_ROW_VALUE)
 	var hired = _settings.crewCount(job)
-	var limit = _settings.getValue("crewLimit", job)
+	var limit = _settings.jobLimit(job)
 	if hired > limit:
 		label.modulate = _colorOverLimit
 	elif hired == limit:
@@ -254,16 +275,20 @@ func _colorCrewLimit(job):
 	else:
 		label.modulate = _colorBelowLimit
 
-# A row emits this when it gets the focus too (TuningFloatValue.gd _focus), with its value unchanged, and then
-# setValue stores nothing. In a per-job setting's group, the row is the job; a crew limit row's colour follows its
-# value, on every move of its slider and its reset too. The window shows the row's setting's description, which the
-# Label translates, as Tuning.gd tuningChanged does, so it follows the selection.
+# A row emits this when it gets the focus too (TuningFloatValue.gd _focus, TuningBoolValue.gd _focus), with its value
+# unchanged, and then setValue stores nothing. In a per-job setting's group, the row is the job; a crew limit row's
+# format and colour follow its value, on every move of its slider and its reset too, and every crew limit row's follow
+# the mentor hiring switch. The window shows the row's setting's description, which the Label translates, as Tuning.gd
+# tuningChanged does, so it follows the selection.
 func _onTuningChanged(group, item, to, _protocol):
 	var key = group if CrewCheapHireNotifier.SETTINGS.has(group) else _keys[item]
 	if CrewCheapHireNotifier.SETTINGS.has(group):
 		_settings.setValue(group, _settings.fromShown(group, to), item)
 		if group == "crewLimit":
-			_colorCrewLimit(item)
+			_refreshCrewLimit(item)
 	else:
 		_settings.setValue(key, _settings.fromShown(key, to))
+		if key == "mentorHiring":
+			for job in _limitRows:
+				_refreshCrewLimit(job)
 	_description.text = CrewCheapHireNotifier.SETTINGS[key].label + DESCRIPTION_SUFFIX

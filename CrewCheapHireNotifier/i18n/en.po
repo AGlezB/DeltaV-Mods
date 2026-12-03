@@ -20,10 +20,26 @@ msgstr "Click the button while pressing %s to open the %s settings."
 msgid "CREWCHEAPHIRENOTIFIER_SETTINGS_TOOLTIP_PAD"
 msgstr "Highlight the button and press %s while holding %s to open the %s settings."
 
-# The Hire screen badge; the %s is the capitals of the mod's name, the first %d how many crew members with the job you
-# have hired, the second its crew limit.
+# The Hire screen badge; the first %s is the capitals of the mod's name, the %d how many crew members with the job you
+# have hired, the second %s its limit (a number, or CREWCHEAPHIRENOTIFIER_MENTOR_LIMIT).
 msgid "CREWCHEAPHIRENOTIFIER_BADGE"
-msgstr "%s %d/%d"
+msgstr "%s %d/%s"
+
+# The Hire screen badge of someone who would make a better mentor; the %s is the badge's text above.
+msgid "CREWCHEAPHIRENOTIFIER_MENTOR_BADGE"
+msgstr "%s Mentor"
+
+# A job's limit while Mentor hiring gives it a mentor beyond its crew limit; the %s is the crew limit.
+msgid "CREWCHEAPHIRENOTIFIER_MENTOR_LIMIT"
+msgstr "%s+1"
+
+# The Your Crew badge of each job's mentor, while Mentor hiring is on.
+msgid "CREWCHEAPHIRENOTIFIER_MENTOR"
+msgstr "Mentor"
+
+# The same while the mentor holds the place beyond the job's Crew limit (they are also its best-paid).
+msgid "CREWCHEAPHIRENOTIFIER_MENTOR_SLOT"
+msgstr "Mentor +1"
 
 # The badge's tooltip; the first %s is the job, the second the limit.
 msgid "CREWCHEAPHIRENOTIFIER_LIMIT_TOOLTIP"
@@ -34,10 +50,15 @@ msgstr "Your limit for %s: %s"
 msgid "CREWCHEAPHIRENOTIFIER_FULL_TOOLTIP"
 msgstr "Your %s crew is full: only hires earning less than %s"
 
-# The badge tooltip's second line; the first %d is how many crew members with the job you have hired, the second its
-# crew limit.
+# The badge's tooltip for someone who would make a better mentor; the %s is the job, the first %d their Education, the
+# second your mentor's, both in percent. Keep each %% (a percent sign).
+msgid "CREWCHEAPHIRENOTIFIER_MENTOR_TOOLTIP"
+msgstr "A better %s mentor: Education %d %%, your mentor's %d %%"
+
+# The badge tooltip's last line; the %d is how many crew members with the job you have hired, the %s its limit (as in
+# the badge).
 msgid "CREWCHEAPHIRENOTIFIER_HIRED_TOOLTIP"
-msgstr "You've hired %d out of %d"
+msgstr "You've hired %d out of %s"
 
 # The settings screen.
 msgid "CREWCHEAPHIRENOTIFIER_GROUP"
@@ -48,6 +69,9 @@ msgstr "Salary threshold"
 
 msgid "CREWCHEAPHIRENOTIFIER_SALARY_TOLERANCE"
 msgstr "Salary tolerance"
+
+msgid "CREWCHEAPHIRENOTIFIER_MENTOR_HIRING"
+msgstr "Mentor hiring"
 
 msgid "CREWCHEAPHIRENOTIFIER_CREW_LIMIT"
 msgstr "Crew limit"
@@ -69,13 +93,25 @@ msgstr ""
 "Above 0 % they may earn that much more; below 0 %, they must earn that much less. A salary at or below the Salary "
 "threshold still counts on its own."
 
+msgid "CREWCHEAPHIRENOTIFIER_MENTOR_HIRING_DESC"
+msgstr ""
+"Lets each job have a mentor besides its Crew limit, and marks Crew in the station menu while someone for hire would "
+"make a better mentor than yours.\n"
+"\n"
+"Your mentor in a job is whoever has the highest Education in it: every day, everyone else's Education in that job "
+"grows towards theirs. While your mentor is also your best-paid in that job, the limit is one more (+1), the mentor's "
+"salary doesn't count for cheap hires, and a hire counts only if they earn no more than the mentor, whatever the "
+"Salary threshold says: earning more, they would become the best-paid and the mentor would lose the extra place. A "
+"better mentor has a higher Education, whatever their salary. No mentor in a job with a Crew limit of 0 or nobody "
+"hired. Your Crew marks each mentor, with +1 while they hold the extra place."
+
 msgid "CREWCHEAPHIRENOTIFIER_CREW_LIMIT_DESC"
 msgstr ""
 "How many crew members with this job you want. Once you have that many, the job is full, and only someone earning "
 "less than your best-paid crew member in it counts.\n"
 "\n"
-"Each row shows how many of that job you have hired, then the limit: in green when they are the same, in red when "
-"you have hired more."
+"Each row shows how many of that job you have hired, then the limit, +1 for a mentor (see Mentor hiring): in green "
+"when they are the same, in red when you have hired more."
 
 # A Crew limit row's value; the first %s is how many crew members with that job you have hired, the second the crew
 # limit the row sets.

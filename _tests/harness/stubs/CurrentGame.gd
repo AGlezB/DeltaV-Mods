@@ -1,16 +1,17 @@
 extends Node
 
 # Stub of the game's CurrentGame autoload: what DockingArm.gd, CabinLight.gd, Tool.gd, TuningFloatValue.gd,
-# Hud.gd, PriceLabel.gd, HireableCrew.gd, CrewBio.gd, SystemBuyUI.gd, SystemShipUpgradeUI.gd, Dealer.gd, Game.gd,
-# Enceladus.gd, TransponderOnIntro.gd, story/body.gd, menu/NewGamePlus.gd, InGameMoney.gd, MineralMarket.gd,
-# MineralSellSlider.gd, MineralPriceChart.gd, ServiceUI.gd, CrewCheapHireNotifier, GeologyByMass, ShipCopyPaste,
-# DiveSkipTransit, DealerNotifier, TransponderAltCodes, CombatSimulator, MarketAdvisor, ShipSaleAdvisor and
-# LidarContactCallout reach (with TheRing.gd and
-# PauseLayer.gd, which connect inGameTimePassed and pauseGame), and the game scripts the bench runs (_bench\:
-# asteroid.gd isInSimulatiorRange, the PDWs' weapons ageToDamageWithSeed).
+# Hud.gd, PriceLabel.gd, HireableCrew.gd, CurrentCrewManagement.gd, CrewBio.gd, SystemBuyUI.gd,
+# SystemShipUpgradeUI.gd, Dealer.gd, Game.gd, Enceladus.gd, TransponderOnIntro.gd, story/body.gd,
+# menu/NewGamePlus.gd, InGameMoney.gd, MineralMarket.gd, MineralSellSlider.gd, MineralPriceChart.gd, ServiceUI.gd,
+# CrewCheapHireNotifier, GeologyByMass, ShipCopyPaste, DiveSkipTransit, DealerNotifier, TransponderAltCodes,
+# CombatSimulator, MarketAdvisor, ShipSaleAdvisor and LidarContactCallout reach (with TheRing.gd and PauseLayer.gd,
+# which connect inGameTimePassed and pauseGame), and the game scripts the bench runs (_bench\: asteroid.gd
+# isInSimulatiorRange, the PDWs' weapons ageToDamageWithSeed).
 
 signal dayPassed()
 signal employmentChanged()
+signal xpChanged()
 signal moneyChanged(money)
 signal moneyOrInsuranceChanged()
 signal broadcast(from, to, msg, replies)

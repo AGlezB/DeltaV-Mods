@@ -233,7 +233,14 @@ WeaponMaxPowerSwitch.
   a tolerance saved as a dictionary by job read as the default; clamping and snapping of what is loaded or set, also per job,
   and a job missing or not a number in a saved dictionary, or a crew limit that is not one; saving into
   `CurrentGame.state.ui` under the manifest's id, with the format and mod versions and every job, a job's change
-  stored for that job only and as a copy, and a signal only on a change; the % conversion. The texts of
+  stored for that job only and as a copy, and a signal only on a change; the % conversion. Mentor hiring: the switch
+  off at first, shown as stored, saved as a bool (also through JSON; anything else saved gives the default); the
+  mentor is the highest Education, of equals the best-paid; a mentor paid at least as much as everyone else in the job
+  gets the slot (the limit +1, left out of the best-paid, the job full at the limit +1, where a hire counts only below
+  the best-paid but the mentor); in a job that isn't full, the salary limit capped at the mentor's salary whatever the
+  threshold, a hire at it counting and one above it not, with no cap switched off or without the slot; a mentor who
+  isn't the best-paid gets no slot and counts for the best-paid; a higher Education is a better mentor, an equal one
+  not; nobody hired, or a crew limit of 0, no mentor, slot or better mentor; another job untouched. The texts of
   `i18n/en.po`, also in a language without them. The Hire screen: the Hire tab built as `enceladus/Crew.tscn` nests it, around the game's
   `HireableCrew.gd` and `CrewBio.gd`, with a theme holding a Button font color and a flat frame with an overbright
   border, and the menu beside it. Each qualifying person's entry, at and below the limit, has a visible badge:
@@ -250,9 +257,24 @@ WeaponMaxPowerSwitch.
   salary, and gives the limit again once there is room; every badge reads, and every tooltip has a second line with,
   how many of that job are hired (benched and on-leave crew too) out of its crew limit; a shorter text (the lower
   crew limit) shrinks the badge to its minimum size, still right-aligned, a frame later (the controls' deferred size
-  updates); the tooltip follows a language change. A new entry is
-  hovered a frame after it is made, once its containers have laid it out. With CrewPerfectSort loaded too (`-Mods
-  CrewCheapHireNotifier,CrewPerfectSort`), the list is sorted and the badges stay; and the derelict conversation's
+  updates); the tooltip follows a language change. With Mentor hiring on: a better mentor's badge reads the counts out
+  of the limit +1, then the mentor's word, its tooltip both Educations and the counts, and the menu is marked; a cheap
+  hire is judged by the best-paid but the mentor, its badge and tooltip with the limit +1; a hire earning more than
+  the mentor, under the threshold, gets no badge and leaves the menu unmarked, and a cheap hire's tooltip then gives
+  the mentor's salary as the limit; switched off, the better mentor's badge goes and the job is full again. A dismissal
+  (`employmentChanged`) puts the crew member back on the Hire screen at once, badged as a better mentor, the menu
+  marked and the other entries kept, one each. A new entry is hovered a frame after it is made, once its containers
+  have laid it out. The Your Crew tab, built as `enceladus/Crew.tscn` nests it, around the game's
+  `CurrentCrewManagement.gd` (with a `fillStats` that does nothing: the stub derives none of the stats it shows) and
+  the entry stub with the Active switch a hired entry has: with the switch off, no mentor badge; on, the pilots'
+  mentor, also their best-paid, reads the slot's text and the mechanics', not their best-paid, the mentor's, both
+  translated; nobody else has one, nor a passenger, whatever their Education; the badge left of the Education's text
+  (the game's level, set a frame after the entry is made), one grid column gap from it, centred on its row, at its
+  minimum size, inside the value's cell, also after a longer Education text and back; the Hire screen badge's look;
+  letting no mouse through; a crew limit of 0 hides that job's badge only; hiring a better mentor (`employmentChanged`)
+  moves the badge to them, placed once their Education is set; switched off, every badge hides. With CrewPerfectSort
+  loaded too (`-Mods CrewCheapHireNotifier,CrewPerfectSort`), the Hire list is sorted and the badges stay, Your Crew is
+  built with both extensions and the mentor badges stay; and the derelict conversation's
   EVA choice, from the game's `CurrentGame.gd` with the extension, instanced out of the tree (its `state` set from
   `initialState`, as entering the tree would): `getSpecificMemberNr` gives the crew aboard by job, then salary, then
   name, from crew hired in another order, without the benched and on-leave crew, and nobody past the last, while
@@ -263,11 +285,14 @@ WeaponMaxPowerSwitch.
   screen, a plain click the Crew screen, a disabled entry nothing; the screen copies Tuning's frame and place; it has
   two groups in an `Items` box right below the header (the settings that are not per job, then the crew limit, one row
   per job named by its key, in alphabetical order of the jobs' names whatever the case, and in a second language that
-  language's order; test names for all four jobs in both), each row with its range, step and value (each job's own);
+  language's order; test names for all four jobs in both), each slider row with its range, step and value (each job's
+  own), the switch's row with its name and state;
   each crew limit row's value shows how many of its job are hired before its limit, as the mod's text puts them (more
   pilots hired than their limit, as many mechanics as theirs, nobody else), also once its slider is moved, in the game's
   `CrewBio.gd` worse-stat colour over the limit, its better-stat colour at it and the game's own under it, on opening
-  and as the mechanics' slider moves through all three, and the other rows show theirs as the game does; opening it
+  and as the mechanics' slider moves through all three, and the other rows show theirs as the game does; the Mentor
+  hiring switch, pressed, stores it and adds the slot's +1 to the pilots' row, coloured by the limit +1, and shows its
+  description, and released takes the +1 away; opening it
   stores nothing; moving a slider (the threshold, the tolerance, the pilots' crew limit) flips the mark at once and
   stores the value (the pilots' only); reset; Esc (handled, so `harness/unhandled_probe.gd`, standing in for the pause
   menu, doesn't get it), the controller's B and Start, and focusing another entry close it; after a JSON round trip of
@@ -1126,8 +1151,8 @@ WeaponMaxPowerSwitch.
   TargetSelection alone), `still` 9, `moving` 16, `hold` 65, `dive` 8 (the same with
   WeaponMaxPowerSwitch too, in both load orders; 1 control check with `-Mods @()`),
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 40 (3 control checks with `-Mods @()`), `hud` 13 (the same with
-  LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 167 (171 with CrewPerfectSort too, in both load
-  orders; the same 167 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 107 (the same with
+  LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 217 (221 with CrewPerfectSort too, in both load
+  orders; the same 217 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 107 (the same with
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
   5 control checks with `-Mods @()`),
   `fleet` 98 (the same with ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too, and with ShipSaleAdvisor too, in
@@ -1160,6 +1185,7 @@ WeaponMaxPowerSwitch.
   stub dropped it), which shifts some numbers in the third decimal.
 
 The harness doesn't replace the game. CrewHighlightJobAndSalary has no tests at all, and CrewPerfectSort runs only
-beside CrewCheapHireNotifier in `crew` (its Hire screen sort and its EVA choice; its Your Crew screen isn't tested).
+beside CrewCheapHireNotifier in `crew` (its Hire screen sort and its EVA choice; its Your Crew screen is built there,
+under CrewCheapHireNotifier's mentor badges, but its order isn't checked).
 The ship-list mods have their checks in `dealer`, and load beside ShipCopyPaste in `fleet` without checks of their
 own. The real check is playing the game with the mods.

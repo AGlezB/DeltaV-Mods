@@ -1,8 +1,9 @@
 extends Reference
 
-# CrewCheapHireNotifier's settings model, shared by Code.gd, HireScreen.gd and SettingsUI.gd: one instance (shared())
-# holds the current values, and the rule they define (isCheapHire). They are kept per save game, in the game's UI
-# store (CurrentGame.state.ui, which CurrentGame.saveToFile writes with the rest of the state), under the mod's id from
+# CrewCheapHireNotifier's settings model, shared by Code.gd, HireScreen.gd, YourCrewScreen.gd and SettingsUI.gd: one
+# instance (shared()) holds the current values, and the rules they define (isCheapHire, isBetterMentor, isMentor); the
+# crew screens' badges share their look (entryBadge). The values are kept per save game, in the game's UI store
+# (CurrentGame.state.ui, which CurrentGame.saveToFile writes with the rest of the state), under the mod's id from
 # Mod.manifest.
 
 signal settingsChanged()
@@ -11,11 +12,13 @@ signal settingsChanged()
 # only once the player lowers its limit.
 const CREW_LIMIT_MAX = 10
 
-# One description per setting, in the order the settings screen lists them. Values are in the units the code uses;
-# the screen shows them multiplied by `shown`. Each default is declared here only. `label` is a translation key of
-# i18n/en.po. A setting with `perJob` holds one value for each job (jobs()), all sharing its default, range and step.
+# One description per setting, in the order the settings screen lists them. `type` "float" is a slider: its values are
+# in the units the code uses, and the screen shows them multiplied by `shown`; "bool" is a switch, with no range, unit
+# or conversion. Each default is declared here only. `label` is a translation key of i18n/en.po. A setting with
+# `perJob` holds one value for each job (jobs()), all sharing its default, range and step.
 const SETTINGS = {
 	"salaryThreshold": {
+		"type": "float",
 		"label": "CREWCHEAPHIRENOTIFIER_SALARY_THRESHOLD",
 		"default": 1000,
 		"min": 0,
@@ -25,6 +28,7 @@ const SETTINGS = {
 		"shown": 1,
 	},
 	"salaryTolerance": {
+		"type": "float",
 		"label": "CREWCHEAPHIRENOTIFIER_SALARY_TOLERANCE",
 		"default": 0.10,
 		"min": -0.5,
@@ -34,8 +38,17 @@ const SETTINGS = {
 		"shown": 100,
 	},
 
+	# Whether each job may have a mentor beyond its crew limit (hasMentorSlot), and whether someone for hire who would
+	# make a better mentor counts (isBetterMentor).
+	"mentorHiring": {
+		"type": "bool",
+		"label": "CREWCHEAPHIRENOTIFIER_MENTOR_HIRING",
+		"default": false,
+	},
+
 	# How many crew members with a job you want: once you have that many, the job is full (isJobFull).
 	"crewLimit": {
+		"type": "float",
 		"label": "CREWCHEAPHIRENOTIFIER_CREW_LIMIT",
 		"default": CREW_LIMIT_MAX,
 		"min": 0,
@@ -48,8 +61,12 @@ const SETTINGS = {
 }
 
 # The layout of the saved entry. Renaming a saved key without a migration is a major version.
-# 1: one number per setting. 2: as 1, plus the crew limit as a dictionary by job key.
-const FORMAT_VERSION = 2
+# 1: one number per setting. 2: as 1, plus the crew limit as a dictionary by job key. 3: as 2, plus the mentor hiring
+# switch, a bool.
+const FORMAT_VERSION = 3
+
+# The badges' script (entryBadge): their tooltip as their only interaction.
+const _BADGE_SCRIPT = preload("res://CrewCheapHireNotifier/Badge.gd")
 
 var cfg = {}
 var _manifest = null
@@ -97,10 +114,15 @@ func setValue(key, value, job = null):
 	saveToState()
 	emit_signal("settingsChanged")
 
+# A switch is shown as it is stored.
 func toShown(key, value):
+	if SETTINGS[key].type == "bool":
+		return value
 	return value * SETTINGS[key].shown
 
 func fromShown(key, shown):
+	if SETTINGS[key].type == "bool":
+		return shown
 	return shown / float(SETTINGS[key].shown)
 
 # The rule the settings define, shared by the station menu and the Hire screen. Your crew is everyone hired (active,
@@ -114,38 +136,122 @@ func crewCount(occupation) -> int:
 			count += 1
 	return count
 
-# The salary of your best-paid crew member with `occupation`, or -1 with nobody in that job.
+# The salary of your best-paid crew member with `occupation`, or -1 with nobody in that job. While the job has a mentor
+# slot (hasMentorSlot), its mentor is left out: their salary is what the slot takes, and judging cheap hires by it
+# would let every hire count.
 func bestPaid(occupation) -> float:
+	return _bestPaidBut(occupation, mentorOf(occupation) if hasMentorSlot(occupation) else null)
+
+# Whether you have as many crew members with `occupation` as its limit (jobLimit), or more.
+func isJobFull(occupation) -> bool:
+	return crewCount(occupation) >= jobLimit(occupation)
+
+# How many crew members with `occupation` you want: its crew limit, and one more while the job has a mentor slot. A
+# whole number: the crew limit comes back from the save as a float.
+func jobLimit(occupation) -> int:
+	return int(getValue("crewLimit", occupation)) + (1 if hasMentorSlot(occupation) else 0)
+
+# The job's mentor: your crew member with `occupation` whose Education (talent) is the highest, towards which the game
+# raises everyone else's in the job every day (CurrentGame.gd giveXp, from grantXpAtStation, which counts everyone
+# hired, benched and on leave too); null with nobody in the job. Of equals, the best-paid.
+func mentorOf(occupation):
+	var mentor = null
+	for memberName in CurrentGame.state.crew:
+		var member = CurrentGame.state.crew[memberName]
+		if member.occupation != occupation:
+			continue
+		if mentor == null or member.talent > mentor.talent or (member.talent == mentor.talent and member.salary > mentor.salary):
+			mentor = member
+	return mentor
+
+# Whether the job's mentor has a place beyond its crew limit and is left out of the salary rules (bestPaid): while
+# mentor hiring applies to the job (_mentorHiringFor), only while the mentor is also the job's best-paid (equal counts).
+# The place is there for a hire made, at a price, for their Education, so that it takes no cheap place and doesn't
+# raise the salary cheap hires are judged by. A cheap hire never earns more than the mentor (limitFor, isCheapHire), so
+# it never takes the slot away. A mentor who isn't the best-paid is one of the cheap crew, and the job counts as it
+# does with the switch off.
+func hasMentorSlot(occupation) -> bool:
+	if not _mentorHiringFor(occupation):
+		return false
+	var mentor = mentorOf(occupation)
+	return mentor != null and mentor.salary >= _bestPaidBut(occupation, mentor)
+
+# Whether someone for hire would make a better mentor than the job's own (mentorOf): a higher Education, whatever their
+# salary, while mentor hiring applies to the job. A job with nobody in it has nobody to teach, and no one counts as
+# its mentor. Their own salary decides, once hired, whether they get the mentor's place (hasMentorSlot). `member` is
+# either kind isCheapHire takes: both have `talent` too.
+func isBetterMentor(member) -> bool:
+	if not _mentorHiringFor(member.occupation):
+		return false
+	var mentor = mentorOf(member.occupation)
+	return mentor != null and member.talent > mentor.talent
+
+# Whether `member` is the job's mentor (mentorOf) while mentor hiring applies to the job. `member` is a crew entry
+# (enceladus/CrewBio.gd) or a member of CurrentGame.state.crew: both have `fullName`, which tells crew members apart.
+func isMentor(member) -> bool:
+	if not _mentorHiringFor(member.occupation):
+		return false
+	var mentor = mentorOf(member.occupation)
+	return mentor != null and mentor.fullName == member.fullName
+
+# Whether mentor hiring applies to `occupation`: its switch is on, the occupation is a job (passengers are listed with
+# the crew, and a job's setting would give them its default), and the job's crew limit leaves someone to teach.
+func _mentorHiringFor(occupation) -> bool:
+	return getValue("mentorHiring") and jobs().has(occupation) and getValue("crewLimit", occupation) >= 1
+
+# The salary of your best-paid crew member with `occupation` other than `except` (a member of CurrentGame.state.crew,
+# or null), or -1 with nobody else. Godot 3 compares dictionaries by reference, so this tells `except` apart even from
+# someone with the same values.
+func _bestPaidBut(occupation, except) -> float:
 	var best = -1.0
 	for memberName in CurrentGame.state.crew:
 		var member = CurrentGame.state.crew[memberName]
-		if member.occupation == occupation:
+		if member.occupation == occupation and member != except:
 			best = max(best, member.salary)
 	return best
 
-# Whether you have as many crew members with `occupation` as its crew limit, or more.
-func isJobFull(occupation) -> bool:
-	return crewCount(occupation) >= getValue("crewLimit", occupation)
-
 # The most a hire with `occupation` may earn and still count while the job isn't full: the higher of the salary
 # threshold and the best-paid salary in that job changed by the salary tolerance, up when positive, down when negative.
-# The tolerance never touches the threshold, a floor of its own whatever crew is hired. The factor stays positive.
+# The tolerance never touches the threshold, a floor of its own whatever crew is hired, but while the job has a mentor
+# slot (hasMentorSlot), never above the mentor's salary: a hire earning more would become the job's best-paid, and the
+# mentor would lose the slot, taking the job over its limit. Equal keeps the slot, so it counts. The factor stays
+# positive.
 func limitFor(occupation) -> float:
 	var limit = float(getValue("salaryThreshold"))
 	var best = bestPaid(occupation)
 	if best >= 0:
 		limit = max(limit, best * (1.0 + getValue("salaryTolerance")))
+	if hasMentorSlot(occupation):
+		limit = min(limit, mentorOf(occupation).salary)
 	return limit
 
 # Whether a hire counts: a member of CurrentGame.getAvailableCrew() or a Hire screen entry (enceladus/CrewBio.gd);
-# both have `occupation` and `salary`. In a job that isn't full, a salary at most limitFor (equal counts). In a full
-# job, only a salary below your best-paid's in it, whatever the threshold and the tolerance say: a hire there would
-# replace someone, and only a cheaper one saves money. A full job with nobody in it (a limit of 0) never counts.
+# both have `occupation` and `salary`. In a job that isn't full, a salary at most limitFor (equal counts), which a
+# mentor holding the job's slot caps at their own salary. In a full job, only a salary below your best-paid's in it,
+# whatever the threshold and the tolerance say: a hire there would replace someone, and only a cheaper one saves money;
+# with a mentor slot, the best-paid but the mentor, who earns at least as much, so the slot stays. A full job with
+# nobody in it (a limit of 0) never counts.
 func isCheapHire(member) -> bool:
 	if isJobFull(member.occupation):
 		var best = bestPaid(member.occupation)
 		return best >= 0 and member.salary < best
 	return member.salary <= limitFor(member.occupation)
+
+# A badge for a crew entry (enceladus/CrewBio.gd), the look the Hire screen's and Your Crew's share, its text and place
+# left to the screen. The frame is a copy of the entry's Hire button's (menu/ButtonRoundCorners.tres in the game; Your
+# Crew's entries have the button too, hidden) with its border in the entry's colorBetter: the game's border is
+# overbright, and tinted it would clip to white. The letters are in the green the entry shows for a better stat
+# (compareStats sets colorBetter as that stat button's modulate), in the entry's font.
+static func entryBadge(entry):
+	var badge = _BADGE_SCRIPT.new()
+	var frame = entry.hireButton.get_stylebox("normal").duplicate()
+	if frame is StyleBoxFlat:
+		frame.border_color = entry.colorBetter
+	badge.add_stylebox_override("panel", frame)
+	var label = Label.new()
+	label.add_color_override("font_color", entry.hireButton.get_color("font_color") * entry.colorBetter)
+	badge.add_child(label)
+	return badge
 
 # The defaults, overlaid by what this save game holds. A save made before the mod, or a new game, has nothing.
 # A per-job setting is compared job by job: Godot 3 compares dictionaries by reference.
@@ -189,10 +295,13 @@ func modVersion() -> String:
 		_manifestValue("version", "version_minor", 0),
 		_manifestValue("version", "version_bugfix", 0)]
 
-# A saved or given value on a step of the setting and inside its range (a crew limit is a whole number); anything that
-# is not a number gives the default (a save edited by hand can't break the code).
+# A saved or given value on a step of the setting and inside its range (a crew limit is a whole number), or a switch's
+# bool; anything else gives the default (a save edited by hand can't break the code). The save is JSON, which keeps a
+# bool a bool.
 func _clamped(key, value):
 	var setting = SETTINGS[key]
+	if setting.type == "bool":
+		return value if value is bool else setting.default
 	if not (value is int or value is float):
 		return setting.default
 	return clamp(stepify(value, setting.step), setting.min, setting.max)
