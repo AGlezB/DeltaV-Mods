@@ -2,10 +2,11 @@ extends Node
 
 # Stub of the game's Settings autoload: what Arm.gd (cfg.display.lights, settingsChanged), Tool.gd (getFps),
 # Boot.gd (firstBoot), AnalogControlSlider.gd (getControlDeviceNr, while a slider has the focus), Hud.gd instance()
-# (cfg.gameplay.tutorial) and DiveSkipTransit (focused, cfg.gameplay.streaming: the game's mute rule) read, and the
-# game scripts the bench runs (_bench\): DroneLaunchManager.gd and asteroid.gd (cfg.display.particlesExplosion, the
-# particle signals), the dust cloud (particlesForbidden); and the control scheme the mods' Shift badges follow
-# (Badge.gd: controlScheme, control, controlSchemeChaged), set by the suites as menu/Mouse.gd sets the game's.
+# (cfg.gameplay.tutorial), ProcessedCargoManifest.gd (cfg.display.reduceFlicker, for a full mineral's blink) and
+# DiveSkipTransit (focused, cfg.gameplay.streaming: the game's mute rule) read, and the game scripts the bench runs
+# (_bench\): DroneLaunchManager.gd and asteroid.gd (cfg.display.particlesExplosion, the particle signals), the dust
+# cloud (particlesForbidden); and the control scheme the mods' Shift badges follow (Badge.gd: controlScheme, control,
+# controlSchemeChaged), set by the suites as menu/Mouse.gd sets the game's.
 
 signal settingsChanged
 signal particlesSettingsChanged
@@ -25,7 +26,7 @@ func _setControlScheme(v):
 		controlScheme = v
 		emit_signal("controlSchemeChaged")
 
-var cfg = {"display": {"lights": 1.0, "particlesExplosion": 1.0}, "gameplay": {"tutorial": false, "streaming": false}}
+var cfg = {"display": {"lights": 1.0, "particlesExplosion": 1.0, "reduceFlicker": false}, "gameplay": {"tutorial": false, "streaming": false}}
 var firstBoot = false # the game's is true only until user://settings.cfg exists (loadFromFile)
 var focused = true # the game's follows the window's focus (_notification), and mutes the master bus without it
 var particlesForbidden = false

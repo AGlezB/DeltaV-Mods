@@ -454,7 +454,7 @@ conversations and unpaid wages. Details: [GAME.md](GAME.md#morale).
 `SYSTEM_CARGO_MPU*`, `ships/modules/MineralProcessingUnit.gd`.
 
 The Mineral Processing Unit, which turns the chunks taken in into processed ore and, in most models, their water into
-remass.
+remass. Details: [GAME.md](GAME.md#mpu).
 
 ## Nanodrones
 

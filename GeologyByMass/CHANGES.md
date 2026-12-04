@@ -1,5 +1,52 @@
 # GeologyByMass - Changes
 
+## 3.0.0
+- H2O (water) is no longer one of the minerals on the mod's OMS tab: its switch and its least mass are gone, and water
+  never makes a chunk pass a row any more. Chunks worth taking for their water are what the new Refueling mode is for.
+  A ship's saved H2O switch and least mass are ignored, and dropped at the next change.
+- *Start every dive with the mineral switches at their defaults* moved to the bottom of the tab, under the line on the
+  geologist.
+- The line on what the mod does, under the switch at the top, is gone, so that the tab fits the OMS in more windows:
+  the mod's page in the users' wiki explains it. Where the OMS is still shorter than the tab, in a small window, the
+  tab scrolls: to the control the D-pad selects, with the mouse wheel and with the right stick.
+- New switch at the bottom, *Skip full cargo alarm for disabled ores*, off at first: while the mod's switch is on too,
+  the ship's alarm doesn't sound when a mineral switched off on the tab fills its storage; its row in the processed
+  cargo list still blinks. Switched back on, or with the switch off, the alarm sounds then if the storage is still full.
+- New switch at the bottom, *Refueling mode*, off at first, with its *Target remass %* slider under it, disabled while
+  Refueling mode is off. While the mod's switch and Refueling mode are on, with an MPU that makes remass and is switched
+  on, every row also lets through the chunks the masses refuse that would best refill the remass tank, until the tank
+  and the water of the chunks already in the hold reach the target: they keep a full info box, and the arm and the
+  drones go for them. Only chunks with water count, among those on screen and those the arm or the drones are already
+  working on, which stay let through while the tank still wants remass. Chunks whose minerals are all switched on come
+  first: those that would vent the least ore per kg of water (the MPU vents what its storage can't take), then the most
+  mineral, then the most water, each one taken using up its storage. Chunks with a mineral switched off count only when
+  none of those is left: the least of that mineral per kg of water first, then the most water. A line at the bottom
+  says what stops Refueling mode: no MPU, an MPU that makes no remass, or the MPU switched off.
+- New script extension `CargoManifest.gd`, of `hud/trtl/ProcessedCargoManifest.gd` (the processed cargo list), which
+  records the skipped minerals as already alerted before the game's `_process` runs.
+- `Settings.gd`: new `SKIP_FULL_ALARM`, `REFUELING`, `REFUEL_TARGET`, `REFUELING_NO_MPU`, `REFUELING_NO_REMASS`,
+  `REFUELING_MPU_OFF`, `WATER`, `MPU_SLOT`, `isSkipFullAlarm()` / `setSkipFullAlarm()`, `isRefuelingMode()` /
+  `setRefuelingMode()`, `getRefuelTarget()` / `setRefuelTarget()`, `alarmSkipped()`, `isRefueling()`, `mpu()` and
+  `refuelingProblem()`; `minerals()` leaves out `WATER`. `FORMAT_VERSION` bumped: the saved entry holds
+  `skipFullAlarm`, `refueling` and `refuelTarget` too, and no H2O; format 4's H2O is ignored, and the first change
+  rewrites the entry.
+- `Code.gd`: new `_GEOLOGY_BY_MASS_REFUEL_INTERVAL`, `_GEOLOGY_BY_MASS_WATER_LEFT`, `_geologyByMassChosen`,
+  `_geologyByMassChosenAt`, `_geologyByMassPasses()`, `_geologyByMassRefuels()`, `_geologyByMassEfficiencies()`,
+  `_geologyByMassHold()`, `_geologyByMassChoose()`, `_geologyByMassTake()`, `_geologyByMassTakeOn()`,
+  `_geologyByMassLessWaste()`, `_geologyByMassWetter()`, `_geologyByMassOnScreen()`, `_geologyByMassUse()`,
+  `_geologyByMassVented()` and `_geologyByMassFree()`.
+- `SettingsUI.gd`: `HINT` removed; `MASS_FORMAT` renamed `SLIDER_FORMAT`, and `_slider()` no longer takes a format;
+  new `GAME_SCROLL` (the game's `enceladus/ScrollWithAnalog.gd`, which the tab's parts are in), `_skipAlarm`,
+  `_skipAlarmRow`, `_refueling`, `_refuelingRow`, `_refuelTargetRow`, `_refuelTarget`, `_refuelingError`, `_switch()`,
+  `_press()`, `_move()`, `_onSkipAlarmToggled()`, `_onRefuelingToggled()` and `_onRefuelTargetChanged()`. With a
+  gamepad, the D-pad goes down from the switch at the top into the mineral switches, and from the last row through the
+  switches at the bottom to the target.
+- Text `GEOLOGYBYMASS_HINT` removed; new texts `GEOLOGYBYMASS_SKIP_FULL_ALARM`, `GEOLOGYBYMASS_REFUELING`,
+  `GEOLOGYBYMASS_REFUEL_TARGET`, `GEOLOGYBYMASS_REFUELING_NO_MPU`, `GEOLOGYBYMASS_REFUELING_NO_REMASS` and
+  `GEOLOGYBYMASS_REFUELING_MPU_OFF`.
+- README: H2O, the tab's layout and scrolling, the alarm, Refueling mode, the new extension, the saved entry and the
+  members; the *Warning* says what Refueling mode lets through.
+
 ## 2.1.3
 - The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
   no behaviour changed.

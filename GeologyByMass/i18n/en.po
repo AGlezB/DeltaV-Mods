@@ -12,15 +12,27 @@ msgstr "GBM"
 msgid "GEOLOGYBYMASS_ENABLED"
 msgstr "Judge ore by mineral mass instead of the Geologist tab's switches and minimum value"
 
-msgid "GEOLOGYBYMASS_HINT"
-msgstr ""
-"GeologyByMass mod: while this is on, an identified chunk passes every row of the Geologist tab when it holds at "
-"least the mass set below for a mineral switched on here. The rows' own mineral switches and minimum values no longer "
-"count, nor does the chunk's value. The rows decide which chunks keep a full info box, and which ones the arm and the "
-"drones go for."
-
 msgid "GEOLOGYBYMASS_RESET_AT_DIVE"
 msgstr "Start every dive with the mineral switches at their defaults"
+
+msgid "GEOLOGYBYMASS_SKIP_FULL_ALARM"
+msgstr "Skip full cargo alarm for disabled ores"
+
+msgid "GEOLOGYBYMASS_REFUELING"
+msgstr "Refueling mode"
+
+msgid "GEOLOGYBYMASS_REFUEL_TARGET"
+msgstr "Target remass %"
+
+# The error line at the bottom of the tab, for what stops Refueling mode, shown only while it applies.
+msgid "GEOLOGYBYMASS_REFUELING_NO_MPU"
+msgstr "Refueling mode (ERROR: No MPU)"
+
+msgid "GEOLOGYBYMASS_REFUELING_NO_REMASS"
+msgstr "Refueling mode (ERROR: MPU makes no remass)"
+
+msgid "GEOLOGYBYMASS_REFUELING_MPU_OFF"
+msgstr "Refueling mode (ERROR: MPU not active)"
 
 msgid "GEOLOGYBYMASS_MINERAL_SWITCH"
 msgstr "Count this mineral: a chunk with at least its mass passes every row of the Geologist tab."

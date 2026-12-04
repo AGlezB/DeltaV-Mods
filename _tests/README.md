@@ -17,7 +17,8 @@ Godot project in `TempDir\tests\project` from `_tests\`; the game's own `Docking
 `MineralPriceChart.gd`, `MarketChartPrice.gd`, `InGameMoney.gd`, `ServiceUI.gd`, `ServiceUIInsurance.gd`,
 `ServiceUIFactionChange.gd`, `Repairs.gd`, `SystemShipRepairUI.gd`, `SpecificDamageLabel.gd`, `ScrollWithAnalog.gd`,
 `Tool.gd`, `gdunzip.gd`, `MessageLine.gd`, `Player.gd`, `ConversationPlayer.gd`, `Display-K37.gd`, `ShipOnOMSLabel.gd`,
-`ShipOnOMSBearingDistance.gd`, `SystemList.gd`, `DamageLabel.gd`, `laser.gd`, `emp.gd`, `Shower.tscn`, audio buses
+`ShipOnOMSBearingDistance.gd`, `SystemList.gd`, `DamageLabel.gd`, `laser.gd`, `emp.gd`, `ProcessedCargoManifest.gd`,
+`Shower.tscn`, audio buses
 (`default_bus_layout.tres`), the skill icons `CrewBio.gd` preloads and a Fleet entry's Use icon
 (`enceladus/Upgrades/switch.png`; their `.png.import` and imported `.stex`, so they load without an import step), copied
 from the decompiled source on every run and never committed, since they are the game's; a stub mineral scene with the
@@ -316,73 +317,107 @@ WeaponMaxPowerSwitch.
 - `geology` (`suites/geology.gd`): the tab on HUDs from `harness/geology_hud.tscn` (the game's `Hud.gd`, with an
   `Inventory` placeholder of `harness/geology_oms.tscn`: the game's `OMS.gd` and `TabsWithGamepadControl.gd` over the
   OMS's four role tabs) on `harness/geology_ship.gd`, a ship stub whose `isValidMineralTarget` records each call in
-  place of the game's rule; the OMS is built on the ship's `instance` signal, as the game builds it. The rule on ships
-  of the game's `ship-ctrl.gd` (with the mod, its extension), given their script out of the tree (their `_ready` never
-  runs), with the HUD's row as their `hud.config`; where the game decides, each answer is compared with the same ship
-  on the game's own script (the bottom of the script chain, whatever extends it). The Geologist tab: a list of the
-  game's `SystemMineralList.gd` (with the mod, its extension) added to that OMS's Geologist tab, where the game nests
-  it, building its rows on the stub ship's `systemsChanged` (`getSystems`): the HUD itself, and stubs
-  (`harness/geology_system.gd`) of an arm and of a cargo container's dock (`onlyMinerals`). The line on the geologist
-  reads the crew from the `CurrentGame` stub's `state.crew`, with the game's `getCrewNumberWithRole`, `getCrewStats`
-  and the geologist's line of `deriveStats`, and names the stat with a test translation of the game's key for it. The
-  mod's settings descriptions come from its `Settings.gd`. Checks that the
-  tab comes right after the Geologist tab, titled by its key, once however often the OMS is built, and that opening it
-  stores nothing; its switch, with its label at the mod's spacing (once laid out); between the line on what it does and
-  the grid, the switch for the start of a dive (the Geologist tab's, showing the stored state, its label beside it at
-  the mod's spacing); the tab's parts at its `SECTION_SPACING` (once laid out); a grid of four columns, one row per
-  mineral of the market, H2O too, in the Geologist tab's order: the mineral's switch (the Geologist tab's, showing the
-  stored state, at first the game's own for a new row: every trace mineral on, H2O off), its name, its least mass
-  slider (the Geologist tab's parts, the mod's range, step, unit, format, tooltip and bar width, also once laid out)
-  and what that mass is worth at the day's price; the switches and the sliders store what they show, the worth follows
-  its slider, and the day's price each time the tab shows; the switch dims the rows and the switch for the start of a
-  dive, which stores what it shows too; the switches as a dive's start left them each time the tab shows; choosing the
-  tab focuses the switch. The line under the grid: the warning with nobody aboard, and with only a Pilot, a Geologist not in the dive
+  place of the game's rule; the OMS is built on the ship's `instance` signal, as the game builds it. The rule and
+  Refueling mode on ships of the game's `ship-ctrl.gd` (with the mod, its extension), given their script out of the
+  tree (their `_ready` never runs), with the HUD's row as their `hud.config`; where the game decides, each answer is
+  compared with the same ship on the game's own script (the bottom of the script chain, whatever extends it). For
+  Refueling mode, the ship's MPU is `harness/geology_mpu.gd` (what the mod reads of the game's
+  `MineralProcessingUnit.gd`, with its defaults), a child of the ship named by its `cargo.equipment`; the chunks in its
+  hold are `harness/geology_chunk.gd`; the chunks to be seen are static bodies in the tree, on or off the screen (no
+  camera: the canvas is the screen). The Geologist tab: a list of the game's `SystemMineralList.gd` (with the mod, its
+  extension) added to that OMS's Geologist tab, where the game nests it, building its rows on the stub ship's
+  `systemsChanged` (`getSystems`): the HUD itself, and stubs (`harness/geology_system.gd`) of an arm and of a cargo
+  container's dock (`onlyMinerals`). The full cargo alarm: the game's `hud/trtl/ProcessedCargoManifest.gd` (with the
+  mod, its extension) added to the stub ship, which it takes for its reader, and which gives it the stored ore and
+  counts its alarms (`soundAlert`); the `Settings` stub has the game's `reduceFlicker` it reads. The line on the
+  geologist reads the crew from the `CurrentGame` stub's `state.crew`, with the game's `getCrewNumberWithRole`,
+  `getCrewStats` and the geologist's line of `deriveStats`, and names the stat with a test translation of the game's
+  key for it. The mod's settings descriptions come from its `Settings.gd`. Checks that the tab comes right after the
+  Geologist tab, titled by its key, once however often the OMS is built, and that opening it stores nothing; its parts
+  in the game's scroll container (`enceladus/ScrollWithAnalog.gd`), filling the tab, following the focus, never
+  scrolling sideways; in order: the switch at the top, the grid, the line on the geologist, the switch for the start of
+  a dive, the alarm's, Refueling mode's, the target's row and the error line; the switch at the top and the three at
+  the bottom (the Geologist tab's, showing the stored state, their defaults at first), each with its label at the mod's
+  spacing (once laid out); the tab's parts at its `SECTION_SPACING` (once laid out); a grid of four columns, one row
+  per mineral of the market but H2O, in the Geologist tab's order: the mineral's switch (the Geologist tab's, showing
+  the stored state, at first the game's own for a new row: every trace mineral on), its name, its least mass slider
+  (the Geologist tab's parts, the mod's range, step, unit, format, tooltip and bar width, also once laid out) and what
+  that mass is worth at the day's price; the switches and the sliders store what they show, the worth follows its
+  slider, and the day's price each time the tab shows; the switch dims the rows and the switches for the start of a
+  dive and the alarm; the switches as a dive's start left them each time the tab shows; choosing the tab focuses the
+  switch. The line under the grid: the warning with nobody aboard, and with only a Pilot, a Geologist not in the dive
   crew or one on leave; a Geologist aboard, the crew's Price prediction accuracy as Your Crew shows it, named by the
   game's text, for talents across every Education level; bad morale lowering it and good morale raising it, as on Your
-  Crew; the best Geologist in the dive crew among several; brought up to
-  date each time the tab shows. A HUD without mineral targeting gets no tab. The HUD hands every chunk to its ship with
-  its own row, the switch on. The rule, with the HUD's row: off, the game decides; on, below, at and above a mineral's
-  least mass; H2O, switched off on the tab at first, refused however much, even in a row with it; switched on, passing
-  the HUD's row, which can't switch it on; the row's own switches ignored both ways (a mineral switched on on the tab
-  passes a row without it, one switched off doesn't count in a row with it); one of two minerals enough; the value and
-  Minimum value ignored both ways (a cheap chunk the game refuses passes); each mineral's own mass; every mass at its
-  minimum; every switch off. With an arm's or drone plant's row (H2O switched on, its own Minimum value and albedo):
-  H2O still only once switched on on the tab; an identified chunk the game refuses for its value and albedo passes; the
-  game decides a chunk not yet identified (by the row's albedo, both ways), a row without mineral targeting, another
-  ship (its AI target, both ways) and the switch off again. The start of a dive, on ships of the game's `ship-ctrl.gd`
-  built as `Game.gd` `_respawn_ship` builds the player's (in the rings, `initialize` on), calling the mod's `_ready`
-  directly (a direct call runs the most derived only, not the game's, which needs a whole ship): with its switch on,
-  every mineral's switch back to its default (the trace minerals on, H2O off, from switches set otherwise), the switch
-  at the top, the least masses and the switch itself as they were;
-  nothing changed or stored with its switch off, for the station's ship (no zone), the simulator's (`sim`), a teleport's
-  copy (`initialize` off) or another ship, nor for a ship whose HUD keeps no Geologist tab settings. The Geologist tab: off, as the game shows it (the HUD's and
-  the arm's Minimum value, not the dock's; each row's mineral switches), and that column's title as the game's, taking
-  focus; on, once the tab shows, the HUD's and the arm's mineral switches disabled and dimmed with the list's
-  `modulateDisabled`, still showing their state, their Minimum values still shown with their values, dimmed, the
-  value's button disabled and the bar not draggable; the dock's row, the Minimum Albedo controls, the title and the
-  list's width as the game set them; A (`ui_accept`) changes nothing on a disabled switch and doesn't open a disabled
-  Minimum value's bar; nothing stored; off again, every control back as the game set it, with its value, and A opening
-  the arm's bar again; rows built anew while on, disabled at once; another ship's tab as the game. The settings model:
-  defaults for a ship without the entry (the switches the game's own for a new row); reading and unchanged sets store
-  nothing; the mineral list, every mineral of the market whatever the HUD's `onlyMinerals`; clamping and snapping of
-  what is set or hand-edited, a switch that isn't a bool and masses or switches that aren't a dictionary giving the
-  defaults; the entry in the HUD's `mineralConfig` (the ship's `hud.config`) under the manifest's id, with the format
-  and mod versions, both switches (kept through the other changes) and every mineral's mass and switch, the game's keys
-  untouched; a JSON round trip; a format-1 entry (`minMass`, read as the least masses) and a format-2 entry (`baseMass`
-  plus each `extraMass`, the base alone without one, capped at the slider's most), the switch for the start of a dive
-  at its default, reading storing nothing, and the rewrite on the first change; a format-3 entry's `allAtDive` read as
-  the switch for the start of a dive, storing nothing, and rewritten as `resetAtDive` on the first change. A preheated
-  ship (its HUD builds the OMS before loading `mineralConfig`) gets the tab with its stored values. And the texts of
+  Crew; the best Geologist in the dive crew among several; brought up to date each time the tab shows. The switches at
+  the bottom, with the stub MPU on the stub ship: the target's row (its name, then its slider with the mod's range,
+  step and format, the `%` of its unit shown); no error line with an MPU that refuels; the target disabled and dimmed
+  while Refueling mode is off, enabled once it is on; the alarm's switch, Refueling mode's and the target store what
+  they show; each time the tab shows, the MPU switched off, making no remass, or another piece in its slot gives the
+  error line's text, and dims Refueling mode and the target, which stays adjustable; the switch at the top off dims
+  them too; Refueling mode's switch follows the stored state. A HUD without mineral targeting gets no tab. The HUD
+  hands every chunk to its ship with its own row, the switch on. The rule, with the HUD's row: off, the game decides;
+  on, below, at and above a mineral's least mass; water (H2O) refused however much, even in a row with it switched on
+  and with a format-4 entry that switched it on; the row's own switches ignored both ways (a mineral switched on on the
+  tab passes a row without it, one switched off doesn't count in a row with it); one of two minerals enough; the value
+  and Minimum value ignored both ways (a cheap chunk the game refuses passes); each mineral's own mass; every mass at
+  its minimum; every switch off. With an arm's or drone plant's row (H2O switched on, its own Minimum value and
+  albedo): water still never; an identified chunk the game refuses for its value and albedo passes; the game decides a
+  chunk not yet identified (by the row's albedo, both ways), a row without mineral targeting, another ship (its AI
+  target, both ways) and the switch off again. Refueling mode (only W switched on, every least mass 1,000 kg, a 10 t
+  tank, 3 t of storage for each mineral): off, a water-rich chunk refused; on, it passes the HUD's row and an arm's; a
+  chunk the masses pass still passes; only chunks in the tree, on screen and with water; none with the tank full; W's
+  storage full, still picked; the user's two cases (a W chunk under its least mass picked; a chunk of Fe, switched off,
+  only once the W chunk is off screen or in the hold); switched-off chunks by the least of their mineral per kg of
+  water, both with the tank empty; switched-on chunks by the most mineral when nothing is vented, both with the tank
+  empty, none once the water in the hold covers the tank; the hold's W filling W's storage, the chunk that vents less
+  per kg of water first; taken in turn, a chunk whose vented ore grows going back behind one that vents nothing, in a
+  divided hold and in one store for every mineral; a held chunk's ore using up the room first; an MPU that keeps the
+  chunks whole venting nothing; a chunk the arm holds staying picked and covering the need, the better one added when
+  it doesn't; a system's target staying picked off screen, let go with the tank at the target; the switched-off chunk
+  picked once the only switched-on one is held and not enough; a chunk in the hold never a candidate; the target (90 %:
+  none at 90 %, picked at 85 %, none with the hold's water; at its default, picked at 90 %); the MPU switched off,
+  making no remass or another piece in its slot (each problem's key, none picked), and the MPU back; the switch at the
+  top off, the game decides; the efficiencies at a tuned speed as the game's `getParameters`; the picks kept for
+  `_GEOLOGY_BY_MASS_REFUEL_INTERVAL`. The full cargo alarm (W and Fe full, Fe switched off): with the alarm's switch
+  on, the alarm for W and not for Fe, both rows shown; Fe switched back on, its alarm then; off again, below full and
+  full again, none; the alarm's switch off, Fe's alarm then; the switch at the top off, and another ship's list, the
+  alarm as in the game. The start of a dive, on ships of the game's `ship-ctrl.gd` built as `Game.gd`
+  `_respawn_ship` builds the player's (in the rings, `initialize` on), calling the mod's `_ready` directly (a direct
+  call runs the most derived only, not the game's, which needs a whole ship): with its switch on, every mineral's
+  switch back to its default (the trace minerals on, from switches set otherwise), the switch at the top, the least
+  masses and the switch itself as they were; nothing changed or stored with its switch off, for the station's ship (no
+  zone), the simulator's (`sim`), a teleport's copy (`initialize` off) or another ship, nor for a ship whose HUD keeps
+  no Geologist tab settings. The Geologist tab: off, as the game shows it (the HUD's and the arm's Minimum value, not
+  the dock's; each row's mineral switches), and that column's title as the game's, taking focus; on, once the tab
+  shows, the HUD's and the arm's mineral switches disabled and dimmed with the list's `modulateDisabled`, still
+  showing their state, their Minimum values still shown with their values, dimmed, the value's button disabled and the
+  bar not draggable; the dock's row, the Minimum Albedo controls, the title and the list's width as the game set them;
+  A (`ui_accept`) changes nothing on a disabled switch and doesn't open a disabled Minimum value's bar; nothing stored;
+  off again, every control back as the game set it, with its value, and A opening the arm's bar again; rows built anew
+  while on, disabled at once; another ship's tab as the game. The settings model: defaults for a ship without the
+  entry (the switches the game's own for a new row); reading and unchanged sets store nothing; the mineral list, every
+  mineral of the market but H2O (`WATER`); clamping and snapping of the masses and the target, set or hand-edited, a
+  switch that isn't a bool and masses or switches that aren't a dictionary giving the defaults; the entry in the HUD's
+  `mineralConfig` (the ship's `hud.config`) under the manifest's id, with the format and mod versions, every switch,
+  the target and every mineral's mass and switch, H2O's not, the game's keys untouched; a JSON round trip; a format-1
+  entry (`minMass`, read as the least masses) and a format-2 entry (`baseMass` plus each `extraMass`, the base alone
+  without one, capped at the slider's most), the other switches and the target at their defaults, reading storing
+  nothing, and the rewrite on the first change; a format-3 entry's `allAtDive` read as the switch for the start of a
+  dive, storing nothing, and rewritten as `resetAtDive` on the first change; a format-4 entry's H2O ignored, storing
+  nothing, and dropped on the first change. A preheated ship (its HUD builds the OMS before loading `mineralConfig`)
+  gets the tab with its stored values, the switches at the bottom and the target included. And the texts of
   `i18n/en.po`, also in a language without them. With DiveSkipTransit too, in either order (both extend
   `ship-ctrl.gd`), the same checks pass. The control checks (the OMS keeps its four tabs; the HUD asks its ship with its
   own row; the ship judges by value against the Minimum value; the Geologist tab shows the HUD's and the arm's Minimum
-  value, not the dock's) run on the game's own scripts. With a gamepad: each mineral's switch carries its description,
-  taken in by a game's tooltip node of its own, which shows it when the switch gets the focus, and each slider's value
-  its own; up, left and right stay on the switch at the top; down goes from it to the switch for the start of a dive,
-  then through each mineral's switch, and stays on the last; left and right stay on the switch for the start of a dive,
-  up goes back to the switch at the top; right goes from a switch to its row's value and stays there, left back and
-  stays there; down goes through the values and stays on the last; up goes back through either column, and from the
-  first row to the switch for the start of a dive; and walking the tab changes nothing.
+  value, not the dock's; the processed cargo list sounds the alarm once for each full mineral) run on the game's own
+  scripts. With a gamepad: each mineral's switch carries its description, taken in by a game's tooltip node of its own,
+  which shows it when the switch gets the focus, and each slider's value its own; up, left and right stay on the switch
+  at the top; down goes from it through each mineral's switch, then the switches for the start of a dive, the alarm and
+  Refueling mode, to the target's value (disabled, taking the focus), and stays there; left and right stay at the
+  bottom, and up goes back through those switches to the last mineral's switch; right goes from a switch to its row's
+  value and stays there, left back and stays there; down goes through the values, then to the switch for the start of
+  a dive; up goes back through either column, and from the first row to the switch at the top; and walking the tab
+  changes nothing.
 - `fleet` (`suites/fleet.gd`): Fleet entries built from the stub `SystemBuyUI.tscn` (the game's `SystemBuyUI.gd`) as
   `Dealer.gd` `doAddShips` makes them, under a Fleet screen stub (`harness/fleet_screen.gd`, which records
   `shipChanged` and `addShips`, and the Esc presses that reach its `_input`, once per frame, as `Dealer.gd` closes the
@@ -1152,9 +1187,9 @@ WeaponMaxPowerSwitch.
   WeaponMaxPowerSwitch too, in both load orders; 1 control check with `-Mods @()`),
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 40 (3 control checks with `-Mods @()`), `hud` 13 (the same with
   LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 217 (221 with CrewPerfectSort too, in both load
-  orders; the same 217 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 107 (the same with
+  orders; the same 217 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 167 (the same with
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
-  5 control checks with `-Mods @()`),
+  6 control checks with `-Mods @()`),
   `fleet` 98 (the same with ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too, and with ShipSaleAdvisor too, in
   both load orders; 3 control checks with `-Mods @()`), `skip` 135 (138 with CrewCheapHireNotifier too, the same with
   DealerNotifier as well; the same 135 with CombatSimulator too, and with GeologyByMass and WeaponMaxPowerSwitch too, in

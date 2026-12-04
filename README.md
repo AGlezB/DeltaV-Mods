@@ -63,7 +63,7 @@ Warning section of its README.
   fastest ones, and stay on a chunk until a much better one comes.
 - [GeologyByMass](../../wiki/GeologyByMass#changes-how-the-game-plays): with its switch on, which chunks keep a full info box, and
   which ones the arm and the drones go for, depends on the mass of the minerals switched on in its tab, instead of
-  value and each row's minerals.
+  value and each row's minerals, and with its Refueling mode, also on what refills the remass tank best.
 - [LidarContactCallout](../../wiki/LidarContactCallout#changes-how-the-game-plays): the crew calls out objects with no
   transponder once the LIDAR has seen them, with an approximate bearing and distance, before the astrogator marks them,
   and, with an astrogator aboard, the oddities the astrogator can't mark.

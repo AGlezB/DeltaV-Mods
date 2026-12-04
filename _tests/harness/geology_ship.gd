@@ -5,7 +5,11 @@ extends Node2D
 # mineralConfig), the identified chunks (identifiedObjects: [kg by mineral, value, position, object] by the object's
 # hash, as addIdentifiedObject stores them), and isValidMineralTarget, which records each call and returns `answer`
 # instead of the game's rule. For the Geologist tab (hud/SystemMineralList.gd): the signals it connects
-# (systemsChanged, setup) and its systems (getSystems: {key: {"ref", "name"}}, as ship-ctrl.gd lists them).
+# (systemsChanged, setup) and its systems (getSystems: {key: {"ref", "name"}}, as ship-ctrl.gd lists them). For the
+# processed cargo list (hud/trtl/ProcessedCargoManifest.gd), added as the ship's child: the reader it looks for up the
+# tree (getSensorReadout, getShip), the stored ore (getProcessedCargoTypes, getProcessedCargo,
+# getProcessedCargoCapacity: `processedCargo` against `processedCargoCapacity`, every mineral's alike, as a divided
+# hold) and the alarm (soundAlert, counted in `alerts`).
 
 signal damageImpact(power, point, delta)
 signal damageThermal(power, point, delta)
@@ -28,6 +32,10 @@ var mineralSystems = {} # what getSystems returns
 
 var answer = true # what isValidMineralTarget returns
 var calls = [] # each isValidMineralTarget call: [object, config]
+
+var processedCargo = {} # kg by mineral
+var processedCargoCapacity = 1000.0
+var alerts = 0 # soundAlert calls
 
 func isPlayerControlled():
 	return playerControlled
@@ -55,3 +63,21 @@ func isValidMineralTarget(object, config):
 
 func getSystems():
 	return mineralSystems
+
+func getSensorReadout(_sensor):
+	return 0.0
+
+func getShip():
+	return self
+
+func getProcessedCargoTypes(_includeTemporary = false):
+	return processedCargo.keys()
+
+func getProcessedCargo(mineral, _includeTemporary = false):
+	return processedCargo.get(mineral, 0.0)
+
+func getProcessedCargoCapacity(_mineral):
+	return processedCargoCapacity
+
+func soundAlert():
+	alerts += 1

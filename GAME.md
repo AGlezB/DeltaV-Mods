@@ -672,6 +672,14 @@ mineral of the chunk with its kg, from the chunk's composition with the geologis
 (`diminish`: a 16 px square without the list and the value) while the HUD's row of the *Geologist* tab doesn't let the
 chunk through (`Hud.gd` `isValidMineralTarget`, which asks `ship-ctrl.gd` `isValidMineralTarget`; see
 [Geologist](#geologist)), and full again (`undiminish`) once it does.
+
+Only the geologist's range decides where a box is added: each pass adds one for the ship's priority targets in range
+(`getPriorityTargets`) and for one more chunk in range, taken in turn from those without a box (the `unidentified`
+group). Nothing takes a box away for distance: it stays, with the chunk's masses in `identifiedObjects`, until the
+chunk leaves the scene (`tree_exiting`), goes into the hold (`cargoAdded`), or the 200 boxes are full and the one with
+the lowest value goes (`findMineralMarkerToRemove`, `removeMineralMarker`). So the chunks left behind beyond the
+geologist's range keep their boxes wherever they drift, on screen or off.
+
 ## Insurance
 
 A new game starts with 100,000 E$ of it (`CurrentGame.gd` `initialState`), kept apart from the money
@@ -762,6 +770,37 @@ sad one below minus that. The dive HUD's crew faces (`hud/CrewFaceOnDive.tscn`) 
   or take up to 0.5 from that member, and a refused raise takes 0.2. When the player can't pay a member's wages, which
   are due every 30 days, that member loses 0.05 every in-game hour at the station (`payWages`, called from
   `Enceladus.gd`). At 45 days past due (`baseCrewPatience`) they are fired.
+
+## MPU
+
+All of it is `ships/modules/MineralProcessingUnit.gd`, `_physics_process` but where named: on every physics frame, while
+the MPU is `enabled` (the OMS *Mechanic* tab's switch), it works on each chunk in its area (`processing`, kept by its
+`body_entered` and `body_exited`; its polygon covers the hold).
+
+- The ratio: its speed, the *Tuning* screen's *Processing speed* (`TUNE_MPU_SPEED`, `getKgps`, from half to one and a
+  half times `kgps`), over `kgps`. The *Tuning* screen shows both efficiencies at that speed (`getParameters`): the
+  *Remass processing efficiency*, `remassEfficiency`^(2 − ratio), and the *Mineral Processing Efficiency*,
+  `mineralEfficiency`^ratio. So a faster MPU makes more remass and keeps less ore.
+- Water first: while a chunk's share of water (`fillerContent`) is above 0.05 and it weighs more than 20 kg, the MPU
+  strips its water at its speed, drawing power for it (`powerDrawPerKg` × `powerFromRatio`; on less than 90 % of the
+  power asked, that frame strips nothing). The water becomes remass at the remass efficiency, of which the tank takes
+  what fits (`reactiveMassMax`) and the rest is lost: stripping goes on with the tank full. The remass vent shows
+  while less than half gets in. The chunk keeps its ore: its mass drops by the water stripped, and its
+  `mineralContent` rises.
+- Then the ore: an MPU with `removeChunks` stores the chunk's mass × `mineralContent` × the mineral efficiency of its
+  mineral (`ship-ctrl.gd` `addProcessedCargo`), up to that mineral's room (`getProcessedCargoCapacity`) plus the MPU's
+  `internalStorage`, vents the rest (the ore vent) and removes the chunk, with the water still in it.
+- The room: on a ship whose `processedCargoStorageType` is `divided` (most), each mineral has `processedCargoCapacity`
+  to itself; `amorphic` (the Cothon-V, the *ND-LIS Kitsune*, the *OCP-209*) shares that much among every mineral, a
+  mineral's room being what is free plus what it holds; `mono`, which no ship the dealer sells has, takes one mineral
+  at a time.
+- The models (their scenes, `ships/modules/MineralProcessingUnit*.tscn`): the *NDMPU* (`SYSTEM_CARGO_MPU`; `kgps` 50,
+  mineral 0.7, remass 0.3), the *Rusatom-Antonoff MPU* (`SYSTEM_CARGO_MPUFSO`; 20, 0.4, 0.4), the *Voyager RSLS
+  Fabrication Plant* (`SYSTEM_CARGO_MPU_FAB`; 40, 0.5, 0.6, which also prints nanodrone parts and mass driver slugs from
+  stored ore, `dronePrintTime`, `bulletPrintTime`), the *Mitsudaya-Starbus MSU* (`SYSTEM_CARGO_MPUSML`; 100, 0.9, and
+  no remass: its water is lost) and the *Antonoff Ore Purifier* (see [Antonoff Ore Purifier](#antonoff-ore-purifier)).
+- Ice: an object that scans as H2O and takes energy damage (`getScan`, `applyEnergyDamage`) is melted into remass by
+  the damage done to it.
 
 ## Nanodrones
 

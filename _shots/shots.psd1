@@ -120,18 +120,21 @@
 		)
 	}
 
-	# The mod's OMS tab (GBM), in a dive (J opens the OMS), with an example set where it is stored (Settings.gd: the
-	# HUD's mineralConfig, under the mod's id): the switch on, H2O switched on too (the other minerals' switches at their
-	# defaults, on), and least masses growing by 200 kg from the dearest mineral to the cheapest by the game's base prices
-	# (CurrentGame.mineralPrices: Be, W, V, Pt, Pd, Fe, H2O). The crop takes in the line on the geologist at the bottom
-	# (the fixture's hire). Then the Geologist tab's rows, in both runs: with the switch on, their mineral switches and
-	# Minimum values are disabled and dimmed (the fixture's ship has only the HUD's row).
+	# The mod's OMS tab (GBM), in a dive (J opens the OMS), the ship fitted with the NDMPU at the station first, so that
+	# Refueling mode can work (the fixture's ship has no MPU), with an example set where it is stored (Settings.gd: the
+	# HUD's mineralConfig, under the mod's id): the switch on, Refueling mode on, the minerals' switches at their
+	# defaults (on), and least masses growing by 200 kg from the dearest mineral to the cheapest by the game's base prices
+	# (CurrentGame.mineralPrices: Be, W, V, Pt, Pd, Fe). The crop takes in the whole tab, from the switch at the top to
+	# the target at the bottom, with the line on the geologist (the fixture's hire). Then the Geologist tab's rows, in
+	# both runs: with the switch on, their mineral switches and Minimum values are disabled and dimmed (the fixture's ship
+	# has only the HUD's row).
 	GeologyByMass = @{
 		Steps = @(
 			'load', 'wait|10'
+			'set|ship:.|shipConfig/cargo/equipment|"SYSTEM_CARGO_MPU"'
 			'dive', 'wait|5'
 			'action|jury_rig', 'wait|2'
-			'with:set|ship:Hud|mineralConfig/AGlezB.GeologyByMass|{"enabled": true, "minMass": {"Be": 200, "W": 400, "V": 600, "Pt": 800, "Pd": 1000, "Fe": 1200, "H2O": 1400}, "mineralOn": {"H2O": true}}'
+			'with:set|ship:Hud|mineralConfig/AGlezB.GeologyByMass|{"enabled": true, "refueling": true, "minMass": {"Be": 200, "W": 400, "V": 600, "Pt": 800, "Pd": 1000, "Fe": 1200}}'
 			'with:tab|{oms}|GEOLOGYBYMASS_TAB', 'wait|2'
 			'with:shot|settings|320,2,965,500'
 			'tab|{oms}|CREW_OCCUPATION_GEOLOGIST', 'wait|2'

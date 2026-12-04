@@ -8,4 +8,5 @@ func _init(modLoader = null):
 		modLoader.installScriptExtension("res://GeologyByMass/Code.gd")
 		modLoader.installScriptExtension("res://GeologyByMass/OmsScreen.gd")
 		modLoader.installScriptExtension("res://GeologyByMass/GeologistTab.gd")
+		modLoader.installScriptExtension("res://GeologyByMass/CargoManifest.gd")
 		TranslationServer.add_translation(load("res://GeologyByMass/i18n/en.po"))

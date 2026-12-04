@@ -1,18 +1,22 @@
 extends Tabs
 
-# GeologyByMass's OMS tab: the switch at the top, a line on what it does, the switch that puts every mineral's switch
-# back to its default when a dive starts, then one row per mineral of the Geologist tab's columns, Water too: its
-# switch, its name, its least mass slider and what that mass is worth at the day's price; at the bottom, a line on the
-# geologist aboard, whose estimates the masses are judged on. Built from that tab's own parts
-# (hud/SystemMineralList.gd): its on/off switches, its mineral names, coloured the same way, and its Minimum value
-# slider, which keeps the game's focus and controller handling (press the value to edit it, left and right to change
-# it, accept or cancel to leave). A `Tabs` node, as every page of the OMS is (hud/OMS.tscn).
+# GeologyByMass's OMS tab: the switch at the top, then one row per mineral of the Geologist tab's columns but Water: its
+# switch, its name, its least mass slider and what that mass is worth at the day's price; under them, a line on the
+# geologist aboard, whose estimates the masses are judged on; at the bottom, the switch that puts every mineral's switch
+# back to its default when a dive starts, the switch that skips the full cargo alarm for the minerals switched off,
+# Refueling mode, its target remass, and the error line for what stops Refueling mode, shown only while it applies,
+# last, so nothing above it moves. What each part does is explained by the mod's page in the users' wiki, not here.
+# Built from the Geologist tab's own parts (hud/SystemMineralList.gd): its on/off switches, its mineral names, coloured
+# the same way, and its Minimum value slider, which keeps the game's focus and controller handling (press the value to
+# edit it, left and right to change it, accept or cancel to leave). A `Tabs` node, as every page of the OMS is
+# (hud/OMS.tscn), whose parts scroll when the OMS is shorter than they are, in a small window.
 #
-# With a gamepad: the D-pad goes down from the switch at the top, through the switch for the start of a dive, into the
-# rows, up and down a column (the switches, or the sliders' values), and left and right between a row's switch and its
-# slider's value, and stays in the tab (_linkFocus). Each slider has the game's tooltip node
+# With a gamepad: the D-pad goes down from the switch at the top into the rows, up and down a column (the switches, or
+# the sliders' values), left and right between a row's switch and its slider's value, then down from either column
+# through the switches at the bottom to the target's value, and stays in the tab (_linkFocus); the tab scrolls to the
+# control it lands on, and with the right stick. Each slider has the game's tooltip node
 # (menu/sfx/PlaySoundsOnTheseButtons.tscn), which shows a control's tooltip when it gets the focus, as on hover, for its
-# bar and its value: the description goes on both. Each mineral switch gets one of its own.
+# bar and its value: a mineral's description goes on both. Each mineral switch gets one of its own.
 
 const GeologyByMass = preload("res://GeologyByMass/Settings.gd")
 
@@ -23,6 +27,10 @@ const GAME_SLIDER = "res://hud/components/PriceLabel.tscn"
 # The game's tooltip node (as hud/components/PriceLabel.tscn holds one): a child of a button shows the button's
 # tooltip on hover and when it gets the focus.
 const GAME_TOOLTIP = "res://menu/sfx/PlaySoundsOnTheseButtons.tscn"
+
+# The game's scroll container that also scrolls with the right stick (ui_scroll_up2 / ui_scroll_down2), as the OMS's
+# Pilot tab has it (hud/OMS.tscn).
+const GAME_SCROLL = "res://enceladus/ScrollWithAnalog.gd"
 
 # The slider's value, the button the D-pad lands on, which A turns into the bar (hud/components/PriceLabel.tscn, as
 # hud/SystemMineralList.gd getChildOrLabel picks it).
@@ -37,92 +45,79 @@ const GAME_GEOLOGIST = "CREW_OCCUPATION_GEOLOGIST"
 # The geologist's Price prediction accuracy: its key in getCrewStats, and the game's text for its name, as Your Crew
 # shows it (enceladus/Crew.tscn GeologistPredictionLabel).
 const GAME_PREDICTION = "CREW_STATS_GEOLOGIST_PREDICTION"
-const HINT = "GEOLOGYBYMASS_HINT"
 const NO_GEOLOGIST = "GEOLOGYBYMASS_NO_GEOLOGIST"
 
-# The sliders while the switch is off: dimmed, still adjustable. As the Geologist tab dims a switch the HUD can't use
-# (hud/SystemMineralList.gd modulateDisabled).
+# What doesn't apply now: dimmed, still adjustable, unless disabled too. As the Geologist tab dims a switch the HUD
+# can't use (hud/SystemMineralList.gd modulateDisabled).
 const DIMMED = Color(1, 1, 1, 0.25)
 const MARGIN = 16
 
-# The gap between the tab's parts (the switch at the top, the line on what it does, the switch for the start of a dive,
-# the rows and the line on the geologist), in px: less than the OMS theme gives (hud/TNTRL-theme-inventory.tres
-# VBoxContainer separation), so that they all fit the OMS's height, the line on the geologist included. The game draws
-# its UI in screen pixels (project.godot sets no stretch mode), so the OMS is shorter in a smaller window.
+# The gap between the tab's parts (the switch at the top, the rows, the line on the geologist and each part at the
+# bottom), in px: less than the OMS theme gives (hud/TNTRL-theme-inventory.tres VBoxContainer separation), so that they
+# fit the OMS's height in more windows. The game draws its UI in screen pixels (project.godot sets no stretch mode), so
+# the OMS is shorter in a smaller window, where the tab scrolls.
 const SECTION_SPACING = 12
 
 # The width of each slider's bar, in px: wider than the game's Minimum value bar (hud/components/PriceLabel.tscn), so
 # each step is easier to hit.
 const SLIDER_WIDTH = 500
 
-# The gap between the switch and its label, in px.
+# The gap between a switch and its label, and between the target's name and its slider, in px.
 const TOGGLE_SPACING = 12
 
-# What each mineral's slider shows (its least mass, with the unit after it), what that mass is worth (as the info box
-# shows a value, hud/MineralMark.gd priceFormat), the geologist's Price prediction accuracy (as Your Crew shows it,
+# What each slider shows (its value, with the unit after it), what a mineral's least mass is worth (as the info box shows
+# a value, hud/MineralMark.gd priceFormat), the geologist's Price prediction accuracy (as Your Crew shows it,
 # enceladus/Crew.tscn GeologistPredictionValue), and the line with its name, then its value (the game has no text for
 # it: Your Crew puts them in two Labels).
-const MASS_FORMAT = "%s "
+const SLIDER_FORMAT = "%s "
 const VALUE_FORMAT = "%s E$"
 const PREDICTION_FORMAT = "%.0f%%"
 const STAT_FORMAT = "%s: %s"
 
 var _settings
 var _toggle
-var _resetAtDive
-var _resetAtDiveRow
 var _grid
 var _switches = {} # by mineral
 var _sliders = {} # by mineral
 var _values = {} # by mineral
 var _geologist
+var _resetAtDive
+var _resetAtDiveRow
+var _skipAlarm
+var _skipAlarmRow
+var _refueling
+var _refuelingRow
+var _refuelTargetRow
+var _refuelTarget
+var _refuelingError
 
 # Builds the tab for `settings` (Settings.gd, one ship's); the values are filled in once it is in the tree.
 func setup(settings):
 	_settings = settings
+
+	# Scrolling where the tab is taller than the OMS, as the OMS's Mechanic tab does (hud/OMS.tscn): to the control that
+	# gets the focus, and never sideways.
+	var scroll = load(GAME_SCROLL).new()
+	scroll.anchor_right = 1.0
+	scroll.anchor_bottom = 1.0
+	scroll.follow_focus = true
+	scroll.scroll_horizontal_enabled = false
+	add_child(scroll)
 	var margin = MarginContainer.new()
-	margin.anchor_right = 1.0
-	margin.anchor_bottom = 1.0
+	margin.size_flags_horizontal = SIZE_EXPAND_FILL
 	for side in ["left", "top", "right", "bottom"]:
 		margin.add_constant_override("margin_" + side, MARGIN)
-	add_child(margin)
+	scroll.add_child(margin)
 	var box = VBoxContainer.new()
 	box.add_constant_override("separation", SECTION_SPACING)
 	margin.add_child(box)
 
-	var header = HBoxContainer.new()
-	header.add_constant_override("separation", TOGGLE_SPACING)
-	box.add_child(header)
-	_toggle = load(GAME_TOGGLE).instance()
-	_toggle.pressed = settings.isEnabled()
-	_toggle.connect("toggled", self, "_onEnabledToggled")
-	header.add_child(_toggle)
-	var title = Label.new()
-	title.text = GeologyByMass.ENABLED.label
-	title.size_flags_vertical = SIZE_SHRINK_CENTER
-	header.add_child(title)
-
-	var hint = Label.new()
-	hint.text = HINT
-	hint.autowrap = true
-	box.add_child(hint)
-
-	_resetAtDiveRow = HBoxContainer.new()
-	_resetAtDiveRow.add_constant_override("separation", TOGGLE_SPACING)
-	box.add_child(_resetAtDiveRow)
-	_resetAtDive = load(GAME_TOGGLE).instance()
-	_resetAtDive.pressed = settings.isResetAtDive()
-	_resetAtDive.connect("toggled", self, "_onResetAtDiveToggled")
-	_resetAtDiveRow.add_child(_resetAtDive)
-	var resetAtDiveLabel = Label.new()
-	resetAtDiveLabel.text = GeologyByMass.RESET_AT_DIVE.label
-	resetAtDiveLabel.size_flags_vertical = SIZE_SHRINK_CENTER
-	_resetAtDiveRow.add_child(resetAtDiveLabel)
+	var header = _switch(box, GeologyByMass.ENABLED.label, settings.isEnabled(), "_onEnabledToggled")
+	_toggle = header[1]
 
 	_grid = GridContainer.new()
 	_grid.columns = 4
 	box.add_child(_grid)
-
 	var mass = GeologyByMass.MIN_MASS
 	for mineral in settings.minerals():
 		var mineralSwitch = load(GAME_TOGGLE).instance()
@@ -138,7 +133,7 @@ func setup(settings):
 		if mineral in CurrentGame.specificMineralColors:
 			label.modulate = CurrentGame.specificMineralColors[mineral]
 		_grid.add_child(label)
-		var slider = _slider(mass, MASS_FORMAT, mass.label)
+		var slider = _slider(mass, mass.label)
 		slider.connect("valueChanged", self, "_onMinMassChanged", [mineral])
 		_grid.add_child(slider)
 		_sliders[mineral] = slider
@@ -150,29 +145,79 @@ func setup(settings):
 	_geologist = Label.new()
 	_geologist.autowrap = true
 	box.add_child(_geologist)
+
+	var resetAtDive = _switch(box, GeologyByMass.RESET_AT_DIVE.label, settings.isResetAtDive(), "_onResetAtDiveToggled")
+	_resetAtDiveRow = resetAtDive[0]
+	_resetAtDive = resetAtDive[1]
+	var skipAlarm = _switch(box, GeologyByMass.SKIP_FULL_ALARM.label, settings.isSkipFullAlarm(), "_onSkipAlarmToggled")
+	_skipAlarmRow = skipAlarm[0]
+	_skipAlarm = skipAlarm[1]
+
+	var refueling = _switch(box, GeologyByMass.REFUELING.label, settings.isRefuelingMode(), "_onRefuelingToggled")
+	_refuelingRow = refueling[0]
+	_refueling = refueling[1]
+
+	_refuelTargetRow = HBoxContainer.new()
+	_refuelTargetRow.add_constant_override("separation", TOGGLE_SPACING)
+	box.add_child(_refuelTargetRow)
+	var target = GeologyByMass.REFUEL_TARGET
+	var text = Label.new()
+	text.text = target.label
+	text.size_flags_vertical = SIZE_SHRINK_CENTER
+	_refuelTargetRow.add_child(text)
+	_refuelTarget = _slider(target, "")
+	_refuelTarget.connect("valueChanged", self, "_onRefuelTargetChanged")
+	_refuelTargetRow.add_child(_refuelTarget)
+
+	_refuelingError = Label.new()
+	_refuelingError.autowrap = true
+	_refuelingError.visible = false
+	box.add_child(_refuelingError)
+
 	_showValues()
 	_linkFocus()
 	_dim()
 	connect("visibility_changed", self, "_refresh")
 
+# A switch with its label beside it, added to `parent`, its `toggled` reaching `method`: [the row, the switch].
+func _switch(parent, label, pressed, method) -> Array:
+	var row = HBoxContainer.new()
+	row.add_constant_override("separation", TOGGLE_SPACING)
+	parent.add_child(row)
+	var toggle = load(GAME_TOGGLE).instance()
+	toggle.pressed = pressed
+	toggle.connect("toggled", self, method)
+	row.add_child(toggle)
+	var text = Label.new()
+	text.text = label
+	text.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(text)
+	return [row, toggle]
+
 # The D-pad's way through the tab, set as the Geologist tab sets its own (hud/SystemMineralList.gd adjustFocus): down
-# from the switch at the top to the switch for the start of a dive, then to the first mineral's switch; up and down a
-# column, the switches or the sliders' values, in the rows' order, the first row's leading back up to the switch for
-# the start of a dive; left and right between a row's switch and its slider's value. At the ends and the outer sides it
-# stays where it is, so it never leaves the tab for the rest of the OMS; left and right are the value's once A has
-# turned it into the bar.
+# from the switch at the top to the first mineral's switch; up and down a column, the switches or the sliders' values,
+# in the rows' order, the first row's leading back up to the switch at the top; left and right between a row's switch
+# and its slider's value; down from the last row, either column, through the switch for the start of a dive, the one
+# for the alarm and Refueling mode to the target's value. At the ends and the outer sides it stays where it is, so it
+# never leaves the tab for the rest of the OMS; left and right are the value's once A has turned it into the bar.
 func _linkFocus():
 	var switches = []
 	var values = []
 	for mineral in _settings.minerals():
 		switches.append(_switches[mineral])
 		values.append(_sliders[mineral].get_node(GAME_SLIDER_VALUE))
-	_link(_toggle, _toggle, _resetAtDive, _toggle, _toggle)
-	_link(_resetAtDive, _toggle, switches[0], _resetAtDive, _resetAtDive)
+	var target = _refuelTarget.get_node(GAME_SLIDER_VALUE)
+	_link(_toggle, _toggle, switches[0], _toggle, _toggle)
 	for i in switches.size():
-		var last = min(i + 1, switches.size() - 1)
-		_link(switches[i], _resetAtDive if i == 0 else switches[i - 1], switches[last], switches[i], values[i])
-		_link(values[i], _resetAtDive if i == 0 else values[i - 1], values[last], switches[i], values[i])
+		var last = i == switches.size() - 1
+		_link(switches[i], _toggle if i == 0 else switches[i - 1], _resetAtDive if last else switches[i + 1],
+				switches[i], values[i])
+		_link(values[i], _toggle if i == 0 else values[i - 1], _resetAtDive if last else values[i + 1],
+				switches[i], values[i])
+	_link(_resetAtDive, switches[switches.size() - 1], _skipAlarm, _resetAtDive, _resetAtDive)
+	_link(_skipAlarm, _resetAtDive, _refueling, _skipAlarm, _skipAlarm)
+	_link(_refueling, _skipAlarm, target, _refueling, _refueling)
+	_link(target, _refueling, target, target, target)
 
 func _link(node, top, bottom, left, right):
 	node.focus_neighbour_top = node.get_path_to(top)
@@ -183,11 +228,11 @@ func _link(node, top, bottom, left, right):
 func _ready():
 	_refresh()
 
-# A Minimum value control for a setting described by `desc` (Settings.gd), showing its value as `format` with the unit
-# after it.
-func _slider(desc, format, tooltip):
+# A Minimum value control for a setting described by `desc` (Settings.gd), showing its value with the unit after it.
+# The control formats its value with `%` (PriceLabel.gd), so a `%` in the unit is written twice.
+func _slider(desc, tooltip):
 	var slider = load(GAME_SLIDER).instance()
-	slider.format = format + desc.unit
+	slider.format = SLIDER_FORMAT + desc.unit.replace("%", "%%")
 	var bar = slider.get_node(GAME_SLIDER_BAR)
 	bar.min_value = desc.min
 	bar.max_value = desc.max
@@ -198,26 +243,30 @@ func _slider(desc, format, tooltip):
 	return slider
 
 # The stored values, set only where they differ, so neither a signal nor a write follows. PriceLabel.gd writes its
-# value's text from its _ready on, so this waits for the tree. The values and the line on the geologist follow the day's
-# price and the crew aboard each time the tab shows.
+# value's text from its _ready on, so this waits for the tree. The values, the line on the geologist and what the MPU
+# allows follow the day's price, the crew aboard and the ship each time the tab shows.
 func _refresh():
 	if _settings == null or not is_inside_tree():
 		return
-	_toggle.pressed = _settings.isEnabled()
-	var resetAtDive = _settings.isResetAtDive()
-	if _resetAtDive.pressed != resetAtDive:
-		_resetAtDive.pressed = resetAtDive
+	_press(_toggle, _settings.isEnabled())
+	_press(_resetAtDive, _settings.isResetAtDive())
+	_press(_skipAlarm, _settings.isSkipFullAlarm())
+	_press(_refueling, _settings.isRefuelingMode())
 	for mineral in _sliders:
-		var on = _settings.isMineralOn(mineral)
-		if _switches[mineral].pressed != on:
-			_switches[mineral].pressed = on
-		var slider = _sliders[mineral]
-		var kg = _settings.getMinMass(mineral)
-		if slider.value != kg:
-			slider.value = kg
+		_press(_switches[mineral], _settings.isMineralOn(mineral))
+		_move(_sliders[mineral], _settings.getMinMass(mineral))
+	_move(_refuelTarget, _settings.getRefuelTarget())
 	_showValues()
 	_geologist.text = _geologistLine()
 	_dim()
+
+func _press(toggle, how):
+	if toggle.pressed != how:
+		toggle.pressed = how
+
+func _move(slider, value):
+	if slider.value != value:
+		slider.value = value
 
 func _showValues():
 	for mineral in _values:
@@ -239,10 +288,22 @@ func _geologistLine() -> String:
 	var accuracy = CurrentGame.getCrewStats()[GAME_PREDICTION]
 	return STAT_FORMAT % [tr(GAME_PREDICTION), PREDICTION_FORMAT % (100 * accuracy)]
 
+# What applies now: the rows and the first two switches at the bottom dimmed while the switch at the top is off;
+# Refueling mode and its target dimmed too while the ship's MPU can't refuel, which the error line says; the target also
+# disabled while Refueling mode is off.
 func _dim():
 	var shade = Color.white if _settings.isEnabled() else DIMMED
-	_resetAtDiveRow.modulate = shade
 	_grid.modulate = shade
+	_resetAtDiveRow.modulate = shade
+	_skipAlarmRow.modulate = shade
+	var problem = _settings.refuelingProblem()
+	_refuelingRow.modulate = shade if problem == "" else DIMMED
+	_refuelingError.text = problem
+	_refuelingError.visible = problem != ""
+	var refueling = _settings.isRefuelingMode()
+	_refuelTargetRow.modulate = _refuelingRow.modulate if refueling else DIMMED
+	_refuelTarget.get_node(GAME_SLIDER_VALUE).disabled = not refueling
+	_refuelTarget.get_node(GAME_SLIDER_BAR).editable = refueling
 
 func _onEnabledToggled(how):
 	_settings.setEnabled(how)
@@ -250,6 +311,16 @@ func _onEnabledToggled(how):
 
 func _onResetAtDiveToggled(how):
 	_settings.setResetAtDive(how)
+
+func _onSkipAlarmToggled(how):
+	_settings.setSkipFullAlarm(how)
+
+func _onRefuelingToggled(how):
+	_settings.setRefuelingMode(how)
+	_dim()
+
+func _onRefuelTargetChanged(percent):
+	_settings.setRefuelTarget(percent)
 
 func _onMineralToggled(how, mineral):
 	_settings.setMineralOn(mineral, how)
