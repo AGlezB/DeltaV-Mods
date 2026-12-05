@@ -73,7 +73,6 @@ const DESCRIPTION_SCROLL_SPEED = 800.0
 const LAYER_FALLBACK = 9
 
 var _settings = CombatSimulator.shared()
-var pageTheme = null # the theme of the tabs' contents, which the arena's end confirmation takes too (CombatLayer.gd)
 var _popup = null
 var _root = null
 var _tabs = null
@@ -103,7 +102,8 @@ func setup(tuning):
 	_popup.name = "Popup"
 	_popup.popup_exclusive = true
 	add_child(_popup)
-	pageTheme = tuning.theme if tuning is Control and tuning.theme != null else load(GAME_THEME)
+	# The theme of the tabs' contents.
+	var pageTheme = tuning.theme if tuning is Control and tuning.theme != null else load(GAME_THEME)
 	# Behind the tabs, the Tuning screen's panel: beside the tab titles, the tab bar shows what lies behind it, here the
 	# screen the dialog covers.
 	var backdrop = Panel.new()

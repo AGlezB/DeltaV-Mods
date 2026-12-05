@@ -61,7 +61,7 @@ func _ready():
 	_csDialog = _CS_SETTINGS_UI.new()
 	_csDialog.setup(menusContainer.get_node_or_null(_CS_TUNING) if menusContainer != null else null)
 	_csLayer = _CS_COMBAT_LAYER.new()
-	_csLayer.setup(self, _csSimulation, _csDialog.pageTheme)
+	_csLayer.setup(self, _csSimulation)
 	add_child(_csLayer)
 	if _csSimulation != null:
 		move_child(_csLayer, _csSimulation.get_index() + 1)

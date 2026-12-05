@@ -10,8 +10,8 @@ extends "res://harness/suite.gd"
 # right-hand screens with a Tuning screen and a Fleet screen, each with the simulator's button (run.ps1's
 # LaunchVRButton.tscn: the game's button, with its shortcut) and a stand-in of the screen's script, wired to a stand-in
 # of the simulator's layer as the scene wires them; the dive target's ring with the game's TheRing.gd and run.ps1's
-# stand-in maps; the cursor's layer with the game's MouseLayer.gd; the station's pause menu with the game's PauseLayer.gd;
-# NoBulletTime with the game's script. The arena runs on stub ships (ships/CombatTestShip.tscn, harness/combat_ship.gd)
+# stand-in maps; the cursor's layer with the game's MouseLayer.gd; the station's pause menu with the game's PauseLayer.gd
+# and the nodes of its scene that it and the mod reach; NoBulletTime with the game's script. The arena runs on stub ships (ships/CombatTestShip.tscn, harness/combat_ship.gd)
 # and a stub asteroid field (harness/combat_field.gd), the TRTL built by a stub of the pirate event; the field, the AI,
 # the HUD and the game's own builders don't run. The game's CurrentGame.gd, with the extension, is instanced under the
 # suite (as in the transponder suite), and the CurrentGame stub hands it what the mod sets on the autoload. Keys and
@@ -28,6 +28,7 @@ const LAYER_SCRIPT = "res://CombatSimulator/CombatLayer.gd"
 const MAP_SCRIPT = "res://CombatSimulator/CombatMap.gd"
 const STATION_SCRIPT = "res://enceladus/Enceladus.gd"
 const PAUSE_SCRIPT = "res://PauseLayer.gd"
+const PAUSE_MOD_SCRIPT = "res://CombatSimulator/PauseMenu.gd"
 const RING_SCRIPT = "res://TheRing.gd"
 const SLOT_SCRIPT = "res://ships/WeaponSlot.gd"
 const TURRET_SCRIPT = "res://ships/modules/PDT.gd"
@@ -282,7 +283,10 @@ func station(script, mod) -> Dictionary:
 		"mouse": mouse, "pause": pause, "noBulletTime": noBulletTime}
 
 # The station's pause menu (enceladus/PauseLayerEnceladus.tscn): the game's PauseLayer.gd (with the mod, its extension)
-# with the nodes it reaches and the scene's pause mode, given before it enters the tree so its _ready runs.
+# with the scene's pause mode, layer and the nodes it and the mod reach: the background, the Settings screen (a stand-in
+# that closes on ui_cancel), the list of buttons with the scene's texts, Resume's and Settings' connections (persistent,
+# as a scene's are, so a copy of the button would take them), and the game's tooltip node. Given its script before it
+# enters the tree, so its _ready runs.
 func pauseMenu():
 	var pause = CanvasLayer.new()
 	pause.name = "PauseMenuEnceladus"
@@ -299,10 +303,14 @@ func pauseMenu():
 	container.name = "PauseContainer"
 	container.visible = false
 	pause.add_child(container)
+	var background = ColorRect.new()
+	background.name = "ColorRect"
+	background.color = Color(0, 0, 0, 0.976431)
+	container.add_child(background)
 	var noMargins = MarginContainer.new()
 	noMargins.name = "NoMargins"
 	container.add_child(noMargins)
-	var popup = Popup.new()
+	var popup = Parts.SettingsPopup.new()
 	popup.name = "SettingsPopup"
 	noMargins.add_child(popup)
 	var margin = MarginContainer.new()
@@ -311,11 +319,40 @@ func pauseMenu():
 	var vbox = VBoxContainer.new()
 	vbox.name = "VBoxContainer"
 	margin.add_child(vbox)
-	var resume = Button.new()
-	resume.name = "Resume"
-	vbox.add_child(resume)
+	var buttons = {}
+	for entry in [["Resume", "PAUSE_RESUME"], ["Settings", "MENU_SETTINGS"], ["SaveAndMenu", "PAUSE_SAVE_AND_EXIT_TO_MAIN"],
+			["SaveAndExit", "PAUSE_SAVE_AND_EXIT_TO_DESKTOP"]]:
+		var button = Button.new()
+		button.name = entry[0]
+		button.text = entry[1]
+		vbox.add_child(button)
+		buttons[entry[0]] = button
+	addMenuTooltips(vbox)
 	pause.set_script(load(PAUSE_SCRIPT))
+	buttons.Resume.connect("pressed", pause, "_on_Resume_pressed", [], CONNECT_PERSIST)
+	buttons.Settings.connect("pressed", pause, "_on_Settings_pressed", [], CONNECT_PERSIST)
 	return pause
+
+# The constants of the mod's extension of the pause menu, read down the pause menu's script chain: loading
+# PAUSE_MOD_SCRIPT by its path would compile it again, on top of itself, since the extension took over the game script's
+# path it extends (take_over_path).
+func pauseConstants(s) -> Dictionary:
+	var script = s.pause.get_script()
+	while script != null:
+		if script.resource_path == PAUSE_MOD_SCRIPT or script.get_script_constant_map().has("_CS_END"):
+			return script.get_script_constant_map()
+		script = script.get_base_script()
+	return {}
+
+# The station pause menu's parts the mod dresses, by the scene's paths, and the End button the mod adds (null until it
+# has; the mod's runs only).
+func pauseParts(s) -> Dictionary:
+	var list = s.pause.get_node("PauseContainer/MarginContainer/VBoxContainer")
+	return {"background": s.pause.get_node("PauseContainer/ColorRect"),
+		"popup": s.pause.get_node("PauseContainer/NoMargins/SettingsPopup"), "resume": list.get_node("Resume"),
+		"settings": list.get_node("Settings"), "saveMenu": list.get_node("SaveAndMenu"),
+		"saveExit": list.get_node("SaveAndExit"), "sounds": list.get_node("PlaySoundsOnTheseButtons"),
+		"end": list.get_node_or_null(pauseConstants(s).get("_CS_END", ""))}
 
 func freeStation(s):
 	s.root.queue_free()
@@ -1253,47 +1290,60 @@ func runOne(s):
 	check("input: Shift+J too, and the dialog stays closed", probe.events.size() == 2 and not ui.isOpen() and s.simulation.started.size() == started)
 	CurrentGame.inventoryMode = true
 	yield(tap(escKey()), "completed")
-	check("input: with the OMS open, Esc goes into the viewport (where it closes the OMS), asking nothing", probe.events.size() == 3 and probe.events[2].scancode == KEY_ESCAPE and not layer._confirm.visible and not get_tree().paused)
+	check("input: with the OMS open, Esc goes into the viewport (where it closes the OMS), pausing nothing", probe.events.size() == 3 and probe.events[2].scancode == KEY_ESCAPE and not get_tree().paused and not pauseShown(s))
 	CurrentGame.inventoryMode = false
+	var pm = pauseConstants(s)
+	var m = pauseParts(s)
+	var gameResume = m.resume.text
+	yield(tap(escKey()), "completed")
+	check("pause: with the OMS closed, Esc opens the station's pause menu, pausing the game and filtering the music, not into the viewport", pauseShown(s) and get_tree().paused and musicFilter() and probe.events.size() == 3)
+	m = pauseParts(s)
+	var end = m.end
+	check("pause: dressed for the run: no background, only Resume and Settings of the game's buttons, Resume named for the run", not m.background.visible and m.resume.visible and m.settings.visible and not m.saveMenu.visible and not m.saveExit.visible and m.resume.text == pm._CS_RESUME_TEXT and gameResume != pm._CS_RESUME_TEXT, m.resume.text)
+	check("pause: the mod's End button, a Button with its text, right after Settings", end is Button and end.visible and end.text == pm._CS_END_TEXT and end.get_index() == m.settings.get_index() + 1, end.get_index() if end != null else null)
+	check("pause: End doesn't take Resume's connection to resuming (the scene's), only its own, and has the list's sounds", end != null and not end.is_connected("pressed", s.pause, "_on_Resume_pressed") and end.get_signal_connection_list("pressed").size() == 1 and end.is_connected("focus_entered", m.sounds, "_on_focus") and end.is_connected("mouse_entered", m.sounds, "_on_hover"))
+	check("pause: Resume has the focus, as the game's menu gives it", m.resume.has_focus(), m.resume.get_focus_owner())
 	var moods = field.moods
-	yield(tap(escKey()), "completed")
-	check("confirm: with the OMS closed, Esc asks whether to end the run, pausing the game and filtering the music, not into the viewport", layer._confirm.visible and get_tree().paused and musicFilter() and probe.events.size() == 3)
-	check("confirm: Cancel has the focus, as in the game's own confirmations, so accepting at once goes on with the run", layer._confirm.get_cancel().has_focus(), layer._confirm.get_focus_owner())
-	check("confirm: the station's pause menu doesn't open", not pauseShown(s))
-	moods = field.moods
 	yield(frames(5), "completed")
-	check("confirm: while it asks, the arena stands still (no mood sent, the field's container stopped)", field.moods == moods and not upscale.can_process())
+	check("pause: while it shows, the arena stands still (no mood sent, the field's container stopped)", field.moods == moods and not upscale.can_process())
+	m.settings.emit_signal("pressed")
+	check("pause: Settings opens the game's Settings screen, the game still paused", m.popup.visible and get_tree().paused and pauseShown(s))
 	yield(tap(escKey()), "completed")
-	check("confirm: Esc again answers No: the game goes on, the music unfiltered", not layer._confirm.visible and not get_tree().paused and not musicFilter() and layer.isRunning())
+	check("pause: Esc closes the Settings screen first, the menu staying, paused; nothing into the viewport", not m.popup.visible and pauseShown(s) and get_tree().paused and probe.events.size() == 3)
 	yield(tap(escKey()), "completed")
-	layer._confirm.get_cancel().emit_signal("pressed")
+	check("pause: Esc again resumes: the menu hidden, the game going on, the music unfiltered", not pauseShown(s) and not get_tree().paused and not musicFilter() and layer.isRunning() and probe.events.size() == 3)
+	yield(tap(escKey()), "completed")
+	m.resume.emit_signal("pressed")
 	yield(frames(2), "completed")
-	check("confirm: No goes on", not layer._confirm.visible and not get_tree().paused and not musicFilter() and layer.isRunning())
+	check("pause: Resume goes on", not pauseShown(s) and not get_tree().paused and not musicFilter() and layer.isRunning())
 	yield(tap(joyButton(JOY_START)), "completed")
-	var asked = layer._confirm.visible and get_tree().paused
+	var opened = pauseShown(s) and get_tree().paused and m.resume.has_focus()
+	yield(tap(joyButton(JOY_DPAD_DOWN)), "completed")
+	var second = m.settings.has_focus()
+	yield(tap(joyButton(JOY_DPAD_DOWN)), "completed")
+	var third = end != null and end.has_focus()
 	yield(tap(joyButton(JOY_START)), "completed")
-	check("confirm: the controller's Start asks, and again answers No", asked and not layer._confirm.visible and not get_tree().paused and layer.isRunning())
-	s.pause.pauseGame(true)
-	check("pause menu: its pauseGame during a run asks instead, without showing itself", layer._confirm.visible and get_tree().paused and not pauseShown(s))
-	s.pause.pauseGame(false)
-	check("pause menu: its pauseGame(false) during a run changes nothing", layer._confirm.visible and get_tree().paused and not pauseShown(s))
-	layer._confirm.get_cancel().emit_signal("pressed")
+	check("pause: the controller's Start opens it with Resume highlighted, the D-pad goes down to Settings, then End (past the hidden buttons), and Start resumes", opened and second and third and not pauseShown(s) and not get_tree().paused and layer.isRunning(), [opened, second, third, m.resume.get_focus_owner()])
 	CurrentGame.emit_signal("pauseGame", true)
-	check("pause menu: CurrentGame's pauseGame (a controller lost, the Steam overlay) asks too", layer._confirm.visible and not pauseShown(s))
-	layer._confirm.get_cancel().emit_signal("pressed")
+	check("pause menu: CurrentGame's pauseGame (a controller lost, the Steam overlay) opens it too, dressed for the run", pauseShown(s) and get_tree().paused and not m.background.visible and not m.saveMenu.visible and end != null and end.visible)
+	m.resume.emit_signal("pressed")
 	s.pause.notification(MainLoop.NOTIFICATION_WM_FOCUS_OUT)
 	yield(frames(3), "completed")
-	check("pause menu: losing the window's focus asks too", layer._confirm.visible and not pauseShown(s))
-	layer._confirm.get_cancel().emit_signal("pressed")
+	check("pause menu: losing the window's focus opens it too", pauseShown(s) and get_tree().paused)
+	m.resume.emit_signal("pressed")
 	yield(frames(2), "completed")
-	check("confirm: still running, not paused", layer.isRunning() and not get_tree().paused)
-	# Bullet time, which NoBulletTime would undo, then Yes.
+	check("pause: still running, not paused", layer.isRunning() and not get_tree().paused)
+	# Bullet time, which NoBulletTime would undo, then End, with the controller.
 	Engine.time_scale = 0.5
 	yield(frames(3), "completed")
 	check("run: the arena's time scale stays (NoBulletTime stopped)", Engine.time_scale == 0.5)
-	yield(tap(escKey()), "completed")
-	layer._confirm.get_ok().emit_signal("pressed")
-	check("confirm: Yes ends the run: no longer paused, the station's background and menu shown", not layer._confirm.visible and not get_tree().paused and not musicFilter() and s.background.visible and s.menu.visible)
+	yield(tap(joyButton(JOY_START)), "completed")
+	yield(tap(joyButton(JOY_DPAD_DOWN)), "completed")
+	yield(tap(joyButton(JOY_DPAD_DOWN)), "completed")
+	yield(tap(joyButton(JOY_BUTTON_0)), "completed")
+	check("end: A on End ends the run at once: the menu hidden, no longer paused, the music unfiltered, the station's background and menu shown", layer._ending and not pauseShown(s) and not get_tree().paused and not musicFilter() and s.background.visible and s.menu.visible)
+	CurrentGame.emit_signal("pauseGame", true)
+	check("end: while the arena fades out, a pause (CurrentGame's pauseGame) pauses nothing", not pauseShown(s) and not get_tree().paused)
 	yield(waitEnd(layer), "completed")
 	check("end: the run is over and the layer hidden; CurrentGame's _csArena cleared", not layer.isRunning() and not layer.visible and cg._csArena == null)
 	check("end: the player ship, the OMS state (signalled) and the time scale target are back", CurrentGame.playerShip == stationShip and CurrentGame.inventoryMode == false and inventorySignals == [false] and CurrentGame.targetTimeScale == 1.0, inventorySignals)
@@ -1309,6 +1359,10 @@ func runOne(s):
 	cg.giveXp(1.0, 1.0, true)
 	check("end: giveXp gives experience again", cg.state.crew["Ann Bell"].experience > experience)
 	check("end: the viewport is emptied, and nothing entering the tree is watched", viewport.get_child_count() == 0 and not get_tree().is_connected("node_added", layer, "_onNodeAdded"), viewport.get_child_count())
+	s.pause.pauseGame(true)
+	m = pauseParts(s)
+	check("after: outside a run, the pause menu is the game's again: its background, every button, Resume's own text, no End", get_tree().paused and pauseShown(s) and m.background.visible and m.saveMenu.visible and m.saveExit.visible and m.resume.text == gameResume and m.end != null and not m.end.visible, m.resume.text)
+	s.pause.pauseGame(false)
 	CurrentGame.playerShip = null
 	stationShip.free()
 
@@ -1340,7 +1394,8 @@ func runTwo(s):
 	tabButton(ui, 1, "Start").emit_signal("pressed")
 	var startFrame = Engine.get_idle_frames()
 	yield(tap(escKey()), "completed")
-	var askedEarly = layer._confirm.visible or get_tree().paused
+	CurrentGame.emit_signal("pauseGame", true)
+	var pausedEarly = pauseShown(s) or get_tree().paused
 	var filled = yield(waitPrefill(layer), "completed")
 	var field = layer._field
 	var perFrame = {}
@@ -1351,8 +1406,8 @@ func runTwo(s):
 		most = max(most, perFrame[frame])
 	var spread = filled and field.spawns.size() == int(arrival / field.spawnEvery) and field.spawnFrames[0] > startFrame and perFrame.size() > 1 and most <= 3
 	check("run 2: the prefill spreads over frames from the one after Start, PREFILL_FRAME_MS of spawns in each", spread, [field.spawns.size(), perFrame.size(), most])
-	check("run 2: Esc while the field fills asks nothing yet; the end confirmation opens once the arena shows", not askedEarly and layer.visible and layer._confirm.visible and get_tree().paused)
-	layer._confirm.get_cancel().emit_signal("pressed")
+	check("run 2: Esc and CurrentGame's pauseGame while the field fills pause nothing yet; the pause menu opens once the arena shows", not pausedEarly and layer.visible and pauseShown(s) and get_tree().paused)
+	pauseParts(s).resume.emit_signal("pressed")
 	var ship = layer._ship
 	var enemies = shipsIn(field)
 	enemies.erase(ship)
@@ -1369,7 +1424,7 @@ func runTwo(s):
 	check("run 2: the enemy's hardpoints and turrets fire nothing, their switches on", same(fired.slot, [0]) and same(fired.turret, [0]) and fired.firepower == 0 and fired.slotEnabled and fired.turretEnabled, fired)
 	yield(frames(10), "completed")
 	ship.emit_signal("removal")
-	check("run 2: losing the ship ends the run without asking", not layer._confirm.visible and not get_tree().paused)
+	check("run 2: losing the ship ends the run, pausing nothing", not pauseShown(s) and not get_tree().paused)
 	yield(waitEnd(layer), "completed")
 	check("run 2: over, the player ship back, the pirates unfrozen", not layer.isRunning() and CurrentGame.playerShip == stationShip and not Factions.frozenFactions.has("pirate") and s.background.visible and s.menu.visible)
 	CurrentGame.playerShip = null

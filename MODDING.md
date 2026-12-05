@@ -97,11 +97,12 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
    - CombatSimulator: `CurrentGame.gd` → `CurrentGame.gd` (the autoload, which holds the running arena and keeps what
      its ships do out of the save); `Code.gd` → `enceladus/Enceladus.gd` (the station, where Shift+Click on the
      simulator's buttons, or Shift plus its key, or their gamepad twins, opens its dialog, and *Start* runs its arena, a
-     layer of the station's); `PauseMenu.gd` → `PauseLayer.gd` (the pause menu, whose station copy opens the arena's end
-     confirmation during a run); `Hardpoint.gd` → `ships/WeaponSlot.gd` and `Turret.gd` → `ships/modules/PDT.gd` (the
-     hardpoints and turrets, for its disabled weapons); `HudRingMap.gd` → `hud/Video.gd`, `HudGravimetric.gd` →
-     `hud/GravimetricReadout.gd` and `MassDriver.gd` → `weapons/massdriver.gd` (the HUD's ring map, its gravimetric
-     readout and the mass driver's reload sound, which the game keeps for a ship in the rings).
+     layer of the station's); `PauseMenu.gd` → `PauseLayer.gd` (the pause menu, whose station copy opens over the arena
+     during a run, without its background and save buttons, with *End simulation*); `Hardpoint.gd` →
+     `ships/WeaponSlot.gd` and `Turret.gd` → `ships/modules/PDT.gd` (the hardpoints and turrets, for its disabled
+     weapons); `HudRingMap.gd` → `hud/Video.gd`, `HudGravimetric.gd` → `hud/GravimetricReadout.gd` and `MassDriver.gd`
+     → `weapons/massdriver.gd` (the HUD's ring map, its gravimetric readout and the mass driver's reload sound, which the
+     game keeps for a ship in the rings).
    - CrewCheapHireNotifier: `Code.gd` → `enceladus/EnceladusMenu.gd` (the *Crew* entry; it also adds its settings screen
      to the station's right-hand screens, the children of `enceladus/HidingMarginContainer.gd`, copying the *Tuning*
      screen's frame and behaving like the game's screens); `HireScreen.gd` → `enceladus/HireableCrew.gd` (the *Hire*

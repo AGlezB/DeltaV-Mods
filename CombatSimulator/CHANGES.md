@@ -1,5 +1,22 @@
 # CombatSimulator - Changes
 
+## 1.3.0
+- Esc during a fight, or Start on a gamepad, opens the station's pause menu over the fight, paused, as the dive's pause
+  menu opens over a dive, instead of asking whether to end it: *Resume simulation*; the game's *Settings*, so its
+  settings can be changed without ending the fight; and *End simulation*, which ends the fight at once. While a fight
+  lasts, the menu has no background, so the fight shows behind it, and no save or exit buttons, since a save would keep
+  what the fight changed. The window losing the focus, a gamepad's disconnection and the Steam overlay open it too.
+- `PauseMenu.gd` dresses the station's pause menu for a fight: new `_CS_BACKGROUND`, `_CS_LIST`, `_CS_RESUME`,
+  `_CS_SETTINGS`, `_CS_SOUNDS`, `_CS_END`, `_CS_RESUME_TEXT`, `_CS_END_TEXT`, `_csDressed`, `_csHidden`,
+  `_csResumeText`, `_csArena()`, `_csDress()`, `_csHide()`, `_csEndButton()` and `_csOnEndPressed()`.
+- `CombatLayer.gd`: the end confirmation is gone (`_confirm`, `_buildConfirmation()`, `_onConfirmed()`,
+  `_onConfirmHidden()`, `_pause()`, `MUSIC_BUS`); `confirmEnd()` is now `pause()` and `_endAsked` is now `_pauseAsked`;
+  new `STATION_PAUSE_MENU`, `canPause()` and `_pauseMenu()`; `setup(station, simulation)` no longer takes a theme, and
+  `SettingsUI.gd`'s `pageTheme` is no longer a member.
+- `i18n/en.po`: `COMBATSIMULATOR_END_QUESTION`, `COMBATSIMULATOR_END_YES` and `COMBATSIMULATOR_END_NO` replaced by
+  `COMBATSIMULATOR_PAUSE_RESUME` and `COMBATSIMULATOR_PAUSE_END`.
+- README: pausing and ending a fight, the pause menu, the arena's input.
+
 ## 1.2.4
 - README: the sections of the repository's docs it points to are links instead of italics, which in those docs now mark
   only text the game shows.

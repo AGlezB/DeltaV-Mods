@@ -10,6 +10,8 @@ extends Node
 #   closes on Esc from its _input, as the game's screens do;
 # - Mouse: the cursor (menu/Mouse.gd, the station's MouseLayer/Mouse and the pause menu's), which takes its layer's
 #   fadeTime once, in _ready, and has the switch the pause menu sets (enabled);
+# - SettingsPopup: the game's Settings screen in the pause menu (menu/SettingsLayer.gd), which closes on ui_cancel from
+#   its _unhandled_input and marks it handled, as the game's cancel does;
 # - Hud: the HUD part the ring map (hud/Video.gd) and the gravimetric readout (hud/GravimetricReadout.gd) look for among
 #   their parents (getSensorReadout); the ring map takes its parent as the ship, the readout asks getShip;
 # - Probe: records the key and button events that reach its _input, standing in for what the arena's viewport holds
@@ -51,6 +53,12 @@ class Mouse extends Node2D:
 
 	func _ready():
 		fadeTime = get_parent().fadeTime
+
+class SettingsPopup extends Popup:
+	func _unhandled_input(event):
+		if visible and event.is_action_pressed("ui_cancel"):
+			hide()
+			get_tree().set_input_as_handled()
 
 class Hud extends Node2D:
 	signal shipChanged

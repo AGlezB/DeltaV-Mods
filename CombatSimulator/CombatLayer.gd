@@ -6,13 +6,14 @@ extends CanvasLayer
 # (Game.tscn) holds around a ship: the asteroid field (with the ships as its children), BulletTimer, the music and
 # WESpace. The field's map is CombatMap.gd. The player's ship is built as the simulator builds it (zone "sim", `test`);
 # the enemies, all pirates, by the game's own builders.
-# - The layer processes while the game is paused (to take input and show the end confirmation); the viewport's
-#   container stops, so the arena stops with the game.
+# - The layer processes while the game is paused (its fade goes on whatever pauses the game); the viewport's container
+#   stops, so the arena stops with the game.
 # - Its _input runs before the screens' (later in the tree; Godot 3 calls _input in reverse tree order): it forwards
 #   events into the viewport as the simulator's container does (enceladus/MarginViewportUpscale.gd, Viewport.input),
 #   and marks each handled, so nothing at the station reacts. Esc closes the OMS when it is open, as in a dive
-#   (ships/camera.gd _input); otherwise pause (Esc, the gamepad's Start) asks whether to end the run, pausing the game
-#   as the dive's pause menu does (PauseLayer.gd pauseGame), where a dive would open that menu.
+#   (ships/camera.gd _input); otherwise pause (Esc, the gamepad's Start) opens the station's pause menu over the arena,
+#   as it opens the dive's in a dive, dressed for the run (PauseMenu.gd). While the game is paused, the input is the
+#   menu's: the arena lets it through.
 # - What the arena's ships write into the save is kept out: CurrentGame.gd drops what has no table to restore, the
 #   ships are cleaned up as they enter (_onNodeAdded), and the tables they write are copied at Start and restored at
 #   the end (SAVE_TABLES).
@@ -51,11 +52,9 @@ const GAME_BULLET_TIMER_NOTIFICATIONS = "NotificationsLayer"
 # The random events of the rings (story/TheRing.tscn), where the Big Bad Wolf's builder has its values.
 const GAME_EVENTS = "res://story/TheRing.tscn"
 
-# The Music bus, whose first effect (a low-pass filter) the dive's pause menu switches on.
-const MUSIC_BUS = "Music"
-
 # The station's nodes (enceladus/Enceladus.tscn); the simulator's layer (Code.gd gives it) holds its upscaler.
 const SIMULATION_UPSCALE = "MarginContainer"
+const STATION_PAUSE_MENU = "PauseMenuEnceladus"
 const STATION_RING = "EnceladusMenu/DiveTarget/TheRing"
 const STATION_NO_BULLET_TIME = "NoBulletTime"
 const STATION_MUSIC = ["Intro", "Loop"]
@@ -137,11 +136,10 @@ var _station = null
 var _viewport = null
 var _texture = null
 var _tween = null
-var _confirm = null
 var _running = false
 var _ending = false
 var _filling = false
-var _endAsked = false
+var _pauseAsked = false
 var _field = null
 var _map = null
 var _ship = null
@@ -152,9 +150,8 @@ var _frozePirate = false
 var _mouseFade = null
 var _copies = {}
 
-# `station` the station root, `simulation` its simulator's layer (or null), `confirmTheme` the theme of the end
-# confirmation (the dialog's: SettingsUI.gd pageTheme).
-func setup(station, simulation, confirmTheme):
+# `station` the station root, `simulation` its simulator's layer (or null).
+func setup(station, simulation):
 	_station = station
 	name = "CombatSimulatorArena"
 	pause_mode = PAUSE_MODE_PROCESS
@@ -194,7 +191,6 @@ func setup(station, simulation, confirmTheme):
 	_tween = Tween.new()
 	_tween.name = "Fade"
 	add_child(_tween)
-	_buildConfirmation(confirmTheme)
 
 func _fullRect(control: Control):
 	control.set_anchors_and_margins_preset(Control.PRESET_WIDE)
@@ -202,23 +198,6 @@ func _fullRect(control: Control):
 	control.rect_clip_content = true
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	control.size_flags_vertical = Control.SIZE_EXPAND_FILL
-
-# The end confirmation: the question and Yes / No, in the game's theme (the Tuning screen's, as the dialog uses:
-# `confirmTheme`). Exclusive: clicks outside it do nothing.
-func _buildConfirmation(confirmTheme):
-	_confirm = ConfirmationDialog.new()
-	_confirm.name = "EndConfirmation"
-	_confirm.window_title = ""
-	_confirm.popup_exclusive = true
-	_confirm.dialog_hide_on_ok = false
-	_confirm.dialog_text = "COMBATSIMULATOR_END_QUESTION"
-	_confirm.get_ok().text = "COMBATSIMULATOR_END_YES"
-	_confirm.get_cancel().text = "COMBATSIMULATOR_END_NO"
-	_confirm.theme = confirmTheme
-
-	add_child(_confirm)
-	_confirm.connect("confirmed", self, "_onConfirmed")
-	_confirm.connect("popup_hide", self, "_onConfirmHidden")
 
 func isRunning() -> bool:
 	return _running
@@ -265,9 +244,9 @@ func start(sim, lastFocus):
 		return
 	_spawnEnemies()
 	_fadeIn()
-	if _endAsked:
-		_endAsked = false
-		confirmEnd()
+	if _pauseAsked:
+		_pauseAsked = false
+		pause()
 
 # Copies of the save's tables the ships write (SAVE_TABLES); a table the save lacks is remembered as null.
 func _snapshot():
@@ -552,66 +531,61 @@ func _process(delta):
 		_field.handleMood(delta)
 
 func _input(event):
-	if not _running:
-		return
-	if _confirm.visible:
-		if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
-			get_tree().set_input_as_handled()
-			_confirm.hide()
+	if not _running or get_tree().paused:
 		return
 	if _filling:
 		if event.is_action_pressed("pause"):
-			confirmEnd()
+			pause()
 	elif not _ending:
 		if event.is_action_pressed("jury_rig_cancel") and CurrentGame.inventoryMode:
 			_viewport.input(event)
 		elif event.is_action_pressed("pause"):
-			confirmEnd()
+			pause()
 		else:
 			_viewport.input(event)
 	get_tree().set_input_as_handled()
 
-# Asks whether to end the run, pausing the game as the dive's pause menu does: the tree paused (the arena, the
-# station's time and wages), the Music bus's low-pass filter on. Also what the station's pause menu does during a run
-# (PauseMenu.gd). Cancel has the focus, as in the game's own confirmations (PauseLayer.gd), so the pause button and then
-# accept go back to the run rather than end it. While the field fills, the arena (and the confirmation with it) is still
-# hidden: the confirmation waits until the arena shows.
-func confirmEnd():
-	if not _running or _ending or _confirm.visible:
+# Pauses the run as a dive pauses: the station's pause menu (PauseLayer.gd pauseGame: the tree paused, so the arena and
+# the station's time and wages stop, and the Music bus's low-pass filter on), dressed for the run (PauseMenu.gd). Also
+# what that menu does when the game pauses it (focus loss, a gamepad lost, the Steam overlay) while the arena can't show
+# it: while the field fills, the arena (and the menu over it) is still hidden, so the menu waits until the arena shows;
+# while the run ends, nothing pauses. Without the station's pause menu, the run ends, as the game's simulator ends on
+# pause (enceladus/Simulator/SimulationLayer.gd _input).
+func pause():
+	if not _running or _ending:
 		return
 	if _filling:
-		_endAsked = true
+		_pauseAsked = true
 		return
-	_pause(true)
-	_confirm.popup_centered_minsize()
-	_confirm.get_cancel().grab_focus()
+	var menu = _pauseMenu()
+	if menu != null:
+		menu.pauseGame(true)
+	else:
+		end()
 
-func _pause(pause: bool):
-	get_tree().paused = pause
-	var bus = AudioServer.get_bus_index(MUSIC_BUS)
-	if bus >= 0 and AudioServer.get_bus_effect_count(bus) > 0:
-		AudioServer.set_bus_effect_enabled(bus, 0, pause)
+# Whether the station's pause menu can show over the arena now (PauseMenu.gd): a run shown, not ending.
+func canPause() -> bool:
+	return _running and not _filling and not _ending
 
-func _onConfirmed():
-	_confirm.hide()
-	end()
-
-func _onConfirmHidden():
-	_pause(false)
+func _pauseMenu():
+	var menu = _station.get_node_or_null(STATION_PAUSE_MENU) if _station != null else null
+	return menu if menu != null and menu.has_method("pauseGame") else null
 
 func _onShipRemoved():
 	end()
 
-# Ends the run: by Yes on the confirmation, or by the ship's removal 16 s after it explodes (Tool.remove), as the
-# simulator ends. It runs once, however it is reached.
+# Ends the run: by the pause menu's End button (PauseMenu.gd), which unpauses the game through the menu first, or by the
+# ship's removal 16 s after it explodes (Tool.remove), as the simulator ends. It runs once, however it is reached.
 func end():
 	if not _running or _ending:
 		return
 	_ending = true
-	if _confirm.visible:
-		_confirm.hide()
 	if get_tree().paused:
-		_pause(false)
+		var menu = _pauseMenu()
+		if menu != null:
+			menu.pauseGame(false)
+		else:
+			get_tree().paused = false
 	if _ship != null and is_instance_valid(_ship) and _ship.is_connected("removal", self, "_onShipRemoved"):
 		_ship.disconnect("removal", self, "_onShipRemoved")
 	_setStationVisible(true)
@@ -651,6 +625,6 @@ func _cleanup():
 	_running = false
 	_ending = false
 	_filling = false
-	_endAsked = false
+	_pauseAsked = false
 	_pauseStation(false)
 	_lastFocus = null

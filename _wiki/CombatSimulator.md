@@ -67,11 +67,16 @@ direction when *Grouped* is on, or each from a direction of its own when it is o
 With *Disabled weapons* on, their weapons fire nothing. They still come for you and aim, and their turrets still
 follow you: their weapons stay switched on, so they fight as hard as they would armed.
 
-**Ending it.** With the Onboard Maintenance System closed, Esc asks *End the combat simulation?*, with *Yes* and *No*.
-*No* is selected, so confirming right away takes you back to the fight. The game pauses while it asks, with the music
-muffled, as the pause menu does in a dive. It also asks, instead of opening the pause menu, when you press the
-gamepad's Start button, when the game's window loses the focus, and when a gamepad is disconnected. If your ship is destroyed, the fight ends 16 s after the explosion, as the simulator
-does. Either way the station fades back in, on the screen you left.
+**Pausing and ending it.** With the Onboard Maintenance System closed, Esc, or Start on a gamepad, pauses the fight
+and opens the pause menu, as in a dive, with the fight frozen behind it:
+
+- *Resume simulation* takes you back to the fight, as Esc or Start does;
+- *Settings* opens the game's settings, which you can change without ending the fight;
+- *End simulation* ends the fight.
+
+The menu has no buttons to save or quit the game during a fight: end the fight first. It also opens when the game's
+window loses the focus, and when a gamepad is disconnected. If your ship is destroyed, the fight ends 16 s after the
+explosion, as the simulator does. Either way the station fades back in, on the screen you left.
 
 **Nothing carries over.** What happens in the fight stays there:
 
@@ -89,7 +94,7 @@ does. Either way the station fades back in, on the screen you left.
 - no random events happen and no miners pass by: only the enemies you picked are there;
 - every enemy is hostile on sight, even a model that in the rings would only come to look at you, or talk first;
 - pirates treat you as in a new game: the pirates you have fought don't make them fear you more;
-- Esc asks whether to end the fight instead of opening the pause menu.
+- the pause menu can't save or quit the game: *End simulation* takes the place of those buttons.
 
 ## Settings
 
@@ -853,9 +858,9 @@ CombatSimulator/i18n/en.po COMBATSIMULATOR_CANCEL = "Cancel" | images/CombatSimu
 CombatSimulator/i18n/en.po COMBATSIMULATOR_NUMBER_DESC = "How many enemy ships come." | images/CombatSimulator-dialog.png
 CombatSimulator/i18n/en.po COMBATSIMULATOR_SHIP_DESC = "The model of the enemy ships. They are pirates, hostile on sight, built and fitted as the game builds that model when it attacks you." | images/CombatSimulator-ships.png
 CombatSimulator/i18n/en.po COMBATSIMULATOR_OTHERS = "Others"
-CombatSimulator/i18n/en.po COMBATSIMULATOR_END_QUESTION = "End the combat simulation?"
-CombatSimulator/i18n/en.po COMBATSIMULATOR_END_YES = "Yes"
-CombatSimulator/i18n/en.po COMBATSIMULATOR_END_NO = "No"
+CombatSimulator/i18n/en.po COMBATSIMULATOR_PAUSE_RESUME = "Resume simulation"
+CombatSimulator/i18n/en.po COMBATSIMULATOR_PAUSE_END = "End simulation"
+game: Esc and Start, which pause (project.godot pause, joypad button 11); the pause menu's Settings (en.po MENU_SETTINGS)
 CombatSimulator/i18n/en.po COMBATSIMULATOR_SHIP = "Ship" | images/CombatSimulator-ships.png
 CombatSimulator/i18n/en.po COMBATSIMULATOR_NUMBER = "Number"
 CombatSimulator/i18n/en.po COMBATSIMULATOR_GROUPED = "Grouped" | images/CombatSimulator-dialog.png

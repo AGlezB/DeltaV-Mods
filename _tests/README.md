@@ -694,8 +694,11 @@ WeaponMaxPowerSwitch.
   (`harness/combat_station.gd`: `previewedConfig` or `currentConfig`, `_on_LaunchVR_pressed`, Esc closing it from its
   `_input`), wired to a stand-in of the simulator's layer that records `startSimulation`, as the scene wires them; the
   dive entry point's ring (the game's `TheRing.gd`, with the stand-in maps); the cursor's layer (the game's
-  `MouseLayer.gd`); the station's pause menu (the game's `PauseLayer.gd`, with the nodes it reaches); `NoBulletTime`
-  (the game's script). The game's `CurrentGame.gd`, with the extension, is instanced under the suite, and the
+  `MouseLayer.gd`); the station's pause menu (the game's `PauseLayer.gd`, with the nodes of
+  `enceladus/PauseLayerEnceladus.tscn` it and the mod reach: the background, the Settings screen, a stand-in that closes
+  on `ui_cancel` from its `_unhandled_input` as the game's does, the list's four buttons with the scene's texts,
+  Resume's and Settings' connections, persistent as a scene's are, and the game's tooltip node); `NoBulletTime` (the
+  game's script). The game's `CurrentGame.gd`, with the extension, is instanced under the suite, and the
   `CurrentGame` stub hands it `_csArena`, as in `transponder`. The arena runs on stub ships, a stub field (which records
   its spawns, with the frame of each, moods and placements, can refuse a spot, and can make its spawns fewer and slower)
   and a stub BulletTimer; its TRTLs come from the stub pirate event. Keys and buttons are real input events with the
@@ -755,21 +758,27 @@ WeaponMaxPowerSwitch.
     scene's, the focus let go; once faded in, the background and menu hidden, and the layer sending the mood; a ship
     entering later cleaned up and a story flag cleared, a ship outside the arena left alone; `giveXp` keeping talent and
     dropping experience, story flags and fleet ships dropped; the Shipyard's new transponders written. Input: J and
-    Shift+J go into the viewport (a probe there) and start nothing at the station; with the OMS open, Esc goes in too;
-    with it closed, Esc asks, pausing the game and filtering the music, the station's pause menu shut, the arena
-    standing still; Esc, No and the controller's Start answer No; the pause menu's `pauseGame(true)`, `CurrentGame`'s
-    `pauseGame` and losing the window's focus ask instead of opening the menu, and `pauseGame(false)` changes nothing;
-    the arena's time scale left alone; Yes ends it, unpaused, the background and menu shown at once. Then: the layer
+    Shift+J go into the viewport (a probe there) and start nothing at the station; with the OMS open, Esc goes in too,
+    pausing nothing; with it closed, Esc opens the station's pause menu, pausing the game and filtering the music,
+    nothing going into the viewport, the arena standing still; the menu dressed for the run (no background, of the
+    game's buttons only Resume and Settings, Resume with the mod's text), the mod's End button right after Settings, with
+    its text, without Resume's connection to resuming and with the list's sounds, Resume focused; Settings opening the
+    Settings screen, which Esc closes first, the menu staying, and Esc again resuming; Resume resuming; the controller's
+    Start opening it with Resume highlighted, the D-pad going down to Settings, then End past the hidden buttons, and
+    Start resuming; `CurrentGame`'s `pauseGame` and losing the window's focus opening it too, dressed for the run; the
+    arena's time scale left alone; A on End ending the run at once, unpaused, the menu hidden, the background and menu
+    shown, and a pause while it fades out pausing nothing. Then: the layer
     hidden, `_csArena` cleared; the player ship, `inventoryMode` (signalled once) and `targetTimeScale` back;
     `NoBulletTime` running and the time scale 1 again; the music, the cursor's fade, the pirates' faction, the global
     offset and the focus back; the five save tables as at Start (the same dictionaries; one missing at Start missing
-    again); `giveXp` giving experience again; the viewport emptied, `node_added` no longer watched. A second run (a
+    again); `giveXp` giving experience again; the viewport emptied, `node_added` no longer watched; the pause menu, now
+    outside a run, as the game made it (its background, every button, Resume's own text, no End). A second run (a
     model the game builds new, two ungrouped at the least Distance, Disabled weapons, all the remass, and a field with
     fewer spawns, each taking a third of `PREFILL_FRAME_MS` and a bit): the prefill spread over frames from the one
-    after Start, at most three spawns in each; Esc while the field fills asking nothing until the arena shows, and then
-    the end confirmation; a refused spot drawn again; each enemy from Distance to Distance + `SPAWN_SPREAD`, marked
-    disarmed, made by `createShipByName` with the pirate faction; full tanks; the enemy's hardpoint and turret firing
-    nothing; losing the ship (`removal`) ends it without asking.
+    after Start, at most three spawns in each; Esc and `CurrentGame`'s `pauseGame` while the field fills pausing nothing
+    until the arena shows, and then the pause menu; a refused spot drawn again; each enemy from Distance to Distance +
+    `SPAWN_SPREAD`, marked disarmed, made by `createShipByName` with the pirate faction; full tanks; the enemy's
+    hardpoint and turret firing nothing; losing the ship (`removal`) ends it, pausing nothing.
 
   Not run here, since they need the game: its asteroid field, AI and HUD, the camera's OMS, BulletTimer's bullet time,
   the other builders (MAD-CERF, Hybrid, the Tsukuyomi with the Big Bad Wolf's values from `story/TheRing.tscn`), the
@@ -790,8 +799,8 @@ WeaponMaxPowerSwitch.
   moves on, and not when the button gets the focus with keyboard and mouse (`shiftBadgeTipChecks`); RB and LB switch the
   dialog's tabs, and at its last or first tab the screen behind keeps its own; the right stick scrolls a long
   description down, stops when let go and scrolls it back up; Start with no ring map runs nothing and gives the focus
-  back to the button. On opening, the first row is focused and the window shows its description; the arena's end
-  confirmation opens with Cancel focused, as the game's own confirmations do.
+  back to the button. On opening, the first row is focused and the window shows its description; during a run, Start
+  opens the pause menu with Resume highlighted, and the D-pad and A reach End and end the run.
 - `drones` (`suites/drones.gd`): drone plants from `harness/drones_plant.tscn` (the game's `drone-plant.gd`, with a
   stub launch manager, `harness/drones_launcher.gd`, and bare pickup area and sound nodes) in hardpoints
   (`harness/weapon_slot.gd`, which holds its plant as `system`, as the HUD reads it) of `harness/drones_ship.gd`, the
@@ -1204,7 +1213,7 @@ WeaponMaxPowerSwitch.
   with CrewCheapHireNotifier and DiveSkipTransit too, in every load order, 136 with MarketAdvisor and ServiceNotifier as
   well; 136 with ShipCopyPaste, ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too; 8 with the two ship-list mods
   alone; 2 control checks with `-Mods @()`), `transponder` 62 (3 control checks with `-Mods @()`; the same 62 with
-  CombatSimulator too), `combat` 153 (the same with TransponderAltCodes too, and with TurretLockableFacing too, in both
+  CombatSimulator too), `combat` 157 (the same with TransponderAltCodes too, and with TurretLockableFacing too, in both
   load orders; 8 control checks with `-Mods @()`),
   `drones` 79 (the same in both load orders, with DroneAltPriorities alone and with LidarContactCallout too; 3 control
   checks with `-Mods @()`), `market` 125 (4 control checks with `-Mods @()`), `services` 53 (3 control checks with

@@ -41,21 +41,25 @@ also explains every ship and weapon of the game in a fight.
   build). They spawn from Distance to `SPAWN_SPREAD` farther: grouped, on one bearing, side by side `GROUP_SPACING`
   apart; else each on a bearing of its own. With Disabled weapons on, their weapons fire nothing, but they still close
   in, aim and turn their turrets: the weapons stay switched on, so the AI's will to fight is unchanged.
-- **Ending it:** with the OMS closed, Esc asks whether to end the fight (`COMBATSIMULATOR_END_QUESTION`), with No
-  focused, as in the game's own confirmations, pausing the game with the music muffled while it asks, as the dive's
-  pause menu does. The gamepad's Start button, the window losing the focus and a gamepad's disconnection ask too,
-  instead of opening the station's pause menu. Losing the ship ends the fight when the game removes it after the
-  explosion, as the simulator ends. The station fades back in on the screen left.
+- **Pausing and ending it:** with the OMS closed, Esc, or the gamepad's Start button, opens the station's pause menu
+  over the fight, the game paused with the music muffled, as the dive's pause menu opens over a dive: *Resume
+  simulation* (`COMBATSIMULATOR_PAUSE_RESUME`, in place of the game's *Resume game*), the game's *Settings*, and *End
+  simulation* (`COMBATSIMULATOR_PAUSE_END`), which ends the fight at once. While a fight lasts, the menu has no
+  background, so the fight shows behind it, as a dive does behind its menu, and no save or exit buttons. The window
+  losing the focus, a gamepad's disconnection and the Steam overlay open it too. Losing the ship ends the fight when
+  the game removes it after the explosion, as the simulator ends. The station fades back in on the screen left.
 - **Nothing carries over:** the save's tables the fight's ships write are copied at Start and put back at the end;
   crew experience, story flags, encounters, the Astrogator's highlights and ships joining the fleet are dropped during
   a fight (talent still grows); the ships' cargo and what the arm holds never reach the save. The station's clock and
   wages run, except while the game is paused.
 - **Known differences from an encounter in the rings:** nobody talks; no crew experience; PLOT A COURSE does nothing;
   no random events and no passing miners; every enemy hostile on sight, the Hybrid, ATLAS and the Tsukuyomi included;
-  pirates act as in a new game (their faction ignores the save's adjustments); Esc asks instead of opening the pause
-  menu.
+  pirates act as in a new game (their faction ignores the save's adjustments); the pause menu can't save or leave the
+  game.
 - **Why:** to try a ship, its equipment and its Tuning against the ships that attack you before risking them in a dive,
-  or a Dealer's ship before buying it. The simulator never puts an enemy in front of you.
+  or a Dealer's ship before buying it. The simulator never puts an enemy in front of you. The pause menu is the dive's
+  way to pause, and its Settings change the game's settings without ending the fight; it can't save, since the save's
+  tables the fight writes are put back only at its end (the save guard, below).
 - **Settings:**
   - Opened with Shift+Click on the simulator's button, or Shift plus its key, or their gamepad twins, as above. Each
     row has a button that resets it to its default; a change applies to the next fight.
@@ -64,8 +68,9 @@ also explains every ship and weapon of the game in a fight.
   - The pictures of the ship list are drawn the first time the tab opens, all at once, as the Dealer draws its own,
     and kept until the game quits. Each shows the ship as the Dealer sells it, with nothing on its hardpoints.
   - Each setting's default and range are in `SETTINGS` at the top of `CombatSimulator/Settings.gd`, inside the zip.
-    The mod's texts (the badge's tooltips, the tabs, groups and buttons, every setting's name and description, the end
-    confirmation, the names and descriptions of the ships the game leaves unnamed) are in `CombatSimulator/i18n/en.po`.
+    The mod's texts (the badge's tooltips, the tabs, groups and buttons, every setting's name and description, the
+    pause menu's Resume and End buttons, the names and descriptions of the ships the game leaves unnamed) are in
+    `CombatSimulator/i18n/en.po`.
 
 ## For modders
 - The scripts: `Code.gd` (the station's script extension: the button, the dialog and the arena), `CurrentGame.gd` (the
@@ -85,8 +90,8 @@ also explains every ship and weapon of the game in a fight.
   autoloads after `ModLoader` are still null, and Godot would work out `"key" in CurrentGame` then, failing.
 - **The station** (`Code.gd` extends `res://enceladus/Enceladus.gd`). Its `_ready` (Godot runs the game's first; the
   extension doesn't call it) loads the save's settings (`loadFromState()`), makes the dialog, then the arena, which
-  takes the simulator's layer (`_CS_SIMULATION_LAYER`) and the dialog's theme (`pageTheme`), adds the arena right after
-  the simulator's layer and the dialog after it, and finds every simulator button under the right-hand screens
+  takes the simulator's layer (`_CS_SIMULATION_LAYER`), adds the arena right after the simulator's layer and the
+  dialog after it, and finds every simulator button under the right-hand screens
   (`menusContainer`): the buttons instanced from `_CS_LAUNCH_VR_BUTTON`.
   - **Shift+Click:** Godot 3 emits a Control's `gui_input` before it calls its own `_gui_input`, and `accept_event()`
     there stops the event: a left press with Shift on an enabled button is accepted, so the button never presses, and
@@ -140,8 +145,8 @@ also explains every ship and weapon of the game in a fight.
   what its parts need), laid out as `enceladus/Crew.tscn`: the game's tab hints (`GAME_TAB_HINTS`) over a
   `TabContainer` with the game's tab script (`GAME_TABS_SCRIPT`, the gamepad's shoulder buttons), in the Crew screen's
   theme (`GAME_TAB_THEME`), over a panel copied from the Tuning screen. Each tab is a box named by its title's
-  translation key (`TITLE`, then the Ship setting's `label`), in the Tuning screen's theme (`pageTheme`, `GAME_THEME`
-  without that screen; the arena's end confirmation takes it too), with a description window nested as
+  translation key (`TITLE`, then the Ship setting's `label`), in the Tuning screen's theme (`GAME_THEME` without that
+  screen), with a description window nested as
   `enceladus/Tuning.tscn` nests its own (`GAME_WINDOW_MARGIN`, `GAME_WINDOW`, `GAME_WINDOW_INSIDE`), kept at
   `DESCRIPTION_LINES` lines (a longer text scrolls), and Start and Cancel (`START`, `CANCEL`) at the bottom, which
   `attachTooltips()` registers with the mod's own tooltip node on the dialog's layer (`Code.gd` `_csTooltips`) for the
@@ -183,8 +188,8 @@ also explains every ship and weapon of the game in a fight.
   what the simulator's layer holds: a container on the game's `MarginViewportUpscale.gd` (`GAME_UPSCALE`, with the
   simulator's scale, stopping while paused) around a viewport on `ViewportWithProxy.gd` (`GAME_VIEWPORT`) with a world
   of its own, shown through a `TextureRect` that fades in and out over `FADE_SECONDS`. The station's extension calls
-  `setup(station, simulation, confirmTheme)` with the simulator's layer, whose upscaler (`SIMULATION_UPSCALE`) gives
-  the scale, and the end confirmation's theme, the dialog's `pageTheme`. `start(sim, lastFocus)`, which without a ship
+  `setup(station, simulation)` with the simulator's layer, whose upscaler (`SIMULATION_UPSCALE`) gives the scale.
+  `start(sim, lastFocus)`, which without a ship
   to fly or the station's ring map runs nothing and gives `lastFocus` the focus back at once (the dialog has closed, and
   a gamepad would have nothing to hold on to):
   - copies the save's tables (`_snapshot()`), sets `CurrentGame._csArena`, freezes the pirates' faction
@@ -216,12 +221,17 @@ also explains every ship and weapon of the game in a fight.
 
   During a run, `_process` sends the field's mood (`handleMood`, the western music), and `_input` (before the
   screens', later in the tree) forwards every event into the viewport as the simulator's container does and marks it
-  handled: Esc closes the OMS when it is open, and otherwise `pause` asks (`confirmEnd()`): the tree paused and the
-  first effect of the `MUSIC_BUS` bus on, as the dive's pause menu does, with No (the confirmation's cancel button)
-  focused, as in the game's own confirmations (`PauseLayer.gd`), so pausing and then accepting goes back to the run
-  rather than ending it. While the field fills, `_input` forwards nothing, and `pause` only asks once the arena shows
-  (`_endAsked`): until then the arena, and the confirmation with it, is hidden. `end()` runs once, on Yes or on the
-  ship's `removal` (the game removes it after the explosion, `Tool.remove`): it fades out, then `_cleanup()` removes the
+  handled: Esc closes the OMS when it is open, and otherwise `pause` pauses (`pause()`): the station's pause menu
+  (`STATION_PAUSE_MENU`) opens through its own `pauseGame(true)` (`PauseLayer.gd`: the tree paused, the Music bus's
+  low-pass filter on, Resume focused), dressed for the run by `PauseMenu.gd`. While the tree is paused, `_input`
+  returns at once, so every event goes on to the menu as in a dive: `pause` again resumes (the menu's
+  `_unhandled_input`), and `ui_cancel` closes its Settings screen first (the screen's own `_unhandled_input`, a child's,
+  which comes first). The station's screens, stopped by the pause, get nothing. Without the station's pause menu,
+  `pause()` ends the run, as the game's simulator ends on `pause`. While the field fills, `_input` forwards nothing,
+  and a pause waits until the arena shows (`_pauseAsked`): until then the arena, and the menu over it, would be hidden;
+  while the run ends, nothing pauses (`canPause()`, which `PauseMenu.gd` asks too). `end()` runs once, on the menu's
+  End button or on the ship's `removal` (the game removes it after the explosion, `Tool.remove`): it unpauses through
+  the menu's `pauseGame(false)`, which hides the menu and its Settings screen, fades out, then `_cleanup()` removes the
   viewport's contents, and an idle frame later puts back the player's ship, `inventoryMode`, the time scale, the
   pirates' faction, the global offset, the save's tables (`_restore()`), the station and the focus.
 - **The save guard.** The fight's ships write into the save whatever their zone:
@@ -239,10 +249,26 @@ also explains every ship and weapon of the game in a fight.
 - **The autoload** (`CurrentGame.gd` extends `res://CurrentGame.gd`): `_csArena`, the running arena or null, and the
   overrides above, each calling the parent's outside a run. They read `_csArena` with `is_instance_valid`, as
   `PauseMenu.gd` does, so an arena gone without clearing it doesn't leave a run going for the rest of the session.
-- **The pause menu** (`PauseMenu.gd` extends `res://PauseLayer.gd`, the station's and the ring scene's pause menus):
-  during a run, the station's would still open on focus loss, a gamepad's disconnection or the Steam overlay
-  (`CurrentGame`'s `pauseGame` signal), with its save buttons, over the arena; `pauseGame(pause)` opens the arena's
-  end confirmation instead, and otherwise calls the parent's.
+- **The pause menu** (`PauseMenu.gd` extends `res://PauseLayer.gd`, the station's and the ring scene's pause menus).
+  During a run, the station's opens over the arena: the arena opens it on `pause`, and the game on focus loss
+  (`_notification`), a gamepad's disconnection or the Steam overlay (`CurrentGame`'s `pauseGame` signal). Its layer
+  (`enceladus/PauseLayerEnceladus.tscn`) is above the simulator's, which the arena takes, so it draws over the arena.
+  `pauseGame(pause)` hands a pause the arena can't show yet (`canPause()` false: still filling, or ending) to the
+  arena's `pause()`; otherwise, on a pause, it dresses the menu for the run, or puts it back as the game made it outside
+  one (`_csDress()`), then calls the parent's. Dressed for a run:
+  - its background (`_CS_BACKGROUND`, the station's almost opaque `ColorRect`, which the dive's menu doesn't have)
+    hidden, so the paused arena shows behind it;
+  - every button of its list (`_CS_LIST`) but Resume and Settings (`_CS_RESUME`, `_CS_SETTINGS`) hidden: the station's
+    are Save and Exit to the title screen or the desktop, and a save during a run would keep the tables the arena
+    changes (the save guard, above);
+  - Resume reading `_CS_RESUME_TEXT`;
+  - the End button (`_CS_END`, `_CS_END_TEXT`), which calls the arena's `end()` (`_csOnEndPressed()`), made the first
+    time (`_csEndButton()`) as a copy of Resume, so it has its look, right after Settings, with the list's hover and
+    focus sounds (`_CS_SOUNDS`, `connectSounds`). The copy leaves out `DUPLICATE_SIGNALS`, which would copy the scene's
+    connection of Resume's `pressed` to resuming.
+
+  Only what it changed is put back (`_csHidden`, `_csResumeText`, `_csDressed`). Every node is looked up by its path
+  with `get_node_or_null`, so the dive's menu, which never sees a run, is left alone.
 - **Disabled weapons.** `Hardpoint.gd` extends `res://ships/WeaponSlot.gd` and overrides `fire(p)`: on a ship with
   `DISARMED_META`, any power becomes 0, the path the game takes for a switched-off hardpoint. `Turret.gd` extends
   `res://ships/modules/PDT.gd` and overrides `fire(f)` and `perhapsFire(f)` the same way (`_csDisarmed()`), so a turret
@@ -291,10 +317,12 @@ also explains every ship and weapon of the game in a fight.
   `_csMakeShiftBadge()`, `_csOnButtonInput()`, `_csIsShortcut()`, `_csOpen()`, `_csConfigProperty()` and
   `_csStart()`; it adds `_ready` and `_input`. Of the autoload's
   (`CurrentGame.gd`): `_csArena`; it overrides `giveXp`, `setStory`, `recordEncounter`, `setDestinationHighlight` and
-  `addShip`. Of `PauseMenu.gd`: it overrides `pauseGame`. Of `Hardpoint.gd`: `CombatSimulator` (preload); it overrides
-  `fire`. Of `Turret.gd`: `CombatSimulator` (preload), `_csDisarmed()`; it overrides `fire` and `perhapsFire`. Of
-  `HudRingMap.gd` and `HudGravimetric.gd`: `CombatSimulator` (preload); each adds `_notification`. Of `MassDriver.gd`:
-  `CombatSimulator` (preload), `_csFired`; it adds `_notification`. The mod's own scripts (`CombatLayer.gd`,
+  `addShip`. Of `PauseMenu.gd`: `_CS_BACKGROUND`, `_CS_LIST`, `_CS_RESUME`, `_CS_SETTINGS`, `_CS_SOUNDS`, `_CS_END`,
+  `_CS_RESUME_TEXT`, `_CS_END_TEXT`, `_csDressed`, `_csHidden`, `_csResumeText`, `_csArena()`, `_csDress()`,
+  `_csHide()`, `_csEndButton()` and `_csOnEndPressed()`; it overrides `pauseGame`. Of `Hardpoint.gd`: `CombatSimulator`
+  (preload); it overrides `fire`. Of `Turret.gd`: `CombatSimulator` (preload), `_csDisarmed()`; it overrides `fire` and
+  `perhapsFire`. Of `HudRingMap.gd` and `HudGravimetric.gd`: `CombatSimulator` (preload); each adds `_notification`. Of
+  `MassDriver.gd`: `CombatSimulator` (preload), `_csFired`; it adds `_notification`. The mod's own scripts (`CombatLayer.gd`,
   `CombatMap.gd`, `SettingsUI.gd`, `ShipList.gd`, `Settings.gd`, `Badge.gd`) extend nothing the game has in place, so
   their members need no prefix. No tunables besides the settings; the arena's spawning (`SPAWN_SPREAD`, `GROUP_SPACING`,
   `PLACEMENT_RANDOMNESS`, `PLACEMENT_TRIES`) and spot (`SPOT_SAMPLES`, `SPOT_EDGE_MARGIN`) are constants at the top of
@@ -306,9 +334,9 @@ also explains every ship and weapon of the game in a fight.
   and a stub BulletTimer: the settings model, the texts, the HUD readouts, Disabled weapons, the map, the dialog and
   its ship list, the Shift badge and the gamepad (its twins of Shift+Click and Shift plus the key, the shoulder
   buttons, the right stick's scroll, the focus after a Start that can't run), two runs from Start to their end (input,
-  the end confirmation, the pause menu, losing the ship, the save's tables), alone and with other mods that extend
-  the same game scripts. The harness can't run the game's asteroid field, AI, HUD, OMS, bullet time, the
-  other builders, the reload sound or the station's own clock.
+  the pause menu over the arena with the keyboard and the gamepad, losing the ship, the save's tables), alone and with
+  other mods that extend the same game scripts. The harness can't run the game's asteroid field, AI, HUD, OMS, bullet
+  time, the other builders, the reload sound, the station's own clock or the game's Settings screen.
   In the game, the dialog was opened from the Tuning screen and every ship and weapon was drawn with the mod loaded,
   in the copy of the game `_shots\shots.ps1` runs for the users' wiki's pictures. The author played fights in the
   arena against the pirate K37 TNTRL and the MAD-CERF, leaking their reactors until they ran out of remass.

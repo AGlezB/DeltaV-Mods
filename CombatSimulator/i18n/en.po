@@ -105,15 +105,13 @@ msgstr "Initial remass"
 msgid "COMBATSIMULATOR_REMASS_DESC"
 msgstr "How full your ship's remass tanks are at the start. Remass is your ship's propellant."
 
-# The confirmation Esc opens during a run (CombatLayer.gd).
-msgid "COMBATSIMULATOR_END_QUESTION"
-msgstr "End the combat simulation?"
+# The station's pause menu during a run (PauseMenu.gd): its Resume button's text, and the mod's button that ends the
+# run.
+msgid "COMBATSIMULATOR_PAUSE_RESUME"
+msgstr "Resume simulation"
 
-msgid "COMBATSIMULATOR_END_YES"
-msgstr "Yes"
-
-msgid "COMBATSIMULATOR_END_NO"
-msgstr "No"
+msgid "COMBATSIMULATOR_PAUSE_END"
+msgstr "End simulation"
 
 # The ships the game leaves without a name or a description of their own (Settings.gd MODEL_NAME_PREFIX, then the
 # model's key in Shipyard.ships).
