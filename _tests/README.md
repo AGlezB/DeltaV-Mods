@@ -794,7 +794,8 @@ WeaponMaxPowerSwitch.
   confirmation opens with Cancel focused, as the game's own confirmations do.
 - `drones` (`suites/drones.gd`): drone plants from `harness/drones_plant.tscn` (the game's `drone-plant.gd`, with a
   stub launch manager, `harness/drones_launcher.gd`, and bare pickup area and sound nodes) in hardpoints
-  (`harness/weapon_slot.gd`) of `harness/drones_ship.gd`, the geology suite's ship stub plus what a plant reaches (its
+  (`harness/weapon_slot.gd`, which holds its plant as `system`, as the HUD reads it) of `harness/drones_ship.gd`, the
+  geology suite's ship stub plus what a plant reaches (its
   Tuning, the USV-GOT's queue, a target bus and a Geologist-tab filter that refuse what the suite lists, the excavator,
   `harness/drones_excavator.gd`, and damaged systems for the maintenance drones); chunks are rigid bodies in the
   plants' space, identified by the ship's `identifiedObjects` as the geology suite's are; the suite calls
@@ -807,12 +808,18 @@ WeaponMaxPowerSwitch.
   `KEEP_TARGET_MARGIN` and given up past it; the USV-GOT's queue first; a chunk the filter or the target bus refuses,
   beyond reach, in the hold or outside the space never picked, nor a still one by tug plants; the target kept between
   scans and dropped there once in the hold; the maintenance drones and a ship without `hud.config` as the game. The
-  tab: right after the Geologist tab (with GeologyByMass, both tabs there), titled by its key, added once, opening it
-  storing nothing; the switch; one row per weight in `WEIGHTS` order with the Geologist tab's parts, the range, step,
-  unit, tooltip and bar width in the units shown, and the stored weight; the switch and a slider store what they show
-  and the switch dims the rows; the reset button puts the switch and every weight back to their defaults, on the tab
-  too, and leaves no entry; choosing the tab focuses the switch; a plant follows the tab's switch at once; a HUD
-  without mineral targeting gets no tab; a preheated ship's tab shows the stored values. The settings model: defaults
+  tab, on a ship whose systems list a haul plant (the ship's `systems`): right after the Geologist tab (with
+  GeologyByMass, its tab first, in either load order), titled by its key, added once, opening it storing nothing; the
+  switch; one row per weight in `WEIGHTS` order with the Geologist tab's parts, the range, step, unit, tooltip and bar
+  width in the units shown, and the stored weight; the switch and a slider store what they show and the switch dims
+  each row; the reset button puts the switch and every weight back to their defaults, on the tab too, and leaves no
+  entry; choosing the tab focuses the switch; a plant follows the tab's switch at once; a HUD without mineral targeting
+  gets no tab; a preheated ship's tab shows the stored values. Which plants: no tab on a ship without plants, nor with
+  maintenance drones only; a tug plant the ship lists after the OMS is built (`systemsChanged`) brings the tab, in its
+  place, still once after `setup`; with tug drones only, a weight with `functions` that leave tug plants out is
+  disabled (its value) and not editable (its bar), dimmed with the switch on and dimmed once with it off, still shown,
+  and the others not; with a gamepad, the D-pad reaches its value, which carries its description, A and right change
+  nothing, and down goes on to Reset. The settings model: defaults
   without the entry; reading, unchanged sets and a reset store nothing; clamping and snapping, an unknown weight
   ignored, the units shown; the entry in `hud.config` under the manifest's id with the format and mod versions, the
   switch and every weight, the game's keys untouched; a JSON round trip; hand-edited entries. And the texts of
@@ -1199,7 +1206,7 @@ WeaponMaxPowerSwitch.
   alone; 2 control checks with `-Mods @()`), `transponder` 62 (3 control checks with `-Mods @()`; the same 62 with
   CombatSimulator too), `combat` 153 (the same with TransponderAltCodes too, and with TurretLockableFacing too, in both
   load orders; 8 control checks with `-Mods @()`),
-  `drones` 69 (the same in both load orders, with DroneAltPriorities alone and with LidarContactCallout too; 3 control
+  `drones` 79 (the same in both load orders, with DroneAltPriorities alone and with LidarContactCallout too; 3 control
   checks with `-Mods @()`), `market` 125 (4 control checks with `-Mods @()`), `services` 53 (3 control checks with
   `-Mods @()`), `sale` 75 with ShipCopyPaste (in both load orders; 2 control checks with `-Mods ShipCopyPaste` and with
   `-Mods @()`), `repairs` 156 (2 control checks with `-Mods @()`), `callout` 89 (the same with DroneAltPriorities and

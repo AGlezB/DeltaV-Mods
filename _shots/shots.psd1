@@ -108,15 +108,19 @@
 	}
 
 	# The mod's OMS tab (DAP), in a dive (J opens the OMS), switched on where it is stored (Settings.gd: the HUD's
-	# mineralConfig, under the mod's id), the sliders at their defaults.
+	# mineralConfig, under the mod's id), the sliders at their defaults. The tab shows only on a ship with tug or haul
+	# drones, which the fixture's ship hasn't: MLF Haul Drones are bought for its main hardpoint at the Equipment screen
+	# first, so every slider is enabled.
 	DroneAltPriorities = @{
 		Steps = @(
 			'load', 'wait|10'
+			'press|{menu}/ShipUpgrades', 'wait|3'
+			'buy|{screens}/Upgrades|weaponSlot.main.type|SYSTEM_DND_HAUL', 'wait|3'
 			'dive', 'wait|5'
 			'action|jury_rig', 'wait|2'
 			'with:set|ship:Hud|mineralConfig/AGlezB.DroneAltPriorities|{"enabled": true}'
 			'with:tab|{oms}|DRONEALTPRIORITIES_TAB', 'wait|2'
-			'with:shot|settings|320,2,965,355'
+			'with:shot|settings|320,2,965,250'
 		)
 	}
 

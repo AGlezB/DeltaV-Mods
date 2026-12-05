@@ -7,8 +7,9 @@ bring them to your excavator (haul drones). Each set works on one chunk at a tim
 heaviest chunk moving the fastest. They rarely stop it before it flies off, and each time they switch to another
 chunk, the drones already on their way are lost. Meanwhile light, valuable chunks, Be above all, get away.
 
-With the mod, a new tab, **DAP** (short for DroneAltPriorities), sits right after the *Geologist* tab of the Onboard
-Maintenance System (press **J**). Switch it on, and your tug and haul drones work first on the chunks your geologist
+With the mod, a new tab, **DAP** (short for DroneAltPriorities), sits after the *Geologist* tab of the Onboard
+Maintenance System (press **J**) on a ship with tug or haul drones. A ship with neither has no DAP tab, since it would
+change nothing there. Switch it on, and your tug and haul drones work first on the chunks your geologist
 found the most valuable ore in, and stay on a chunk until it is done or a much better one comes along. Haul drones
 also prefer chunks close to where they gather them, just ahead of the excavator.
 
@@ -27,13 +28,14 @@ In the **DAP** tab:
 - **Ore mass**: how much the amount of ore in a chunk counts, as your geologist estimates it. It starts at 100 %. With
   Ore value at the same level, the drones go for the chunks worth the most.
 - **Intake**: how much it counts that a chunk is close to where the haul drones gather chunks, ahead of the excavator.
-  It starts at 50 %. Higher brings in more chunks, lower more value. Tug drones ignore it.
+  It starts at 50 %. Higher brings in more chunks, lower more value. Tug drones ignore it, so on a ship with tug drones
+  but no haul drones, it is dimmed and you can't change it.
 - Each slider goes from 0 % to 200 %, in steps of 25 %. At 0 %, that one doesn't count at all.
 - **Reset to defaults** puts the switch and every slider back to how they started.
 
 The sliders work like the ones in the *Geologist* tab. While the switch is off they are dimmed, but you can still set
-them. Point at a slider, or at **Reset to defaults**, to read what it does. Each ship keeps its own settings, for all
-its drones, saved with your game.
+them. Point at a slider, or at **Reset to defaults**, to read in one line what it does. Each ship keeps its own
+settings, for all its drones, saved with your game.
 
 With a gamepad, the D-pad moves down from the switch through the sliders to **Reset to defaults**, and back up, and
 the description of the slider or button you select shows under it. Press A on a slider to change it with left and
@@ -72,13 +74,11 @@ DroneAltPriorities/Settings.gd WEIGHTS[1].default = 1.0 -> 100 %
 DroneAltPriorities/Settings.gd WEIGHTS[1].min = 0.0 -> 0 %
 DroneAltPriorities/Settings.gd WEIGHTS[1].max = 2.0 -> 200 %
 DroneAltPriorities/Settings.gd WEIGHTS[1].step = 0.25 -> 25 %
-DroneAltPriorities/i18n/en.po DRONEALTPRIORITIES_MASS_DESC = "How much the mass of ore in a chunk counts, as your geologist estimates it. With Ore value at the same level, the drones go for the chunks worth the most." -> With Ore value at the same level, the drones go for the chunks worth the most.
 DroneAltPriorities/i18n/en.po DRONEALTPRIORITIES_INTAKE = "Intake" | images/DroneAltPriorities-settings.png
 DroneAltPriorities/Settings.gd WEIGHTS[2].default = 0.5 -> 50 %
 DroneAltPriorities/Settings.gd WEIGHTS[2].min = 0.0 -> 0 %
 DroneAltPriorities/Settings.gd WEIGHTS[2].max = 2.0 -> 200 %
 DroneAltPriorities/Settings.gd WEIGHTS[2].step = 0.25 -> 25 %
-DroneAltPriorities/i18n/en.po DRONEALTPRIORITIES_INTAKE_DESC = "How much it counts that a chunk is close to where the haul drones gather chunks, ahead of the excavator. Higher brings in more chunks, lower more value. Tug drones ignore it." -> Higher brings in more chunks, lower more value. Tug drones ignore it.
 DroneAltPriorities/i18n/en.po DRONEALTPRIORITIES_RESET = "Reset to defaults" | images/DroneAltPriorities-settings.png
 game: the heaviest, fastest chunk first, the tug and haul drones' own pick (weapons/drone-plant.gd scanForTarget)
 -->

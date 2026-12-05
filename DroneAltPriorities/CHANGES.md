@@ -1,5 +1,21 @@
 # DroneAltPriorities - Changes
 
+## 1.2.0
+- The mod's OMS tab shows only on a ship with MPI Tug drones or MLF Haul Drones, the plants its settings apply to; a
+  ship with none of them, or with only OME Maintenance drones, has no tab. Where the HUD builds the OMS before the ship
+  has listed its equipment (the simulator, a preheated ship), the tab comes as soon as it does.
+- On a ship with tug drones but no haul drones, *Intake*, which counts only for haul drones, is disabled and dimmed: it
+  stays on the tab, and the D-pad still reaches it and shows its description.
+- The line on what the mod does under the switch is gone (the wiki explains it), and each description is one short
+  line; *Intake*'s says it counts for haul drones.
+- The tab goes after the Geologist tab and after the tabs other mods add there, so it keeps its place whichever is
+  added first.
+- `Settings.gd`: new `DRONE_FUNCTIONS`, the plants the settings apply to, which `Code.gd` also reads; a weight may name
+  the plants it counts for in `functions`, as *Intake*'s entry in `WEIGHTS` does. `SettingsUI.gd`: `HINT` removed;
+  `setup()` takes the ship's plants; each row is dimmed on its own. `OmsScreen.gd`: new `_droneAltPrioritiesFitted()`
+  and `_droneAltPrioritiesPlace()`; the tab is tried again on the ship's `systemsChanged` and `setup`.
+- README: when the tab shows, *Intake* on a ship without haul drones, the tab's place, the new constants and members.
+
 ## 1.1.4
 - README: the sections of the repository's docs it points to are links instead of italics, which in those docs now mark
   only text the game shows.

@@ -14,10 +14,15 @@ const ENABLED = {
 	"default": false,
 }
 
+# The plants the settings apply to, by their droneFunction (weapons/drone-plant.gd): the tug and haul drones. The
+# maintenance drones ("repair") keep the game's rule, and a ship with none of these gets no tab.
+const DRONE_FUNCTIONS = ["tug", "haul"]
+
 # The weights, in the tab's order: how much each criterion counts when a plant picks a chunk (Code.gd). Stored as the
 # exponent Code.gd raises the criterion to (0 ignores it), shown as % (`shown`: the factor from the stored value to the
-# one shown). `label` names the row, and `label` + SettingsUI.gd DESCRIPTION_SUFFIX is its tooltip. Each value is
-# declared here only.
+# one shown). `label` names the row, and `label` + SettingsUI.gd DESCRIPTION_SUFFIX is its tooltip. `functions`, where
+# given, names the plants the weight counts for: on a ship with none of them, its row is disabled and dimmed. Each
+# value is declared here only.
 #   value   the price per kg of the best ore the geologist found in the chunk
 #   mass    the kg of ore the geologist found in it
 #   intake  how close the chunk is to the haul drones' gathering spot ahead of the excavator (haul plants only)
@@ -51,6 +56,7 @@ const WEIGHTS = [
 		"step": 0.25,
 		"shown": 100.0,
 		"unit": "%",
+		"functions": ["haul"],
 	},
 ]
 

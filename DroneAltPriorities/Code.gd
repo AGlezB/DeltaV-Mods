@@ -41,7 +41,7 @@ const WORLD_UNITS_PER_METRE = 10
 var _droneAltPrioritiesSettings = null
 
 func scanForTarget(delta):
-	if not (droneFunction in ["tug", "haul"]) or ship == null or not ship.isPlayerControlled() or not _droneAltPriorities().isEnabled():
+	if not (droneFunction in DroneAltPriorities.DRONE_FUNCTIONS) or ship == null or not ship.isPlayerControlled() or not _droneAltPriorities().isEnabled():
 		return .scanForTarget(delta)
 	scanProcess += delta
 	if scanProcess <= scanEvery:

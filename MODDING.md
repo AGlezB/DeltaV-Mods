@@ -120,7 +120,8 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
      `enceladus/EnceladusMenu.gd` (Shift+Click on the dive entry opens its settings screen, as CrewCheapHireNotifier's
      *Crew* entry does); `Ship.gd` → `ships/ship-ctrl.gd` (astrogation).
    - DroneAltPriorities: `Code.gd` → `weapons/drone-plant.gd` (the nanodrone plants' choice of target); `OmsScreen.gd`
-     → `hud/Hud.gd` (its OMS tab, added right after the *Geologist* tab as GeologyByMass adds its own).
+     → `hud/Hud.gd` (its OMS tab, on a ship with tug or haul drones, added after the *Geologist* tab as GeologyByMass
+     adds its own).
    - GeologyByMass: `Code.gd` → `ships/ship-ctrl.gd` (the rule every row of the *Geologist* tab is judged by,
      `isValidMineralTarget`, with the chunks its Refueling mode picks to refill the remass tank, and its switch that
      puts every mineral's switch in its tab back to its default when the player's ship is built for a dive, from
@@ -229,14 +230,16 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   `getNewTransponder`, `getTransponder`, `validateState` and `createPlayerShip`). Their member names must stay
   distinct.
 - DroneAltPriorities (`OmsScreen.gd`) and GeologyByMass (`OmsScreen.gd`) both extend `hud/Hud.gd` and both add an OMS
-  tab right after the *Geologist* tab, each from its own override of `instance()`, which calls the parent's first and
-  defers the tab: by path the chain is game ← DroneAltPriorities ← GeologyByMass, so DroneAltPriorities's deferred call
-  runs first and GeologyByMass's tab ends up between the *Geologist* tab and DroneAltPriorities's (the other order swaps
-  the two). Both keep their entries in the HUD's `mineralConfig`, each under its own mod id. Their member names must
-  stay distinct. Loaded together in `drones` (every order). DroneAltPriorities's plants still ask the ship which chunks
-  pass their row (`_dapCheck`), so with GeologyByMass's switch on, the identified chunks they rank are the ones its
-  switches and masses let through, and those its Refueling mode picks (an unidentified one passes by the game's rule);
-  the arm mods keep the game's `isValidTarget`, which asks the same.
+  tab after the *Geologist* tab, each from its own override of `instance()`, which calls the parent's first and defers
+  the tab: by path the chain is game ← DroneAltPriorities ← GeologyByMass. GeologyByMass puts its tab right after the
+  *Geologist* tab, and DroneAltPriorities puts its own after the *Geologist* tab and the tabs the OMS's scene doesn't
+  own, another mod's, so GeologyByMass's tab comes first in either load order, also when DroneAltPriorities adds its
+  tab later (on a ship that lists its drones after the OMS is built). Both keep their entries in the HUD's
+  `mineralConfig`, each under its own mod id. Their member names must stay distinct. Loaded together in `drones` (every
+  order). DroneAltPriorities's plants still ask the ship which chunks pass their row (`_dapCheck`), so with
+  GeologyByMass's switch on, the identified chunks they rank are the ones its switches and masses let through, and
+  those its Refueling mode picks (an unidentified one passes by the game's rule); the arm mods keep the game's
+  `isValidTarget`, which asks the same.
 - LidarContactCallout (`Code.gd`) extends `hud/Hud.gd` too, after both by path: game ← DroneAltPriorities ←
   GeologyByMass ← LidarContactCallout. It overrides `instance()` as they do, calling the parent's first and deferring
   its set-up, and adds no tab, so its place in the chain changes nothing. Its member names must stay distinct from
@@ -588,10 +591,11 @@ lines in Home and the sidebar; removing a mod removes them.
     Every setting has one, written as the game's `TUNE_*_DESC` are: what it does, a blank line, then the details.
     CrewCheapHireNotifier, DiveSkipTransit, MarketAdvisor, ShipRepairAdvisor and ShipSaleAdvisor have it, and so has
     CombatSimulator's dialog, on each of its tabs. The OMS tabs of DroneAltPriorities and GeologyByMass have no room for
-    the window: each row's description is its tooltip, which the game's tooltip node shows on hover and on focus;
-    GeologyByMass's has one only on its mineral switches and sliders, and its wiki page explains the rest, at the
-    author's choice, so that the tab fits the OMS. DealerNotifier is the exception: its switches (*New* and *Used*,
-    then one per ship model) are explained by its README and its wiki page, not on the screen, at the author's choice.
+    the window: each row's description is its tooltip, which the game's tooltip node shows on hover and on focus.
+    DroneAltPriorities's are one short line each, and GeologyByMass's has one only on its mineral switches and sliders;
+    their wiki pages explain the rest, at the author's choice, so that the tabs fit the OMS. DealerNotifier is the
+    exception: its switches (*New* and *Used*, then one per ship model) are explained by its README and its wiki page,
+    not on the screen, at the author's choice.
     Its window, framed as the *Dealer* screen's,
     shows the game's own description of the selected ship, as the *Dealer* does (`<shipName>_DESC`), and nothing for
     *New* and *Used*. ServiceNotifier's switches, one per service, share one `label`, their tooltip; its window shows

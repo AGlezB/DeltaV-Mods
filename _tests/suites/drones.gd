@@ -5,12 +5,13 @@ extends "res://harness/suite.gd"
 # (each over the best eligible chunk's, raised to its weight), keeping their current target unless another scores more
 # than 1 + KEEP_TARGET_MARGIN times as much; the USV-GOT's queue comes first and the eligibility stays the game's; the
 # switch off, another ship or the maintenance drones: the game's rule. The settings live in the ship's "hud.config"
-# (the HUD's mineralConfig) under the mod's id, where every plant of the ship reads them; the tab comes right after the
-# Geologist tab (GeologyByMass's too, when loaded) and has a button that puts every setting back to its default. The
-# plants are harness/drones_plant.tscn (the game's drone-plant.gd, with stub children) on harness/drones_ship.gd; the
-# HUDs are the geology suite's (harness/geology_hud.tscn, the game's Hud.gd and OMS). The mod's settings descriptions
-# and constants are read from the mod, so any value of them passes. The control checks run on the game's own
-# drone-plant.gd and Hud.gd.
+# (the HUD's mineralConfig) under the mod's id, where every plant of the ship reads them; the tab shows only on a ship
+# with a tug or haul plant, even one listed after the OMS is built, comes after the Geologist tab (and GeologyByMass's,
+# when loaded, in either load order), has a button that puts every setting back to its default, and disables and dims a
+# weight that counts for none of the ship's plants. The plants are harness/drones_plant.tscn (the game's drone-plant.gd,
+# with stub children) on harness/drones_ship.gd, in harness/weapon_slot.gd hardpoints; the HUDs are the geology suite's
+# (harness/geology_hud.tscn, the game's Hud.gd and OMS). The mod's settings descriptions and constants are read from the
+# mod, so any value of them passes. The control checks run on the game's own drone-plant.gd and Hud.gd.
 
 const MOD = "DroneAltPriorities"
 const OTHER_TAB_MOD = "GeologyByMass"
@@ -65,8 +66,23 @@ func makePlant(ship, function):
 	plant.systemName = SYSTEMS[function]
 	plant.minEnergyToTarget = 1
 	slot.add_child(plant)
+	slot.system = plant
 	plant.set_physics_process(false)
 	return plant
+
+# The plant listed among the ship's systems (ship-ctrl.gd getSystems: the hardpoint as `ref`).
+func fit(ship, plant):
+	var slot = plant.get_parent()
+	ship.systems[slot.slot] = {"key": slot.slot, "ref": slot, "damage": []}
+
+func rowShade(page, key):
+	return [page._rows[key][0].modulate, page._rows[key][1].modulate]
+
+func rowsShaded(page, color) -> bool:
+	for key in page._rows:
+		if rowShade(page, key) != [color, color]:
+			return false
+	return true
 
 func makeHud(ship):
 	var hud = load(HUD_SCENE).instance()
@@ -317,6 +333,8 @@ func ranking():
 func tab():
 	var model = load(SETTINGS)
 	var ship = makeShip(false)
+	var plant = makePlant(ship, "haul")
+	fit(ship, plant)
 	var hud = makeHud(ship)
 	yield(buildOms(ship), "completed")
 	var tabs = hud.inventory.get_node(TABS)
@@ -327,7 +345,7 @@ func tab():
 	var at = list.find(GEOLOGIST)
 	if hasMod(OTHER_TAB_MOD):
 		var after = list.slice(at + 1, at + 2) if at != -1 and list.size() > at + 2 else []
-		check("with GeologyByMass, both tabs come right after the Geologist tab", after.size() == 2 and after.has(tabName) and list.size() == ROLE_TABS.size() + 2, list)
+		check("with GeologyByMass, both tabs come right after the Geologist tab, this one second", after.size() == 2 and after[1] == tabName and list.size() == ROLE_TABS.size() + 2, list)
 	else:
 		var expected = ROLE_TABS.duplicate()
 		expected.insert(ROLE_TABS.find(GEOLOGIST) + 1, tabName)
@@ -364,13 +382,13 @@ func tab():
 		rows = rows and slider.value == settings.toShown(desc.key, settings.getWeight(desc.key)) and slider.label.text == slider.format % CurrentGame.formatThousands(slider.value)
 		rows = rows and bar.rect_min_size.x == page.SLIDER_WIDTH
 	check("one row per weight, in WEIGHTS order: its name (MineralLabel, its key, translated, no focus), then the Minimum value control with its range, step, unit and tooltip in shown units, showing the stored weight", rows and grid.columns == 2 and keys == settings.keys() and kids.size() == 2 * keys.size(), keys)
-	check("the rows are dimmed while the switch is off", (grid.modulate == Color.white) == settings.isEnabled() and (settings.isEnabled() or grid.modulate.a < 1.0), grid.modulate)
+	check("the rows are dimmed while the switch is off", settings.isEnabled() or rowsShaded(page, page.DIMMED), rowShade(page, model.WEIGHTS[0].key))
 
 	var before = settings.isEnabled()
 	toggle.pressed = not before
 	check("pressing the switch stores it, in the HUD's mineralConfig", settings.isEnabled() == (not before) and hud.mineralConfig.get(modId, {}).get("enabled") == (not before))
 	toggle.pressed = true
-	check("switched on, the rows are not dimmed", grid.modulate == Color.white)
+	check("switched on, the rows are not dimmed", rowsShaded(page, Color.white))
 	var first = model.WEIGHTS[0]
 	var moved = first.max if first.default != first.max else first.min
 	kids[1].get_node("Box/HSlider").value = moved * first.shown
@@ -388,7 +406,7 @@ func tab():
 		defaults = defaults and kids[i + 1].value == desc.default * desc.shown and settings.getWeight(desc.key) == desc.default
 	check("pressing it puts the switch and every weight back to their defaults, on the tab too", defaults)
 	check("and leaves no entry, as a ship that never had one", not hud.mineralConfig.has(modId), hud.mineralConfig.keys())
-	check("the rows dim again with the switch off by default", model.ENABLED.default or grid.modulate.a < 1.0)
+	check("the rows dim again with the switch off by default", model.ENABLED.default or rowsShaded(page, page.DIMMED))
 
 	tabs.current_tab = 0
 	tabs.get_node("CREW_OCCUPATION_MECHANIC/Fix").grab_focus()
@@ -435,7 +453,6 @@ func tab():
 	check("gamepad: walking the tab changes nothing", not hud.mineralConfig.has(modId), hud.mineralConfig.keys())
 
 	# The plants read what the tab writes
-	var plant = makePlant(ship, "haul")
 	var c = rankingChunks(ship, plant)
 	toggle.pressed = true
 	check("a plant of the ship follows the tab's switch at once", pick(plant, c.all) == c.be)
@@ -444,6 +461,7 @@ func tab():
 
 	# A HUD without mineral targeting: no tab
 	var ship2 = makeShip(false)
+	fit(ship2, makePlant(ship2, "haul"))
 	var hud2 = load(HUD_SCENE).instance()
 	hud2.mineralTargetting = false
 	ship2.add_child(hud2)
@@ -462,6 +480,7 @@ func tab():
 	ship3.shipConfig = {"hud": {"config": hot}}
 	ship3.preheat = true
 	add_child(ship3)
+	fit(ship3, makePlant(ship3, "tug"))
 	var hud3 = makeHud(ship3)
 	yield(idle(), "completed")
 	var tabs3 = hud3.inventory.get_node(TABS) if hud3.inventory != null else null
@@ -471,6 +490,77 @@ func tab():
 		var s3 = page3._sliders.get(first.key)
 		check("and it shows the ship's stored values", page3._toggle.pressed == stored.enabled and s3 != null and s3.value == moved * first.shown, [page3._toggle.pressed, s3.value if s3 != null else null])
 		check("and stores nothing on its own", hud3.mineralConfig[modId] == stored and stored.modVersion == "stored")
+	yield(fitted(model, tabName), "completed")
+
+# The tab only on a ship with a tug or haul plant, which the ship can list after the OMS is built (ship-ctrl.gd
+# setupShip); a weight that counts for none of the ship's plants disabled and dimmed, still on the D-pad's way.
+func fitted(model, tabName):
+	var ship = makeShip(false)
+	var hud = makeHud(ship)
+	yield(buildOms(ship), "completed")
+	var tabs = hud.inventory.get_node(TABS)
+	check("fitted: no tab on a ship without drone plants", not tabs.has_node(tabName), names(tabs))
+	fit(ship, makePlant(ship, "repair"))
+	ship.emit_signal("systemsChanged", ship.systems)
+	yield(idle(), "completed")
+	check("fitted: none with maintenance drones only", not tabs.has_node(tabName), names(tabs))
+	fit(ship, makePlant(ship, "tug"))
+	ship.emit_signal("systemsChanged", ship.systems)
+	yield(idle(), "completed")
+	var list = names(tabs)
+	var at = list.find(GEOLOGIST)
+	if hasMod(OTHER_TAB_MOD):
+		check("fitted: a tug plant listed later brings the tab, after the Geologist tab and the other mod's tab", list.find(tabName) == at + 2 and list.size() == ROLE_TABS.size() + 2, list)
+	else:
+		check("fitted: a tug plant listed later brings the tab, right after the Geologist tab", list.find(tabName) == at + 1 and list.size() == ROLE_TABS.size() + 1, list)
+	ship.emit_signal("setup")
+	yield(idle(), "completed")
+	check("fitted: still once after setup", names(tabs).count(tabName) == 1, names(tabs))
+	var page = tabs.get_node_or_null(tabName)
+	if page == null:
+		return
+	var unused = []
+	for desc in model.WEIGHTS:
+		if desc.has("functions") and not ("tug" in desc.functions):
+			unused.append(desc.key)
+	page._toggle.pressed = true
+	var ok = not unused.empty()
+	for desc in model.WEIGHTS:
+		var s = page._sliders[desc.key]
+		var v = s.get_node("Box/MarginContainer/Label")
+		var b = s.get_node("Box/HSlider")
+		var off = desc.key in unused
+		var shade = page.DIMMED if off else Color.white
+		ok = ok and v.disabled == off and b.editable == (not off) and rowShade(page, desc.key) == [shade, shade] and s.is_visible_in_tree() == page.is_visible_in_tree() and v.visible and b.visible
+	check("fitted: with tug drones only, the weights for haul drones only are disabled and dimmed, still shown, with the switch on; the others not", ok, unused)
+	page._toggle.pressed = false
+	check("fitted: with the switch off, every row dimmed once", rowsShaded(page, page.DIMMED))
+	page._toggle.pressed = true
+	tabs.current_tab = names(tabs).find(tabName)
+	yield(idle(), "completed")
+	var key = unused[0] if not unused.empty() else model.WEIGHTS[0].key
+	var label = ""
+	for desc in model.WEIGHTS:
+		if desc.key == key:
+			label = desc.label
+	var slider = page._sliders[key]
+	var value = slider.get_node("Box/MarginContainer/Label")
+	page._toggle.grab_focus()
+	var reached = false
+	for i in model.WEIGHTS.size():
+		yield(tapJoy(JOY_DPAD_DOWN), "completed")
+		if tabs.get_focus_owner() == value:
+			reached = true
+			break
+	check("fitted: gamepad: the D-pad reaches the disabled value", reached, tabs.get_focus_owner())
+	check("fitted: gamepad: which carries its description", value.hint_tooltip == label + page.DESCRIPTION_SUFFIX, value.hint_tooltip)
+	var before = slider.value
+	yield(tapJoy(JOY_BUTTON_0), "completed")
+	yield(tapJoy(JOY_DPAD_RIGHT), "completed")
+	yield(tapJoy(JOY_DPAD_RIGHT), "completed")
+	check("fitted: gamepad: A doesn't open its bar, and right changes nothing", slider.value == before and tabs.get_focus_owner() == value, [slider.value, tabs.get_focus_owner()])
+	yield(tapJoy(JOY_DPAD_DOWN), "completed")
+	check("fitted: gamepad: down goes on from it to Reset", tabs.get_focus_owner() == page._reset, tabs.get_focus_owner())
 
 # --- with the mod: the stored settings ---
 
@@ -531,7 +621,7 @@ func settingsCases():
 func texts():
 	var model = load(SETTINGS)
 	var ui = load(UI)
-	var keys = [model.ENABLED.label, ui.HINT, ui.RESET, ui.RESET + "_DESC", "DRONEALTPRIORITIES_TAB"]
+	var keys = [model.ENABLED.label, ui.RESET, ui.RESET + "_DESC", "DRONEALTPRIORITIES_TAB"]
 	for desc in model.WEIGHTS:
 		keys.append(desc.label)
 		keys.append(desc.label + "_DESC")

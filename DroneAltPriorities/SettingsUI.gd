@@ -1,10 +1,11 @@
 extends Tabs
 
-# DroneAltPriorities's OMS tab: the switch at the top, a line on what it does, one slider per weight (Settings.gd
-# WEIGHTS) with its name before it, and a button that puts every setting back to its default. Built from the
-# Geologist tab's own parts (hud/SystemMineralList.gd): its on/off switch, its names and its
-# Minimum value slider, which keeps the game's focus and controller handling (press the value to edit it, left and
-# right to change it, accept or cancel to leave). A `Tabs` node, as every page of the OMS is (hud/OMS.tscn).
+# DroneAltPriorities's OMS tab: the switch at the top, one slider per weight (Settings.gd WEIGHTS) with its name before
+# it, and a button that puts every setting back to its default; what the mod does is for its wiki page to tell. Built
+# from the Geologist tab's own parts (hud/SystemMineralList.gd): its on/off switch, its names and its Minimum value
+# slider, which keeps the game's focus and controller handling (press the value to edit it, left and right to change it,
+# accept or cancel to leave). A weight that counts for none of the ship's plants (its `functions`) keeps its row,
+# disabled and dimmed. A `Tabs` node, as every page of the OMS is (hud/OMS.tscn).
 #
 # With a gamepad: the D-pad goes down from the switch through each slider's value to Reset and back up, and stays in the
 # tab (_linkFocus). The game's tooltip node (menu/sfx/PlaySoundsOnTheseButtons.tscn) shows a control's tooltip when it
@@ -25,11 +26,10 @@ const GAME_SLIDER_BAR = "Box/HSlider"
 # Ends a text's key to make the key of its description, as the game's Tuning screen makes them (Tuning.gd tuningChanged).
 const DESCRIPTION_SUFFIX = "_DESC"
 const GAME_TOOLTIPS = "res://menu/sfx/PlaySoundsOnTheseButtons.tscn"
-const HINT = "DRONEALTPRIORITIES_HINT"
 const RESET = "DRONEALTPRIORITIES_RESET"
 
-# The sliders while the switch is off: dimmed, still adjustable. As the Geologist tab dims a switch the HUD can't use
-# (hud/SystemMineralList.gd modulateDisabled).
+# A row while the switch is off (still adjustable), or while its weight counts for none of the ship's plants (not
+# adjustable). As the Geologist tab dims a switch the HUD can't use (hud/SystemMineralList.gd modulateDisabled).
 const DIMMED = Color(1, 1, 1, 0.25)
 const MARGIN = 16
 
@@ -44,10 +44,13 @@ var _settings
 var _toggle
 var _grid
 var _sliders = {} # by weight key
+var _rows = {} # by weight key: its name and its slider
+var _unused = [] # the keys of the weights that count for none of the ship's plants
 var _reset
 
-# Builds the tab for `settings` (Settings.gd, one ship's); the values are filled in once it is in the tree.
-func setup(settings):
+# Builds the tab for `settings` (Settings.gd, one ship's) on a ship with the plants `fitted` (their droneFunction); the
+# values are filled in once it is in the tree.
+func setup(settings, fitted: Array):
 	_settings = settings
 	var margin = MarginContainer.new()
 	margin.anchor_right = 1.0
@@ -70,11 +73,6 @@ func setup(settings):
 	title.size_flags_vertical = SIZE_SHRINK_CENTER
 	header.add_child(title)
 
-	var hint = Label.new()
-	hint.text = HINT
-	hint.autowrap = true
-	box.add_child(hint)
-
 	_grid = GridContainer.new()
 	_grid.columns = 2
 	box.add_child(_grid)
@@ -95,6 +93,13 @@ func setup(settings):
 		slider.connect("valueChanged", self, "_onWeightChanged", [desc.key])
 		_grid.add_child(slider)
 		_sliders[desc.key] = slider
+		_rows[desc.key] = [label, slider]
+		if not _counts(desc, fitted):
+			# Disabled but still shown (PriceLabel.gd's own `disabled` hides it): the value's button doesn't open the bar,
+			# and the mouse can't drag the bar. The D-pad still reaches the value, which shows its tooltip.
+			slider.get_node(GAME_SLIDER_VALUE).disabled = true
+			bar.editable = false
+			_unused.append(desc.key)
 
 	var footer = HBoxContainer.new()
 	box.add_child(footer)
@@ -141,8 +146,21 @@ func _refresh():
 			_sliders[key].value = shown
 	_dim()
 
+# Each row on its own, so a row that doesn't count isn't dimmed twice while the switch is off.
 func _dim():
-	_grid.modulate = Color.white if _settings.isEnabled() else DIMMED
+	for key in _rows:
+		var shade = Color.white if _settings.isEnabled() and not (key in _unused) else DIMMED
+		for node in _rows[key]:
+			node.modulate = shade
+
+# Whether the weight `desc` counts for one of the plants `fitted`: always, without `functions`.
+func _counts(desc, fitted) -> bool:
+	if not desc.has("functions"):
+		return true
+	for plant in desc.functions:
+		if plant in fitted:
+			return true
+	return false
 
 func _onEnabledToggled(how):
 	_settings.setEnabled(how)
