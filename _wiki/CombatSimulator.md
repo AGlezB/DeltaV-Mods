@@ -62,7 +62,7 @@ simulator, but it looks and sounds like a dive, without the simulator's hexagons
 Your ship starts with full ammunition and as much remass as you set. The enemy ships are pirates, hostile as soon as
 they see you, each built and fitted as the game builds that model when it attacks you: [Ships](#ships) says what each
 one brings. They appear between the Distance you set and 1,000 m farther: side by side, 300 m apart, from one
-direction when *Grouped* is on, or each from a direction of its own when it is off. Then they come for you.
+direction when *Grouped* is on, or each from a direction of its own when *Grouped* is off. Then they come for you.
 
 With *Disabled weapons* on, their weapons fire nothing. They still come for you and aim, and their turrets still
 follow you: their weapons stay switched on, so they fight as hard as they would armed.

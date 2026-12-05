@@ -1,5 +1,9 @@
 # ArmAltTargetSelection - Changes
 
+## 1.3.3
+- README: the Warning and Switching off and on say "the arm" where an "it" beside "on" or "off" could be read as the
+  arm's target.
+
 ## 1.3.2
 - README: the picture's caption is plain text instead of italics, which in the repository's docs now mark only text the
   game shows.

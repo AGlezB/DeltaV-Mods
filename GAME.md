@@ -100,8 +100,8 @@ of it is `DockingArm.gd`, `_physics_process` but where named.
 All of it is `ships/ship-ctrl.gd`.
 
 - Who flies: every physics frame, the player's ship outside cutscenes reads the controls (`manualControl`), then, while
-  `autopilot` is on, the autopilot flies it (`autopilotControl`); with it off, the thrusters fire as the controls left
-  them (`executeThrusterFire`). An AI ship runs `aiControl`, then the autopilot. Mouse steering
+  `autopilot` is on, the autopilot flies it (`autopilotControl`); with `autopilot` off, the thrusters fire as the
+  controls left them (`executeThrusterFire`). An AI ship runs `aiControl`, then the autopilot. Mouse steering
   (`autopilot_orient_to_mouse`) switches `autopilot` on and points the heading to fly, `autopilotDesiredRotation`, at
   the mouse. A turn, thrust or strafe key switches it off; then the current heading and velocity are the ones to hold.
 - The turn to a heading: the autopilot aims for a turning speed of √(max(0, angle left − *Autopilot leeway tolerance*) ×

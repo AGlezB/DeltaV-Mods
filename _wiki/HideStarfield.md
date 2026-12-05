@@ -3,8 +3,8 @@ Adds a switch to the game's settings that hides the starry sky behind the rings,
 ## What changes
 
 Behind the rocks of the rings, the game draws a starry sky: in every dive, and on the title screen. With the mod, a
-new switch in the game's settings hides it, so the space behind the rocks is plain black. The switch starts off, so the
-game looks as usual until you turn it on.
+new switch in the game's settings hides it, so the space behind the rocks is plain black. The switch starts off: until
+you turn it on, the game looks as usual.
 
 **Without the mod:**
 
@@ -17,7 +17,8 @@ game looks as usual until you turn it on.
 ## Settings
 
 Open *Settings*, from the title screen or from the pause menu during a dive, and go to the *Accessibility* tab. Right
-under *Reduce Flickering* there is a new switch: **Hide Starfield**. It starts off.
+under *Reduce Flickering* there is a new switch: **Hide Starfield**. The switch starts off: until you turn it on, the
+sky shows.
 
 It works like the game's switches there: the sky goes, or comes back, as soon as you click it, so you can try it in
 the middle of a dive. *Save settings* keeps your choice, and *Cancel* puts it back as it was. It is kept with the

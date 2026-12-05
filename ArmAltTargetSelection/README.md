@@ -16,8 +16,8 @@ This mod changes how the game plays. Compared to vanilla, the AR-1500 arm on you
 - also takes targets right next to its base, but only when no other target of their kind is in reach;
 - takes derelicts first, then other ships, then every other object, then chunks, then roids, and among targets of
   one kind the one best lined up with the intake, not the one that came into range first;
-- drops its target and empties its queue as soon as it is switched off, and picks a fresh target when it is switched
-  on again.
+- drops its target and empties its queue as soon as the arm is switched off, and picks a fresh target when the arm is
+  switched on again.
 
 Before reporting a bug with the arm to the game's developers, check that it also happens without the mod.
 
@@ -83,11 +83,11 @@ Before reporting a bug with the arm to the game's developers, check that it also
 
 ### 4. Switching off and on
 - **What:** when the arm is switched off, its target is dropped as soon as it is released (the game releases
-  it in the same frame) and its queue is kept empty while it is off, so nothing is selected and nothing stale
-  is kept. When it is switched on
+  it in the same frame) and its queue is kept empty while the arm is off, so nothing is selected and nothing stale
+  is kept. When the arm is switched on
   again, the queue is rebuilt from the bodies in the area at that moment, and a fresh target is chosen.
 - **Why:** the game keeps the target until the arm is fully retracted (up to a second), and keeps the old queue
-  when it is switched on, so the arm can hold on to something it was told to let go, or pick up a target
+  when the arm is switched on, so the arm can hold on to something it was told to let go, or pick up a target
   that is long gone.
 
 ## For modders

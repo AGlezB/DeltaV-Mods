@@ -770,9 +770,9 @@ The equipment that fires, mounted on a hardpoint (`weapons/WeaponSlot.tscn` name
 drivers (`weapons/massdriver.gd`), lasers (`weapons/laser.gd`), microwave emitters (`weapons/emp.gd`), the *SPC Gungnir*
 (`SYSTEM_SYNCHRO`, `weapons/synchrotron.gd`) and exhaust weapons, thrusters pointed forward (`sfx/thruster.gd`). A hit
 does kinetic damage, heat or EMP. A hardpoint fires its weapon with the power it is given (`ships/WeaponSlot.gd`
-`fire`), 0 while it is switched off; CombatSimulator's *Disabled weapons* passes 0 the same way. A weapon's power, and a
-pulse laser's *Pulse frequency*, are *Tuning* settings, which WeaponMaxPowerSwitch's switch sets to their ends during a
-dive. Details: [GAME.md](GAME.md#weapons).
+`fire`), 0 while the hardpoint is switched off; CombatSimulator's *Disabled weapons* passes 0 the same way. A weapon's
+power, and a pulse laser's *Pulse frequency*, are *Tuning* settings, which WeaponMaxPowerSwitch's switch sets to their
+ends during a dive. Details: [GAME.md](GAME.md#weapons).
 
 ## Xenon drive
 

@@ -19,8 +19,8 @@ without the mod.
 
 ## What it does and why
 - **What:** the first row of the OMS Mechanic tab (the Onboard Maintenance System, `J` by default) is a switch, with
-  the mod's key beside it (`KEY` in `Shared.gd`). While it is on, every mass driver, laser and microwave emitter of your
-  ship, on a hardpoint or a turret, fires at the highest power its Tuning slider allows (the entries in
+  the mod's key beside it (`KEY` in `Shared.gd`). While the switch is on, every mass driver, laser and microwave
+  emitter of your ship, on a hardpoint or a turret, fires at the highest power its Tuning slider allows (the entries in
   `_WMPS_HIGHEST`): the top of its own slider, half again its default. A pulse laser's Pulse frequency goes to the end
   it fights best at (`_WMPS_FREQUENCY`): the CL-600P's lowest, where its pulses are fewest and strongest, all of their
   damage kinetic, enough to make a reactor leak; the CL-200AP's highest, since its pulses are only ever heat.
@@ -31,15 +31,15 @@ without the mod.
 - **The row:** it shows only while your ship has a weapon the switch changes, coloured as the game colours a system
   that is on or off. The switch clicks as the game's own switches do.
 - **The key:** it works with the OMS closed too, and plays your ship's alarm (the one a full storage sounds) to say
-  which way it switched: more times for on (`_WMPS_ALARM_ON`) than for off (`_WMPS_ALARM_OFF`). Both play at the same
-  pitch, so the count still tells them apart in bullet time, which slows the alarm down. Pressed again while the alarm
-  sounds, it cuts it short and plays the new count. It does nothing during a cutscene, or on a ship with no weapon the
-  switch changes.
-- **The red light:** while the switch is on, your ship's cabin light is red (`_WMPS_LIGHT_COLOR`), however you
-  switched it: the cabin's glow, and the light it casts on the ship and around it where the game's *Lights* setting
-  shows it.
-- **Every dive starts with it off:** the game builds your ship anew for every dive, and for the simulator, and the
-  switch belongs to that ship, not to the save.
+  which way the switch went: more times for on (`_WMPS_ALARM_ON`) than for off (`_WMPS_ALARM_OFF`). Both play at
+  the same pitch, so the count still tells them apart in bullet time, which slows the alarm down. Pressed again while
+  the alarm sounds, it cuts it short and plays the new count. It does nothing during a cutscene, or on a ship with no
+  weapon the switch changes.
+- **The red light:** while the switch is on, your ship's cabin light is red (`_WMPS_LIGHT_COLOR`), whether the row or
+  the key turned the switch on: the cabin's glow, and the light it casts on the ship and around it where the game's
+  *Lights* setting shows it.
+- **Every dive starts with the switch off:** the game builds your ship anew for every dive, and for the simulator,
+  and the switch belongs to that ship, not to the save.
 - **Why:** the game sets a weapon's power and pulse frequency only in the Tuning screen, at the station, so one
   setting serves the whole dive: low power to spare the reactor and the weapons while mining, or high power for a
   fight. The switch gives you full power when a fight comes, and your own Tuning back when it is over.

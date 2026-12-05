@@ -5,8 +5,8 @@ The Adrenaline booster of your ship starts every dive switched off.
 ## Warning
 This mod changes how the game plays. Compared to vanilla:
 - your ship's Adrenaline booster starts every dive switched off, until you switch it on in the OMS's `Mechanic` tab;
-- while it is off, the pilot and the smart camera also get little or no bullet time: a booster that is switched off
-  pushes adrenaline down every frame (the game's `ships/CabinLight.gd` `_process`).
+- while the booster is off, the pilot and the smart camera also get little or no bullet time: a booster that is
+  switched off pushes adrenaline down every frame (the game's `ships/CabinLight.gd` `_process`).
 
 Before reporting a bug with the Adrenaline booster or bullet time to the game's developers, check that it also
 happens without the mod.

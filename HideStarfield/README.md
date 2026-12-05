@@ -5,11 +5,12 @@ shows.
 
 ## What it does and why
 - **What:** the game's settings (*Settings* on the title screen and in the pause menu, the *Accessibility* tab) get
-  a switch, *Hide Starfield*, right under *Reduce Flickering*, off at first (`DEFAULT` in `Shared.gd`). While it is
-  on, the starry sky behind the asteroids is hidden: in a dive, on the title screen, in the credits and the
-  screensaver, wherever the game draws it. It works as the game's own switches there: a change shows at once,
-  *Save settings* keeps it, *Cancel* (or Esc) puts it back, and it is saved with the game's settings, for every save
-  game. Since the pause menu has the settings, it can be switched in the middle of a dive.
+  a switch, *Hide Starfield*, right under *Reduce Flickering*. The switch starts off (`DEFAULT` in `Shared.gd`): until
+  you turn it on, the sky shows as in the game. While the switch is on, the starry sky behind the asteroids is hidden:
+  in a dive, on the title screen, in the credits and the screensaver, wherever the game draws it. The switch works as
+  the game's own switches there: a change shows at once, *Save settings* keeps it, *Cancel* (or Esc) puts it back, and
+  it is saved with the game's settings, for every save game. Since the pause menu has the settings, the switch can be
+  flipped in the middle of a dive.
 - **What not:** switched off, the game decides as without the mod: the sky shows only with *Postprocessing* on and
   *Lights* at 0 or more, and with the *Asteroid Opera* DLC only with its *Realistic Background*. Nothing else on
   screen changes.

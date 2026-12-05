@@ -1,5 +1,9 @@
 # DiveDisableAdrenalineBooster - Changes
 
+## 1.0.7
+- README: the Warning says "while the booster is off", where "while it is off" could be read as the OMS's *Mechanic*
+  tab.
+
 ## 1.0.6
 - Licensed under the MIT License instead of the GNU GPLv3: the LICENSE in the zip and the README's *About* and
   *Disclaimer* say so.

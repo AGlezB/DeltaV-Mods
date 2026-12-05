@@ -27,8 +27,8 @@ The row shows only while your ship has a weapon the switch changes. Every dive s
 
 ![The Mechanic tab with a new first row, Max power to the weapons, switched on, with its key P](images/WeaponMaxPowerSwitch-mechanic-with.png)
 
-While the switch is on, your ship's cabin light is red, so you can tell it is on without opening the Onboard
-Maintenance System.
+While the switch is on, your ship's cabin light is red, so you can tell the switch is on without opening the
+Onboard Maintenance System.
 
 | Without the mod | With the mod, switched on |
 |---|---|

@@ -1171,8 +1171,8 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
   the MWG's Water Resonance, a drone plant's range and a power entry outside the hardpoints as tuned; the cabin lights
   red, the spotlight too, and still red after the game's own update lights them; a power the player stored read as
   the top while on, read back when off, never written; the cabin lights back in their scene's colours, also after
-  switching on twice; a ship not the player's stays off; a new ship starts off; the weapons worked out again when the
-  systems change. The row: one cell per column, first in the list, the game's switch, the name, the key and empty
+  switching on twice; a ship not the player's, and a new ship, keep the switch off; the weapons worked out again when
+  the systems change. The row: one cell per column, first in the list, the game's switch, the name, the key and empty
   damage cells; hidden on a ship without a weapon the switch changes, shown once it has one; still first after a row
   the game adds, which comes last (before TurretLockableFacing's row, which stays last, when it is loaded too);
   coloured off and on as the game's rows. The switch: on and off with the list's click, never the
@@ -1199,15 +1199,16 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
   sections; read back on at the next start, with `settingsChanged`; an unsaved change put back by loading the file
   again (Cancel), with `settingsChanged`, and none when nothing changed; a hand-edited switch that isn't a bool loading
   as off and the versions as the mod's, the game's own settings still loaded; an entry that isn't a dictionary made
-  again and read; reading never writing. The sky shown with the switch off, in both scenes; hidden at once with it on,
-  processing stopped, also for a sky made while it is on; back with it off; still hidden by the game with
-  *Postprocessing* off; a switch that isn't a bool counting as off. The row: right under *Reduce Flickering*, before
-  the DLC's box, once; a copy of the game's switch (its script, size flags and alignment) bound to the mod's entry,
-  *Reduce Flickering* left as it was, no tooltip; its text in English, also in a language without the mod's texts;
-  none on a screen without *Reduce Flickering*; on showing, the stored value; pressed and released, the switch and the
-  sky following at once, *Reduce Flickering*'s setting untouched. With a gamepad: the D-pad from *Reduce Flickering*
-  to the row and back, A switching it on and off, the sky following. The control checks (with `-Mods @()`): the game's
-  sky shows; the Accessibility tab has no such row; the settings file holds only the game's sections.
+  again and read; reading never writing. The sky shown with the switch off, in both scenes; hidden at once with the
+  switch on, processing stopped, also for a sky made while the switch is on; back with the switch off; still hidden by
+  the game with *Postprocessing* off; a switch that isn't a bool counting as off. The row: right under
+  *Reduce Flickering*, before the DLC's box, once; a copy of the game's switch (its script, size flags and alignment)
+  bound to the mod's entry, *Reduce Flickering* left as it was, no tooltip; its text in English, also in a language
+  without the mod's texts; none on a screen without *Reduce Flickering*; on showing, the stored value; pressed and
+  released, the switch and the sky following at once, *Reduce Flickering*'s setting untouched. With a gamepad: the
+  D-pad from *Reduce Flickering* to the row and back, A switching the row on and off, the sky following. The control
+  checks (with `-Mods @()`): the game's sky shows; the Accessibility tab has no such row; the settings file holds only
+  the game's sections.
 - `_tests\harness\rig.gd` builds the arm's node tree as the game nests it, with the values in
   `_tests\harness\vp_data.gd`; each cites its scene file and line, so re-check them after a game update. The ship
   is a stub moved by hand (it takes the arm's impulses and torque; inertia from the hull); the rotors don't collide.

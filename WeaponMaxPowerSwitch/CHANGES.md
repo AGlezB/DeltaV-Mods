@@ -1,5 +1,9 @@
 # WeaponMaxPowerSwitch - Changes
 
+## 1.0.5
+- README: names the switch where an "it" beside "on" or "off" could be read as the key, the cabin light or the
+  *Lights* setting.
+
 ## 1.0.4
 - The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
   no behaviour changed.
