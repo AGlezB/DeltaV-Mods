@@ -25,6 +25,7 @@ in its folder, has the details for modders.
 | [DiveSkipTransit](../../wiki/DiveSkipTransit) | Skips a dive's cutscenes (the transit both ways, launch, astrogation, rescue, game over, the station's fade-in), charging the remass and in-game time they would have cost, or plays the transit faster without holding Space. Each skip has its own switch (Shift+Click Launch Ring Dive). |
 | [DroneAltPriorities](../../wiki/DroneAltPriorities) | Changes which chunk the tug and haul nanodrones work on first: the most valuable, as set on a new tab of the OMS. |
 | [GeologyByMass](../../wiki/GeologyByMass) | Judges the ore your geologist identifies by the mass of each mineral in it instead of its value, as set on a new tab of the OMS. |
+| [HideStarfield](../../wiki/HideStarfield) | A *Hide Starfield* switch in the game's Accessibility settings hides the starry sky behind the rings, wherever it shows. It starts off. |
 | [HudHideLabels](../../wiki/HudHideLabels) | Hides the titles on the screens of the dive HUD. |
 | [LidarContactCallout](../../wiki/LidarContactCallout) | In a dive or a simulator, a crew member calls out each new LIDAR contact on the comms line, with its bearing and distance: exact once the astrogator has marked it, approximate before. With an astrogator aboard, also the oddities the astrogator can't mark. |
 | [LidarLouderPing](../../wiki/LidarLouderPing) | The LIDAR's ping for sensor contacts plays louder, by as much as you set in the ship's Tuning. |

@@ -6,7 +6,9 @@ extends Node
 # DiveSkipTransit (focused, cfg.gameplay.streaming: the game's mute rule) read, and the game scripts the bench runs
 # (_bench\): DroneLaunchManager.gd and asteroid.gd (cfg.display.particlesExplosion, the particle signals), the dust
 # cloud (particlesForbidden); and the control scheme the mods' Shift badges follow (Badge.gd: controlScheme, control,
-# controlSchemeChaged), set by the suites as menu/Mouse.gd sets the game's.
+# controlSchemeChaged), set by the suites as menu/Mouse.gd sets the game's. Also what the starry sky
+# (sfx/GalaxyBackground.gd: opera.background, cfg.display.postprocessing and lights) and the Accessibility tab's
+# switches (menu/SteamingMode.gd: cfg.display.visualCue and reduceFlicker) read, at the game's defaults.
 
 signal settingsChanged
 signal particlesSettingsChanged
@@ -26,7 +28,11 @@ func _setControlScheme(v):
 		controlScheme = v
 		emit_signal("controlSchemeChaged")
 
-var cfg = {"display": {"lights": 1.0, "particlesExplosion": 1.0, "reduceFlicker": false}, "gameplay": {"tutorial": false, "streaming": false}}
+var cfg = {"display": {"lights": 1.0, "particlesExplosion": 1.0, "reduceFlicker": false, "visualCue": false, "postprocessing": true}, "gameplay": {"tutorial": false, "streaming": false}}
+
+# The Asteroid Opera DLC's settings, the game's defaults (its cfg.opera is read only with the DLC).
+var opera = {"background": "galaxy"}
+
 var firstBoot = false # the game's is true only until user://settings.cfg exists (loadFromFile)
 var focused = true # the game's follows the window's focus (_notification), and mutes the master bus without it
 var particlesForbidden = false

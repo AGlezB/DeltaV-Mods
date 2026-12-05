@@ -41,6 +41,10 @@ These pages explain what each mod does, for players. The code, and the notes for
 - [WeaponMaxPowerSwitch](WeaponMaxPowerSwitch): a switch, and a key, send your weapons to full power when a fight
   comes, and back to your own settings when it is over.
 
+### Graphics
+
+- [HideStarfield](HideStarfield): a switch in the game's settings hides the starry sky behind the rings.
+
 ### The HUD
 
 - [HudHideLabels](HudHideLabels): hides the titles on the screens of your ship's HUD.

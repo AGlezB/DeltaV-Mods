@@ -56,8 +56,8 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   (BootSkipLogos relies on it; the `boot` suite checks it). Autoloads after `ModLoader` in the game's
   `project.godot` (`Settings`, `Loader`, `CurrentGame`, …) are still null at that point. The engine creates them
   afterwards from their script paths, so an extension of one of their scripts installed then applies to the autoload
-  itself (TransponderAltCodes extends `CurrentGame.gd`; its throwaway instance is safe because the game's script has
-  no `_init` and no initializer that needs another autoload).
+  itself (TransponderAltCodes extends `CurrentGame.gd`, HideStarfield `Settings.gd`; their throwaway instances are safe
+  because the game's scripts have no `_init` and no initializer that needs another autoload).
 - `modLoader.installScriptExtension(path)` loads the child script, makes **one throwaway instance** of it (its
   `_init` runs with no scene or ship), then `take_over_path`s the parent's path: everything loaded afterwards gets
   the child. A second mod extending the same game script extends the first mod's extension. The throwaway instance
@@ -131,6 +131,10 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
      values it disables and dims while its switch is on); `CargoManifest.gd` → `hud/trtl/ProcessedCargoManifest.gd`
      (the processed cargo list on the HUD's displays and in the OMS, whose full cargo alarm it skips for the minerals
      switched off in its tab).
+   - HideStarfield: `Code.gd` → `sfx/GalaxyBackground.gd` (the starry sky, which it hides while its switch is on);
+     `GameSettings.gd` → `Settings.gd` (the autoload, whose `cfg` gets the mod's entry before the game loads it from
+     the file); `SettingsScreen.gd` → `menu/SettingsLayer.gd` (the game's Settings screen, whose *Accessibility* tab
+     gets the switch, a copy of the game's *Reduce Flickering*).
    - LidarContactCallout: `Code.gd` → `hud/Hud.gd` (the player's HUD in a dive or a simulator, whose comms line it
      adds its callouts to, as `gotMessage` adds the game's lines).
    - LidarLouderPing: `Code.gd` → `hud/LIDAR.gd`.
@@ -507,7 +511,8 @@ lines in Home and the sidebar; removing a mod removes them.
   - A second script extension next to `Code.gd` is named for the screen it changes (CrewCheapHireNotifier's
     `HireScreen.gd`, the *Hire* screen; DiveSkipTransit's `StationMenu.gd`, the station menu), or, for a part of the
     game that isn't a screen, for the part (CombatSimulator's `PauseMenu.gd`, the pause menu; `Hardpoint.gd`,
-    `ships/WeaponSlot.gd`). Every script extension is listed in [The two ways these mods hook
+    `ships/WeaponSlot.gd`; HideStarfield's `GameSettings.gd`, the game's `Settings.gd`, since a mod's `Settings.gd` is
+    its settings model). Every script extension is listed in [The two ways these mods hook
     in](#the-two-ways-these-mods-hook-in). Code more than one of them uses goes in `Settings.gd`, which they already
     share (CrewCheapHireNotifier's rules, `limitFor` / `isCheapHire` / `isMentor`, and its crew screens' badge,
     `entryBadge`; DiveSkipTransit's static helpers, `playThrough`, `chargeDv`, `chargeSeconds`), and in a mod without
@@ -626,6 +631,15 @@ lines in Home and the sidebar; removing a mod removes them.
     the *Geologist* tab's settings, for the whole ship, so their `Settings.gd` is made from the ship rather than the HUD
     (`ship.getConfig("hud.config")`): GeologyByMass's ship rule and OMS tab, DroneAltPriorities's drone plants and OMS
     tab, each make their own instance, and all read the same entry, so a change applies at once with no signal.
+  - A game-wide setting that changes what the game's own settings already decide (HideStarfield's switch, beside the
+    game's *Postprocessing* and *Lights*, which decide whether the starry sky shows) goes in the game's Settings screen
+    and file, as a setting of the game's own: a row on the screen's tab, a copy of a game switch
+    (`menu/SteamingMode.gd`) bound to the mod's entry, and that entry in the `Settings` autoload's `cfg`, under the
+    mod's id, with `formatVersion` and `modVersion`. An extension of `Settings.gd` puts the entry in `cfg` before the
+    game's `loadFromFile` reads it and makes it whole after (a value that isn't valid gives the default), so the game
+    loads it, saves it and puts it back on *Cancel* with its own; the mod emits `settingsChanged` when a load changes
+    it, which the game's `applySettings` may not. The mod has no settings UI of its own, so no `Settings.gd`: the
+    getters, which never write, and the repair of the entry are in `Shared.gd`.
   - `i18n/<locale>.po` (`i18n/en.po`, …), in a subfolder named as the game's own `i18n/`: the mod's texts in that
     language, loaded by `ModMain.gd` (see [How the game loads a
     mod](#how-the-game-loads-a-mod-resmodloadergd-an-autoload)). English is Godot's fallback language, so `en.po` covers

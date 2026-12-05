@@ -1,0 +1,23 @@
+[mod_information]
+
+name="HideStarfield"
+id="AGlezB.HideStarfield"
+description="Adds a Hide Starfield switch to the Accessibility settings, which hides the starry sky."
+author="AGlezB"
+
+[version]
+
+version_major=1
+version_minor=0
+version_bugfix=0
+
+[tags]
+
+group={
+"type": "string",
+"value": "GalaxyBackground"
+}
+
+[manifest_definitions]
+
+manifest_version=2.2

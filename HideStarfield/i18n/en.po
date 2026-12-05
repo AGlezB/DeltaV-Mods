@@ -1,0 +1,10 @@
+# HideStarfield: the text of its switch in the game's Accessibility settings, in English. Godot shows English for any
+# language without its own file (its fallback locale), so another language only needs a copy of this file with its
+# Language and msgstr lines translated, loaded in ModMain.gd.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "HIDESTARFIELD_HIDE_STARFIELD"
+msgstr "Hide Starfield"

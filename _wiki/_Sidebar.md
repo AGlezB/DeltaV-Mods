@@ -17,6 +17,9 @@
 - [TurretLockableFacing](TurretLockableFacing)
 - [WeaponMaxPowerSwitch](WeaponMaxPowerSwitch)
 
+**Graphics**
+- [HideStarfield](HideStarfield)
+
 **The HUD**
 - [HudHideLabels](HudHideLabels)
 - [LidarContactCallout](LidarContactCallout)

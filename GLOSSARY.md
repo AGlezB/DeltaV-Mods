@@ -630,6 +630,17 @@ a faction's hostility and fear towards the player and cost nothing until it hold
 the station menu's *Services* entry while one of those can be bought again, whether or not the player has the money.
 Details: [GAME.md](GAME.md#services).
 
+## Settings
+
+`MENU_SETTINGS`, *Settings*; `menu/SettingsLayer.tscn`, `menu/SettingsLayer.gd`; the `Settings` autoload, `Settings.gd`.
+
+The game's settings screen, which *Settings* opens on the title screen and in the pause menu (`PauseLayer.tscn`, Esc in
+a dive or at the station), with four tabs: *Settings*, *Controls*, *Details* and *Accessibility* (`MENU_SETTINGS`,
+`SETTINGS_CONTROLS`, `SETTINGS_GRAPHICS`, `SETTINGS_ACCESSIBILITY`), and *Save settings* and *Cancel* at the bottom of
+each. The `Settings` autoload keeps them, game-wide, for every save game: `cfg`, one dictionary per section, in
+`user://settings.cfg`. HideStarfield adds its switch to the *Accessibility* tab, and its entry to `cfg`. Details:
+[GAME.md](GAME.md#settings).
+
 ## Shift badge
 
 Not the game's: these mods' own term.
@@ -673,6 +684,16 @@ The default of the game's four camera settings, with *Direct camera*, *Smoothed 
 (`SETTINGS_STUPID_CAMERA`, `SETTINGS_SMOOTH_CAMERA`, `SETTINGS_FIXED_CAMERA`; `menu/SmartCamera.gd`,
 `Settings.cfg.display`): the camera follows the action and zooms by itself, and, as *Smoothed camera* does too, raises
 adrenaline when something closes in fast (`ships/camera.gd`). Details: [GAME.md](GAME.md#adrenaline).
+
+## Starfield
+
+The starry sky; no text of its own in `en.po` (the *Asteroid Opera* DLC's choice of background calls it
+*Realistic Background*, `SETTING_OPERA_BACKGROUND_REAL`).
+
+A full-screen shader behind the rocks (`sfx/GalaxyBackground.tscn`, `GalaxyBackground.gd`, `shader/galaxy.shader`),
+part of the asteroid field (`AsteroidField.tscn`), so it shows in the ring scene, on the title screen, in the credits
+and in the screensaver. Some of the game's settings hide it (see [Settings](#settings)); HideStarfield hides it with a
+switch of its own. Details: [GAME.md](GAME.md#starfield).
 
 ## Thrusters
 

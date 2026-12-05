@@ -18,7 +18,7 @@ Godot project in `TempDir\tests\project` from `_tests\`; the game's own `Docking
 `ServiceUIFactionChange.gd`, `Repairs.gd`, `SystemShipRepairUI.gd`, `SpecificDamageLabel.gd`, `ScrollWithAnalog.gd`,
 `Tool.gd`, `gdunzip.gd`, `MessageLine.gd`, `Player.gd`, `ConversationPlayer.gd`, `Display-K37.gd`, `ShipOnOMSLabel.gd`,
 `ShipOnOMSBearingDistance.gd`, `SystemList.gd`, `DamageLabel.gd`, `laser.gd`, `emp.gd`, `ProcessedCargoManifest.gd`,
-`Shower.tscn`, audio buses
+`Settings.gd`, `GalaxyBackground.gd`, `SettingsLayer.gd`, `SteamingMode.gd`, `Shower.tscn`, audio buses
 (`default_bus_layout.tres`), the skill icons `CrewBio.gd` preloads and a Fleet entry's Use icon
 (`enceladus/Upgrades/switch.png`; their `.png.import` and imported `.stex`, so they load without an import step), copied
 from the decompiled source on every run and never committed, since they are the game's; a stub mineral scene with the
@@ -104,7 +104,9 @@ rows), `Namer` (fixed names: "Ann Bell", a ship name from its seed), `Agenda` (w
 `Settings`, `Loader` and `CurrentGame` stubs named above, in the game's order, so the game's scripts that name them
 compile. The drone bench (`_bench\README.md`) reuses these stubs and the mod loader, so they also hold what its game
 scripts read and what the mods' badges read (`Settings` particle settings, its `control` enum and a `controlScheme` that
-emits `controlSchemeChaged` on a change, as the game's, `Factions.noFaction`, `CurrentGame.isInSimulatiorRange`).
+emits `controlSchemeChaged` on a change, as the game's, `Factions.noFaction`, `CurrentGame.isInSimulatiorRange`), and
+what the game's starry sky and Accessibility switches read (`Settings.opera`, the `Settings` stub's `postprocessing` and
+`visualCue` at the game's defaults, `CurrentGame.getCurrentCamera`, which gives no camera).
 `CurrentGame` and `Achivements` also declare the signals the game's notification panel connects, with the game's
 arguments, since DiveSkipTransit connects each by its count of arguments. A script compiled once the autoloads exist has
 its calls on them checked against the stubs' scripts, arguments included, so the stubs take the game's arguments
@@ -129,14 +131,15 @@ not parsed as arrays. Exit code 0 = every run passed; a script error fails its r
 
 The suites are ported from the claude.ai harness (DVModTestHarness 1.0.0; the original was deleted once ported), except
 `hold`, `boot`, `lidar`, `hud`, `crew`, `geology`, `fleet`, `skip`, `dealer`, `transponder`, `combat`, `drones`,
-`market`, `services`, `sale`, `repairs`, `callout`, `turret` and `power`. `units`, `still`, `moving` and `hold` load
+`market`, `services`, `sale`, `repairs`, `callout`, `turret`, `power` and `starfield`. `units`, `still`, `moving` and
+`hold` load
 the two arm mods by default, `dive` loads DiveDisableAdrenalineBooster, `boot` loads BootSkipLogos, `lidar` loads
 LidarLouderPing, `hud` loads HudHideLabels, `crew` loads CrewCheapHireNotifier, `geology` loads GeologyByMass, `fleet`
 loads ShipCopyPaste, `skip` loads DiveSkipTransit, `dealer` loads DealerNotifier, `transponder` loads
 TransponderAltCodes, `combat` loads CombatSimulator, `drones` loads DroneAltPriorities and GeologyByMass, `market`
 loads MarketAdvisor, `services` loads ServiceNotifier, `sale` loads ShipCopyPaste and ShipSaleAdvisor, `repairs` loads
 ShipRepairAdvisor, `callout` loads LidarContactCallout, `turret` loads TurretLockableFacing, `power` loads
-WeaponMaxPowerSwitch.
+WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
 
 - `units` (`suites/units.gd`): the claude.ai unit tests (its `arm/main.gd`) nearly verbatim, on synthetic arms around
   the game's `DockingArm.gd`. TargetSelection: area geometry on turned, scaled and offset arms, reach, the strip, the
@@ -1183,6 +1186,28 @@ WeaponMaxPowerSwitch.
   load order, and with DiveDisableAdrenalineBooster too (it extends `CabinLight.gd`), in both, the same checks pass.
   The control checks (with `-Mods @()`): a mass driver fires at its Tuning; the Mechanic tab lists only the ship's
   systems.
+- `starfield` (`suites/starfield.gd`): the game's settings, on instances of the game's `Settings.gd` (with the mod,
+  its extension), out of the tree, reading and writing a file in the suite's own project (`settingsPath`, removed at
+  the start and the end), with the game's input actions added first (its `inputs`, which `loadKeymapFromConfig`
+  reads); the `Settings` autoload stays the stub, whose `cfg` gets the mod's entry as the extended autoload makes it
+  (`Shared.gd` `ensureEntry`). The starry sky: the game's `sfx/GalaxyBackground.gd` (with the mod, its extension) in
+  copies of the asteroid field under scene roots marked by their `filename`, the ring scene's and the title screen's,
+  driven by the stub's `cfg` and `settingsChanged`. The Accessibility tab: a popup on the game's
+  `menu/SettingsLayer.gd` (with the mod, its extension) holding the tab's node path, with the game's switches on
+  `menu/SteamingMode.gd` (*Music Visual Cues*, *Reduce Flickering*) and the DLC's box after them. Checks: the entry in
+  `cfg` on a first start (no file), the switch off, with the format and mod versions; saved by the game with its own
+  sections; read back on at the next start, with `settingsChanged`; an unsaved change put back by loading the file
+  again (Cancel), with `settingsChanged`, and none when nothing changed; a hand-edited switch that isn't a bool loading
+  as off and the versions as the mod's, the game's own settings still loaded; an entry that isn't a dictionary made
+  again and read; reading never writing. The sky shown with the switch off, in both scenes; hidden at once with it on,
+  processing stopped, also for a sky made while it is on; back with it off; still hidden by the game with
+  *Postprocessing* off; a switch that isn't a bool counting as off. The row: right under *Reduce Flickering*, before
+  the DLC's box, once; a copy of the game's switch (its script, size flags and alignment) bound to the mod's entry,
+  *Reduce Flickering* left as it was, no tooltip; its text in English, also in a language without the mod's texts;
+  none on a screen without *Reduce Flickering*; on showing, the stored value; pressed and released, the switch and the
+  sky following at once, *Reduce Flickering*'s setting untouched. With a gamepad: the D-pad from *Reduce Flickering*
+  to the row and back, A switching it on and off, the sky following. The control checks (with `-Mods @()`): the game's
+  sky shows; the Accessibility tab has no such row; the settings file holds only the game's sections.
 - `_tests\harness\rig.gd` builds the arm's node tree as the game nests it, with the values in
   `_tests\harness\vp_data.gd`; each cites its scene file and line, so re-check them after a game update. The ship
   is a stub moved by hand (it takes the arm's impulses and torque; inertia from the hull); the rotors don't collide.
@@ -1222,8 +1247,8 @@ WeaponMaxPowerSwitch.
   GeologyByMass too, in every load order; 3 control checks with `-Mods @()`), `turret` 101 (the same with
   CombatSimulator too, and with WeaponMaxPowerSwitch too, in both load orders; 2 control checks with `-Mods @()`),
   `power` 67 (the same with DiveSkipTransit, GeologyByMass and ArmAltPullBehavior too, in every load order, and with
-  DiveDisableAdrenalineBooster too, and with TurretLockableFacing too, in both; 2 control checks with `-Mods @()`), all
-  passing; `units` gives 11 control
+  DiveDisableAdrenalineBooster too, and with TurretLockableFacing too, in both; 2 control checks with `-Mods @()`),
+  `starfield` 40 (3 control checks with `-Mods @()`), all passing; `units` gives 11 control
   checks with `-Mods @()`; `-Matrix` gives 16 of 16 in every combination.
   Feeding, a chunk beside the hull is in after 3.0–3.7 s.
   For comparison with `-ModZip` and older release zips: PullBehavior 1.5.4 (the same pull as 1.5.0) takes 4.2–4.8 s

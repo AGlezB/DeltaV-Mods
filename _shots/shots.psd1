@@ -146,6 +146,25 @@
 		)
 	}
 
+	# In a dive, the game's settings from the pause menu (PauseLayer.tscn: Pause, then Settings), on the Accessibility
+	# tab, from the tabs down to the mod's row, off as at first. With the mod, its row is then clicked, which hides the
+	# starry sky at once. Save settings and the pause menu closed again, the view of the sky, its crop clear of the HUD's
+	# screens at the sides: with the mod, plain black.
+	HideStarfield = @{
+		Steps = @(
+			'load', 'wait|10'
+			'dive', 'wait|5'
+			'action|pause', 'wait|2'
+			'press|PauseMenu/PauseContainer/MarginContainer/VBoxContainer/Settings', 'wait|2'
+			'tab|PauseMenu/PauseContainer/NoMargins/SettingsPopup/CenterContainer/TabHintContainer/TabsWithGamepadControl|SETTINGS_ACCESSIBILITY', 'wait|2'
+			'shot|settings|205,72,1110,350'
+			'with:clickfind|PauseMenu/PauseContainer/NoMargins/SettingsPopup/CenterContainer/TabHintContainer/TabsWithGamepadControl|HideStarfield|0', 'wait|1'
+			'press|PauseMenu/PauseContainer/NoMargins/SettingsPopup/CenterContainer/TabHintContainer/TabsWithGamepadControl/SETTINGS_ACCESSIBILITY/Control/Save', 'wait|1'
+			'action|pause', 'wait|3'
+			'shot|sky|320,150,1000,600'
+		)
+	}
+
 	# The HUD in a dive, once for each Head-Up Display of the Equipment screen (enceladus/Upgrades.tscn), in its
 	# order: the HUD is equipment, not tied to a ship model, and each one is its own layout (hud/Hud.tscn Huds, a
 	# hud/Display-*.tscn each; Eagle Prospector (metric mod) has Eagle Prospector's layout, only in other units, so it

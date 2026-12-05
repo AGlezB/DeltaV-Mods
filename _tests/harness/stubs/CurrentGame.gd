@@ -6,8 +6,8 @@ extends Node
 # menu/NewGamePlus.gd, InGameMoney.gd, MineralMarket.gd, MineralSellSlider.gd, MineralPriceChart.gd, ServiceUI.gd,
 # CrewCheapHireNotifier, GeologyByMass, ShipCopyPaste, DiveSkipTransit, DealerNotifier, TransponderAltCodes,
 # CombatSimulator, MarketAdvisor, ShipSaleAdvisor and LidarContactCallout reach (with TheRing.gd and PauseLayer.gd,
-# which connect inGameTimePassed and pauseGame), and the game scripts the bench runs (_bench\: asteroid.gd
-# isInSimulatiorRange, the PDWs' weapons ageToDamageWithSeed).
+# which connect inGameTimePassed and pauseGame, and GalaxyBackground.gd, which asks for the camera), and the game
+# scripts the bench runs (_bench\: asteroid.gd isInSimulatiorRange, the PDWs' weapons ageToDamageWithSeed).
 
 signal dayPassed()
 signal employmentChanged()
@@ -184,6 +184,11 @@ func adrenaline(amount):
 
 func getPlayerShip():
 	return playerShip
+
+# The game's gives the camera of the scene shown; the suites have none (the starry sky, sfx/GalaxyBackground.gd,
+# then leaves its shader as it is).
+func getCurrentCamera():
+	return null
 
 # As the game's (the insurance first, where asked, for a cost), without the money hash and the achievements, and with
 # moneyChanged at once (the game's comes a frame later, from its _process).

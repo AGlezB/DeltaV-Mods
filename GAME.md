@@ -1031,6 +1031,36 @@ one (`buy`) takes both back to 0 (`Factions.adjustFactionDisposition`, see [Fact
 nothing, and can't be bought, until the faction is hostile or afraid again. *Local Vilcy Branch* can be bought only
 until the Big Bad Wolf is destroyed (`storyLine` `vilcy.bbw.destroyed`, `storyMax` 0); then it is greyed out.
 
+## Settings
+
+The `Settings` autoload (`Settings.gd`) holds the defaults in `cfg`, one dictionary per section (`display`, `gameplay`,
+`locale`, `audio`, `ui`, `input`, `inputConfig`, `opera`). Its `_ready` loads the file, saves it at once and applies
+the settings (`loadFromFile`, `saveToFile`, `applySettings` in physics). `loadFromFile` reads from
+`user://settings.cfg` only the keys already in `cfg`, each one's default where the file has none; what else the file
+holds stays in its `ConfigFile` and is written back. The `opera` section, the *Asteroid Opera* DLC's, is used only with
+the DLC (`hasDlc`); without it, its defaults stand. `saveToFile` writes every section of `cfg`. A missing file is a first
+start (`firstBoot`).
+
+The screen (`menu/SettingsLayer.gd`, a popup) applies each change as it is made: each control writes `cfg`, then calls
+`applySettings` or only emits `settingsChanged` (`menu/SteamingMode.gd`, the generic switch, which reads its value back
+whenever it is shown: *Music Visual Cues*, *Reduce Flickering*, the DLC's switches). Opening it saves the file
+(`_on_SettingsPopup_about_to_show`); *Save settings* saves it and closes; *Cancel* and Esc (`ui_cancel`) load the file
+again, then `applySettings`, and close. `applySettings` emits `settingsChanged` only when `cfg.hash()` differs from its
+own last run, so a switch that only emits it, put back by *Cancel*, gets no signal unless something else changed since,
+and what follows it stays as it was until the next one. In a dive, the pause menu (`PauseLayer.gd` `pauseGame`) pauses
+the game, and its *Settings* opens the screen over it (`_on_Settings_pressed`).
+
+## Starfield
+
+`sfx/GalaxyBackground.gd` `setup()` decides whether the sky shows, at `_ready` and on every `settingsChanged`: hidden
+while `Settings.opera.background` isn't `galaxy` (the *Asteroid Opera* DLC's *Spectacular Background* swaps it for a
+nebula, `sfx/NebulaBackground.gd`, on the same rules), else shown only with *Postprocessing* on and *Lights* at 0 or
+more (`cfg.display.postprocessing`, `cfg.display.lights`). The *Lights* slider's lowest notch, below 0, also hides every
+light and shows the game's classic mode (`easters/ClassicMode.gd`, shown while `lights` is below 0). While shown, `_process` feeds
+the shader the camera every frame (`CurrentGame.getCurrentCamera`, or the camera the scene names: the title screen's,
+with a zoom influence of its own, `TitleScreen.tscn`), and each copy of the sky draws its stars from a random seed
+(`randomizeSeed`).
+
 ## Thrusters
 
 The pieces of both slots, the *Reaction Control System* and *Main Propulsion*, run on one script, `sfx/thruster.gd`, and
