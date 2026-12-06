@@ -240,9 +240,10 @@ A crew entry shows each of the two as one of four levels, by quarters of its val
     noise (`getMineralPricePredictionError`, `enceladus/MineralPriceChart.gd`): about 13 days ahead at 10 %, 38 days
     at 90 %. In a dive, each chunk's info box (`hud/MineralMark.gd`: the box the HUD shows by a chunk, with the mass
     of each mineral in it and its value) gets one random error within ±(1 − accuracy), from ±90 % to ±10 %, on both
-    the masses and the value, and the ship records the chunk with those figures (`addIdentifiedObject`). Mineral
-    discovery range (`CREW_STATS_GEOLOGIST_RANGE`, from experience; 100 m + 1000 m × experience, 0 with no geologist
-    in the dive crew): only chunks within it get an info box (`hud/AutopilotOverlay.gd` `geologistMineralMarkers`).
+    the masses and the value, and the ship records the chunk with those figures (`addIdentifiedObject`); the hold
+    counts the chunk at its real value (see [Info box](#info-box)). Mineral discovery range
+    (`CREW_STATS_GEOLOGIST_RANGE`, from experience; 100 m + 1000 m × experience, 0 with no geologist in the dive
+    crew): only chunks within it get an info box (`hud/AutopilotOverlay.gd` `geologistMineralMarkers`).
     It also sets how many past finds of each mineral the *Geologist* tab's mineral map keeps
     (`getMineralHistoryLength`, `hud/components/MineralMap.gd`; see [Geologist](#geologist)).
   - *Astrogator*. *Tactical awareness range* (`CREW_STATS_ASTROGATOR_RANGE`, from talent; 500 m + 5000 m × talent, 0
@@ -731,10 +732,11 @@ its `iffRequired` (`ships/modules/PDT.gd`). *Auto* changes nothing.
 `hud/AutopilotOverlay.gd` `geologistMineralMarkers` makes them, one pass per geologist every half second, for the chunks
 within the geologist's range (Mineral discovery range, see [Crew stats](#crew-stats)), at most 200. A box lists each
 mineral of the chunk with its kg, from the chunk's composition with the geologist's error, and its value in E$
-(`hud/MineralMark.gd`), revealed by its `PopIn` animation. It hides while the chunk is in the hold. It is reduced
-(`diminish`: a 16 px square without the list and the value) while the HUD's row of the *Geologist* tab doesn't let the
-chunk through (`Hud.gd` `isValidMineralTarget`, which asks `ship-ctrl.gd` `isValidMineralTarget`; see
-[Geologist](#geologist)), and full again (`undiminish`) once it does.
+(`hud/MineralMark.gd`), revealed by its `PopIn` animation. It reads the chunk once, on its first physics frame
+(`scanParent`), and keeps those figures. It hides while the chunk is in another ship's hold. It is reduced (`diminish`:
+a 16 px square without the list and the value) while the HUD's row of the *Geologist* tab doesn't let the chunk through
+(`Hud.gd` `isValidMineralTarget`, which asks `ship-ctrl.gd` `isValidMineralTarget`; see [Geologist](#geologist)), and
+full again (`undiminish`) once it does.
 
 Only the geologist's range decides where a box is added: each pass adds one for the ship's priority targets in range
 (`getPriorityTargets`) and for one more chunk in range, taken in turn from those without a box (the `unidentified`
@@ -742,6 +744,15 @@ group). Nothing takes a box away for distance: it stays, with the chunk's masses
 chunk leaves the scene (`tree_exiting`), goes into the hold (`cargoAdded`), or the 200 boxes are full and the one with
 the lowest value goes (`findMineralMarkerToRemove`, `removeMineralMarker`). So the chunks left behind beyond the
 geologist's range keep their boxes wherever they drift, on screen or off.
+
+The hold doesn't correct the estimate: going into the ship's hold drops the box and the ship's record of the chunk
+(`removeMineralMarker` → `ship-ctrl.gd` `removeIdentifiedObject`) and puts the chunk back in the `unidentified` group,
+so a chunk that leaves the hold can get a new box, with a new error. The hold counts each chunk at its real value
+(`ship-ctrl.gd` `processEnteringCargoBay`: `CurrentGame.getMarketPrice`, from its composition, water included, into
+`estimatedCargoValue`), and the cargo's E$ figure (sensor `cargo.value`), on the HUD's displays and under the processed
+cargo list in the OMS's *Geologist* tab, shows that sum plus the stored ore (`getProcessedCargoValue`). The sum is
+worked out anew (`evaluateCargoHold`) only when a chunk leaves the hold, so it keeps the value of the water the MPU
+strips (see [MPU](#mpu)) until the MPU removes the chunk.
 
 ## Insurance
 
