@@ -25,7 +25,8 @@
 	of every mod still in the repo, downloaded from its release (never rebuilt: a mod with changes under NEXT must not
 	ship them) and named <Mod>.zip, with a list of the mods and their versions as notes. When the Latest release isn't
 	an All mods release holding exactly those zips and those notes (the zips' names carry no version, the notes do), a
-	new one is made, tagged all-mods-<commit>, and every other all-mods-* release is deleted with its tag.
+	new one is made, tagged all-mods-<commit>, and every other all-mods-* release is deleted with its tag. A zip whose
+	download fails is tried again a few times, after a pause, since GitHub fails one now and then for a moment.
 	One mod failing doesn't stop the others. Prints a line per mod and one for All mods; exit code 1 if any failed.
 	Publishing (gh) runs only in the workflow. -DryRun does everything else, builds the zips and prints the notes: it
 	shows what the next push to main would release.
@@ -128,6 +129,27 @@ function Get-BundleNotes($Entries)
 	"The newest version of every mod. Download the zips of the mods you want from *Assets* below, and follow " +
 		"[Installing mods]($repoUrl/wiki/Home#installing-mods). Each mod's page in the wiki says what it does, with " +
 		"pictures, and each mod's own release says what changed in it.`n`n" + ($lines -join "`n") + "`n"
+}
+
+# Saves the asset of release $Tag matching one of $Patterns as $Path, with gh. A download from GitHub fails now and then
+# for a moment, and one failure would leave All mods behind until the next push: a failed try is made again, after a
+# pause, until the last, whose failure throws with gh's own message.
+function Save-ReleaseAsset([string] $Tag, [string[]] $Patterns, [string] $Path)
+{
+	$tries = 3
+	$pauseSeconds = 10
+	# gh's messages, on stderr, are kept for the error, and don't stop the script.
+	$ErrorActionPreference = 'Continue'
+	$arguments = @('release', 'download', $Tag) + @($Patterns | ForEach-Object { '--pattern', $_ }) + @('--output', $Path, '--clobber')
+	for ($try = 1; ; $try++)
+	{
+		$message = @(gh @arguments 2>&1 | ForEach-Object { "$_".Trim() } | Where-Object { $_ }) -join ' '
+		$exitCode = $LASTEXITCODE
+		if ($exitCode -eq 0) { return }
+		if ($try -ge $tries) { throw "Couldn't download the zip of ${Tag}: gh exit code $exitCode, $message" }
+		Write-Host "Couldn't download the zip of $Tag (try $try of $tries, gh exit code $exitCode, $message): trying again in $pauseSeconds s"
+		Start-Sleep -Seconds $pauseSeconds
+	}
 }
 
 $results = [Collections.Generic.List[string]]::new()
@@ -243,8 +265,7 @@ try
 			foreach ($entry in $bundle)
 			{
 				# <Mod>.zip, or <Mod>-<version>.zip in the older releases, saved as <Mod>.zip.
-				gh release download $entry.Tag --pattern "$($entry.Name).zip" --pattern "$($entry.Tag).zip" --output (Join-Path $dir "$($entry.Name).zip")
-				if ($LASTEXITCODE -ne 0) { throw "Couldn't download the zip of $($entry.Tag): gh exit code $LASTEXITCODE" }
+				Save-ReleaseAsset $entry.Tag @("$($entry.Name).zip", "$($entry.Tag).zip") (Join-Path $dir "$($entry.Name).zip")
 			}
 			$notesFile = Join-Path $OutDir 'all-mods.md'
 			Set-Content -LiteralPath $notesFile -Value $notes -NoNewline
