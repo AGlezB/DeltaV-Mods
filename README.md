@@ -21,6 +21,7 @@ in its folder, has the details for modders.
 | [CrewHighlightJobAndSalary](../../wiki/CrewHighlightJobAndSalary) | Makes the job and the salary of every crew entry (hired and unhired) stand out on the crew screens, and dims the rest. |
 | [CrewPerfectSort](../../wiki/CrewPerfectSort) | Sorts the crew lists: at Enceladus Prime, the Hire screen by salary, then occupation, and Your Crew by occupation, then salary; in a dive, the crew a derelict's conversation offers to send over on EVA, as Your Crew. |
 | [DealerNotifier](../../wiki/DealerNotifier) | Marks the Dealer entry of the Enceladus Prime menu when a ship you are waiting for comes up for sale, and that ship on the Dealer screen. You pick the ships with Shift+Click on Dealer. |
+| [DerelictPatientCrew](../../wiki/DerelictPatientCrew) | When a derelict's question goes unanswered, the crew member asks it again, with the same replies, until you answer, so its EVA never ends because you were slow to reply. |
 | [DiveDisableAdrenalineBooster](../../wiki/DiveDisableAdrenalineBooster) | The Adrenaline booster of your ship starts every dive switched off. |
 | [DiveSkipTransit](../../wiki/DiveSkipTransit) | Skips a dive's cutscenes (the transit both ways, launch, astrogation, rescue, game over, the station's fade-in), charging the remass and in-game time they would have cost, or plays the transit faster without holding Space. Each skip has its own switch (Shift+Click Launch Ring Dive), and one more gives you the ship at the velocity it arrives with, without the game's braking. |
 | [DroneAltPriorities](../../wiki/DroneAltPriorities) | Changes which chunk the tug and haul nanodrones work on first: the most valuable, as set on a new tab of the OMS. |
@@ -54,6 +55,9 @@ Warning section of its README.
 - [ArmAltTargetSelection](../../wiki/ArmAltTargetSelection#changes-how-the-game-plays): which targets the arm takes, and which one first.
 - [ArmAltPullBehavior](../../wiki/ArmAltPullBehavior#changes-how-the-game-plays): how the arm brings a chunk in and holds it, on ships with a
   grinder or an excavator, and how fast the ship turns while it holds one.
+- [DerelictPatientCrew](../../wiki/DerelictPatientCrew#changes-how-the-game-plays): a derelict's question left
+  unanswered is asked again instead of ending its EVA, also at an *ND-LIS Kitsune* derelict, where the game cuts the
+  wait while your ship is close.
 - [DiveDisableAdrenalineBooster](../../wiki/DiveDisableAdrenalineBooster#changes-how-the-game-plays): the Adrenaline booster starts every
   dive switched off, which also damps the bullet time from the pilot and the smart camera.
 - [DiveSkipTransit](../../wiki/DiveSkipTransit#changes-how-the-game-plays): a dive's cutscenes are skipped, with their remass and in-game

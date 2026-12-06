@@ -30,6 +30,8 @@ These pages explain what each mod does, for players. The code, and the notes for
 
 ### Dives
 
+- [DerelictPatientCrew](DerelictPatientCrew): when a crew member at a derelict asks you something, they ask again
+  until you answer, so you never lose its EVA for answering too late.
 - [DiveDisableAdrenalineBooster](DiveDisableAdrenalineBooster): your ship's Adrenaline booster starts every dive
   switched off.
 - [DiveSkipTransit](DiveSkipTransit): skips the cutscenes of a dive, or plays the trip to and from the rings faster,
@@ -93,6 +95,8 @@ Most of these mods only change what you see on screen. These also change how som
   first.
 - [ArmAltPullBehavior](ArmAltPullBehavior#changes-how-the-game-plays): how the arm brings a chunk in and holds it, and
   how fast your ship turns while it does.
+- [DerelictPatientCrew](DerelictPatientCrew#changes-how-the-game-plays): not answering a derelict's question in time
+  no longer ends its EVA.
 - [DiveDisableAdrenalineBooster](DiveDisableAdrenalineBooster#changes-how-the-game-plays): the Adrenaline booster
   starts every dive switched off, and that also holds back bullet time.
 - [DiveSkipTransit](DiveSkipTransit#changes-how-the-game-plays): the cutscenes are skipped, and what they would have

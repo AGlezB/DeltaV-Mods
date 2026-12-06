@@ -1,0 +1,23 @@
+[mod_information]
+
+name="DerelictPatientCrew"
+id="AGlezB.DerelictPatientCrew"
+description="When a derelict's question goes unanswered, the crew member asks it again until you answer, so its EVA never ends because you were slow to reply."
+author="AGlezB"
+
+[version]
+
+version_major=1
+version_minor=0
+version_bugfix=0
+
+[tags]
+
+group={
+"type": "string",
+"value": "Derelict"
+}
+
+[manifest_definitions]
+
+manifest_version=2.2

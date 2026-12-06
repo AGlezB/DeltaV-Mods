@@ -10,6 +10,7 @@
 - [CrewPerfectSort](CrewPerfectSort)
 
 **Dives**
+- [DerelictPatientCrew](DerelictPatientCrew)
 - [DiveDisableAdrenalineBooster](DiveDisableAdrenalineBooster)
 - [DiveSkipTransit](DiveSkipTransit)
 - [DroneAltPriorities](DroneAltPriorities)

@@ -338,6 +338,9 @@ An *ND-LIS Kitsune* derelict.
 - **Conditions**:
   - Chaos: at least 0.5.
   - Chance: base 30 %, ceiling 2,000,000 E$.
+- **Conversation**: the group's, but its AI is off while anything is within 30 m of it (its `DisableAI` module), the
+  player's ship among them, so while the player's ship is that close, or the arm holds it, each question waits only 3 s
+  for a reply (GAME.md [Derelict](GAME.md#derelict)).
 
 ### DerelictOCP
 

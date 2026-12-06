@@ -196,8 +196,8 @@ Details: [GAME.md](GAME.md#depth).
 
 An abandoned ship with its reactor off, in the `helpless` faction, which random events of the rings bring
 ([EVENTS.md](EVENTS.md#derelicts)). It talks once when the player's ship comes close, and a crew member can go over to
-restart it (see [EVA](#eva)); or the arm can hold it until the dive ends (see [Salvage](#salvage)). Details:
-[GAME.md](GAME.md#derelict).
+restart it (see [EVA](#eva)); or the arm can hold it until the dive ends (see [Salvage](#salvage)). DerelictPatientCrew
+has a question of its conversation asked again when no answer comes. Details: [GAME.md](GAME.md#derelict).
 
 ## Difficulty
 

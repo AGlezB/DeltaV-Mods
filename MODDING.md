@@ -67,7 +67,8 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   preloads (scenes, and the scripts their nodes hold), and the child's own preloads: all of it before the mods after it
   in path order install theirs. A scene loaded then keeps the scripts it was loaded with, so a later extension of one
   of them misses it. `ships/Shipyard.gd` preloads every ship scene: extending it would make every ship miss the later
-  mods' extensions of ship scripts (CombatSimulator `WeaponSlot.gd` and `PDT.gd`, DiveSkipTransit `ship-ctrl.gd`,
+  mods' extensions of ship scripts (CombatSimulator `WeaponSlot.gd` and `PDT.gd`, DerelictPatientCrew `ship-ctrl.gd`,
+  DiveSkipTransit `ship-ctrl.gd`,
   DiveDisableAdrenalineBooster `CabinLight.gd`, DroneAltPriorities `Hud.gd`, GeologyByMass `ship-ctrl.gd`, `Hud.gd` and
   `ProcessedCargoManifest.gd`, on the HUD's displays, LidarContactCallout `Hud.gd`, LidarLouderPing `LIDAR.gd`,
   TurretLockableFacing `PDT.gd` and `SystemList.gd`, WeaponMaxPowerSwitch `ship-ctrl.gd` and `SystemList.gd`).
@@ -114,6 +115,8 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
    - DealerNotifier: `Code.gd` → `enceladus/EnceladusMenu.gd` (the *Dealer* entry's mark and Shift+Click, its settings
      screen copying the *Dealer* screen's frame); `DealerScreen.gd` → `enceladus/Dealer.gd` (the *Dealer* screen, whose
      refreshes tell it the stock).
+   - DerelictPatientCrew: `Code.gd` → `ships/ship-ctrl.gd` (every ship's script, which runs an NPC ship's side of a
+     conversation: when a derelict's question gets no answer, the derelict asks it again).
    - DiveDisableAdrenalineBooster: `Code.gd` → `ships/CabinLight.gd`.
    - DiveSkipTransit: `Code.gd` → `Game.gd` (the ring scene's cutscenes, and the notices its notification panel still
      had to show when it goes to the station); `Station.gd` → `enceladus/Enceladus.gd` (the station's fade-in and
@@ -249,15 +252,18 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   GeologyByMass ← LidarContactCallout. It overrides `instance()` as they do, calling the parent's first and deferring
   its set-up, and adds no tab, so its place in the chain changes nothing. Its member names must stay distinct from
   theirs. Loaded together in `callout` (every order).
-- ArmAltPullBehavior (`Ship.gd`), DiveSkipTransit (`Ship.gd`), GeologyByMass (`Code.gd`) and WeaponMaxPowerSwitch
-  (`Code.gd`) all extend `ships/ship-ctrl.gd`, every ship's script, from `_init`: by path the chain is game ←
-  ArmAltPullBehavior ← DiveSkipTransit ← GeologyByMass ← WeaponMaxPowerSwitch. They override different functions
-  (ArmAltPullBehavior `getMaxRotationVelocity`, `autopilotControl` and `aiControl`, each calling the parent's;
-  DiveSkipTransit `fastTravelTo`, GeologyByMass `isValidMineralTarget`, WeaponMaxPowerSwitch `getTunedValue`, which
-  ArmAltPullBehavior's `getMaxRotationVelocity` reaches through the game's, for a *Tuning* entry WeaponMaxPowerSwitch
-  leaves as it is); GeologyByMass also has a `_ready`, which Godot runs at every level, and the others have none. Their
-  member names must stay distinct. Loaded together, each time in every order: DiveSkipTransit and GeologyByMass in
-  `geology`, the three but ArmAltPullBehavior in `skip`, all four in `power` and in `units`.
+- ArmAltPullBehavior (`Ship.gd`), DerelictPatientCrew (`Code.gd`), DiveSkipTransit (`Ship.gd`), GeologyByMass
+  (`Code.gd`) and WeaponMaxPowerSwitch (`Code.gd`) all extend `ships/ship-ctrl.gd`, every ship's script, from `_init`:
+  by path the chain is game ← ArmAltPullBehavior ← DerelictPatientCrew ← DiveSkipTransit ← GeologyByMass ←
+  WeaponMaxPowerSwitch. They override different functions (ArmAltPullBehavior `getMaxRotationVelocity`,
+  `autopilotControl` and `aiControl`, each calling the parent's; DerelictPatientCrew `aiDialogGotReply`,
+  `aiHandleImpatience` and `aiDialogImpatient`, each falling through to the parent's; DiveSkipTransit `fastTravelTo`,
+  GeologyByMass `isValidMineralTarget`, WeaponMaxPowerSwitch `getTunedValue`, which ArmAltPullBehavior's
+  `getMaxRotationVelocity` reaches through the game's, for a *Tuning* entry WeaponMaxPowerSwitch leaves as it is);
+  GeologyByMass also has a `_ready`, which Godot runs at every level, and the others have none. Their member names must
+  stay distinct. Loaded together, each time in every order: DiveSkipTransit and GeologyByMass in `geology`, the three
+  but ArmAltPullBehavior in `skip`, the four but DerelictPatientCrew in `power` and in `units`, all five in
+  `derelict`.
 - DiveDisableAdrenalineBooster extends `ships/CabinLight.gd`, whose nodes WeaponMaxPowerSwitch (`Code.gd`) tints red
   while its switch is on (their `modulate` and their spotlight's `color`): DiveDisableAdrenalineBooster only switches the
   booster off when a dive starts (`enabled`), and the game's script never sets a colour, so both apply. Loaded together

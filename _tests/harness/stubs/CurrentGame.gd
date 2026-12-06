@@ -5,9 +5,10 @@ extends Node
 # SystemShipUpgradeUI.gd, Dealer.gd, Game.gd, Enceladus.gd, TransponderOnIntro.gd, story/body.gd,
 # menu/NewGamePlus.gd, InGameMoney.gd, MineralMarket.gd, MineralSellSlider.gd, MineralPriceChart.gd, ServiceUI.gd,
 # CrewCheapHireNotifier, GeologyByMass, ShipCopyPaste, DiveSkipTransit, DealerNotifier, TransponderAltCodes,
-# CombatSimulator, MarketAdvisor, ShipSaleAdvisor and LidarContactCallout reach (with TheRing.gd and PauseLayer.gd,
-# which connect inGameTimePassed and pauseGame, and GalaxyBackground.gd, which asks for the camera), and the game
-# scripts the bench runs (_bench\: asteroid.gd isInSimulatiorRange, the PDWs' weapons ageToDamageWithSeed).
+# CombatSimulator, MarketAdvisor, ShipSaleAdvisor, LidarContactCallout and DerelictPatientCrew reach (with TheRing.gd
+# and PauseLayer.gd, which connect inGameTimePassed and pauseGame, GalaxyBackground.gd, which asks for the camera, and
+# ConversationPlayer.gd, which draws a conversation's next line with sraf), and the game scripts the bench runs
+# (_bench\: asteroid.gd isInSimulatiorRange, the PDWs' weapons ageToDamageWithSeed).
 
 signal dayPassed()
 signal employmentChanged()
@@ -439,6 +440,11 @@ func srai(s: int, cnt: int):
 
 func i2f(i: int) -> float:
 	return float(i % 10000) / 10000.0
+
+# As the game's: a fraction drawn from `s` and the save's seed (ConversationPlayer.gd locationTimeRandom, which picks
+# a conversation's next line).
+func sraf(s: int):
+	return i2f(srai(s, 1)[0])
 
 func initializePrices():
 	playerInfluenceCache = {}

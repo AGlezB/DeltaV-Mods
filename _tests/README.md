@@ -18,7 +18,9 @@ Godot project in `TempDir\tests\project` from `_tests\`; the game's own `Docking
 `ServiceUIFactionChange.gd`, `Repairs.gd`, `SystemShipRepairUI.gd`, `SpecificDamageLabel.gd`, `ScrollWithAnalog.gd`,
 `Tool.gd`, `gdunzip.gd`, `MessageLine.gd`, `Player.gd`, `ConversationPlayer.gd`, `Display-K37.gd`, `ShipOnOMSLabel.gd`,
 `ShipOnOMSBearingDistance.gd`, `SystemList.gd`, `DamageLabel.gd`, `laser.gd`, `emp.gd`, `ProcessedCargoManifest.gd`,
-`Settings.gd`, `GalaxyBackground.gd`, `SettingsLayer.gd`, `SteamingMode.gd`, `Shower.tscn`, audio buses
+`Settings.gd`, `GalaxyBackground.gd`, `SettingsLayer.gd`, `SteamingMode.gd`, `Shower.tscn`, the derelicts' conversation
+(`comms/conversation/DerelictConversation.tscn`, whose subtrees, placeholders of scenes it doesn't copy, are never
+loaded), audio buses
 (`default_bus_layout.tres`), the skill icons `CrewBio.gd` preloads and a Fleet entry's Use icon
 (`enceladus/Upgrades/switch.png`; their `.png.import` and imported `.stex`, so they load without an import step), copied
 from the decompiled source on every run and never committed, since they are the game's; a stub mineral scene with the
@@ -92,7 +94,8 @@ ShipSaleAdvisor and ShipRepairAdvisor, the game's `changeMoney` with the insuran
 ships' instances (`ownedShipInstances`, `removeOwnedShipByHash`) and their lock (`shipMutex`), a repair limit a suite
 sets (`getRepairLimit`), and the XP given (`giveXp`, recorded); the game's count of the crew by occupation
 (`getCrewNumberWithRole`), plus mechanics a suite sets without hiring anyone; and, for LidarContactCallout, the game's
-`getCrew` and `isOddity`. The game's `Shipyard` (which makes the rescue ship, recorded; for the `dealer` suite, the ship
+`getCrew` and `isOddity`; and, for DerelictPatientCrew, the game's `sraf`, with which `ConversationPlayer.gd` picks a
+conversation's next line. The game's `Shipyard` (which makes the rescue ship, recorded; for the `dealer` suite, the ship
 models' scenes, aliases and default configs (`getDefaultConfigByName`, falling back to the base model's, as the game's),
 and a `createShipByConfig` that records each config, keeps it and its `config` by reference and, as the game's,
 registers a transponder for a config without one; and, as the game's, the build `stripEmpheralsFromConfig` keys codes
@@ -131,7 +134,8 @@ not parsed as arrays. Exit code 0 = every run passed; a script error fails its r
 
 The suites are ported from the claude.ai harness (DVModTestHarness 1.0.0; the original was deleted once ported), except
 `hold`, `boot`, `lidar`, `hud`, `crew`, `geology`, `fleet`, `skip`, `dealer`, `transponder`, `combat`, `drones`,
-`market`, `services`, `sale`, `repairs`, `callout`, `turret`, `power` and `starfield`. `units`, `still`, `moving` and
+`market`, `services`, `sale`, `repairs`, `callout`, `turret`, `power`, `starfield` and `derelict`. `units`, `still`,
+`moving` and
 `hold` load
 the two arm mods by default, `dive` loads DiveDisableAdrenalineBooster, `boot` loads BootSkipLogos, `lidar` loads
 LidarLouderPing, `hud` loads HudHideLabels, `crew` loads CrewCheapHireNotifier, `geology` loads GeologyByMass, `fleet`
@@ -139,7 +143,7 @@ loads ShipCopyPaste, `skip` loads DiveSkipTransit, `dealer` loads DealerNotifier
 TransponderAltCodes, `combat` loads CombatSimulator, `drones` loads DroneAltPriorities and GeologyByMass, `market`
 loads MarketAdvisor, `services` loads ServiceNotifier, `sale` loads ShipCopyPaste and ShipSaleAdvisor, `repairs` loads
 ShipRepairAdvisor, `callout` loads LidarContactCallout, `turret` loads TurretLockableFacing, `power` loads
-WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
+WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads DerelictPatientCrew.
 
 - `units` (`suites/units.gd`): the claude.ai unit tests (its `arm/main.gd`) nearly verbatim, on synthetic arms around
   the game's `DockingArm.gd`. TargetSelection: area geometry on turned, scaled and offset arms, reach, the strip, the
@@ -1221,6 +1225,29 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
   D-pad from *Reduce Flickering* to the row and back, A switching the row on and off, the sky following. The control
   checks (with `-Mods @()`): the game's sky shows; the Accessibility tab has no such row; the settings file holds only
   the game's sections.
+- `derelict` (`suites/derelict.gd`): a derelict and the player's ship, ships of the game's `ship-ctrl.gd` (with the
+  mod, its extension) given their script once in the tree and static, so neither their `_ready`, their processing nor
+  physics runs, each connected to `CurrentGame`'s `broadcast` as `ship-ctrl.gd` `_ready` connects it; the derelict's
+  conversation an instance of the game's `DerelictConversation.tscn`, its own lines taken out, with lines of the game's
+  `ConversationPlayer.gd` that count how often they run and are tested (`harness/derelict_line.gd`), built as the game's
+  derelict subtrees are, simplified: a question whose children are the player's two replies, each leading to a final
+  line, and one impatience line, here final. The conversation starts as `aiStartDialog` starts it once both ships are
+  free; time passes through `aiHandleImpatience` in steps, as `_physics_process` passes it; the player answers with a
+  broadcast of its own, and the derelict's next line comes at the next physics frame. The waits are read from the lines
+  and the ship. Checks: the extension. A derelict's question said once with its two replies, waiting the line's
+  `timeout`; nothing said before it runs out, then the same line again, to the player's ship, with the same replies in
+  the same order, the conversation still at it, its wait back at the `timeout`, both ships still talking, three times
+  over; the question run once, the impatience line never, no reply tested again (nothing logged); answered after the
+  repeats, that reply's line and the end of the conversation, both ships no longer talking, only that reply run, and
+  nothing more said a wait later. With the derelict's AI off (as the *ND-LIS Kitsune*'s `DisableAI.gd` turns it off):
+  nothing said past the game's short wait (`aiImpatienceWhenAstrogatingAway`) nor before the whole `timeout`, then the
+  same question again, its wait back at the `timeout`; answered, that reply's line and the end. The player's ship
+  astrogating away (its trajectory as `isAstrogatingAway` reads it), from the start and after a repeat: after the
+  game's short wait, the impatience line and the end. As in the game: a line that needs no reply, its next line after
+  its `noReplyTimeout`, or after the short wait with the AI off; an agenda question (`AGENDA_*`) and a derelict question
+  of a conversation from another scene, the impatience line and the end after the `timeout`. The control checks (with
+  `-Mods @()`): the game says the impatience line after the `timeout`, after the short wait with the AI off, and ends
+  the conversation.
 - `_tests\harness\rig.gd` builds the arm's node tree as the game nests it, with the values in
   `_tests\harness\vp_data.gd`; each cites its scene file and line, so re-check them after a game update. The ship
   is a stub moved by hand (it takes the arm's impulses and torque; inertia from the hull); the rotors don't collide.
@@ -1261,7 +1288,9 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
   CombatSimulator too, and with WeaponMaxPowerSwitch too, in both load orders; 2 control checks with `-Mods @()`),
   `power` 67 (the same with DiveSkipTransit, GeologyByMass and ArmAltPullBehavior too, in every load order, and with
   DiveDisableAdrenalineBooster too, and with TurretLockableFacing too, in both; 2 control checks with `-Mods @()`),
-  `starfield` 40 (3 control checks with `-Mods @()`), all passing; `units` gives 11 control
+  `starfield` 40 (3 control checks with `-Mods @()`), `derelict` 43 (the same with ArmAltPullBehavior, DiveSkipTransit,
+  GeologyByMass and WeaponMaxPowerSwitch too, in every load order; 4 control checks with `-Mods @()`), all passing;
+  `power` and `skip` give the same with DerelictPatientCrew too; `units` gives 11 control
   checks with `-Mods @()`; `-Matrix` gives 16 of 16 in every combination.
   Feeding, a chunk beside the hull is in after 3.0–3.7 s.
   For comparison with `-ModZip` and older release zips: PullBehavior 1.5.4 (the same pull as 1.5.0) takes 4.2–4.8 s

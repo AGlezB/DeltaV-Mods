@@ -383,6 +383,16 @@ back with nothing, or injured (leave days, `addAgendaLeaveTime`). What they find
 subtrees: brick, junk, solo dead, hole, ghost ship). The arm can also hold one until the dive ends at the station (see
 [Salvage claim](#salvage-claim)).
 
+While the talking ship's AI is off, the game cuts every wait of its conversation to `aiImpatienceWhenAstrogatingAway`
+(3 s), the wait for a reply and the pause after a line that needs none, as it does while the player's ship astrogates
+away (`ship-ctrl.gd` `aiHandleImpatience`). The *ND-LIS Kitsune* (`ships/kitsune.tscn`), the only model a derelict can
+be that has one, carries `ships/modules/DisableAI.tscn`: an area of 30 m that turns the ship's AI off while any body is
+in it, the player's ship among them, and back on once it is clear (`DisableAI.gd` `checkAI`). So at a Kitsune derelict
+([EVENTS.md](EVENTS.md#derelictkitsune)), while the player's ship is within 30 m of it, as while the arm holds it, each
+question waits 3 s for a reply instead of the line's `timeout` (30 s, `ConversationPlayer.gd`'s default).
+DerelictPatientCrew asks a derelict's question again, with the same replies, when its wait runs out, and keeps the
+whole wait while the derelict's AI is off; the cut while the player's ship astrogates away stays.
+
 ## Difficulty
 
 The setting decides which combat events of the rings may spawn, and on *Balanced* only while the player has a minimum
