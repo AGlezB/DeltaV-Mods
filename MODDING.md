@@ -127,11 +127,13 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
      → `hud/Hud.gd` (its OMS tab, on a ship with tug or haul drones, added after the *Geologist* tab as GeologyByMass
      adds its own).
    - GeologyByMass: `Code.gd` → `ships/ship-ctrl.gd` (the rule every row of the *Geologist* tab is judged by,
-     `isValidMineralTarget`, with the chunks its Refueling mode picks to refill the remass tank, and its switch that
-     puts every mineral's switch in its tab back to its default when the player's ship is built for a dive, from
-     `_ready`); `OmsScreen.gd` → `hud/Hud.gd` (its OMS tab, added right after the *Geologist* tab from `instance()`);
-     `GeologistTab.gd` → `hud/SystemMineralList.gd` (the *Geologist* tab's rows, whose mineral switches and Minimum
-     values it disables and dims while its switch is on); `CargoManifest.gd` → `hud/trtl/ProcessedCargoManifest.gd`
+     `isValidMineralTarget`, with the chunks its Refueling mode picks to refill the remass tank; the minerals it
+     switches off in its tab when their storage fills, from `addProcessedCargo`, and back on once there is room, from
+     `_physics_process`; and its switch that puts every mineral's switch in its tab back to its default when the
+     player's ship is built for a dive, from `_ready`); `OmsScreen.gd` → `hud/Hud.gd` (its OMS tab, added right after
+     the *Geologist* tab from `instance()`); `GeologistTab.gd` → `hud/SystemMineralList.gd` (the *Geologist* tab's
+     rows, whose mineral switches and Minimum values it disables and dims while its switch is on and its *Bypass mode*
+     off); `CargoManifest.gd` → `hud/trtl/ProcessedCargoManifest.gd`
      (the processed cargo list on the HUD's displays and in the OMS, whose full cargo alarm it skips for the minerals
      switched off in its tab).
    - HideStarfield: `Code.gd` → `sfx/GalaxyBackground.gd` (the starry sky, which it hides while its switch is on);
@@ -245,7 +247,8 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   tab later (on a ship that lists its drones after the OMS is built). Both keep their entries in the HUD's
   `mineralConfig`, each under its own mod id. Their member names must stay distinct. Loaded together in `drones` (every
   order). DroneAltPriorities's plants still ask the ship which chunks pass their row (`_dapCheck`), so with
-  GeologyByMass's switch on, the identified chunks they rank are the ones its switches and masses let through, and
+  GeologyByMass's switch on and its *Bypass mode* off, the identified chunks they rank are the ones its switches and
+  masses let through, and
   those its Refueling mode picks (an unidentified one passes by the game's rule); the arm mods keep the game's
   `isValidTarget`, which asks the same.
 - LidarContactCallout (`Code.gd`) extends `hud/Hud.gd` too, after both by path: game ← DroneAltPriorities ←
@@ -258,12 +261,12 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   WeaponMaxPowerSwitch. They override different functions (ArmAltPullBehavior `getMaxRotationVelocity`,
   `autopilotControl` and `aiControl`, each calling the parent's; DerelictPatientCrew `aiDialogGotReply`,
   `aiHandleImpatience` and `aiDialogImpatient`, each falling through to the parent's; DiveSkipTransit `fastTravelTo`,
-  GeologyByMass `isValidMineralTarget`, WeaponMaxPowerSwitch `getTunedValue`, which ArmAltPullBehavior's
-  `getMaxRotationVelocity` reaches through the game's, for a *Tuning* entry WeaponMaxPowerSwitch leaves as it is);
-  GeologyByMass also has a `_ready`, which Godot runs at every level, and the others have none. Their member names must
-  stay distinct. Loaded together, each time in every order: DiveSkipTransit and GeologyByMass in `geology`, the three
-  but ArmAltPullBehavior in `skip`, the four but DerelictPatientCrew in `power` and in `units`, all five in
-  `derelict`.
+  GeologyByMass `isValidMineralTarget` and `addProcessedCargo`, which always calls the parent's, WeaponMaxPowerSwitch
+  `getTunedValue`, which ArmAltPullBehavior's `getMaxRotationVelocity` reaches through the game's, for a *Tuning* entry
+  WeaponMaxPowerSwitch leaves as it is); GeologyByMass also has a `_ready` and a `_physics_process`, which Godot runs at
+  every level, and the others have neither. Their member names must stay distinct. Loaded together, each time in every
+  order: DiveSkipTransit and GeologyByMass in `geology`, the three but ArmAltPullBehavior in `skip`, the four but
+  DerelictPatientCrew in `power` and in `units`, all five in `derelict`.
 - DiveDisableAdrenalineBooster extends `ships/CabinLight.gd`, whose nodes WeaponMaxPowerSwitch (`Code.gd`) tints red
   while its switch is on (their `modulate` and their spotlight's `color`): DiveDisableAdrenalineBooster only switches the
   booster off when a dive starts (`enabled`), and the game's script never sets a colour, so both apply. Loaded together
@@ -636,7 +639,9 @@ lines in Home and the sidebar; removing a mod removes them.
     GeologyByMass and DroneAltPriorities keep theirs in the HUD's `mineralConfig` (the ship's `hud.config`), next to
     the *Geologist* tab's settings, for the whole ship, so their `Settings.gd` is made from the ship rather than the HUD
     (`ship.getConfig("hud.config")`): GeologyByMass's ship rule and OMS tab, DroneAltPriorities's drone plants and OMS
-    tab, each make their own instance, and all read the same entry, so a change applies at once with no signal.
+    tab, each make their own instance, and all read the same entry, so a change applies at once with no signal. A
+    setting meant to last only one dive (GeologyByMass's *Bypass mode*) stays out of the config: it is a meta of the
+    ship node, which the game builds anew for every dive, so it is never saved and every dive starts with its default.
   - A game-wide setting that changes what the game's own settings already decide (HideStarfield's switch, beside the
     game's *Postprocessing* and *Lights*, which decide whether the starry sky shows) goes in the game's Settings screen
     and file, as a setting of the game's own: a row on the screen's tab, a copy of a game switch

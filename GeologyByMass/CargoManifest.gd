@@ -1,7 +1,7 @@
 extends "res://hud/trtl/ProcessedCargoManifest.gd"
 
 # GeologyByMass: the HUD's processed cargo list plays no full cargo alarm for the minerals switched off on the mod's OMS
-# tab, while the mod's switch and its switch for the alarm are on (Settings.gd alarmSkipped).
+# tab, while the mod applies and its switch for the alarm is on (Settings.gd alarmSkipped).
 #
 # The list (hud/trtl/ProcessedCargoManifest.gd: on the HUD's displays, in the OMS and on the cargo hold's screen)
 # rebuilds its rows every readEvery seconds while it shows. A mineral whose stored mass reaches its capacity blinks, and

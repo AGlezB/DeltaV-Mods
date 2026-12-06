@@ -1,8 +1,8 @@
 extends "res://ships/ship-ctrl.gd"
 
 # GeologyByMass: judges an identified chunk by the mass of each mineral in it instead of its value, for every row of
-# the Geologist tab, when the switch on the mod's OMS tab is on; with Refueling mode, every row also lets through the
-# chunks that would best refill the remass tank up to its target.
+# the Geologist tab, when the switch on the mod's OMS tab is on and its Bypass mode off (Settings.gd applies); with
+# Refueling mode, every row also lets through the chunks that would best refill the remass tank up to its target.
 #
 # The Geologist tab has one row per system with mineral targeting, each kept in that system's own config: which
 # minerals it goes for and its Minimum value (hud/SystemMineralList.gd). Every system asks the ship whether a chunk
@@ -14,13 +14,13 @@ extends "res://ships/ship-ctrl.gd"
 # value and it holds a mineral switched on in the row; a chunk not yet identified, when its LIDAR return reaches the
 # row's albedo (GAME.md, Geologist).
 #
-# With the switch on, for the player's ship, an identified chunk passes every row when it holds, of some mineral
+# While the mod applies, for the player's ship, an identified chunk passes every row when it holds, of some mineral
 # switched on in the mod's tab, at least that mineral's least mass (Settings.gd massRule); the row's own mineral
 # switches, its Minimum value and the chunk's value no longer count (GeologistTab.gd disables those controls meanwhile).
 # One set of switches and masses serves every row; Water is not among them. The masses are the info box's own
 # (MineralMark.gd scanParent, with the geologist's error), which the box stores in the ship's identifiedObjects
-# (identifyMinerals / identifyValue -> ship-ctrl.gd addIdentifiedObject). A chunk not yet identified, the switch off, a
-# row without mineral targeting or another ship: the game decides.
+# (identifyMinerals / identifyValue -> ship-ctrl.gd addIdentifiedObject). A chunk not yet identified, the switch off
+# or Bypass mode on, a row without mineral targeting or another ship: the game decides.
 #
 # Refueling mode (Settings.gd isRefueling, with an MPU that makes remass, switched on: refuelingProblem): a chunk the
 # masses refuse still passes every row, so it keeps a full info box and the arm and the drones go for it, when it is
@@ -42,6 +42,19 @@ extends "res://ships/ship-ctrl.gd"
 # more of, is judged only while no candidate of the first kind is left to take: the least of that mineral per kg of
 # water first, then the most water. Either way, candidates are taken until their remass covers what is wanted.
 #
+# With the mod's switch for it on (Settings.gd AUTO_DISABLE), on a ship whose minerals each have a storage of their own,
+# a mineral whose processed storage fills is switched off in the mod's tab (Settings.gd cargoFilled): the moment its
+# stored ore reaches its capacity, the full cargo alarm's own test (hud/trtl/ProcessedCargoManifest.gd), in the same
+# call that stores it (addProcessedCargo), through which all the ore that comes into the storage passes: the MPU's
+# (ships/modules/MineralProcessingUnit.gd), the arm's from what it holds (ships/modules/DockingArm.gd) and a habitat's
+# trade (story/habitat/TradingHub.gd). So the mineral is off before the cargo list next looks, and its alarm follows the
+# mod's switch for it (CargoManifest.gd). Only that moment counts: a storage already full, or a mineral switched back on
+# by hand while full, is left alone. A mineral switched off that way goes back on once its storage has REENABLE_FREE
+# free (Settings.gd autoReenabling, autoReenable), checked every _GEOLOGY_BY_MASS_REENABLE_INTERVAL, since ore leaves
+# the storage in many ways (the Fabrication Plant's prints, cargo containers carrying it off, the arm handing it over,
+# the station between dives). One switched off by hand is never switched back on. While the mod doesn't apply (the
+# switch off, or Bypass mode on), nothing is switched off or back on, and a storage that fills meanwhile is left alone.
+#
 # At the start of a dive, with the mod's switch for it on, every mineral's switch in the mod's tab goes back to its
 # default (Settings.gd diveStarted). A dive starts in the ring scene: Game.gd _ready builds the player's ship anew
 # (_respawn_ship -> CurrentGame.recreatePlayerShip) with zone "rings" and initialize true, before adding it to the tree.
@@ -51,7 +64,8 @@ extends "res://ships/ship-ctrl.gd"
 # always loads at the station (menu/TitleMenu.gd), so the ring scene comes only with a new dive.
 #
 # Stacking: the parent's _ready, _physics_process etc. are never called (Godot runs every level by itself);
-# isValidMineralTarget falls through to the parent with `.isValidMineralTarget()`; new members start with `_`.
+# isValidMineralTarget falls through to the parent with `.isValidMineralTarget()`, and addProcessedCargo always calls
+# the parent's; new members start with `_`.
 
 const GeologyByMass = preload("res://GeologyByMass/Settings.gd")
 
@@ -64,7 +78,13 @@ const _GEOLOGY_BY_MASS_REFUEL_INTERVAL = 0.5
 # _physics_process: fillerContent > 0.05).
 const _GEOLOGY_BY_MASS_WATER_LEFT = 0.05
 
+# How often, in seconds, the minerals the mod switched off when their storage filled are checked for room to go back on.
+const _GEOLOGY_BY_MASS_REENABLE_INTERVAL = 1.0
+
 var _geologyByMassSettings = null
+
+# The seconds until the next check for room (_GEOLOGY_BY_MASS_REENABLE_INTERVAL).
+var _geologyByMassReenableIn = 0.0
 
 # The chunks Refueling mode lets through, by hash, and when they were worked out (OS.get_ticks_msec; -1: never).
 var _geologyByMassChosen = {}
@@ -73,6 +93,33 @@ var _geologyByMassChosenAt = -1
 func _ready():
 	if playerControlled and zone == "rings" and initialize:
 		_geologyByMass().diveStarted()
+
+# The minerals the mod switched off when their storage filled, back on once the storage has REENABLE_FREE free.
+func _physics_process(delta):
+	if not playerControlled:
+		return
+	_geologyByMassReenableIn -= delta
+	if _geologyByMassReenableIn > 0:
+		return
+	_geologyByMassReenableIn = _GEOLOGY_BY_MASS_REENABLE_INTERVAL
+	var settings = _geologyByMass()
+	var marked = settings.autoReenabling()
+	if marked.empty():
+		return
+	var free = settings.reenableFreeKg()
+	for mineral in marked:
+		if getProcessedCargoCapacity(mineral) - getProcessedCargo(mineral) >= free:
+			settings.autoReenable(mineral)
+
+# A mineral's storage filling switches the mineral off in the mod's tab, with its switch for it on (see the header).
+func addProcessedCargo(mineral: String, amount: float, capacity: float) -> float:
+	if not playerControlled or mineral == GeologyByMass.WATER or _geologyByMass().hasSharedStorage():
+		return .addProcessedCargo(mineral, amount, capacity)
+	var wasFull = getProcessedCargo(mineral) >= getProcessedCargoCapacity(mineral)
+	var stored = .addProcessedCargo(mineral, amount, capacity)
+	if not wasFull and getProcessedCargo(mineral) >= getProcessedCargoCapacity(mineral):
+		_geologyByMass().cargoFilled(mineral)
+	return stored
 
 func isValidMineralTarget(object: RigidBody2D, config: Dictionary) -> bool:
 	if not playerControlled or not ("minerals" in config and "minValue" in config):
@@ -196,7 +243,7 @@ func _geologyByMassChoose() -> Dictionary:
 
 	# What the ore of each candidate with every mineral switched on takes of the storage left in `free`
 	# (_geologyByMassUse); the chunks being worked on are taken first, using up theirs.
-	var shared = processedCargoStorageType != "divided"
+	var shared = settings.hasSharedStorage()
 	var free = {}
 	for candidate in working + switchedOn:
 		if candidate.has("ore"):

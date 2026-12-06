@@ -7,12 +7,15 @@ extends "res://harness/suite.gd"
 # also lets through the chunks the masses refuse that would best refill the remass tank through the ship's MPU, up to
 # the target. The settings live in the HUD's mineralConfig (the ship's "hud.config"), next to the Geologist tab's own,
 # and the entries of the earlier formats still load. The tab comes right after the Geologist tab: the switch at the
-# top, a row for every mineral of the market but H2O (its switch, its name, its least mass and what that is worth at
-# the day's price), a line on the geologist aboard, then the switch that puts the mineral switches back to their
-# defaults when a dive starts (Code.gd _ready, for the player's ship as Game.gd _respawn_ship builds it), the switch
-# that skips the full cargo alarm for the minerals switched off (CargoManifest.gd, an extension of the game's
-# hud/trtl/ProcessedCargoManifest.gd), Refueling mode, its target and the line on what stops it; it scrolls in the
-# game's scroll container. The rule and Refueling mode run on ships of the game's ship-ctrl.gd (with the mod, its
+# top, a row for every mineral of the market but H2O (its switch, its name, its least mass, what that is worth at the
+# day's price and the tag of a mineral switched off by hand), a line on the geologist aboard, then the switch that puts
+# the mineral switches back to their defaults when a dive starts (Code.gd _ready, for the player's ship as Game.gd
+# _respawn_ship builds it), the switch that switches a mineral off when its storage fills (Code.gd addProcessedCargo)
+# and the free space that switches it back on (Code.gd _physics_process), the switch that skips the full cargo alarm
+# for the minerals switched off (CargoManifest.gd, an extension of the game's hud/trtl/ProcessedCargoManifest.gd),
+# Refueling mode, its target, Bypass mode (the mod acting as switched off for the dive, never saved) and the line on
+# what stops Refueling mode; it scrolls in the game's scroll container. The rule, Refueling mode and the minerals
+# switched off and back on run on ships of the game's ship-ctrl.gd (with the mod, its
 # extension), out of the tree but for the chunks to be seen on screen, compared with the same ship on the game's
 # script where the game decides; the MPU and the chunks in the hold are stubs (harness/geology_mpu.gd,
 # harness/geology_chunk.gd). The tab runs on HUDs from harness/geology_hud.tscn (the game's Hud.gd, with an Inventory
@@ -436,7 +439,7 @@ func run():
 	var colours = true
 	var ranges = true
 	var values = true
-	for i in range(0, kids.size() - 3, 4):
+	for i in range(0, kids.size() - 4, 5):
 		var mineralSwitch = kids[i]
 		var label = kids[i + 1]
 		var slider = kids[i + 2]
@@ -450,7 +453,7 @@ func run():
 		values = values and slider.value == settings.getMinMass(m) and slider.label.text == slider.format % CurrentGame.formatThousands(slider.value) and worth is Label and worth == tab._values.get(m) and worth.text == worthText(tab, m, settings.getMinMass(m))
 	var market = CurrentGame.mineralPrices.keys()
 	market.erase("H2O")
-	check("a grid of four columns, one row per mineral of the market but H2O, in the order of the Geologist tab's columns", grid.columns == 4 and minerals == market and minerals == settings.minerals() and not minerals.has("H2O") and kids.size() == 4 * minerals.size(), minerals)
+	check("a grid of five columns, one row per mineral of the market but H2O, in the order of the Geologist tab's columns", grid.columns == 5 and minerals == market and minerals == settings.minerals() and not minerals.has("H2O") and kids.size() == 5 * minerals.size(), minerals)
 	check("each row starts with a switch, the Geologist tab's (MineralSystemToggle), showing the mineral's stored state", switchesOk)
 	var gameDefaults = true
 	for m in minerals:
@@ -460,7 +463,7 @@ func run():
 	check("then its slider, the Minimum value control with MIN_MASS's range, step, unit and tooltip, the mass as SLIDER_FORMAT", ranges)
 	var widths = []
 	var wide = true
-	for i in range(2, kids.size(), 4):
+	for i in range(2, kids.size(), 5):
 		var bar = kids[i].get_node(PRICE_BAR)
 		widths.append(bar.rect_size.x)
 		wide = wide and bar.rect_min_size.x == tab.SLIDER_WIDTH and bar.rect_size.x == tab.SLIDER_WIDTH
@@ -474,16 +477,16 @@ func run():
 	var box = grid.get_parent()
 	var scroller = box.get_parent().get_parent()
 	check("the tab's parts are in the game's scroll container (ScrollWithAnalog), filling the tab, following the focus, never scrolling sideways", scroller is ScrollContainer and scroller.get_script().resource_path == SCROLL and scroller.get_parent() == tab and scroller.follow_focus and not scroller.scroll_horizontal_enabled and scroller.rect_size == tab.rect_size, [scroller, scroller.rect_size, tab.rect_size])
-	check("in order: the switch at the top, the rows, the line on the geologist, then the switch for the start of a dive, the alarm's, Refueling mode's, the target's row and the error line", box.get_children() == [header, grid, tab._geologist, tab._resetAtDiveRow, tab._skipAlarmRow, tab._refuelingRow, tab._refuelTargetRow, tab._refuelingError], box.get_children())
+	check("in order: the switch at the top, the rows, the line on the geologist, then the switch for the start of a dive, the one that switches minerals off when their storage fills, its free space's row, the alarm's, Refueling mode's, the target's row, Bypass mode's and the error line", box.get_children() == [header, grid, tab._geologist, tab._resetAtDiveRow, tab._autoDisableRow, tab._reenableFreeRow, tab._skipAlarmRow, tab._refuelingRow, tab._refuelTargetRow, tab._bypassRow, tab._refuelingError], box.get_children())
 	var bottomOk = true
 	var bottomGap = true
-	for bottom in [[tab._resetAtDive, model.RESET_AT_DIVE, settings.isResetAtDive()], [tab._skipAlarm, model.SKIP_FULL_ALARM, settings.isSkipFullAlarm()], [tab._refueling, model.REFUELING, settings.isRefuelingMode()]]:
+	for bottom in [[tab._resetAtDive, model.RESET_AT_DIVE, settings.isResetAtDive()], [tab._autoDisable, model.AUTO_DISABLE, settings.isAutoDisable()], [tab._skipAlarm, model.SKIP_FULL_ALARM, settings.isSkipFullAlarm()], [tab._refueling, model.REFUELING, settings.isRefuelingMode()], [tab._bypass, model.BYPASS, settings.isBypassMode()]]:
 		var bottomSwitch = bottom[0]
 		var bottomRow = bottomSwitch.get_parent()
 		var bottomLabel = bottomRow.get_child(bottomRow.get_child_count() - 1)
 		bottomOk = bottomOk and bottomSwitch is CheckButton and bottomSwitch.get_script().resource_path == "res://hud/components/MineralSystemToggle.gd" and bottomSwitch.pressed == bottom[2] and bottomSwitch.pressed == bottom[1].default and bottomRow is HBoxContainer and bottomRow.get_parent() == box and bottomLabel is Label and bottomLabel != bottomSwitch and bottomLabel.text == bottom[1].label
 		bottomGap = bottomGap and bottomLabel.rect_position.x - (bottomSwitch.rect_position.x + bottomSwitch.rect_size.x) == tab.TOGGLE_SPACING
-	check("the switches at the bottom (the start of a dive, the alarm, Refueling mode): the Geologist tab's (MineralSystemToggle), each showing the stored state, its default at first, its label beside it", bottomOk)
+	check("the switches at the bottom (the start of a dive, the minerals switched off when full, the alarm, Refueling mode, Bypass mode): the Geologist tab's (MineralSystemToggle), each showing the stored state, its default at first, its label beside it", bottomOk)
 	check("each label TOGGLE_SPACING after its switch, once laid out", bottomGap)
 	var resetAtDive = tab._resetAtDive
 	var resetAtDiveRow = tab._resetAtDiveRow
@@ -612,15 +615,17 @@ func run():
 	check("gamepad: up, left and right stay on the switch at the top", walk == [toggle, toggle, toggle], walk)
 	walk = []
 	var target = tab._refuelTarget.get_node(PRICE_VALUE)
-	for i in minerals.size() + 5:
+	var freeValue = tab._reenableFree.get_node(PRICE_VALUE)
+	var bypass = tab._bypass
+	for i in minerals.size() + 8:
 		yield(tapJoy(JOY_DPAD_DOWN), "completed")
 		walk.append(tabs.get_focus_owner())
-	check("gamepad: down goes from it through each mineral's switch, then the switches for the start of a dive, the alarm and Refueling mode, to the target's value (disabled, Refueling mode off), and stays there", walk == switchColumn + [resetAtDive, tab._skipAlarm, tab._refueling, target, target] and target.disabled, walk)
+	check("gamepad: down goes from it through each mineral's switch, then the switch for the start of a dive, the one that switches minerals off, its free space's value (disabled, that switch off), the alarm's and Refueling mode's switches and the target's value (disabled, Refueling mode off), to Bypass mode, and stays there", walk == switchColumn + [resetAtDive, tab._autoDisable, freeValue, tab._skipAlarm, tab._refueling, target, bypass, bypass] and freeValue.disabled and target.disabled, walk)
 	walk = []
-	for button in [JOY_DPAD_LEFT, JOY_DPAD_RIGHT, JOY_DPAD_UP, JOY_DPAD_LEFT, JOY_DPAD_RIGHT, JOY_DPAD_UP, JOY_DPAD_UP, JOY_DPAD_LEFT, JOY_DPAD_RIGHT, JOY_DPAD_UP]:
+	for button in [JOY_DPAD_LEFT, JOY_DPAD_RIGHT, JOY_DPAD_UP, JOY_DPAD_LEFT, JOY_DPAD_RIGHT, JOY_DPAD_UP, JOY_DPAD_UP, JOY_DPAD_UP, JOY_DPAD_LEFT, JOY_DPAD_RIGHT, JOY_DPAD_UP, JOY_DPAD_UP, JOY_DPAD_LEFT, JOY_DPAD_RIGHT, JOY_DPAD_UP]:
 		yield(tapJoy(button), "completed")
 		walk.append(tabs.get_focus_owner())
-	check("gamepad: left and right stay at the bottom; up goes back through Refueling mode, the alarm's and the start of a dive's switches to the last mineral's switch", walk == [target, target, tab._refueling, tab._refueling, tab._refueling, tab._skipAlarm, resetAtDive, resetAtDive, resetAtDive, switchColumn[lastRow]], walk)
+	check("gamepad: left and right stay at the bottom; up goes back through the target's value, Refueling mode's and the alarm's switches, the free space's value and the switches that switch minerals off and for the start of a dive to the last mineral's switch", walk == [bypass, bypass, target, target, target, tab._refueling, tab._skipAlarm, freeValue, freeValue, freeValue, tab._autoDisable, resetAtDive, resetAtDive, resetAtDive, switchColumn[lastRow]], walk)
 	walk = []
 	for i in [0, lastRow]:
 		switchColumn[i].grab_focus()
@@ -1124,16 +1129,18 @@ func run():
 	s2.setRefuelTarget(otherTarget)
 	s2.setMinMass("Be", k)
 	s2.setMineralOn("Fe", false)
+	s2.setAutoDisable(not model.AUTO_DISABLE.default)
+	s2.setReenableFree(model.REENABLE_FREE.min)
 	var entry = config.get(modId, {})
 	var everyMineral = entry.get("minMass", {}).keys() == s2.minerals() and entry.get("mineralOn", {}).keys() == s2.minerals()
-	check("stored under the mod's id, with the format and the mod's version, every switch, the target, and every mineral's mass and switch, H2O's not", entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("modVersion") == manifestVersion() and s2.modVersion() == manifestVersion() and entry.get("enabled") == (not enabledDesc.default) and entry.get("resetAtDive") == (not model.RESET_AT_DIVE.default) and entry.get("skipFullAlarm") == (not model.SKIP_FULL_ALARM.default) and entry.get("refueling") == (not model.REFUELING.default) and entry.get("refuelTarget") == otherTarget and entry.get("minMass", {}).get("Be") == k and entry.get("mineralOn", {}).get("Fe") == false and everyMineral and entry.size() == 9, entry)
+	check("stored under the mod's id, with the format and the mod's version, every switch, the target, the free space, no mark for a mineral switched off by hand, and every mineral's mass and switch, H2O's not", entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("modVersion") == manifestVersion() and s2.modVersion() == manifestVersion() and entry.get("enabled") == (not enabledDesc.default) and entry.get("resetAtDive") == (not model.RESET_AT_DIVE.default) and entry.get("skipFullAlarm") == (not model.SKIP_FULL_ALARM.default) and entry.get("refueling") == (not model.REFUELING.default) and entry.get("refuelTarget") == otherTarget and entry.get("autoDisable") == (not model.AUTO_DISABLE.default) and entry.get("reenableFree") == float(model.REENABLE_FREE.min) and same(entry.get("autoOff"), {}) and entry.get("minMass", {}).get("Be") == k and entry.get("mineralOn", {}).get("Fe") == false and everyMineral and entry.size() == 12, entry)
 	check("the Geologist tab's own settings are untouched", config.minerals == game.minerals and config.minValue == game.minValue and config.albedo == game.albedo and config.size() == 4, config.keys())
 	check("stored in the ship's config itself (hud.config), as the game's are", ship2.getConfig("hud.config") == config and ship2.shipConfig.hud.config.has(modId))
 	var ship3 = makeShip(JSON.parse(JSON.print(ship2.shipConfig)).result)
 	var s3 = makeHud(ship3)._geologyByMass()
-	check("after a save and load (JSON) the values are back", s3.isEnabled() == (not enabledDesc.default) and s3.isResetAtDive() == (not model.RESET_AT_DIVE.default) and s3.isSkipFullAlarm() == (not model.SKIP_FULL_ALARM.default) and s3.isRefuelingMode() == (not model.REFUELING.default) and s3.getRefuelTarget() == otherTarget and s3.getMinMass("Be") == k and not s3.isMineralOn("Fe") and s3.isMineralOn("Be"), [s3.isEnabled(), s3.isResetAtDive(), s3.getRefuelTarget(), s3.getMinMass("Be"), s3.isMineralOn("Fe")])
-	config[modId] = {"enabled": "yes", "resetAtDive": 1, "skipFullAlarm": "yes", "refueling": 1, "refuelTarget": targetDesc.min + targetDesc.step * 2.6, "minMass": {"Be": mass.min - mass.step, "Fe": "lots", "Pd": mass.max * 2, "V": mass.min + mass.step * 2.6}, "mineralOn": {"Be": "yes", "Fe": false}}
-	check("a hand-edited entry is clamped, snapped, and non-values give the defaults", s2.isEnabled() == enabledDesc.default and s2.isResetAtDive() == model.RESET_AT_DIVE.default and s2.isSkipFullAlarm() == model.SKIP_FULL_ALARM.default and s2.isRefuelingMode() == model.REFUELING.default and s2.getRefuelTarget() == targetDesc.min + 3 * targetDesc.step and s2.getMinMass("Be") == mass.min and s2.getMinMass("Fe") == float(mass.default) and s2.getMinMass("Pd") == mass.max and s2.getMinMass("V") == mass.min + 3 * mass.step and s2.isMineralOn("Be") and not s2.isMineralOn("Fe"), [s2.isEnabled(), s2.getRefuelTarget(), s2.getMinMass("Be"), s2.getMinMass("Fe"), s2.getMinMass("Pd"), s2.getMinMass("V"), s2.isMineralOn("Be")])
+	check("after a save and load (JSON) the values are back", s3.isEnabled() == (not enabledDesc.default) and s3.isResetAtDive() == (not model.RESET_AT_DIVE.default) and s3.isSkipFullAlarm() == (not model.SKIP_FULL_ALARM.default) and s3.isRefuelingMode() == (not model.REFUELING.default) and s3.getRefuelTarget() == otherTarget and s3.isAutoDisable() == (not model.AUTO_DISABLE.default) and s3.getReenableFree() == model.REENABLE_FREE.min and s3.getMinMass("Be") == k and not s3.isMineralOn("Fe") and s3.isMineralOn("Be"), [s3.isEnabled(), s3.isResetAtDive(), s3.getRefuelTarget(), s3.getMinMass("Be"), s3.isMineralOn("Fe")])
+	config[modId] = {"enabled": "yes", "resetAtDive": 1, "autoDisable": "yes", "reenableFree": model.REENABLE_FREE.max + 5, "autoOff": ["Fe"], "skipFullAlarm": "yes", "refueling": 1, "refuelTarget": targetDesc.min + targetDesc.step * 2.6, "minMass": {"Be": mass.min - mass.step, "Fe": "lots", "Pd": mass.max * 2, "V": mass.min + mass.step * 2.6}, "mineralOn": {"Be": "yes", "Fe": false}}
+	check("a hand-edited entry is clamped, snapped, and non-values give the defaults", s2.isEnabled() == enabledDesc.default and s2.isResetAtDive() == model.RESET_AT_DIVE.default and s2.isSkipFullAlarm() == model.SKIP_FULL_ALARM.default and s2.isAutoDisable() == model.AUTO_DISABLE.default and s2.getReenableFree() == model.REENABLE_FREE.max and s2.switchStates().autoOff.empty() and s2.isRefuelingMode() == model.REFUELING.default and s2.getRefuelTarget() == targetDesc.min + 3 * targetDesc.step and s2.getMinMass("Be") == mass.min and s2.getMinMass("Fe") == float(mass.default) and s2.getMinMass("Pd") == mass.max and s2.getMinMass("V") == mass.min + 3 * mass.step and s2.isMineralOn("Be") and not s2.isMineralOn("Fe"), [s2.isEnabled(), s2.getRefuelTarget(), s2.getMinMass("Be"), s2.getMinMass("Fe"), s2.getMinMass("Pd"), s2.getMinMass("V"), s2.isMineralOn("Be")])
 	config[modId] = {"enabled": true, "minMass": [1, 2], "mineralOn": "all"}
 	var notDictionaries = true
 	for m in s2.minerals():
@@ -1142,7 +1149,8 @@ func run():
 
 	# Entries stored by earlier formats: format 1 kept each mineral's least mass in minMass, format 2 a base for every
 	# mineral (baseMass) and each mineral's extra mass on top of it (extraMass); neither had mineral switches. None had
-	# the alarm's switch, Refueling mode or its target, which read as their defaults.
+	# the alarm's switch, Refueling mode or its target, nor the switch that switches minerals off when their storage
+	# fills, its free space and its marks, which read as their defaults.
 	var changed = mass.max if mass.default != mass.max else mass.min # a mass other than the default
 	config[modId] = {"formatVersion": 1, "modVersion": "stored", "enabled": true, "minMass": {"Be": k}}
 	var oldSwitches = true
@@ -1151,7 +1159,7 @@ func run():
 	check("a format-1 entry's minMass reads as the least masses, the switches as their defaults", s2.isEnabled() and s2.getMinMass("Be") == k and s2.getMinMass("Fe") == float(mass.default) and oldSwitches and s2.isResetAtDive() == model.RESET_AT_DIVE.default and s2.isSkipFullAlarm() == model.SKIP_FULL_ALARM.default and s2.isRefuelingMode() == model.REFUELING.default and s2.getRefuelTarget() == float(targetDesc.default))
 	s2.setMinMass("Fe", changed)
 	entry = config.get(modId, {})
-	check("its first change stores it in this format", entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("enabled") == true and entry.get("resetAtDive") == model.RESET_AT_DIVE.default and entry.get("skipFullAlarm") == model.SKIP_FULL_ALARM.default and entry.get("refueling") == model.REFUELING.default and entry.get("refuelTarget") == float(targetDesc.default) and entry.get("minMass", {}).get("Be") == k and entry.get("minMass", {}).get("Fe") == changed and not entry.get("mineralOn", {}).has("H2O") and entry.size() == 9, entry)
+	check("its first change stores it in this format", entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("enabled") == true and entry.get("resetAtDive") == model.RESET_AT_DIVE.default and entry.get("skipFullAlarm") == model.SKIP_FULL_ALARM.default and entry.get("refueling") == model.REFUELING.default and entry.get("refuelTarget") == float(targetDesc.default) and entry.get("autoDisable") == model.AUTO_DISABLE.default and entry.get("reenableFree") == float(model.REENABLE_FREE.default) and same(entry.get("autoOff"), {}) and entry.get("minMass", {}).get("Be") == k and entry.get("minMass", {}).get("Fe") == changed and not entry.get("mineralOn", {}).has("H2O") and entry.size() == 12, entry)
 	var base = mass.step # a base and an extra mass, and a pair whose sum is past the range
 	var extra = k
 	var stored2 = {"formatVersion": 2, "modVersion": "stored", "enabled": true, "baseMass": base, "extraMass": {"Be": extra, "Pt": mass.max}}
@@ -1163,21 +1171,28 @@ func run():
 	check("reading it stores nothing", same(config[modId], stored2), config[modId])
 	s2.setMineralOn("V", false)
 	entry = config.get(modId, {})
-	check("its first change stores it in this format, with every mineral's least mass", entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("minMass", {}).get("Be") == base + extra and entry.get("minMass", {}).get("Fe") == base and entry.get("mineralOn", {}).get("V") == false and entry.get("resetAtDive") == model.RESET_AT_DIVE.default and not entry.has("baseMass") and not entry.has("extraMass") and entry.size() == 9, entry)
+	check("its first change stores it in this format, with every mineral's least mass", entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("minMass", {}).get("Be") == base + extra and entry.get("minMass", {}).get("Fe") == base and entry.get("mineralOn", {}).get("V") == false and entry.get("resetAtDive") == model.RESET_AT_DIVE.default and not entry.has("baseMass") and not entry.has("extraMass") and entry.size() == 12, entry)
 	# Format 3 kept the switch for the start of a dive as allAtDive.
 	var stored3 = {"formatVersion": 3, "modVersion": "stored", "enabled": true, "allAtDive": not model.RESET_AT_DIVE.default, "minMass": {"Be": k}, "mineralOn": {"Fe": false}}
 	config[modId] = stored3.duplicate(true)
 	var read3 = s2.isResetAtDive() == (not model.RESET_AT_DIVE.default) and same(config[modId], stored3)
 	s2.setMinMass("Fe", changed)
 	entry = config.get(modId, {})
-	check("a format-3 entry's allAtDive reads as the switch for the start of a dive, storing nothing; its first change stores it in this format, as resetAtDive", read3 and entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("resetAtDive") == (not model.RESET_AT_DIVE.default) and not entry.has("allAtDive") and entry.get("minMass", {}).get("Be") == k and entry.get("mineralOn", {}).get("Fe") == false and entry.size() == 9, entry)
+	check("a format-3 entry's allAtDive reads as the switch for the start of a dive, storing nothing; its first change stores it in this format, as resetAtDive", read3 and entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("resetAtDive") == (not model.RESET_AT_DIVE.default) and not entry.has("allAtDive") and entry.get("minMass", {}).get("Be") == k and entry.get("mineralOn", {}).get("Fe") == false and entry.size() == 12, entry)
 	# Format 4 had H2O among the minerals.
 	var stored4 = {"formatVersion": 4, "modVersion": "stored", "enabled": true, "resetAtDive": not model.RESET_AT_DIVE.default, "minMass": {"Be": k, "H2O": mass.min}, "mineralOn": {"H2O": true, "Fe": false}}
 	config[modId] = stored4.duplicate(true)
 	var read4 = not s2.massRule().has("H2O") and s2.isResetAtDive() == (not model.RESET_AT_DIVE.default) and s2.getMinMass("Be") == k and not s2.isMineralOn("Fe") and s2.isRefuelingMode() == model.REFUELING.default and same(config[modId], stored4)
 	s2.setMinMass("Fe", changed)
 	entry = config.get(modId, {})
-	check("a format-4 entry: H2O ignored, the rest read, storing nothing; its first change stores it in this format, without H2O", read4 and entry.get("formatVersion") == model.FORMAT_VERSION and not entry.get("minMass", {}).has("H2O") and not entry.get("mineralOn", {}).has("H2O") and entry.get("minMass", {}).get("Be") == k and entry.get("mineralOn", {}).get("Fe") == false and entry.get("refuelTarget") == float(targetDesc.default) and entry.size() == 9, entry)
+	check("a format-4 entry: H2O ignored, the rest read, storing nothing; its first change stores it in this format, without H2O", read4 and entry.get("formatVersion") == model.FORMAT_VERSION and not entry.get("minMass", {}).has("H2O") and not entry.get("mineralOn", {}).has("H2O") and entry.get("minMass", {}).get("Be") == k and entry.get("mineralOn", {}).get("Fe") == false and entry.get("refuelTarget") == float(targetDesc.default) and entry.size() == 12, entry)
+	# Format 5 had no switch that switches minerals off when their storage fills, no free space and no marks.
+	var stored5 = {"formatVersion": 5, "modVersion": "stored", "enabled": true, "resetAtDive": model.RESET_AT_DIVE.default, "skipFullAlarm": true, "refueling": false, "refuelTarget": otherTarget, "minMass": {"Be": k}, "mineralOn": {"Fe": false}}
+	config[modId] = stored5.duplicate(true)
+	var read5 = s2.isAutoDisable() == model.AUTO_DISABLE.default and s2.getReenableFree() == float(model.REENABLE_FREE.default) and s2.switchStates().autoOff.empty() and s2.isSkipFullAlarm() and s2.getRefuelTarget() == otherTarget and not s2.isMineralOn("Fe") and same(config[modId], stored5)
+	s2.setMinMass("Fe", changed)
+	entry = config.get(modId, {})
+	check("a format-5 entry: the switch that switches minerals off and its free space at their defaults, nothing marked, storing nothing; its first change stores it in this format", read5 and entry.get("formatVersion") == model.FORMAT_VERSION and entry.get("autoDisable") == model.AUTO_DISABLE.default and entry.get("reenableFree") == float(model.REENABLE_FREE.default) and same(entry.get("autoOff"), {}) and entry.get("skipFullAlarm") == true and entry.get("refuelTarget") == otherTarget and entry.get("mineralOn", {}).get("Fe") == false and entry.size() == 12, entry)
 
 	# A preheated ship: the HUD's _ready builds the OMS before it loads mineralConfig from the ship
 	var stored = {"formatVersion": model.FORMAT_VERSION, "modVersion": "stored", "enabled": not enabledDesc.default, "resetAtDive": not model.RESET_AT_DIVE.default, "skipFullAlarm": not model.SKIP_FULL_ALARM.default, "refueling": not model.REFUELING.default, "refuelTarget": otherTarget, "minMass": {"Be": k}, "mineralOn": {"Be": false}}
@@ -1197,7 +1212,7 @@ func run():
 
 	# The texts (i18n/en.po), also in a language without them (Godot's fallback, en)
 	var ui = load(UI)
-	var keys = [tabName, enabledDesc.label, model.RESET_AT_DIVE.label, model.SKIP_FULL_ALARM.label, model.REFUELING.label, targetDesc.label, model.REFUELING_NO_MPU, model.REFUELING_NO_REMASS, model.REFUELING_MPU_OFF, model.MINERAL_SWITCH.label, mass.label, ui.NO_GEOLOGIST]
+	var keys = [tabName, enabledDesc.label, model.RESET_AT_DIVE.label, model.AUTO_DISABLE.label, model.REENABLE_FREE.label, model.SKIP_FULL_ALARM.label, model.REFUELING.label, targetDesc.label, model.BYPASS.label, model.REFUELING_NO_MPU, model.REFUELING_NO_REMASS, model.REFUELING_MPU_OFF, model.MINERAL_SWITCH.label, mass.label, ui.NO_GEOLOGIST, ui.MANUAL_OFF]
 	var translated = true
 	for key in keys:
 		translated = translated and tr(key) != key
@@ -1209,6 +1224,202 @@ func run():
 		translated = translated and tr(key) != key
 	check("a language without them shows the English texts", translated)
 	TranslationServer.set_locale(locale)
+
+	# Auto-disable ores when full, on a ship of the game's ship-ctrl.gd (with the mod, its extension) with a divided hold:
+	# a storage filling (addProcessedCargo, the one way ore comes into it) switches its mineral off, marked; back on once
+	# the storage has the free space set (REENABLE_FREE), checked every _GEOLOGY_BY_MASS_REENABLE_INTERVAL.
+	if mod:
+		var filling = row(CurrentGame.traceMinerals)
+		filling[modId] = {"enabled": true, "autoDisable": true, "skipFullAlarm": true, "resetAtDive": true}
+		var fs = refuelShip(filling)[0]
+		var fst = model.new(fs)
+		var cap = fs.getProcessedCargoCapacity("Pt")
+		var freeKg = fst.reenableFreeKg()
+		var interval = fs._GEOLOGY_BY_MASS_REENABLE_INTERVAL
+		fs.addProcessedCargo("Pt", cap - 1, cap)
+		check("auto-disable: a storage below its capacity leaves its mineral on", fst.isMineralOn("Pt"))
+		fs.addProcessedCargo("Pt", freeKg, cap)
+		check("auto-disable: the storage filling switches its mineral off, marked as switched off by the mod", not fst.isMineralOn("Pt") and fst.switchStates().autoOff == ["Pt"], fst.switchStates())
+		check("auto-disable: its alarm is skipped with the alarm's switch on", "Pt" in fst.alarmSkipped(), fst.alarmSkipped())
+		fs.removeProcessedCargo("Pt", freeKg / 2)
+		fs._physics_process(interval)
+		check("auto-disable: with less room than the free space set, it stays off", not fst.isMineralOn("Pt"))
+		fs.removeProcessedCargo("Pt", freeKg)
+		fs._physics_process(interval / 2)
+		check("auto-disable: with the room, before the interval is up, still off", not fst.isMineralOn("Pt"))
+		fs._physics_process(interval / 2)
+		check("auto-disable: once it is up, back on, the mark forgotten", fst.isMineralOn("Pt") and fst.switchStates().autoOff.empty(), fst.switchStates())
+		fs.addProcessedCargo("Pt", cap, cap)
+		check("auto-disable: filling again switches it off again", not fst.isMineralOn("Pt") and "Pt" in fst.switchStates().autoOff)
+		fst.setMineralOn("Fe", false)
+		fs.addProcessedCargo("Fe", cap, cap)
+		check("auto-disable: a mineral switched off by hand isn't marked when its storage fills", not fst.isMineralOn("Fe") and not "Fe" in fst.switchStates().autoOff)
+		fs.removeProcessedCargo("Fe", cap)
+		fs._physics_process(interval)
+		check("auto-disable: and stays off with room", not fst.isMineralOn("Fe"))
+		fs.addProcessedCargo("V", cap, cap)
+		var vOff = not fst.isMineralOn("V")
+		fst.setMineralOn("V", true)
+		fs.addProcessedCargo("V", 1, cap)
+		check("auto-disable: a mineral switched back on by hand while full is unmarked, and more ore while full leaves it on", vOff and fst.isMineralOn("V") and not "V" in fst.switchStates().autoOff)
+		var free = model.REENABLE_FREE
+		fst.setReenableFree(free.min)
+		var atMin = fst.reenableFreeKg() == pow(10, free.min) and fst.getReenableFree() == float(free.min)
+		fst.setReenableFree(free.max)
+		var atMax = fst.reenableFreeKg() == pow(10, free.max)
+		fst.setReenableFree(free.max + 4 * free.step)
+		check("auto-disable: the free space in kg is 10 to the power its slider holds, kept in its range", atMin and atMax and fst.getReenableFree() == float(free.max), [fst.getReenableFree(), fst.reenableFreeKg()])
+
+		# The tags on the tab: MANUAL_OFF after a mineral switched off by hand, only while the switch is on.
+		hud.mineralConfig[modId] = {"enabled": true, "autoDisable": true, "mineralOn": {"Fe": false, "Pt": false}, "autoOff": {"Pt": true}}
+		tab._followSwitches()
+		check("the tag: MANUAL_OFF on a mineral switched off by hand only, none on one the mod switched off or one on", tab._tags["Fe"].text == tab.MANUAL_OFF and tab._tags["Pt"].text == "" and tab._tags["Be"].text == "", [tab._tags["Fe"].text, tab._tags["Pt"].text, tab._tags["Be"].text])
+		check("the tab's mineral switches follow the stored state", not tab._switches["Fe"].pressed and not tab._switches["Pt"].pressed and tab._switches["Be"].pressed)
+		check("following them stores nothing", hud.mineralConfig[modId].autoOff.has("Pt") and not hud.mineralConfig[modId].has("formatVersion"))
+		hud.mineralConfig[modId]["autoDisable"] = false
+		tab._followSwitches()
+		check("the tag: none while the switch is off", tab._tags["Fe"].text == "" and tab._tags["Pt"].text == "")
+		hud.mineralConfig.erase(modId)
+		tab._followSwitches()
+
+		# A dive's start, with its switch on: the switches at their defaults, no marks left.
+		var marksBefore = fst.switchStates().autoOff
+		fst.diveStarted()
+		check("auto-disable: a dive's start forgets the marks and puts the switches back", not marksBefore.empty() and fst.switchStates().autoOff.empty() and fst.isMineralOn("Pt") and fst.isMineralOn("Fe"), [marksBefore, fst.switchStates()])
+
+		# None of it without the switches, on a shared storage or on another ship.
+		for case in [{"enabled": false, "autoDisable": true}, {"enabled": true, "autoDisable": false}]:
+			var r = row(CurrentGame.traceMinerals)
+			r[modId] = case
+			var other = refuelShip(r)[0]
+			other.addProcessedCargo("W", cap, cap)
+			check("auto-disable: no switching off with " + str(case), model.new(other).isMineralOn("W"))
+		var sharedRow = row(CurrentGame.traceMinerals)
+		sharedRow[modId] = {"enabled": true, "autoDisable": true}
+		var amorphic = refuelShip(sharedRow)[0]
+		amorphic.processedCargoStorageType = "amorphic"
+		amorphic.addProcessedCargo("W", cap, cap)
+		check("auto-disable: none on a ship whose minerals share their storage", model.new(amorphic).isMineralOn("W") and model.new(amorphic).hasSharedStorage())
+		var aiRow = row(CurrentGame.traceMinerals)
+		aiRow[modId] = {"enabled": true, "autoDisable": true}
+		var ai = refuelShip(aiRow)[0]
+		ai.playerControlled = false
+		ai.addProcessedCargo("W", cap, cap)
+		check("auto-disable: none on another ship", model.new(ai).isMineralOn("W"))
+		fs.addProcessedCargo("H2O", 100, 0)
+		check("auto-disable: water still goes to the tank", fs.reactiveMass == 100, fs.reactiveMass)
+
+	# Bypass mode: the mod acting as with its switch off, for the dive only, kept as a meta of the ship, never in its
+	# config.
+	if mod:
+		var bpRow = row(CurrentGame.traceMinerals)
+		bpRow[modId] = {"enabled": true, "autoDisable": true, "skipFullAlarm": true, "refueling": true, "mineralOn": {"Fe": false}}
+		var bpShip = refuelShip(bpRow)[0]
+		var bpSet = model.new(bpShip)
+		var bpOther = model.new(bpShip)
+		var bpCap = bpShip.getProcessedCargoCapacity("Pt")
+		var bpInterval = bpShip._GEOLOGY_BY_MASS_REENABLE_INTERVAL
+		check("Bypass mode: off at first (its default), the mod applying", bpSet.isBypassMode() == model.BYPASS.default and not bpSet.isBypassMode() and bpSet.applies() and bpSet.massRule() != null and bpSet.isRefueling() and "Fe" in bpSet.alarmSkipped())
+		var bpRich = chunk(bpShip, {"Be": 1.0}, 1.0)
+		var bpAsked = row(CurrentGame.traceMinerals, 2.0)
+		check("Bypass mode: (control) not bypassed, the mod's answer differs from the game's", bpShip.isValidMineralTarget(bpRich, bpAsked) and not gameAnswer(bpShip, bpRich, bpAsked))
+		var bpStored = JSON.print(bpRow)
+		bpSet.setBypassMode(true)
+		check("Bypass mode: switched on: every instance for the ship sees it, the switch at the top still on, the mod not applying", bpSet.isBypassMode() and bpOther.isBypassMode() and bpOther.isEnabled() and not bpOther.applies())
+		check("Bypass mode: the ship's config untouched: never saved", JSON.print(bpRow) == bpStored, bpRow[modId])
+		check("Bypass mode: bypassed: no rule, no Refueling, no skipped alarm", bpSet.massRule() == null and not bpSet.isRefueling() and bpSet.alarmSkipped().empty())
+		var bpLow = row(CurrentGame.traceMinerals, 0.5)
+		check("Bypass mode: bypassed: the ship answers as the game", bpShip.isValidMineralTarget(bpRich, bpAsked) == gameAnswer(bpShip, bpRich, bpAsked) and bpShip.isValidMineralTarget(bpRich, bpLow) == gameAnswer(bpShip, bpRich, bpLow) and gameAnswer(bpShip, bpRich, bpLow))
+		bpShip.addProcessedCargo("Pt", bpCap, bpCap)
+		check("Bypass mode: a storage filling while bypassed: not switched off, not marked", bpSet.isMineralOn("Pt") and bpSet.switchStates().autoOff.empty())
+		bpSet.setBypassMode(false)
+		bpShip.addProcessedCargo("Pt", 1, bpCap)
+		check("Bypass mode: and it stays on once Bypass mode is off (already full)", bpSet.isMineralOn("Pt"))
+		bpShip.addProcessedCargo("W", bpCap, bpCap)
+		check("Bypass mode: off again, a storage filling switches its mineral off again, marked", not bpSet.isMineralOn("W") and "W" in bpSet.switchStates().autoOff)
+		bpShip.removeProcessedCargo("W", bpCap)
+		bpSet.setBypassMode(true)
+		bpShip._physics_process(bpInterval)
+		check("Bypass mode: bypassed, with room: not switched back on, the mark kept", not bpSet.isMineralOn("W") and "W" in bpSet.switchStates().autoOff)
+		bpSet.setBypassMode(false)
+		bpShip._physics_process(bpInterval)
+		check("Bypass mode: back on once Bypass mode is off", bpSet.isMineralOn("W") and bpSet.switchStates().autoOff.empty())
+		bpSet.setBypassMode(true)
+		var bpFresh = refuelShip(bpRow)[0]
+		check("Bypass mode: a new ship (a new dive) with the same config: Bypass mode off, the mod applying", not model.new(bpFresh).isBypassMode() and model.new(bpFresh).applies())
+		var bpNoHud = gameShip(load(SHIP), {})
+		var bpNo = model.new(bpNoHud)
+		bpNo.setBypassMode(true)
+		check("Bypass mode: a ship without settings: Bypass mode isn't set", not bpNo.isBypassMode() and not bpNoHud.has_meta(model.BYPASS_META))
+
+		# The tab.
+		settings.setEnabled(true)
+		settings.setBypassMode(false)
+		yield(reopen(tabs, index), "completed")
+		var bpControls = [tab._switches[minerals[0]], tab._resetAtDive, tab._autoDisable, tab._skipAlarm, tab._refueling, tab._bypass, tab._sliders[minerals[0]].get_node(PRICE_VALUE), tab._reenableFree.get_node(PRICE_VALUE), tab._refuelTarget.get_node(PRICE_VALUE)]
+		var bpUsable = []
+		for bpC in bpControls:
+			bpUsable.append(bpC.disabled)
+		tab._bypass.pressed = true
+		check("Bypass mode: pressing it sets Bypass mode, storing nothing", settings.isBypassMode() and JSON.print(hud.mineralConfig).findn("bypass") == -1, hud.mineralConfig.get(modId))
+		var bpParts = [grid, tab._resetAtDiveRow, tab._autoDisableRow, tab._reenableFreeRow, tab._skipAlarmRow, tab._refuelingRow, tab._refuelTargetRow]
+		var bpBypassed = []
+		for bpP in bpParts:
+			bpBypassed.append(bpP.modulate)
+		var bpUsableBypassed = []
+		for bpC in bpControls:
+			bpUsableBypassed.append(bpC.disabled)
+		check("Bypass mode: bypassed: the rows and the bottom rows dimmed, Bypass mode and the top switch not", grid.modulate == tab.DIMMED and tab._resetAtDiveRow.modulate == tab.DIMMED and tab._skipAlarmRow.modulate == tab.DIMMED and tab._autoDisableRow.modulate == tab.DIMMED and tab._bypassRow.modulate == Color.white and header.modulate == Color.white, bpBypassed)
+		check("Bypass mode: and Bypass mode disables nothing", bpUsable == bpUsableBypassed and not tab._bypass.disabled and not tab._resetAtDive.disabled and not tab._switches[minerals[0]].disabled, [bpUsable, bpUsableBypassed])
+		tab._bypass.pressed = false
+		toggle.pressed = false
+		var bpOff = []
+		for bpP in bpParts:
+			bpOff.append(bpP.modulate)
+		check("Bypass mode: bypassed, the tab dims exactly as with the switch at the top off", bpBypassed == bpOff, [bpBypassed, bpOff])
+		check("Bypass mode: with the switch at the top off, Bypass mode dimmed too, still usable", tab._bypassRow.modulate == tab.DIMMED and not tab._bypass.disabled)
+		toggle.pressed = true
+		check("Bypass mode: the switch at the top on and Bypass mode off, nothing dimmed by them", grid.modulate == Color.white and tab._bypassRow.modulate == Color.white and tab._resetAtDiveRow.modulate == Color.white)
+		settings.setBypassMode(true)
+		yield(reopen(tabs, index), "completed")
+		check("Bypass mode: each time the tab shows, it shows Bypass mode as set", tab._bypass.pressed and grid.modulate == tab.DIMMED)
+		settings.setBypassMode(false)
+
+		# The Geologist tab while bypassed: its controls as the game set them.
+		tabs.current_tab = index
+		yield(idle(), "completed")
+		settings.setEnabled(false)
+		tabs.current_tab = geologistIndex
+		yield(idle(), "completed")
+		var bpGame = look(list)
+		var bpPrices = controls(list, "value")
+		settings.setEnabled(true)
+		yield(idle(), "completed")
+		var bpOverridden = bpPrices[hud].get_node(PRICE_VALUE).disabled
+		settings.setBypassMode(true)
+		yield(idle(), "completed")
+		check("Bypass mode: (control) the switch on: the HUD's Minimum value disabled; bypassed: every Geologist tab control as the game set it", bpOverridden and same(look(list), bpGame))
+		settings.setBypassMode(false)
+		yield(idle(), "completed")
+		check("Bypass mode: off again, the Geologist tab's controls disabled again", bpPrices[hud].get_node(PRICE_VALUE).disabled and not bpPrices[hud].get_node(PRICE_BAR).editable)
+		settings.setEnabled(false)
+		tabs.current_tab = index
+		yield(idle(), "completed")
+
+		# The alarm: a skipped full mineral's alarm sounds once Bypass is on, as with the switch at the top off.
+		var bpAlarmShip = makeShip({"hud": {"config": row(CurrentGame.traceMinerals)}})
+		var bpAlarm = model.new(bpAlarmShip)
+		bpAlarm.setEnabled(true)
+		bpAlarm.setMineralOn("Fe", false)
+		bpAlarm.setSkipFullAlarm(true)
+		bpAlarmShip.processedCargo = {"Fe": bpAlarmShip.processedCargoCapacity}
+		var bpList = cargoList(bpAlarmShip)
+		yield(listFrames(bpList), "completed")
+		var bpQuiet = bpAlarmShip.alerts == 0
+		bpAlarm.setBypassMode(true)
+		yield(listFrames(bpList), "completed")
+		check("Bypass mode: the full Fe, switched off and skipped: quiet, then the alarm once Bypass mode is on", bpQuiet and bpAlarmShip.alerts == 1, bpAlarmShip.alerts)
+		bpList.free()
 	_free()
 
 func _free():

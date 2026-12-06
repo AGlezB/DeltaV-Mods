@@ -13,8 +13,9 @@
 	executable (never Delta-V.exe, whose GOG module would reach the player's account), a copy of Delta-V.pck with an
 	override.cfg next to it that renames the game's user folder, and APPDATA pointed inside TempDir\shots, so the
 	player's saves, settings and mods folder are never touched. ShotRenderer (_shots\ShotRenderer) stops the game if its
-	user folder is anywhere else, and this script fails if anything in %APPDATA%\dV changes. It refuses to run while the
-	game is running. BootSkipLogos is loaded in every run, to skip the logos.
+	user folder is anywhere else, and this script fails if anything in %APPDATA%\dV changes. While the game itself runs,
+	which writes its own logs and saves there, it runs all the same and lists what changed there instead of failing.
+	BootSkipLogos is loaded in every run, to skip the logos.
 
 	Every run is hidden: the game starts with --no-window, so nothing shows on screen or takes the focus, and a copy
 	whose window becomes visible all the same is stopped at once, failing the run.
@@ -46,6 +47,10 @@ param(
 	# With -Steps: the mods to load (besides BootSkipLogos).
 	[string[]] $WithMods = @(),
 
+	# With -Steps: the window's size, as the game's settings write it ('Vector2( 1600, 1000 )'), for a mod whose entry
+	# in shots.psd1 sets its own WindowSize; empty, the default size.
+	[string] $StepsWindowSize = '',
+
 	# Seconds before a run is stopped, unless shots.psd1 sets the mod's own TimeoutSeconds.
 	[int] $TimeoutSeconds = 240
 )
@@ -55,7 +60,7 @@ $ErrorActionPreference = 'Stop'
 
 $repo = Split-Path $PSScriptRoot -Parent
 $userDirName = 'dV-shots' # the game's user folder in the copy (override.cfg); the game's own is dV
-$windowSize = 'Vector2( 1600, 900 )'
+$defaultWindowSize = 'Vector2( 1600, 900 )' # unless a mod's entry in shots.psd1 sets its own WindowSize
 $imageMaxBytes = 2MB # as wiki.ps1 allows
 $preflightSeconds = 30 # the one-frame check before each run takes a few
 $windowCheckMs = 50 # how often a running copy is checked for a visible window
@@ -88,11 +93,16 @@ $out = Join-Path $shots 'out'
 $images = Join-Path $repo '_wiki\images'
 $realUserDir = Join-Path $env:APPDATA 'dV'
 
-function Assert-GameNotRunning
+# Whether the game itself ran at any of the checks (Watch-Game): it writes in the player's user folder, so a change
+# there is listed rather than failing the run.
+$gameSeen = $false
+
+# Notes whether the game itself is running now (a process from the game folder).
+function Watch-Game
 {
 	if (Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($paths.GameDir, [StringComparison]::OrdinalIgnoreCase) })
 	{
-		throw 'The game is running: close it first'
+		$script:gameSeen = $true
 	}
 }
 
@@ -147,9 +157,10 @@ function Start-Copy([string[]] $ExtraArgs, [int] $Seconds)
 }
 
 # Runs the game copy once with these mods and steps, stopping it after $Seconds; throws if the run fails.
-function Invoke-Game([string[]] $Mods, [string[]] $JobSteps, [int] $Seconds)
+function Invoke-Game([string[]] $Mods, [string[]] $JobSteps, [int] $Seconds, [string] $Size)
 {
-	Assert-GameNotRunning
+	Watch-Game
+	Write-CopySettings $Size
 	Remove-Item -Path (Join-Path $modsDir '*') -Force -ErrorAction SilentlyContinue
 	Compress-Archive -Path (Join-Path $PSScriptRoot 'ShotRenderer') -DestinationPath (Join-Path $modsDir 'ShotRenderer.zip') -Force
 	foreach ($m in @($alwaysLoaded) + @($Mods) | Select-Object -Unique)
@@ -197,21 +208,23 @@ function Resolve-Step([string] $Step, [string] $Prefix)
 	return $parts -join '|'
 }
 
-Assert-GameNotRunning
+Watch-Game
 New-Item -ItemType Directory -Force $bin, $modsDir, $userDir, $out | Out-Null
 Copy-IfChanged (Join-Path $paths.GodotDir 'Godot_v3.6-stable_win64.exe') (Join-Path $bin 'Godot.exe')
 Copy-IfChanged (Join-Path $paths.GameDir 'Delta-V.pck') (Join-Path $bin 'Delta-V.pck')
 "[application]`n`nconfig/custom_user_dir_name=`"$userDirName`"`n" | Set-Content -LiteralPath (Join-Path $bin 'override.cfg') -NoNewline
 
-# The copy's settings: a window of a fixed size (never shown, but drawn at that size), no bloom (menu/Bloom.gd: 2 is
-# No Bloom; the game's default is full bloom), no tutorial, English, no sound, and the game's streaming mode, without
-# which it pauses whenever its window loses the focus (PauseLayer.gd _notification).
-@"
+# The copy's settings, written before each run: a window of the size given (never shown, but drawn at that size), no
+# bloom (menu/Bloom.gd: 2 is No Bloom; the game's default is full bloom), no tutorial, English, no sound, and the game's
+# streaming mode, without which it pauses whenever its window loses the focus (PauseLayer.gd _notification).
+function Write-CopySettings([string] $Size)
+{
+	@"
 [display]
 
 windowed=true
 fullscreen=false
-windowSize=$windowSize
+windowSize=$Size
 bloom=2
 
 [gameplay]
@@ -227,17 +240,19 @@ language="en"
 
 master=-80
 "@ | Set-Content -LiteralPath (Join-Path $userDir 'settings.cfg') -NoNewline
+}
 
 $before = @(Get-Snapshot)
 try
 {
 	if ($NewFixture -or -not (Test-Path -LiteralPath (Join-Path $userDir 'savegame.dv')))
 	{
-		Invoke-Game @() @('newgame', 'wait|1') $TimeoutSeconds
+		Invoke-Game @() @('newgame', 'wait|1') $TimeoutSeconds $defaultWindowSize
 	}
 	if ($Steps)
 	{
-		Invoke-Game $WithMods @($Steps | ForEach-Object { Resolve-Step $_ '' }) $TimeoutSeconds
+		$size = if ($StepsWindowSize) { $StepsWindowSize } else { $defaultWindowSize }
+		Invoke-Game $WithMods @($Steps | ForEach-Object { Resolve-Step $_ '' }) $TimeoutSeconds $size
 	}
 	else
 	{
@@ -248,6 +263,7 @@ try
 			$def = $definitions[$name]
 			if (-not $def) { throw "No shots for $name in shots.psd1" }
 			$seconds = if ($def.TimeoutSeconds) { $def.TimeoutSeconds } else { $TimeoutSeconds }
+			$size = if ($def.WindowSize) { $def.WindowSize } else { $defaultWindowSize }
 			foreach ($variant in 'without', 'with')
 			{
 				# with: steps run only with the mod.
@@ -263,7 +279,7 @@ try
 				Remove-Item -Path (Join-Path $out "$name-*-$variant.png") -Force -ErrorAction SilentlyContinue
 				Invoke-Game @($mods | Where-Object { $_ }) @($runSteps | ForEach-Object { Resolve-Step $_ "$name-" } | ForEach-Object {
 					if ($_ -match $pictureStep) { $_ -replace '\.png(\||$)', "-$variant.png`$1" } else { $_ }
-				}) $seconds
+				}) $seconds $size
 			}
 			foreach ($step in @($def.Steps | Where-Object { $_ -match '^(with:)?(shot|ship|weapon)\|' }))
 			{
@@ -285,12 +301,21 @@ try
 }
 finally
 {
+	Watch-Game
 	$after = @(Get-Snapshot)
-	if (Compare-Object $before $after)
+	$changes = @(Compare-Object $before $after)
+	if ($changes -and $gameSeen)
+	{
+		# The copy writes only in TempDir\shots\appdata (the other three safeguards); the game itself writes here.
+		Write-Host "The game was running, and these changed in $realUserDir during the run:" -ForegroundColor Yellow
+		$changes | ForEach-Object { Write-Host "  $($_.SideIndicator) $($_.InputObject)" -ForegroundColor Yellow }
+	}
+	elseif ($changes)
 	{
 		Write-Host "THE PLAYER'S USER FOLDER $realUserDir CHANGED DURING THE RUN:" -ForegroundColor Red
-		Compare-Object $before $after | ForEach-Object { Write-Host "  $($_.SideIndicator) $($_.InputObject)" -ForegroundColor Red }
+		$changes | ForEach-Object { Write-Host "  $($_.SideIndicator) $($_.InputObject)" -ForegroundColor Red }
 		throw "$realUserDir changed: check it"
 	}
 }
-Write-Host 'Done; the player''s user folder is unchanged.' -ForegroundColor Green
+if ($changes) { Write-Host 'Done; the game was running, and the changes listed above are its own.' -ForegroundColor Green }
+else { Write-Host 'Done; the player''s user folder is unchanged.' -ForegroundColor Green }

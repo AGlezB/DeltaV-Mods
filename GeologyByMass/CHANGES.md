@@ -1,5 +1,46 @@
 # GeologyByMass - Changes
 
+## 3.1.0
+- New switch at the bottom, *Auto-disable ores when full*, off at first, between the switch for the start of a dive and
+  the alarm's: while the mod applies, on a ship whose minerals each have a storage of their own, a mineral's switch on
+  the tab goes off the moment its processed storage fills, so the arm and the drones stop taking ore the MPU would
+  vent. It happens in the same step that fills the storage, so the full cargo alarm follows *Skip full cargo alarm for
+  disabled ores*. Only that moment counts: a storage already full, or a mineral switched back on by hand while full, is
+  left alone. A mineral it switched off goes back on once its storage has the free space set under it, checked every
+  `_GEOLOGY_BY_MASS_REENABLE_INTERVAL`; one switched off by hand is never switched back on, and *Start every dive with
+  the mineral switches at their defaults* clears what it switched off. On a ship whose minerals share one storage, the
+  switch and its slider are dimmed and disabled, and it does nothing.
+- New slider under it, *Free space to re-enable*: the free storage, in kg, a mineral it switched off needs to go back
+  on, in powers of ten (`REENABLE_FREE`), disabled while the switch is off.
+- While *Auto-disable ores when full* is on, a mineral switched off by hand says *MANUAL* after its worth.
+- New switch, *Bypass mode*, the last at the bottom, under *Target remass %*: off at the start of every dive and never
+  saved. While it is on, the mod acts as with its switch at the top off: the game's rule judges every row, the
+  Geologist tab's controls work again, and there are no Refueling mode picks, no skipped alarms and no minerals
+  switched off or back on. The tab dims as with the switch at the top off, every control still adjustable; *Bypass
+  mode* itself is dimmed only while the switch at the top is off.
+- The least mass sliders go up to less (`MIN_MASS`): a least mass saved above their most reads as the most. Their bars
+  are narrower (`SLIDER_WIDTH`).
+- While it shows, the tab follows the switches the mod changes by itself.
+- `Code.gd`: new overrides `addProcessedCargo()`, which always calls the parent's, and `_physics_process()`; new
+  `_GEOLOGY_BY_MASS_REENABLE_INTERVAL` and `_geologyByMassReenableIn`.
+- `Settings.gd`: new `AUTO_DISABLE`, `REENABLE_FREE`, `BYPASS`, `BYPASS_META`, `isAutoDisable()` /
+  `setAutoDisable()`, `getReenableFree()` / `setReenableFree()`, `reenableFreeKg()`, `hasSharedStorage()`,
+  `isBypassMode()` / `setBypassMode()`, `applies()`, `switchStates()`, `cargoFilled()`, `autoReenabling()` and
+  `autoReenable()`; `massRule()`, `alarmSkipped()` and `isRefueling()` follow `applies()`; `setMineralOn()` forgets
+  that the mod switched the mineral off, and `diveStarted()` forgets it for every mineral. `FORMAT_VERSION` bumped:
+  the saved entry holds `autoDisable`, `reenableFree` and `autoOff` too, which a format-5 entry reads as their
+  defaults. *Bypass mode* is kept as a meta of the ship, never in the entry.
+- `SettingsUI.gd`: new `MANUAL_OFF`, `TAG_SPACING`, `_tags`, `_autoDisable`, `_autoDisableRow`, `_reenableFree`,
+  `_reenableFreeRow`, `_bypass`, `_bypassRow`, `_sliderRow()`, `_process()`, `_followSwitches()`,
+  `_showReenableFree()`, `_onAutoDisableToggled()`, `_onReenableFreeChanged()` and `_onBypassToggled()`; the grid has
+  a fifth column, the tags. With a gamepad, the D-pad goes down from the last row through the new controls too, to
+  *Bypass mode*.
+- `GeologistTab.gd` disables the overridden controls while the mod applies (`Settings.gd` `applies()`): its switch on
+  and *Bypass mode* off.
+- New texts `GEOLOGYBYMASS_AUTO_DISABLE`, `GEOLOGYBYMASS_REENABLE_FREE`, `GEOLOGYBYMASS_MANUAL_OFF` and
+  `GEOLOGYBYMASS_BYPASS`.
+- README: the new switches, the slider and the tags, the *Warning*, the new overrides, members and saved keys.
+
 ## 3.0.0
 - H2O (water) is no longer one of the minerals on the mod's OMS tab: its switch and its least mass are gone, and water
   never makes a chunk pass a row any more. Chunks worth taking for their water are what the new Refueling mode is for.

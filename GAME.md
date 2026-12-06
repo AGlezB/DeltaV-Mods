@@ -63,6 +63,10 @@ of it is `DockingArm.gd`, `_physics_process` but where named.
   (`ship-ctrl.gd` `fastTravelTo`). A faster trip takes less time and more remass, for speeding up and braking. A
   destination too close can't be picked (`HINT_POI_TOO_CLOSE`). Enceladus (`DESTINATION_ENCELADUS`) is always
   listed: picking it leaves the ring, through the exit cutscene and the transit back.
+- The jump moves the world, not the ship (`ship-ctrl.gd` `teleportTo`): the global offset changes, and every other
+  body in the scene is shifted back by the same vector, but the ship's cargo, what it holds and the small ships
+  following it. The ship stays the same node: `Game.gd` `_respawn_ship` connects the ship's `teleport` signal to build
+  a new one, but nothing in the game emits it. So the player's ship is built once per dive, at its start.
 - Destinations: kept per save in `CurrentGame.state.astrogation`, each with a deadline (`time`). A trackable one
   stays usable until the crew's *Coordinate tracking time* (see [Crew stats](#crew-stats)) after its deadline
   (`getTimeLeftForDestination`, shown next to its name). Entering its spot again moves the deadline to that moment,
@@ -822,6 +826,10 @@ the MPU is `enabled` (the OMS *Mechanic* tab's switch), it works on each chunk i
 - Then the ore: an MPU with `removeChunks` stores the chunk's mass × `mineralContent` × the mineral efficiency of its
   mineral (`ship-ctrl.gd` `addProcessedCargo`), up to that mineral's room (`getProcessedCargoCapacity`) plus the MPU's
   `internalStorage`, vents the rest (the ore vent) and removes the chunk, with the water still in it.
+  `addProcessedCargo` is the one way ore comes into a storage: the MPU's, the arm's when it hands over what it holds
+  (`ships/modules/DockingArm.gd`) and a habitat's trade (`story/habitat/TradingHub.gd`) all go through it. The full
+  cargo alarm's test is the processed cargo list's (`hud/trtl/ProcessedCargoManifest.gd`): a mineral blinks, and the
+  alarm sounds once, while its stored ore is at least its room (`getProcessedCargoCapacity`).
 - The room: on a ship whose `processedCargoStorageType` is `divided` (most), each mineral has `processedCargoCapacity`
   to itself; `amorphic` (the Cothon-V, the *ND-LIS Kitsune*, the *OCP-209*) shares that much among every mineral, a
   mineral's room being what is free plus what it holds; `mono`, which no ship the dealer sells has, takes one mineral

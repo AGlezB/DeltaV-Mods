@@ -343,13 +343,14 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads Derelict
   Geologist tab, titled by its key, once however often the OMS is built, and that opening it stores nothing; its parts
   in the game's scroll container (`enceladus/ScrollWithAnalog.gd`), filling the tab, following the focus, never
   scrolling sideways; in order: the switch at the top, the grid, the line on the geologist, the switch for the start of
-  a dive, the alarm's, Refueling mode's, the target's row and the error line; the switch at the top and the three at
-  the bottom (the Geologist tab's, showing the stored state, their defaults at first), each with its label at the mod's
-  spacing (once laid out); the tab's parts at its `SECTION_SPACING` (once laid out); a grid of four columns, one row
-  per mineral of the market but H2O, in the Geologist tab's order: the mineral's switch (the Geologist tab's, showing
-  the stored state, at first the game's own for a new row: every trace mineral on), its name, its least mass slider
-  (the Geologist tab's parts, the mod's range, step, unit, format, tooltip and bar width, also once laid out) and what
-  that mass is worth at the day's price; the switches and the sliders store what they show, the worth follows its
+  a dive, the one that switches minerals off when their storage fills, its free space's row, the alarm's, Refueling
+  mode's, the target's row, Bypass mode's and the error line; the switch at the top and the five at the bottom (the
+  Geologist tab's, showing the stored state, their defaults at first), each with its label at the mod's spacing (once
+  laid out); the tab's parts at its `SECTION_SPACING` (once laid out); a grid of five columns, one row per mineral of
+  the market but H2O, in the Geologist tab's order: the mineral's switch (the Geologist tab's, showing the stored
+  state, at first the game's own for a new row: every trace mineral on), its name, its least mass slider (the
+  Geologist tab's parts, the mod's range, step, unit, format, tooltip and bar width, also once laid out), what that
+  mass is worth at the day's price and the tag; the switches and the sliders store what they show, the worth follows its
   slider, and the day's price each time the tab shows; the switch dims the rows and the switches for the start of a
   dive and the alarm; the switches as a dive's start left them each time the tab shows; choosing the tab focuses the
   switch. The line under the grid: the warning with nobody aboard, and with only a Pilot, a Geologist not in the dive
@@ -388,7 +389,26 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads Derelict
   `_GEOLOGY_BY_MASS_REFUEL_INTERVAL`. The full cargo alarm (W and Fe full, Fe switched off): with the alarm's switch
   on, the alarm for W and not for Fe, both rows shown; Fe switched back on, its alarm then; off again, below full and
   full again, none; the alarm's switch off, Fe's alarm then; the switch at the top off, and another ship's list, the
-  alarm as in the game. The start of a dive, on ships of the game's `ship-ctrl.gd` built as `Game.gd`
+  alarm as in the game. Auto-disable ores when full, on a ship of the game's `ship-ctrl.gd` with 3 t of storage for
+  each mineral (`addProcessedCargo`, `removeProcessedCargo`, the mod's `_physics_process` called directly): a storage
+  below its capacity leaves its mineral on; filling it switches the mineral off, marked, and its alarm is skipped with
+  the alarm's switch on; with less room than the free space (`reenableFreeKg`) it stays off, with the room it waits for
+  `_GEOLOGY_BY_MASS_REENABLE_INTERVAL`, then goes back on, unmarked; filling again switches it off again; a mineral
+  switched off by hand isn't marked when its storage fills and stays off with room; one switched back on by hand while
+  full is unmarked, and more ore while full leaves it on; the free space 10 to the power of its slider, kept in its
+  range; a dive's start forgetting the marks; nothing with the switch at the top or its own switch off, on a ship whose
+  minerals share their storage or on another ship; water still going to the tank. The tag: `MANUAL_OFF` on a mineral
+  switched off by hand only, none on one the mod switched off or one on, the tab's switches following the stored state
+  without storing anything; no tags with the switch off. Bypass mode, on such ships: off at first, the mod applying;
+  on, seen by every settings instance of the ship, the switch at the top still on, the ship's config untouched; no
+  rule (the ship answering as the game, where it didn't before), no Refueling mode, no skipped alarm; a storage filling
+  meanwhile not switched off, and left on once it is off (already full); a mark kept, the mineral not switched back on
+  with room while it is on, and back on once it is off; a new ship (a new dive) with the same config starting with it
+  off; a ship without settings not taking it. On the tab: pressing it sets it, storing nothing; the rows and the
+  switches at the bottom dimmed exactly as with the switch at the top off, the switch at the top and Bypass mode not,
+  nothing disabled by it; with the switch at the top off, Bypass mode dimmed too, still usable; each time the tab shows,
+  it shows Bypass mode as set. The Geologist tab's controls, disabled with the switch on, as the game set them while
+  bypassed, and disabled again after. A skipped full mineral's alarm sounding once Bypass mode is on. The start of a dive, on ships of the game's `ship-ctrl.gd` built as `Game.gd`
   `_respawn_ship` builds the player's (in the rings, `initialize` on), calling the mod's `_ready` directly (a direct
   call runs the most derived only, not the game's, which needs a whole ship): with its switch on, every mineral's
   switch back to its default (the trace minerals on, from switches set otherwise), the switch at the top, the least
@@ -406,12 +426,14 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads Derelict
   mineral of the market but H2O (`WATER`); clamping and snapping of the masses and the target, set or hand-edited, a
   switch that isn't a bool and masses or switches that aren't a dictionary giving the defaults; the entry in the HUD's
   `mineralConfig` (the ship's `hud.config`) under the manifest's id, with the format and mod versions, every switch,
-  the target and every mineral's mass and switch, H2O's not, the game's keys untouched; a JSON round trip; a format-1
+  the target, the free space, no mark for a mineral switched off by hand, and every mineral's mass and switch, H2O's
+  not, the game's keys untouched; a JSON round trip; a format-1
   entry (`minMass`, read as the least masses) and a format-2 entry (`baseMass` plus each `extraMass`, the base alone
   without one, capped at the slider's most), the other switches and the target at their defaults, reading storing
   nothing, and the rewrite on the first change; a format-3 entry's `allAtDive` read as the switch for the start of a
   dive, storing nothing, and rewritten as `resetAtDive` on the first change; a format-4 entry's H2O ignored, storing
-  nothing, and dropped on the first change. A preheated ship (its HUD builds the OMS before loading `mineralConfig`)
+  nothing, and dropped on the first change; a format-5 entry's switch that switches minerals off, free space and marks
+  read as their defaults, storing nothing, and stored on the first change. A preheated ship (its HUD builds the OMS before loading `mineralConfig`)
   gets the tab with its stored values, the switches at the bottom and the target included. And the texts of
   `i18n/en.po`, also in a language without them. With DiveSkipTransit too, in either order (both extend
   `ship-ctrl.gd`), the same checks pass. The control checks (the OMS keeps its four tabs; the HUD asks its ship with its
@@ -419,9 +441,10 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads Derelict
   value, not the dock's; the processed cargo list sounds the alarm once for each full mineral) run on the game's own
   scripts. With a gamepad: each mineral's switch carries its description, taken in by a game's tooltip node of its own,
   which shows it when the switch gets the focus, and each slider's value its own; up, left and right stay on the switch
-  at the top; down goes from it through each mineral's switch, then the switches for the start of a dive, the alarm and
-  Refueling mode, to the target's value (disabled, taking the focus), and stays there; left and right stay at the
-  bottom, and up goes back through those switches to the last mineral's switch; right goes from a switch to its row's
+  at the top; down goes from it through each mineral's switch, then the switch for the start of a dive, the one that
+  switches minerals off, its free space's value, the alarm's and Refueling mode's switches and the target's value (both
+  values disabled, taking the focus), to Bypass mode, and stays there; left and right stay at the bottom, and up goes
+  back the same way to the last mineral's switch; right goes from a switch to its row's
   value and stays there, left back and stays there; down goes through the values, then to the switch for the start of
   a dive; up goes back through either column, and from the first row to the switch at the top; and walking the tab
   changes nothing.
@@ -1268,7 +1291,7 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads Derelict
   WeaponMaxPowerSwitch too, in both load orders; 1 control check with `-Mods @()`),
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 40 (3 control checks with `-Mods @()`), `hud` 13 (the same with
   LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 217 (221 with CrewPerfectSort too, in both load
-  orders; the same 217 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 167 (the same with
+  orders; the same 217 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 212 (the same with
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
   6 control checks with `-Mods @()`),
   `fleet` 98 (the same with ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too, and with ShipSaleAdvisor too, in

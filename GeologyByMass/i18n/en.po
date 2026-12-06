@@ -15,6 +15,16 @@ msgstr "Judge ore by mineral mass instead of the Geologist tab's switches and mi
 msgid "GEOLOGYBYMASS_RESET_AT_DIVE"
 msgstr "Start every dive with the mineral switches at their defaults"
 
+msgid "GEOLOGYBYMASS_AUTO_DISABLE"
+msgstr "Auto-disable ores when full"
+
+msgid "GEOLOGYBYMASS_REENABLE_FREE"
+msgstr "Free space to re-enable"
+
+# The tag after the worth of a mineral switched off by hand, while the mod switches full minerals off.
+msgid "GEOLOGYBYMASS_MANUAL_OFF"
+msgstr "MANUAL"
+
 msgid "GEOLOGYBYMASS_SKIP_FULL_ALARM"
 msgstr "Skip full cargo alarm for disabled ores"
 
@@ -23,6 +33,9 @@ msgstr "Refueling mode"
 
 msgid "GEOLOGYBYMASS_REFUEL_TARGET"
 msgstr "Target remass %"
+
+msgid "GEOLOGYBYMASS_BYPASS"
+msgstr "Bypass mode"
 
 # The error line at the bottom of the tab, for what stops Refueling mode, shown only while it applies.
 msgid "GEOLOGYBYMASS_REFUELING_NO_MPU"

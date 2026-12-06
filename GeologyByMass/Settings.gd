@@ -1,14 +1,16 @@
 extends Reference
 
-# GeologyByMass's settings for one ship, shared by Code.gd (the ship's rule and Refueling mode), CargoManifest.gd (the
-# full cargo alarm), OmsScreen.gd and SettingsUI.gd (the mod's OMS tab) and GeologistTab.gd: the switch at the top of
-# the tab, each mineral's switch and least mass, and at the bottom the switch that puts every mineral's switch back to
-# its default when a dive starts, the switch that skips the full cargo alarm for the minerals switched off, Refueling
-# mode and its target remass. They live where the game keeps the HUD's Geologist tab settings, the ship's config
-# "hud.config" (hud/Hud.gd _ready: its mineralConfig), under the mod's id from Mod.manifest, and are changed in place, as
-# Hud.gd setMinValue changes the Minimum value. So they are saved, loaded and carried with the ship exactly as the game's
-# own are, and the rule reads the same entry the tab writes. Reading never writes: a ship that never had the mod's entry
-# gets the defaults.
+# GeologyByMass's settings for one ship, shared by Code.gd (the ship's rule, Refueling mode, and the minerals switched
+# off when their storage fills), CargoManifest.gd (the full cargo alarm), OmsScreen.gd and SettingsUI.gd (the mod's OMS
+# tab) and GeologistTab.gd: the switch at the top of the tab, each mineral's switch and least mass, and at the bottom the
+# switch that puts every mineral's switch back to its default when a dive starts, the switch that switches a mineral off
+# when its storage fills and the free storage that switches it back on, the switch that skips the full cargo alarm for
+# the minerals switched off, Refueling mode and its target remass, and Bypass mode. They live where the game keeps the
+# HUD's Geologist tab settings, the ship's config "hud.config" (hud/Hud.gd _ready: its mineralConfig), under the mod's
+# id from Mod.manifest, and are changed in place, as Hud.gd setMinValue changes the Minimum value. So they are saved,
+# loaded and carried with the ship exactly as the game's own are, and the rule reads the same entry the tab writes.
+# Reading never writes: a ship that never had the mod's entry gets the defaults. Bypass mode alone is never saved: it
+# lives on the ship itself, for one dive (BYPASS).
 
 # The switch: on, the mod's mineral switches and masses decide which identified chunks pass every row of the Geologist
 # tab (the info boxes, the arm, the drones), in place of each row's mineral switches and Minimum value. The default is
@@ -26,15 +28,36 @@ const RESET_AT_DIVE = {
 	"default": false,
 }
 
+# The switch that switches a mineral off here when its processed storage fills, the moment its stored ore reaches
+# its capacity (the full cargo alarm's own test, hud/trtl/ProcessedCargoManifest.gd), and back on once the storage
+# has REENABLE_FREE free again (Code.gd), while the mod applies. A mineral switched off by hand is never
+# switched back on: changing a mineral's switch forgets that this switch turned it off (autoOff). Only on a ship whose
+# minerals each have a storage of their own (hasSharedStorage). The default is declared here only.
+const AUTO_DISABLE = {
+	"label": "GEOLOGYBYMASS_AUTO_DISABLE",
+	"default": false,
+}
+
+# The free storage, in kg, that switches back on a mineral AUTO_DISABLE switched off, as a power of 10: the slider's
+# value is the exponent, and the kg are 10 to that power (reenableFreeKg). Each value is declared here only.
+const REENABLE_FREE = {
+	"label": "GEOLOGYBYMASS_REENABLE_FREE",
+	"default": 2,
+	"min": 0,
+	"max": 3,
+	"step": 1,
+	"unit": "kg",
+}
+
 # The switch that skips the ship's alarm for a full processed storage (hud/trtl/ProcessedCargoManifest.gd, through
-# CargoManifest.gd) for the minerals switched off here, while the switch at the top is on (alarmSkipped); the full
+# CargoManifest.gd) for the minerals switched off here, while the mod applies (alarmSkipped); the full
 # mineral's row still blinks. The default is declared here only.
 const SKIP_FULL_ALARM = {
 	"label": "GEOLOGYBYMASS_SKIP_FULL_ALARM",
 	"default": false,
 }
 
-# Refueling mode: while the switch at the top is on (isRefueling), every row also lets through the identified chunks the
+# Refueling mode: while the mod applies (isRefueling), every row also lets through the identified chunks the
 # masses refuse that would best refill the remass tank through the ship's MPU, up to REFUEL_TARGET (Code.gd), so they
 # keep a full info box and the arm and the drones go for them. It needs an MPU that makes remass, switched on
 # (refuelingProblem). The default is declared here only.
@@ -52,6 +75,16 @@ const REFUEL_TARGET = {
 	"max": 100,
 	"step": 5,
 	"unit": "%",
+}
+
+# Bypass mode, the last switch at the bottom: on, the mod does nothing, as with the switch at the top off (applies),
+# and every setting stays as it is. It is never saved: it lives on the ship (BYPASS_META), so every dive starts with
+# the default. The game builds the ship anew for every dive (Game.gd _respawn_ship -> CurrentGame.recreatePlayerShip)
+# and every simulator run, and astrogation moves the world around it (ship-ctrl.gd teleportTo). The default is
+# declared here only.
+const BYPASS = {
+	"label": "GEOLOGYBYMASS_BYPASS",
+	"default": false,
 }
 
 # The tab's error lines for what stops Refueling mode (refuelingProblem): no MPU fitted, an MPU that makes no remass (a
@@ -74,7 +107,7 @@ const MIN_MASS = {
 	"label": "GEOLOGYBYMASS_MIN_MASS",
 	"default": 0,
 	"min": 0,
-	"max": 5000,
+	"max": 2000,
 	"step": 50,
 	"unit": "kg",
 }
@@ -89,14 +122,18 @@ const WATER = "H2O"
 # had mineral switches, which read as their defaults. Format 3 kept the switch for the start of a dive as "allAtDive",
 # which reads as "resetAtDive" (missing, as its default). Format 4 had Water among the minerals in "minMass" and
 # "mineralOn", which is ignored and dropped at the next change; before format 5 there were no "skipFullAlarm",
-# "refueling" and "refuelTarget", which read as their defaults.
-const FORMAT_VERSION = 5
+# "refueling" and "refuelTarget", and before format 6 no "autoDisable", "reenableFree" and "autoOff", which read as
+# their defaults (no mineral switched off by AUTO_DISABLE).
+const FORMAT_VERSION = 6
 
 const HUD_CONFIG = "hud.config" # the HUD's mineralConfig in the ship's config (Hud.gd getSlotName("config"))
 
 # The ship's config slot that names its MPU (ships/modules/MineralProcessingUnit.gd slot), shared with the cargo baffles
 # (ships/modules/CargoBaffle.gd).
 const MPU_SLOT = "cargo.equipment"
+
+# The ship's meta that holds Bypass mode (BYPASS) for the dive, as a bool: never in its config, so never saved.
+const BYPASS_META = "_geologyByMassBypass"
 
 var _ship # the ship whose settings these are
 var _manifest = null
@@ -128,6 +165,30 @@ func isResetAtDive() -> bool:
 func setResetAtDive(how):
 	_setSwitch("resetAtDive", how, isResetAtDive())
 
+func isAutoDisable() -> bool:
+	return _switchOf(_saved(), "autoDisable", AUTO_DISABLE)
+
+func setAutoDisable(how):
+	_setSwitch("autoDisable", how, isAutoDisable())
+
+# The free storage that switches back on a mineral AUTO_DISABLE switched off, as its slider shows it: the exponent.
+func getReenableFree() -> float:
+	return _clamped(_saved().get("reenableFree"), REENABLE_FREE)
+
+func setReenableFree(exponent):
+	_setValue("reenableFree", _clamped(exponent, REENABLE_FREE), getReenableFree())
+
+# The same in kg.
+func reenableFreeKg() -> float:
+	return pow(10, getReenableFree())
+
+# Whether the ship's minerals share their storage (ship-ctrl.gd processedCargoStorageType: "amorphic" or "mono", not
+# "divided"), where AUTO_DISABLE does nothing.
+func hasSharedStorage() -> bool:
+	if not is_instance_valid(_ship) or not "processedCargoStorageType" in _ship:
+		return false
+	return _ship.processedCargoStorageType != "divided"
+
 func isSkipFullAlarm() -> bool:
 	return _switchOf(_saved(), "skipFullAlarm", SKIP_FULL_ALARM)
 
@@ -147,13 +208,33 @@ func getRefuelTarget() -> float:
 func setRefuelTarget(percent):
 	_setValue("refuelTarget", _clamped(percent, REFUEL_TARGET), getRefuelTarget())
 
-# At the start of a dive (Code.gd): with RESET_AT_DIVE on, every mineral's switch back to its default. The switch at
-# the top and the least masses stay as they are.
+# Bypass mode, from the ship's meta (BYPASS_META): the default while the ship holds none.
+func isBypassMode() -> bool:
+	if not is_instance_valid(_ship) or not _ship.has_meta(BYPASS_META):
+		return BYPASS.default
+	var on = _ship.get_meta(BYPASS_META)
+	return on if on is bool else BYPASS.default
+
+func setBypassMode(how):
+	how = bool(how)
+	if not available() or how == isBypassMode():
+		return
+	_ship.set_meta(BYPASS_META, how)
+
+# Whether the mod acts: the switch at the top on and Bypass mode off. isEnabled is the switch at the top alone, as
+# stored and shown.
+func applies() -> bool:
+	return _appliesIn(_saved())
+
+# At the start of a dive (Code.gd): with RESET_AT_DIVE on, every mineral's switch back to its default, and none left
+# as switched off by AUTO_DISABLE. The switch at the top and the least masses stay as they are.
 func diveStarted():
 	if not available() or not isResetAtDive():
 		return
 	for mineral in minerals():
 		setMineralOn(mineral, mineralDefault(mineral))
+	if not switchStates().autoOff.empty():
+		_entry().autoOff.clear()
 
 # A mineral's switch before anything is stored: the game's own default for a new row, on for the trace minerals
 # (CurrentGame.traceMinerals; Hud.gd, DockingArm.gd and drone-plant.gd _ready).
@@ -163,11 +244,62 @@ func mineralDefault(mineral) -> bool:
 func isMineralOn(mineral) -> bool:
 	return _switchIn(_saved(), mineral)
 
+# A change by hand also forgets that AUTO_DISABLE switched the mineral off, so a mineral switched off by hand stays off.
 func setMineralOn(mineral, how):
 	how = bool(how)
 	if not available() or how == isMineralOn(mineral):
 		return
-	_entry().mineralOn[mineral] = how
+	var entry = _entry()
+	entry.mineralOn[mineral] = how
+	entry.autoOff.erase(mineral)
+
+# Each mineral's switch, with the saved entry read once (the tab follows them while it shows): "on", the minerals
+# switched on, "autoOff", those AUTO_DISABLE switched off, and "autoDisable", whether AUTO_DISABLE is on and applies to
+# the ship (hasSharedStorage).
+func switchStates() -> Dictionary:
+	var saved = _saved()
+	var on = []
+	var autoOff = []
+	for mineral in minerals():
+		if _switchIn(saved, mineral):
+			on.append(mineral)
+		elif _autoOffIn(saved, mineral):
+			autoOff.append(mineral)
+	var autoDisable = _switchOf(saved, "autoDisable", AUTO_DISABLE) and not hasSharedStorage()
+	return {"on": on, "autoOff": autoOff, "autoDisable": autoDisable}
+
+# When `mineral`'s storage fills (Code.gd): while the mod applies and AUTO_DISABLE is on, on a ship whose minerals each
+# have a storage of their own, the mineral's switch goes off, marked as switched off by AUTO_DISABLE, if it was on.
+func cargoFilled(mineral):
+	if not available() or hasSharedStorage() or not mineral in minerals():
+		return
+	var saved = _saved()
+	if not _autoDisablingIn(saved) or not _switchIn(saved, mineral):
+		return
+	var entry = _entry()
+	entry.mineralOn[mineral] = false
+	entry.autoOff[mineral] = true
+
+# The minerals AUTO_DISABLE switched off, which go back on once their storage has REENABLE_FREE free (Code.gd), with
+# the saved entry read once: none unless the mod applies and AUTO_DISABLE is on, on a ship whose minerals each have a
+# storage of their own.
+func autoReenabling() -> Array:
+	var saved = _saved()
+	var marked = []
+	if hasSharedStorage() or not _autoDisablingIn(saved):
+		return marked
+	for mineral in minerals():
+		if _autoOffIn(saved, mineral):
+			marked.append(mineral)
+	return marked
+
+# Switches back on a mineral AUTO_DISABLE switched off (Code.gd), forgetting the mark.
+func autoReenable(mineral):
+	if not available() or not _autoOffIn(_saved(), mineral):
+		return
+	var entry = _entry()
+	entry.mineralOn[mineral] = true
+	entry.autoOff.erase(mineral)
 
 # The least mass of `mineral` for a chunk to pass while its switch is on.
 func getMinMass(mineral) -> float:
@@ -179,12 +311,12 @@ func setMinMass(mineral, kg):
 		return
 	_entry().minMass[mineral] = kg
 
-# The rule Code.gd judges by, with the saved entry read once: null with the switch off, else the least mass of each
-# mineral switched on, by mineral. The rule runs for every target the arm and the drones look at, and every read of the
-# ship's config takes its lock.
+# The rule Code.gd judges by, with the saved entry read once: null while the mod doesn't apply, else the least mass of
+# each mineral switched on, by mineral. The rule runs for every target the arm and the drones look at, and every read
+# of the ship's config takes its lock.
 func massRule():
 	var saved = _saved()
-	if not _enabledIn(saved):
+	if not _appliesIn(saved):
 		return null
 	var rule = {}
 	for mineral in minerals():
@@ -193,22 +325,22 @@ func massRule():
 	return rule
 
 # The minerals whose full cargo alarm is skipped, with the saved entry read once (CargoManifest.gd asks every frame): the
-# minerals switched off, while the switch at the top and SKIP_FULL_ALARM are on; else none.
+# minerals switched off, while the mod applies and SKIP_FULL_ALARM is on; else none.
 func alarmSkipped() -> Array:
 	var saved = _saved()
 	var skipped = []
-	if not _enabledIn(saved) or not _switchOf(saved, "skipFullAlarm", SKIP_FULL_ALARM):
+	if not _appliesIn(saved) or not _switchOf(saved, "skipFullAlarm", SKIP_FULL_ALARM):
 		return skipped
 	for mineral in minerals():
 		if not _switchIn(saved, mineral):
 			skipped.append(mineral)
 	return skipped
 
-# Whether Refueling mode applies, as far as the settings go: the switch at the top and REFUELING on. The MPU decides the
+# Whether Refueling mode applies, as far as the settings go: the mod applying and REFUELING on. The MPU decides the
 # rest (refuelingProblem).
 func isRefueling() -> bool:
 	var saved = _saved()
-	return _enabledIn(saved) and _switchOf(saved, "refueling", REFUELING)
+	return _appliesIn(saved) and _switchOf(saved, "refueling", REFUELING)
 
 # The ship's MPU: the piece its config names in MPU_SLOT, when that piece is an MPU (it has a remass efficiency,
 # ships/modules/MineralProcessingUnit.gd); null with nothing there or cargo baffles. Every MPU a ship can take is a child
@@ -284,6 +416,14 @@ func _resetAtDiveIn(saved: Dictionary) -> bool:
 	var resetAtDive = saved.get("resetAtDive", saved.get("allAtDive", RESET_AT_DIVE.default))
 	return resetAtDive if resetAtDive is bool else RESET_AT_DIVE.default
 
+# Whether the mod acts, as far as the switches go (applies): the switch at the top on and Bypass mode off.
+func _appliesIn(saved: Dictionary) -> bool:
+	return _enabledIn(saved) and not isBypassMode()
+
+# Whether AUTO_DISABLE acts, as far as the switches go: it on and the mod applying.
+func _autoDisablingIn(saved: Dictionary) -> bool:
+	return _appliesIn(saved) and _switchOf(saved, "autoDisable", AUTO_DISABLE)
+
 func _switchOf(saved: Dictionary, key, desc) -> bool:
 	var on = saved.get(key, desc.default)
 	return on if on is bool else desc.default
@@ -293,6 +433,12 @@ func _switchIn(saved: Dictionary, mineral) -> bool:
 	var on = switches.get(mineral) if switches is Dictionary else null
 	return on if on is bool else mineralDefault(mineral)
 
+# Whether AUTO_DISABLE switched `mineral` off, and it is still off.
+func _autoOffIn(saved: Dictionary, mineral) -> bool:
+	var marks = saved.get("autoOff")
+	var marked = marks.get(mineral) if marks is Dictionary else null
+	return marked is bool and marked and not _switchIn(saved, mineral)
+
 func _massIn(saved: Dictionary, mineral) -> float:
 	var extra = saved.get("extraMass")
 	if extra is Dictionary:
@@ -300,20 +446,26 @@ func _massIn(saved: Dictionary, mineral) -> float:
 	var masses = saved.get("minMass")
 	return _clamped(masses.get(mineral) if masses is Dictionary else null, MIN_MASS)
 
-# The entry to write to: every value as it reads now, every mineral's included, stamped with this format and the mod's
-# version, stored in hud.config in place of the old one.
+# The entry to write to: every value as it reads now, every mineral's included (and the minerals AUTO_DISABLE switched
+# off that are still off), stamped with this format and the mod's version, stored in hud.config in place of the old one.
 func _entry() -> Dictionary:
 	var saved = _saved()
 	var masses = {}
 	var switches = {}
+	var marks = {}
 	for mineral in minerals():
 		masses[mineral] = _massIn(saved, mineral)
 		switches[mineral] = _switchIn(saved, mineral)
+		if _autoOffIn(saved, mineral):
+			marks[mineral] = true
 	var entry = {
 		"formatVersion": FORMAT_VERSION,
 		"modVersion": modVersion(),
 		"enabled": _enabledIn(saved),
 		"resetAtDive": _resetAtDiveIn(saved),
+		"autoDisable": _switchOf(saved, "autoDisable", AUTO_DISABLE),
+		"reenableFree": _clamped(saved.get("reenableFree"), REENABLE_FREE),
+		"autoOff": marks,
 		"skipFullAlarm": _switchOf(saved, "skipFullAlarm", SKIP_FULL_ALARM),
 		"refueling": _switchOf(saved, "refueling", REFUELING),
 		"refuelTarget": _clamped(saved.get("refuelTarget"), REFUEL_TARGET),

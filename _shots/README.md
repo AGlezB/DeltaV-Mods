@@ -51,10 +51,13 @@ ShipSortByTypeAndPrice); the arm mods have their diagrams.
   2. an `override.cfg` next to the copied `Delta-V.pck` renames the game's user folder from `dV` to `dV-shots`;
   3. ShotRenderer stops the game at once if its user folder is anywhere else;
   4. `shots.ps1` records the names, sizes and times of the files in `%APPDATA%\dV` before and after, and fails if
-     anything changed. It refuses to run while the game is running.
-- **The copy's settings** (`appdata\dV-shots\settings.cfg`, written at every run): a 1600x900 window (hidden), no bloom (the
-  game's default is full bloom), no tutorial, English, no sound, and the game's streaming mode, without which the game
-  pauses whenever its window loses the focus (`PauseLayer.gd` `_notification`). BootSkipLogos is loaded in every run, to skip the logos.
+     anything changed. While the game itself is running, which writes its own logs and saves there, the run goes on
+     and the changes are listed instead of failing it: the first three keep the copy out of that folder, and the game
+     can stay open (only installing a zip in `mods` needs it closed, since it keeps the zips there open).
+- **The copy's settings** (`appdata\dV-shots\settings.cfg`, written before every run): a 1600x900 window (hidden; a
+  mod's entry in `shots.psd1` can set its own `WindowSize`), no bloom (the game's default is full bloom), no tutorial,
+  English, no sound, and the game's streaming mode, without which the game pauses whenever its window loses the focus
+  (`PauseLayer.gd` `_notification`). BootSkipLogos is loaded in every run, to skip the logos.
 - **The fixture** (`newgame`, ShotRenderer's `_newGame`): a new game with a fixed seed, money, one hire per job, and
   in the fleet a spare of the same model as the ship flown and two ships of other models. It is built when missing or
   with `-NewFixture`, and saved in the copy's user folder; every run loads it, so a pair of pictures differs only by
@@ -90,7 +93,9 @@ ShipSortByTypeAndPrice); the arm mods have their diagrams.
   way is saved once, as `<Mod>-<view>.png`. `ship|<model>|<view>` and `weapon|<system>|<model>|<slots>|<view>` are
   saved the same way. `{menu}` and `{screens}` stand for the station menu's entries and the screens they open, `{oms}`
   for the OMS's tabs in a dive. `TimeoutSeconds` gives a mod's runs longer than `shots.ps1`'s default before they are
-  stopped (HudHideLabels, one dive per HUD; CombatSimulator, every ship and weapon). Before each run, the pictures an
+  stopped (HudHideLabels, one dive per HUD; CombatSimulator, every ship and weapon). `WindowSize` gives a mod's runs
+  another window size than the default, as the game's settings write it (GeologyByMass: a taller window, whose OMS is
+  tall enough for its whole tab; `-StepsWindowSize` does the same for `-Steps`). Before each run, the pictures an
   earlier run of that mod left in `out\` are deleted, so a run that stops early can't pass old ones off as its own.
 
 ## The transponder scenario

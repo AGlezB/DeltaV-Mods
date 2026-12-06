@@ -44,6 +44,17 @@ which keeps no ore and leaves the chunks whole, no chunk loses anything.
 The **GBM** tab can also keep your ship's alarm quiet when a mineral you switched off fills its storage: you want no
 more of it, so that's no news. Its row in the cargo list still blinks.
 
+Once a mineral's storage is full, your MPU loses any more of it, so the chunks your arm and your drones bring in for it
+are wasted trips. With **Auto-disable ores when full** on, the mod switches a mineral off in the **GBM** tab the moment
+its storage fills, and switches it back on once its storage has room again: as much as you set, so that a mineral the
+Fabrication Plant uses up a little at a time doesn't come back on for one missing kg. A mineral you switch off yourself
+stays off: the mod never switches it back on, and the tab marks it *MANUAL*, so you can tell the two apart. This works
+only on ships where each mineral has a storage of its own; where all the minerals share one, it can't tell which one
+is full.
+
+**Bypass mode** lets the game judge the chunks again for the rest of the dive, as if the mod were switched off, without
+touching your settings. Every dive starts with it off, so you can't forget it on.
+
 While the switch is on, the *Geologist* tab dims the mineral switches and the *Minimum value* of those rows, and you
 can't change them, since they no longer count. The rows of your cargo containers, which pick the ore they carry
 instead, stay as they are. Switch the mod off, and they work again, with the values you set.
@@ -66,8 +77,9 @@ In the **GBM** tab:
   first.
 - One row for each mineral (water, H2O, has none):
   - its switch: on, the mineral counts for every row. They start as the game's own do: every mineral on;
-  - its mass, the least kg of it a chunk needs, from 0 kg to 5,000 kg, starting at 0;
-  - what that mass is worth at today's price, so you can compare it with a *Minimum value*.
+  - its mass, the least kg of it a chunk needs, from 0 kg to 2,000 kg, starting at 0;
+  - what that mass is worth at today's price, so you can compare it with a *Minimum value*;
+  - *MANUAL*, while *Auto-disable ores when full* is on, if you switched the mineral off yourself.
 - Under the rows, a line on your geologist. With none in your dive crew, it gives a warning: no chunk gets an info box
   then, so the masses have no effect. Otherwise it shows your crew's *Price prediction accuracy*, the same figure as on
   the *Your Crew* tab of the station's *Crew* screen: from 10 % to 90 %, higher with a better educated geologist, and
@@ -78,6 +90,13 @@ In the **GBM** tab:
   arm and your drones on the ones still worth the space, the next dive starts with them on again. The switch at the top
   and the masses stay as you set them. Off at first: then the switches stay as you left them, from one dive to the
   next. The simulator doesn't count as a dive.
+- *Auto-disable ores when full*: on, a mineral's switch goes off the moment its storage fills, and back on once the
+  storage has room again (see above). Only that moment counts: a storage that is already full when you switch this on,
+  or a mineral you switch back on while its storage is full, is left alone. When its storage fills, the alarm sounds
+  unless *Skip full cargo alarm for disabled ores* is on. Off at first. On ships whose minerals all share one storage,
+  it is dimmed and you can't switch it on.
+- *Free space to re-enable*: how much room, in kg, a mineral's storage needs before the mod switches it back on: 1, 10,
+  100 or 1,000 kg, starting at 100 kg. You can change it only while *Auto-disable ores when full* is on.
 - *Skip full cargo alarm for disabled ores*: on, your ship's alarm stays quiet when the storage of a mineral you
   switched off fills up. Switch the mineral back on, or this off, and the alarm sounds then if its storage is still
   full. Off at first.
@@ -85,25 +104,31 @@ In the **GBM** tab:
   first.
 - *Target remass %*: how full Refueling mode fills your tank, from 0 % to 100 %, starting at 100 %. You can change it
   only while Refueling mode is on.
+- *Bypass mode*: on, the mod does nothing for now, as if the switch at the top were off: the *Geologist* tab's rows
+  judge the chunks again, with their own switches and *Minimum value*, and no mineral is switched off or back on. Your
+  settings stay as they are. It's never saved: every dive starts with it off.
 - Last, only while something stops Refueling mode, a line that says what: *Refueling mode (ERROR: No MPU)*, *Refueling
   mode (ERROR: MPU makes no remass)*, or *Refueling mode (ERROR: MPU not active)* when it is switched off in the
   *Mechanic* tab.
 
-The sliders work like the ones in the *Geologist* tab. While the switch at the top is off, everything under it is
-dimmed, but you can still set it; *Refueling mode* and its target are dimmed too while something stops it. Point at a
-mineral's switch or a slider to read what it does. Each ship keeps its own settings, saved with your game. If you set
+The sliders work like the ones in the *Geologist* tab. While the switch at the top is off, or *Bypass mode* is on,
+everything but those two switches is dimmed, but you can still set it; *Bypass mode* is dimmed too while the switch at
+the top is off, and *Refueling mode* and its target while something stops it. Point at a mineral's switch or a slider
+to read what it does. Each ship keeps its own settings, saved with your game. If you set
 masses before the tab had a switch for each mineral, each mineral keeps the mass it needed then. If you switched H2O
 on, back when it had a row, that's forgotten.
 
 In a small window, where the tab is taller than the Onboard Maintenance System, the tab scrolls, with the mouse wheel.
 
 With a gamepad, the D-pad moves down from the switch at the top into the mineral switches, up and down either column,
-left and right between a mineral's switch and its slider, and down from the last mineral through the switches at the
-bottom to the target, and the description of what you select shows under it. The tab scrolls to what you select, and
-with the right stick. Press A on a slider to change it with left and right, then A or B when you are done.
+left and right between a mineral's switch and its slider, and down from the last mineral through the switches and the
+sliders at the bottom to *Bypass mode*, and the description of what you select shows under it. The tab scrolls to what
+you select, and with the right stick. Press A on a slider to change it with left and right, then A or B when you are
+done.
 
 In the picture, Refueling mode is on, and a chunk needs less of a dear mineral than of a cheap one: 200 kg of Be, the
-dearest, and 200 kg more for each step down in price, to Fe, the cheapest.
+dearest, and 200 kg more for each step down in price, to Fe, the cheapest. *Auto-disable ores when full* is on too, and
+Fe was switched off by hand, so it says *MANUAL*.
 
 ![The GBM tab, switched on, with each mineral's switch, mass and worth, the line on the geologist, and the switches and the target at the bottom](images/GeologyByMass-settings.png)
 
@@ -112,7 +137,8 @@ dearest, and 200 kg more for each step down in price, to Fe, the cheapest.
 Compared to the normal game, while the mod's switch is on, which chunks keep a full info box, and which ones your arm and
 your drones go for, depends on how many kg they hold of the minerals you switch on in its tab, not on what they are
 worth or on the minerals switched on in each row. With Refueling mode on too, the chunks it picks to refill your tank
-also count. With the switch off, nothing changes.
+also count. With *Auto-disable ores when full* on, the mod also switches a mineral off in its tab when that mineral's
+storage fills, and back on once it has room again. With the switch off, or *Bypass mode* on, nothing changes.
 
 If the info boxes, the arm, the drones, the full cargo alarm or the *Geologist* tab do something wrong, try again
 without the mod before you report a bug to the game's developers.
@@ -135,6 +161,15 @@ GeologyByMass/Settings.gd ENABLED.default = false -> off at first
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_ENABLED = "Judge ore by mineral mass instead of the Geologist tab's switches and minimum value" | images/GeologyByMass-settings.png
 GeologyByMass/Settings.gd RESET_AT_DIVE.default = false -> Off at first
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_RESET_AT_DIVE = "Start every dive with the mineral switches at their defaults" | images/GeologyByMass-settings.png
+GeologyByMass/Settings.gd AUTO_DISABLE.default = false -> Off at first
+GeologyByMass/i18n/en.po GEOLOGYBYMASS_AUTO_DISABLE = "Auto-disable ores when full" | images/GeologyByMass-settings.png
+GeologyByMass/Settings.gd REENABLE_FREE.default = 2 -> 100 kg | images/GeologyByMass-settings.png
+GeologyByMass/Settings.gd REENABLE_FREE.min = 0 -> 1
+GeologyByMass/Settings.gd REENABLE_FREE.max = 3 -> 1,000 kg
+GeologyByMass/i18n/en.po GEOLOGYBYMASS_REENABLE_FREE = "Free space to re-enable" | images/GeologyByMass-settings.png
+GeologyByMass/i18n/en.po GEOLOGYBYMASS_MANUAL_OFF = "MANUAL" | images/GeologyByMass-settings.png
+GeologyByMass/Settings.gd BYPASS.default = false -> starts with it off
+GeologyByMass/i18n/en.po GEOLOGYBYMASS_BYPASS = "Bypass mode" | images/GeologyByMass-settings.png
 GeologyByMass/Settings.gd SKIP_FULL_ALARM.default = false -> Off at first
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_SKIP_FULL_ALARM = "Skip full cargo alarm for disabled ores" | images/GeologyByMass-settings.png
 GeologyByMass/Settings.gd REFUELING.default = false -> Off at first
@@ -149,7 +184,7 @@ GeologyByMass/i18n/en.po GEOLOGYBYMASS_REFUELING_MPU_OFF = "Refueling mode (ERRO
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_MINERAL_SWITCH = "Count this mineral: a chunk with at least its mass passes every row of the Geologist tab." -> counts for every row
 GeologyByMass/Settings.gd MIN_MASS.default = 0
 GeologyByMass/Settings.gd MIN_MASS.min = 0 -> 0 kg
-GeologyByMass/Settings.gd MIN_MASS.max = 5000 -> 5,000 kg
+GeologyByMass/Settings.gd MIN_MASS.max = 2000 -> 2,000 kg
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_MIN_MASS = "Least mass of this mineral, as your geologist estimates it, for a chunk to pass while its switch is on." -> as your geologist estimates
 GeologyByMass/SettingsUI.gd SLIDER_FORMAT = "%s " | images/GeologyByMass-settings.png
 GeologyByMass/SettingsUI.gd VALUE_FORMAT = "%s E$" | images/GeologyByMass-settings.png
@@ -160,5 +195,6 @@ game: Price prediction accuracy, the crew stat's name, as the Your Crew tab show
 game: 10 % to 90 %, the crew's Price prediction accuracy from the least talented geologist to the most, the talent raised by good morale and lowered by bad (CurrentGame.gd deriveStats CREW_STATS_GEOLOGIST_PREDICTION, getCrewStats)
 game: 100 %, the info boxes' kg off by up to 100 % less the Price prediction accuracy (hud/MineralMark.gd _ready, CurrentGame.gd getGeologistAccurancy)
 note: 60 % and 40 %, an example of that rule: change it with it
+note: 10, the free space between 1 and 100 kg: REENABLE_FREE's values are powers of ten, so the slider shows 10 to each (Settings.gd reenableFreeKg): change it with those
 note: 200 kg, the least mass of Be and the step of the example in the settings picture (its steps in _shots/shots.psd1, by the game's base prices, CurrentGame.mineralPrices): change it with that
 -->

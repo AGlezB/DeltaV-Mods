@@ -1,19 +1,20 @@
 extends "res://hud/SystemMineralList.gd"
 
-# GeologyByMass: while the switch on the mod's OMS tab is on, the Geologist tab disables and dims the controls of its
-# rows that the mod's switches and masses replace (Code.gd): each row's mineral switches and its Minimum value.
+# GeologyByMass: while the switch on the mod's OMS tab is on and its Bypass mode off (Settings.gd applies), the
+# Geologist tab disables and dims the controls of its rows that the mod's switches and masses replace (Code.gd): each
+# row's mineral switches and its Minimum value.
 #
 # The Geologist tab (hud/SystemMineralList.gd, the OMS's) has one row per system with mineral targeting, built by
 # updateSystems: a switch per mineral (hud/components/MineralSystemToggle.tscn) and a Minimum value control
 # (hud/components/PriceLabel.tscn) at the end, which the game leaves enabled for every row whose chunks the ship's rule
 # judges (the HUD, the arm, the tug and haul drone plants, the NT Mining Companion) and disables for the cargo
 # containers' docks (onlyMinerals without oreValueFilter), whose switches pick the processed ore they take and which the
-# mod leaves alone. With the switch on, for the player's ship, the mod disables the switches and the Minimum value of
+# mod leaves alone. While it applies, for the player's ship, the mod disables the switches and the Minimum value of
 # every judged row, dimmed as the game dims a switch a row can't use (modulateDisabled), and leaves them in place with
 # their values: a switch can't be toggled, and the Minimum value's button no longer opens its bar, which can't be
-# dragged either (PriceLabel.gd's own `disabled` would hide them). Off, each is back as the game set it. They keep
-# their focus, as the game's disabled switches do. The switch is on another tab, so the change shows as soon as this
-# one does: the game processes the list only while it shows (_visibilityChanged).
+# dragged either (PriceLabel.gd's own `disabled` would hide them). Otherwise each is back as the game set it. They keep
+# their focus, as the game's disabled switches do. The mod's switches are on another tab, so a change shows as soon as
+# this one does: the game processes the list only while it shows (_visibilityChanged).
 #
 # Stacking: the parent's _ready and _process are never called (Godot runs every level by itself); updateSystems falls
 # through to the parent with `.updateSystems()`; new members start with `_`.
@@ -49,7 +50,7 @@ func _geologyByMass():
 func _geologyByMassOverride():
 	if ship == null:
 		return
-	var overriding = ship.isPlayerControlled() and _geologyByMass().isEnabled()
+	var overriding = ship.isPlayerControlled() and _geologyByMass().applies()
 	if overriding == _geologyByMassOverridden:
 		return
 	_geologyByMassOverridden = overriding
