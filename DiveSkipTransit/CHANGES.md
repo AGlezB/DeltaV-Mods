@@ -1,5 +1,19 @@
 # DiveSkipTransit - Changes
 
+## 1.2.0
+- New setting, *Keep arrival velocity*, in the *Skip* group after *Astrogation*, off at first: the game no longer
+  brakes and turns the ship where it hands it over, and you get it at the velocity and heading it arrives with. At the
+  start of a dive there is then no arrival cutscene at all, whatever the *Transit* settings: you take over where the
+  game spawns the ship, short of the dive entry point, coming in tail first. After astrogation, skipped or played, the
+  ship keeps the velocity it arrives with instead of braking to a stop. The autopilot holds that velocity and the
+  heading, and so does the EIAA-1337's AI, which flies a velocity of its own. Nothing is charged for the braking, which
+  doesn't happen.
+- `Settings.gd`: new `keepVelocity` and the static `holdVelocity()`; `FORMAT_VERSION` up by one (an older settings file
+  loads with the new switch off). `Code.gd`: new `_dstKeepVelocity()` and `_dstEndIntro()`. `Ship.gd`: while the
+  switch is on, `fastTravelTo` follows a trip the game plays to its end.
+- `i18n/en.po`: `DIVESKIPTRANSIT_KEEP_VELOCITY` and its description.
+- README: the new switch (the summary, *Warning*, *What it does and why*, *Settings*, *For modders*).
+
 ## 1.1.5
 - README: the sections of the repository's docs it points to are links instead of italics, which in those docs now mark
   only text the game shows.

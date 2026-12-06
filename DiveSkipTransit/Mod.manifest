@@ -2,14 +2,14 @@
 
 name="DiveSkipTransit"
 id="AGlezB.DiveSkipTransit"
-description="Skips the cutscenes of a dive (launch, arrival, astrogation, return, rescue, game over, station fade-in), each by a setting of its own."
+description="Skips the cutscenes of a dive (launch, arrival, astrogation, return, rescue, game over, station fade-in), each by a setting of its own, and can hand over the ship at the velocity it arrives with, without the game's braking."
 author="AGlezB"
 
 [version]
 
 version_major=1
-version_minor=1
-version_bugfix=5
+version_minor=2
+version_bugfix=0
 
 [tags]
 

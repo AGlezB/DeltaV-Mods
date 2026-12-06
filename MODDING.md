@@ -515,10 +515,10 @@ lines in Home and the sidebar; removing a mod removes them.
     its settings model). Every script extension is listed in [The two ways these mods hook
     in](#the-two-ways-these-mods-hook-in). Code more than one of them uses goes in `Settings.gd`, which they already
     share (CrewCheapHireNotifier's rules, `limitFor` / `isCheapHire` / `isMentor`, and its crew screens' badge,
-    `entryBadge`; DiveSkipTransit's static helpers, `playThrough`, `chargeDv`, `chargeSeconds`), and in a mod without
-    one, in `Shared.gd`: static functions in a script never instanced (`extends Reference`), reached through a preload
-    constant named for the mod as `Settings.gd` is (CrewPerfectSort's *Your Crew* order, `yourCrewBefore`). The code is
-    never copied into each script.
+    `entryBadge`; DiveSkipTransit's static helpers, `playThrough`, `chargeDv`, `chargeSeconds`, `holdVelocity`), and in
+    a mod without one, in `Shared.gd`: static functions in a script never instanced (`extends Reference`), reached
+    through a preload constant named for the mod as `Settings.gd` is (CrewPerfectSort's *Your Crew* order,
+    `yourCrewBefore`). The code is never copied into each script.
   - A script of the mod's own that isn't an extension is named for what it is: CombatSimulator's `CombatLayer.gd` (its
     arena, a layer the station's extension adds), `CombatMap.gd` (the arena's map, built on `TheRing.gd` with
     `extends` but never installed: a subclass made with `new()`, not a replacement of the game's script) and

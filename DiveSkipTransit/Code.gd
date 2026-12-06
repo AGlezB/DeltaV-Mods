@@ -8,7 +8,8 @@ extends "res://Game.gd"
 #   desiredAcceleration and initialCutsceneTime), and _process brakes it at desiredAcceleration for totalCutsceneTime
 #   (Game.tscn sets the two times), turns it to face into the rings near the end and then hands it to the player,
 #   while "intro", a title card, covers the screen. The mod puts the ship where the cutscene leaves it, lets the game's
-#   own _process end the cutscene on its first frame and jumps the title card to its end.
+#   own _process end the cutscene on its first frame and jumps the title card to its end. With the arrival
+#   velocity kept instead, there is no arrival: the player gets the ship as _ready spawns it (_dstKeepVelocity).
 # - The exit, diving back or at overspeed: ships/ship-ctrl.gd escapeTheRing turns the ship to the escape heading, sets
 #   the autopilot's desired velocity far out of the rings, with comfort and collisions off, and emits exitingRing;
 #   _on_exitingRing plays "exit": the ship burns away from the ring (the departure) under the title card of the trip
@@ -61,7 +62,31 @@ func _ready():
 	_dstTitles = $TitleAnimPlayer
 	_dstTitles.connect("animation_started", self, "_dstOnTitleCard")
 	_dstListenToNotices()
-	_dstSkipArrival()
+	if not _dstKeepVelocity():
+		_dstSkipArrival()
+
+# With the arrival velocity kept, the arrival isn't played at all: the ship is the player's from the first frame, where
+# Game.gd _ready spawns it (initialPosition, short of the dive entry point), at the velocity and heading it comes in
+# with (initialSpeed, tail first, the autopilot's heading too: _respawn_ship). The cutscene ends as _process would end
+# it, except that the autopilot holds that velocity (DiveSkipTransit.holdVelocity) instead of the braking's end value,
+# and the title card goes to its end, as with the transit skipped. Nothing is charged: the braking doesn't happen, and
+# Game.gd _ready charges the transit itself. The ship isn't in the tree yet (_respawn_ship adds it deferred), so what
+# reads its cutscene flag as it enters (hud/Tutorial.gd) finds it off.
+func _dstKeepVelocity() -> bool:
+	if not cutscene or si == null or not _dstModel.getValue("keepVelocity"):
+		return false
+	si.cutscene = false
+	si.fastTravelDirection = 0
+	cutscene = false
+	CurrentGame.targetTimeScale = 1.0
+	DiveSkipTransit.holdVelocity(si)
+	_dstEndIntro()
+	return true
+
+func _dstEndIntro():
+	var titles = _dstTitles
+	if titles.current_animation == "intro":
+		titles.seek(titles.current_animation_length, true)
 
 func _dstSkipArrival():
 	if not cutscene or si == null or not _dstModel.getValue("skipTransit"):
@@ -76,9 +101,7 @@ func _dstSkipArrival():
 	# Game.gd _process ends the cutscene on its next frame, with its own code: the ship's cutscene off, the autopilot's
 	# end values, the time scale.
 	eclapsedTime = seconds
-	var titles = _dstTitles
-	if titles.current_animation == "intro":
-		titles.seek(titles.current_animation_length, true)
+	_dstEndIntro()
 	var ship = si
 	yield(ship, "setup")
 	if Tool.claim(ship):

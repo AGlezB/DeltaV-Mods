@@ -103,7 +103,7 @@
 		Steps = @(
 			'load', 'wait|10'
 			'with:shiftclick|{menu}/RingDive', 'wait|2'
-			'with:shot|settings|545,15,1055,735'
+			'with:shot|settings|545,15,1055,789'
 		)
 	}
 

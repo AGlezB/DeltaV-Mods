@@ -22,7 +22,7 @@ in its folder, has the details for modders.
 | [CrewPerfectSort](../../wiki/CrewPerfectSort) | Sorts the crew lists: at Enceladus Prime, the Hire screen by salary, then occupation, and Your Crew by occupation, then salary; in a dive, the crew a derelict's conversation offers to send over on EVA, as Your Crew. |
 | [DealerNotifier](../../wiki/DealerNotifier) | Marks the Dealer entry of the Enceladus Prime menu when a ship you are waiting for comes up for sale, and that ship on the Dealer screen. You pick the ships with Shift+Click on Dealer. |
 | [DiveDisableAdrenalineBooster](../../wiki/DiveDisableAdrenalineBooster) | The Adrenaline booster of your ship starts every dive switched off. |
-| [DiveSkipTransit](../../wiki/DiveSkipTransit) | Skips a dive's cutscenes (the transit both ways, launch, astrogation, rescue, game over, the station's fade-in), charging the remass and in-game time they would have cost, or plays the transit faster without holding Space. Each skip has its own switch (Shift+Click Launch Ring Dive). |
+| [DiveSkipTransit](../../wiki/DiveSkipTransit) | Skips a dive's cutscenes (the transit both ways, launch, astrogation, rescue, game over, the station's fade-in), charging the remass and in-game time they would have cost, or plays the transit faster without holding Space. Each skip has its own switch (Shift+Click Launch Ring Dive), and one more gives you the ship at the velocity it arrives with, without the game's braking. |
 | [DroneAltPriorities](../../wiki/DroneAltPriorities) | Changes which chunk the tug and haul nanodrones work on first: the most valuable, as set on a new tab of the OMS. |
 | [GeologyByMass](../../wiki/GeologyByMass) | Judges the ore your geologist identifies by the mass of each mineral in it instead of its value, as set on a new tab of the OMS. |
 | [HideStarfield](../../wiki/HideStarfield) | A *Hide Starfield* switch in the game's Accessibility settings hides the starry sky behind the rings, wherever it shows. The switch starts off: until you turn it on, the sky shows as in the game. |
@@ -58,7 +58,9 @@ Warning section of its README.
   dive switched off, which also damps the bullet time from the pilot and the smart camera.
 - [DiveSkipTransit](../../wiki/DiveSkipTransit#changes-how-the-game-plays): a dive's cutscenes are skipped, with their remass and in-game
   time charged from the game's formulas (the switches marked in its settings affect remass); the burn away from the
-  ring is an estimate. The transit, when played, can run faster than the game's own fast-forward, without sound.
+  ring is an estimate. The transit, when played, can run faster than the game's own fast-forward, without sound. With
+  *Keep arrival velocity* on, the game no longer brakes and turns the ship for you at the start of a dive and after
+  astrogation.
 - [DroneAltPriorities](../../wiki/DroneAltPriorities#changes-how-the-game-plays): with its switch on, the tug and haul drones work first
   on the chunks with the most valuable ore (haul drones also on those near the excavator), instead of the heaviest,
   fastest ones, and stay on a chunk until a much better one comes.

@@ -5,7 +5,8 @@ extends "res://harness/suite.gd"
 # does on Esc. The ring scene (run.ps1's Game.tscn: the game's Game.gd with the scene's root values and the "intro" and
 # "exit" title cards) starts with the ship where the arrival cutscene leaves it, the game's own _process ends the
 # cutscene on its first frame, and once the ship is set up the cutscene's braking, turbine remass and in-game time are
-# charged. On the way out, the "exit" cutscene's method keys run at once, in order, each after the departure's burn,
+# charged; with the arrival velocity kept, there is no arrival, and astrogation ends with the ship's velocity held. On
+# the way out, the "exit" cutscene's method keys run at once, in order, each after the departure's burn,
 # the turbines and the time of the stretch before it. What the game's notification panel (a stand-in,
 # harness/skip_notices.gd) is still showing when the ring scene goes to the station, the station's panel gets. The
 # settings model is game-wide, in a file the suite points into its own project;
@@ -56,7 +57,7 @@ func run():
 	if not mod:
 		return
 	model()
-	for section in ["switchesOff", "pacing", "settingsScreen"]:
+	for section in ["switchesOff", "keepVelocity", "pacing", "settingsScreen"]:
 		state = call(section)
 		if state is GDScriptFunctionState:
 			yield(state, "completed")
@@ -856,7 +857,7 @@ func model():
 	for key in keys:
 		if script.SETTINGS[key].group == "transit":
 			transit.append(key)
-	check("settings: every setting starts at its default, in a dive's order, the transit's in a group of their own", defaults and keys == ["skipTransit", "transitSpeed", "skipLaunch", "skipAstrogation", "skipRescue", "skipGameOver", "skipStationFadeIn"] and transit == ["skipTransit", "transitSpeed"], [keys, transit])
+	check("settings: every setting starts at its default, in a dive's order, the transit's in a group of their own", defaults and keys == ["skipTransit", "transitSpeed", "skipLaunch", "skipAstrogation", "keepVelocity", "skipRescue", "skipGameOver", "skipStationFadeIn"] and transit == ["skipTransit", "transitSpeed"], [keys, transit])
 	recorded.clear()
 	settings.connect("settingsChanged", self, "_record", ["changed"])
 	settings.setValue("skipLaunch", not script.SETTINGS.skipLaunch.default)
@@ -931,6 +932,77 @@ func switchesOff():
 	freeRing(ring)
 	yield(frames(1), "completed")
 	settings.setValue("skipTransit", true)
+
+# ---- The arrival velocity kept ----
+
+# The switch on: there is no arrival, the ship is the player's as Game.gd _respawn_ship spawns it, at the velocity and
+# heading it comes in with, and the autopilot and the EIAA-1337's AI (aiImperativeDirection) hold both; with the
+# transit skipped, and with it played at the most speed, whose pacing then never starts. Astrogation, skipped or
+# played, ends with both holding the velocity the ship arrives with, where the switch off has them brake it.
+func keepVelocity():
+	var spec = load("res://DiveSkipTransit/Settings.gd").SETTINGS.transitSpeed
+	var base = Engine.iterations_per_second
+	settings.setValue("keepVelocity", true)
+	for skipped in [true, false]:
+		settings.setValue("skipTransit", skipped)
+		settings.setValue("transitSpeed", spec.max)
+		var how = "transit skipped" if skipped else "transit played at the most speed"
+		var ring = makeRing()
+		var scene = ring[0]
+		var ship = ring[1]
+		var forward = Vector2(0, -1).rotated(ship.rotation)
+		check("keep velocity (%s): no arrival, the ship the player's where the game spawns it, at its velocity, tail first" % how, ship.position == scene.initialPosition and ship.linear_velocity == scene.initialSpeed and forward.dot(ship.linear_velocity.normalized()) < -0.999 and not ship.cutscene and not scene.cutscene and ship.fastTravelDirection == 0, [ship.position, ship.linear_velocity, ship.rotation, ship.cutscene, scene.cutscene])
+		check("keep velocity (%s): the autopilot and its AI hold that velocity and heading" % how, ship.autopilot and ship.autopilotDesiredVelocity == scene.initialSpeed and ship.aiImperativeDirection == scene.initialSpeed and is_equal_approx(ship.autopilotDesiredRotation, ship.rotation), [ship.autopilotDesiredVelocity, ship.aiImperativeDirection, ship.autopilotDesiredRotation])
+		check("keep velocity (%s): the title card is at its end, hidden" % how, introHidden(scene))
+		yield(frames(3), "completed")
+		check("keep velocity (%s): the game's _process brakes and turns nothing, in normal time with the game's rate and sound" % how, ship.autopilotDesiredVelocity == scene.initialSpeed and is_equal_approx(ship.autopilotDesiredRotation, ship.rotation) and CurrentGame.targetTimeScale == 1.0 and Engine.time_scale == 1.0 and Engine.iterations_per_second == base and not muted(), [ship.autopilotDesiredVelocity, ship.autopilotDesiredRotation, Engine.time_scale, Engine.iterations_per_second])
+		var before = ship.reactiveMass
+		ship.emit_signal("setup")
+		check("keep velocity (%s): after setup, only the transit is charged" % how, is_equal_approx(before - ship.reactiveMass, ship.interlunarRemass) and is_equal_approx(CurrentGame.state.time, ship.interlunarTime), [before - ship.reactiveMass, CurrentGame.state.time])
+		freeRing(ring)
+		yield(frames(1), "completed")
+	settings.setValue("skipTransit", true)
+	settings.setValue("transitSpeed", spec.default)
+
+	# Astrogation skipped, the switch off and on: [yielded, where it landed, the time, the remass charged, the velocity,
+	# the autopilot's, the AI's].
+	var shipScript = load("res://ships/ship-ctrl.gd")
+	var trips = []
+	for keep in [false, true]:
+		settings.setValue("keepVelocity", keep)
+		var a = makeAstrogator(shipScript)
+		var remass = a[1].reactiveMass
+		var result = a[1].fastTravelTo(course())
+		trips.append([result is GDScriptFunctionState, CurrentGame.globalCoords(a[1].global_position), CurrentGame.state.time, remass - a[1].reactiveMass, a[1].linear_velocity, a[1].autopilotDesiredVelocity, a[1].aiImperativeDirection])
+		freeAstrogator(a)
+		yield(frames(1), "completed")
+	var off = trips[0]
+	var on = trips[1]
+	check("keep velocity, astrogation skipped: the same trip, at once, landing and charged as with the switch off", not on[0] and on[1].distance_to(off[1]) < TOLERANCE and is_equal_approx(on[2], off[2]) and abs(on[3] - off[3]) < TOLERANCE, [on, off])
+	check("keep velocity, astrogation skipped: the autopilot and its AI hold the travel velocity, where the switch off stops them", on[4] != Vector2(0, 0) and on[5] == on[4] and on[6] == on[4] and off[5] == Vector2(0, 0) and off[6] == Vector2(0, 0), [on, off])
+
+	# Astrogation played, the switch off and on, its waits (game time) sped up: [yielded before the jump, still in the
+	# cutscene at the end, jumped, the velocity, the autopilot's, the AI's].
+	settings.setValue("skipAstrogation", false)
+	Engine.time_scale = 10.0
+	trips.clear()
+	for keep in [false, true]:
+		settings.setValue("keepVelocity", keep)
+		var a = makeAstrogator(shipScript)
+		var trip = a[1].fastTravelTo(course())
+		var waiting = trip is GDScriptFunctionState and CurrentGame.globalOffset == Vector2(0, 0)
+		if trip is GDScriptFunctionState:
+			yield(trip, "completed")
+		trips.append([waiting, a[1].cutscene, CurrentGame.globalOffset != Vector2(0, 0), a[1].linear_velocity, a[1].autopilotDesiredVelocity, a[1].aiImperativeDirection])
+		freeAstrogator(a)
+		yield(frames(1), "completed")
+	Engine.time_scale = 1.0
+	off = trips[0]
+	on = trips[1]
+	check("keep velocity, astrogation played: the game's trip, with its waits", on[0], on)
+	check("keep velocity, astrogation played: at its end, the autopilot and its AI hold the velocity the ship arrives with, where the switch off has them brake it", off[2] and on[2] and not on[1] and on[3] != Vector2(0, 0) and on[4] == on[3] and on[5] == on[3] and off[4] == Vector2(0, 0) and off[5] == Vector2(0, 0), [on, off])
+	settings.setValue("skipAstrogation", true)
+	settings.setValue("keepVelocity", false)
 
 # ---- The transit's speed, the transit switch off ----
 

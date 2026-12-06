@@ -164,7 +164,8 @@ power: `helpless`), fast travel inside the ring (`ship-ctrl.gd` `fastTravelTo`, 
 (`gameover`). Holding `cutscene_ff` (Space, the left mouse button, gamepad buttons 0 and 1; no text of its own in
 `en.po`) runs one faster. DiveSkipTransit skips each of the five, the arrival and the exit (the transit) under one
 setting, and charges what it would have cost; with the transit not skipped, it plays both at a speed of its own, without
-Space. Details: [GAME.md](GAME.md#cutscene).
+Space; with its *Keep arrival velocity* on, the arrival doesn't play at all, and the ship is handed over unbraked.
+Details: [GAME.md](GAME.md#cutscene).
 
 ## Dealer
 

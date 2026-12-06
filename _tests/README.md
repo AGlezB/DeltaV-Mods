@@ -484,9 +484,10 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
   scene prepared, the ship's power handler connected), that the station then goes to the ring scene at once, and that
   both sequences are stopped. The arrival: the ring scene stub instanced as the station loads it, with
   `harness/skip_ship.gd` as the player's ship (`CurrentGame.recreatePlayerShip`; the game's `drawReactiveMass` and
-  `getRemassRequiredForDv`, a transit to the rings that costs remass and time), holding nodes of the game's reactor
-  scripts: a running fission reactor, one switched off but still at its `coldLimit`, one switched off below it, one
-  exploding and a fusion reactor, each with its own turbine consumption. Checks that the scene gets the extension;
+  `getRemassRequiredForDv`, a transit to the rings that costs remass and time, and the `aiImperativeDirection` the
+  EIAA-1337's AI flies), holding nodes of the game's reactor scripts: a running fission reactor, one switched off but
+  still at its `coldLimit`, one switched off below it, one exploding and a fusion reactor, each with its own turbine
+  consumption. Checks that the scene gets the extension;
   that the ship starts at the position and speed the cutscene's braking leaves it (from the scene's own values) and
   the title card is at its end, hidden; that the game's `_process` ends the cutscene on its first frame, with the ship
   already facing where the game turns it; and that after the ship's `setup` the remass charged is the transit's plus
@@ -536,6 +537,14 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
   sequence plays (the launch; the transit both ways, the arrival under its title card at the game's speed, only the
   transit to the rings charged, the exit with nothing charged yet; astrogation with its waits and its card; the rescue
   and the game over, nothing called yet; the fade-in, the menu disabled) while the others are still skipped. The
+  arrival velocity kept (`keepVelocity` on), with the transit skipped and with it played at the most speed: no arrival,
+  the ship the player's from the first frame where the game spawns it, at its velocity, tail first, the autopilot and
+  its AI (`aiImperativeDirection`) holding that velocity and heading, the title card at its end, hidden; a few frames
+  later nothing braked or turned, in normal time at the game's physics rate with the sound on; after setup only the
+  transit charged. Astrogation skipped with it on: the same trip as with it off (at once, landing and charged alike),
+  ending with the autopilot and its AI holding the travel velocity where with it off both stop; played (its waits sped
+  up), the game's trip with its waits, ending out of the cutscene, space folded as the game folds it, with both holding
+  the velocity the ship arrives with where with it off both brake. The
   transit's speed, with its switch off: at a speed up to the game's Space speed (`_DST_SPACE_SPEED`, read from the
   mod), the arrival's time scale follows the speed tapered to 1x, the physics rate stays the game's, the sound on, and
   holding Space gives the game's own (higher) speed; when the arrival ends (idle frames: at a raised rate several
@@ -1233,8 +1242,8 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
   6 control checks with `-Mods @()`),
   `fleet` 98 (the same with ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too, and with ShipSaleAdvisor too, in
-  both load orders; 3 control checks with `-Mods @()`), `skip` 135 (138 with CrewCheapHireNotifier too, the same with
-  DealerNotifier as well; the same 135 with CombatSimulator too, and with GeologyByMass and WeaponMaxPowerSwitch too, in
+  both load orders; 3 control checks with `-Mods @()`), `skip` 149 (152 with CrewCheapHireNotifier too, the same with
+  DealerNotifier as well; the same 149 with CombatSimulator too, and with GeologyByMass and WeaponMaxPowerSwitch too, in
   every load order; 13 control checks with `-Mods @()`), `dealer` 130 (133
   with CrewCheapHireNotifier and DiveSkipTransit too, in every load order, 136 with MarketAdvisor and ServiceNotifier as
   well; 136 with ShipCopyPaste, ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too; 8 with the two ship-list mods

@@ -67,6 +67,17 @@ msgstr ""
 "\n"
 "The remass and in-game time the cutscene would have cost are charged, besides the trip's time the game adds."
 
+msgid "DIVESKIPTRANSIT_KEEP_VELOCITY"
+msgstr "Keep arrival velocity"
+
+msgid "DIVESKIPTRANSIT_KEEP_VELOCITY_DESC"
+msgstr ""
+"Gives you the ship as it comes in, at its velocity and heading, without braking or turning it: at the start of a "
+"dive and after astrogation.\n"
+"\n"
+"At the start of a dive there is then no arrival cutscene, whatever the Transit settings. Nothing is charged for the "
+"braking."
+
 msgid "DIVESKIPTRANSIT_SKIP_RESCUE"
 msgstr "Rescue"
 

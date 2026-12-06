@@ -117,7 +117,10 @@ All of it is `ships/ship-ctrl.gd`.
   the turn to a heading with no cap. Without it, each key fires its thrusters at full power (`fireMatching`).
 - The EIAA-1337 also flies the player's ship by the AI's rules: `autopilotControl` runs `aiControl` while the player
   neither steers nor uses fly-by-wire, and the turn rate that sets, `autopilotDesiredAngularVelocity`, replaces the turn
-  to a heading.
+  to a heading. The velocity the AI flies is its own, `aiImperativeDirection` (`aiControl` takes it as
+  `aiTargetVelocity`), so the game sets it with `autopilotDesiredVelocity` wherever it gives the autopilot a velocity to
+  hold: the end of `fastTravelTo`, the `autopilot_stop` action, a chunk entering the cargo bay
+  (`processEnteringCargoBay`).
 - What each computes (`autopilotControl`): the MLF solves thrust only, the MA-337 also observes the ship's turning,
   the NDCI only computes the turn, the EIAA-1337 and the ER-42 all three. The *Autopilot dummy plug* does nothing
   outside cutscenes, and an autopilot without power (`isAutopilotPowered`) doesn't fly the ship.
@@ -259,8 +262,12 @@ the transponder, the date and the transit tip (`codex/TransitTip.gd`). Holding `
 `Engine.time_scale` is above 1 and post-processing is on (`FastForward.gd`). In the arrival, the ship comes in fast
 towards the dive entry point and brakes to a crawl, turned to face into the rings (`Game.gd` `_ready` and `_process`:
 `initialSpeed` from `desiredAcceleration` and `initialCutsceneTime`, braking for `totalCutsceneTime`; `Game.tscn` sets
-the two times, `totalCutsceneTime` 16 s in game 1.93.1). The arrival, astrogation and the exit really fly the ship:
-its thrusters and its reactor's turbine burn remass, and in-game time passes.
+the two times, `totalCutsceneTime` 16 s in game 1.93.1). It spawns `initialPosition` short of the entry point, coming in
+at `initialSpeed` (about 1.1 km and 126 m/s in game 1.93.1), tail first, with the autopilot on and holding that heading
+(`_respawn_ship`, at −π/2); `_process` sets the autopilot's velocity along the braking every frame, turns the ship
+once it is slow enough near the end, and hands it over with the autopilot holding 10 m/s into the rings. The arrival,
+astrogation and the exit really fly the ship: its thrusters and its reactor's turbine burn remass, and in-game time
+passes.
 
 ## Dealer
 

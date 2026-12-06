@@ -20,6 +20,7 @@ var linear_velocity = Vector2(0, 0)
 var autopilot = false
 var autopilotDesiredVelocity = Vector2(0, 0)
 var autopilotDesiredRotation = 0.0
+var aiImperativeDirection = Vector2(0, 0) # the velocity the EIAA-1337's AI flies the player's ship at (aiControl)
 var cutscene = false
 var fastTravelDirection = 0
 var frozen = null # the game's starts null (setFrozen)

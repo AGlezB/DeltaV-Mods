@@ -32,7 +32,8 @@ These pages explain what each mod does, for players. The code, and the notes for
 
 - [DiveDisableAdrenalineBooster](DiveDisableAdrenalineBooster): your ship's Adrenaline booster starts every dive
   switched off.
-- [DiveSkipTransit](DiveSkipTransit): skips the cutscenes of a dive, or plays the trip to and from the rings faster.
+- [DiveSkipTransit](DiveSkipTransit): skips the cutscenes of a dive, or plays the trip to and from the rings faster,
+  and can give you your ship without the game braking it for you.
 - [DroneAltPriorities](DroneAltPriorities): your tug and haul drones go for the most valuable chunks first.
 - [GeologyByMass](GeologyByMass): your geologist, your arm and your drones judge chunks by how much of a mineral they
   hold, not by what they are worth.
@@ -95,7 +96,7 @@ Most of these mods only change what you see on screen. These also change how som
 - [DiveDisableAdrenalineBooster](DiveDisableAdrenalineBooster#changes-how-the-game-plays): the Adrenaline booster
   starts every dive switched off, and that also holds back bullet time.
 - [DiveSkipTransit](DiveSkipTransit#changes-how-the-game-plays): the cutscenes are skipped, and what they would have
-  cost is worked out instead.
+  cost is worked out instead; with one switch on, braking your ship when you arrive is up to you.
 - [DroneAltPriorities](DroneAltPriorities#changes-how-the-game-plays): which chunks your tug and haul drones work on
   first.
 - [GeologyByMass](GeologyByMass#changes-how-the-game-plays): which chunks keep a full info box, and which ones the arm

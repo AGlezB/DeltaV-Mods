@@ -59,6 +59,16 @@ const SETTINGS = {
 		"group": "skip",
 	},
 
+	# The ship handed over at the velocity it arrives with, without the game's braking and turning (holdVelocity): in
+	# the ring, whose arrival then isn't played at all (Code.gd), and after astrogation (Ship.gd). Nothing is charged:
+	# the braking doesn't happen.
+	"keepVelocity": {
+		"label": "DIVESKIPTRANSIT_KEEP_VELOCITY",
+		"default": false,
+		"type": "bool",
+		"group": "skip",
+	},
+
 	# The rescue cutscene, out of remass (Code.gd).
 	"skipRescue": {
 		"label": "DIVESKIPTRANSIT_SKIP_RESCUE",
@@ -86,8 +96,9 @@ const SETTINGS = {
 
 # The layout of the saved section. Renaming a saved key without a migration is a major version.
 # 1: launch, arrival, exit. 2: as 1, plus astrogation, rescue, game over and station fade-in. 3: the arrival and the
-# exit became the transit (loadFromFile migrates them), plus the transit's speed.
-const FORMAT_VERSION = 3
+# exit became the transit (loadFromFile migrates them), plus the transit's speed. 4: as 3, plus keeping the
+# arrival velocity.
+const FORMAT_VERSION = 4
 
 # The fission reactor, whose turbine burns remass every physics frame (ships/Reactor.gd _physics_process). The fusion
 # reactor's (ships/modules/FusionReactor.gd) burns none.
@@ -239,6 +250,14 @@ static func playThrough(player: AnimationPlayer, animName: String, charge = null
 # (ships/ship-ctrl.gd getRemassRequiredForDv).
 static func chargeDv(ship, dv):
 	ship.drawReactiveMass(ship.getRemassRequiredForDv(dv))
+
+# Hands `ship` over at the velocity it has, where the game would brake it: the autopilot holds that velocity, and so
+# does the EIAA-1337's, whose AI flies aiImperativeDirection instead (ships/ship-ctrl.gd autopilotControl, aiControl),
+# both set together, as the game sets them when the object the autopilot follows enters the cargo bay
+# (processEnteringCargoBay). The heading stays the autopilot's.
+static func holdVelocity(ship):
+	ship.autopilotDesiredVelocity = ship.linear_velocity
+	ship.aiImperativeDirection = ship.linear_velocity
 
 # What `seconds` in the ring cost besides thrust: the in-game time (the asteroid field advances it every frame,
 # AsteroidSpawner.gd _process), and the remass each fission reactor's turbine draws, turbineConsumption per second

@@ -4,7 +4,9 @@ Skips the cutscenes of a dive: the transit both ways (the arrival in the ring an
 launch sequence, astrogation, the rescue when you run out of remass, the game over after a meltdown, and the station's
 fade-in when you're back. Whatever a skipped cutscene would have cost in remass and in-game time is charged all the
 same. Each skip has its own switch, and the transit, when you'd rather watch it, can play faster without holding
-Space: Shift+Click Launch Ring Dive, or with a gamepad press the buttons the Shift badge beside it names.
+Space: Shift+Click Launch Ring Dive, or with a gamepad press the buttons the Shift badge beside it names. One more
+switch, off at first, gives you the ship at the velocity it arrives with, at the start of a dive and after
+astrogation, without the game braking and turning it for you.
 
 ## Warning
 This mod changes how the game plays, though it tries not to. Compared to vanilla:
@@ -22,6 +24,8 @@ This mod changes how the game plays, though it tries not to. Compared to vanilla
   does, and the ship flies it for real, costing what the game makes it cost. Above the game's Space speed it plays
   without sound, and the game's physics runs more steps per frame, each the size the game's own fast-forward uses, so a
   slower machine reaches less than the speed set;
+- with *Keep arrival velocity* on (it starts off), the game no longer brakes and turns the ship for you at the start of
+  a dive and after astrogation: braking, and when, is up to you;
 - your real-time playtime (the game's statistics) counts only the time you actually play.
 
 Any skip can be switched off (see *Settings*). Before reporting a bug with a dive's cutscenes, or with the remass or
@@ -43,6 +47,17 @@ the in-game time around them, to the game's developers, check that it also happe
 - **Astrogation:** once a plotted course is complete, the ship is at once where the game's astrogation would leave it,
   short of the destination and still moving at the travel velocity, with the trip's time on the clock, and you are in
   control. The course to Enceladus is the return.
+- **Keeping the arrival velocity** (a switch of its own, off at first): where the game hands you the ship, it first
+  brakes and turns it for you: in the arrival cutscene, and after astrogation, where the autopilot brakes it to a stop.
+  With the switch on it doesn't, and you get the ship at the velocity it arrives with:
+  - at the start of a dive there is no arrival cutscene at all, whatever the transit's settings: you take over where
+    the game spawns the ship, about 1.1 km short of the dive entry point, coming in at 126 m/s, tail first (game
+    1.93.1);
+  - after astrogation, skipped or played, the ship keeps the velocity it arrives with.
+
+  In both, the autopilot holds that velocity and the heading until you change them. Nothing is charged for the
+  braking, which doesn't happen; the transit itself is charged as in the game. Why: so that you decide what the ship
+  does from the first moment, instead of waiting while the game brakes it where it chooses.
 - **The rescue:** when you run out of remass, the rescue cutscene (the rescue ship flying in) doesn't play: the time
   you spend stranded passes as in the game, and the station loads.
 - **The game over:** after a meltdown, the game goes straight to the title screen.
@@ -78,13 +93,14 @@ the in-game time around them, to the game's developers, check that it also happe
     - *Launch sequence*: no remass. The ship flown there is the station's.
     - *Astrogation* (marked): the remass the turbine burns during the cutscene's waits, the remass for any change of
       speed to the travel velocity, and the waits' in-game time, besides the trip's time the game adds.
+    - *Keep arrival velocity*: no remass, since the braking it leaves out doesn't happen. Off at first.
     - *Rescue*: no remass (the tank is empty). The cutscene's in-game time, besides the stranded time the game adds.
     - *Game over*: nothing; the game is over.
     - *Arrival at the station*: nothing; the station's clock runs either way.
   - Each row has a button that resets it to its default. A change applies to the next cutscene of that kind.
   - They are game-wide, the same for every save, and written at once to a file of the mod's own in the game's user
-    folder. Every skip starts switched on. Settings from before the transit had one switch carry over: it is skipped if
-    both the arrival and the return were.
+    folder. Every skip starts switched on, and *Keep arrival velocity* off. Settings from before the transit had one
+    switch carry over: it is skipped if both the arrival and the return were.
   - Each setting's default, the speed's range, and whether a switch affects remass are in `SETTINGS` at the top of
     `DiveSkipTransit/Settings.gd`, inside the zip. The mod's texts (the badge's tooltips, the groups' and the rows'
     names, the rows' descriptions, the note) are in `DiveSkipTransit/i18n/en.po`.
@@ -109,6 +125,11 @@ the in-game time around them, to the game's developers, check that it also happe
   `_physics_process`) draws `turbineConsumption` per second while it is enabled or not yet below its `coldLimit`; the
   fusion reactor's turbine burns nothing. Remass matters because what is left carries over to the next dive
   (`ship-ctrl.gd` `_exit_tree`, `storeCurrentSuppliesInConfig`).
+- **Holding a velocity** (`Settings.gd` `holdVelocity(ship)`, for `keepVelocity`): it sets both
+  `autopilotDesiredVelocity` and `aiImperativeDirection` to the ship's `linear_velocity`. The EIAA-1337's AI flies the
+  player's ship at `aiImperativeDirection` (`ship-ctrl.gd` `autopilotControl`, `aiControl`), so the game sets the two
+  together wherever it gives the autopilot a velocity to hold (the end of `fastTravelTo`, `processEnteringCargoBay`).
+  The heading stays the autopilot's.
 - **The launch.** `Station.gd` extends `res://enceladus/Enceladus.gd`. It overrides `_on_DiveTarget_launch` and calls
   the parent's, which starts loading the ring scene (`Loader.prepare(game, true)`) and plays the launch sequence:
   `ExitPlayer`'s `LaunchSequence`, then, once the ship has power (`shipPowerToggle`), `Autopilot`'s `GoToRing`, which
@@ -130,6 +151,15 @@ the in-game time around them, to the game's developers, check that it also happe
     own code (the ship's `cutscene` off, the autopilot's end values, the time scale);
   - seeks the title card, `TitleAnimPlayer`'s `intro`, to its end;
   - once the ship is set up, charges `chargeDv` for the braking and `chargeSeconds` for the cutscene's length.
+
+  While `keepVelocity` is on, `_dstKeepVelocity` runs instead, whatever `skipTransit` says, and there is no arrival:
+  the ship stays where `_respawn_ship` put it, at `initialPosition` and `initialSpeed`, tail first (its rotation, which
+  is also the autopilot's heading). It ends the cutscene as `_process` would (the ship's `cutscene` and
+  `fastTravelDirection`, the scene's `cutscene`, `CurrentGame.targetTimeScale`), but with the autopilot holding the
+  ship's velocity (`holdVelocity`) instead of the braking's end value, and seeks the title card to its end
+  (`_dstEndIntro`, which `_dstSkipArrival` shares). Nothing is charged: `_ready` charges the transit after setup, as in
+  the game, and the braking doesn't happen. The ship isn't in the tree yet (`_respawn_ship` adds it deferred), so what
+  reads its cutscene flag as it enters (`hud/Tutorial.gd`) finds it off.
 - **The return.** Diving back (the Astrogator's course to Enceladus, from a full stop) and overspeed both end in
   `ship-ctrl.gd` `escapeTheRing`: it turns the ship to the escape heading, sets the autopilot's desired velocity far
   out of the rings, with comfort and collisions off, claims the cargo and emits `exitingRing`. `Game.gd`
@@ -221,7 +251,11 @@ the in-game time around them, to the game's developers, check that it also happe
   the travel velocity and `chargeSeconds` for the waits (`_DST_ASTROGATION_BEFORE_JUMP` and the after-jump wait).
   It never touches the ship's `cutscene` flag, whose setter would signal it on and off in the same frame. Otherwise it
   calls the parent's. `Code.gd` overrides `_onFastTravel`, calls the parent's, and while `skipAstrogation` is on plays
-  the title card through.
+  the title card through. While `keepVelocity` is on, the skipped trip ends with `holdVelocity` instead of the game's
+  stop; and a trip the game plays (`skipAstrogation` off: the parent's returns its function state at its first wait) is
+  followed to its end (`yield` on its `completed`), where in the same frame the game has just set the autopilot to brake
+  and `holdVelocity` sets it to hold the velocity instead. The override then returns a state of its own; the game's
+  caller doesn't read it.
 - **The settings** follow the pattern MODDING.md [Conventions](../MODDING.md#conventions) describes, with the game-wide
   storage of the game's own settings:
   - **Shift+Click:** `StationMenu.gd` extends `res://enceladus/EnceladusMenu.gd`, the station menu. Its `_ready` finds
@@ -304,11 +338,11 @@ the in-game time around them, to the game's developers, check that it also happe
 - Members of `Code.gd`: `DiveSkipTransit` (preload), `_DST_RING_HEADING`, `_DST_FORWARD`, `_DST_SPACE_SPEED`,
   `_DST_MASTER_BUS`, `_DST_NOTICES`, `_dstBurn`, `_dstPace`, `_dstBaseRate`, `_dstModel` and `_dstTitles` (the
   settings and `TitleAnimPlayer`, kept in `_ready` for the physics frames), `_dstNotices`, `_dstHidden`,
-  `_dstSkipArrival()`, `_dstChargeExitStretch()`, `_dstOnTitleCard()`, `_dstSkipRescue()`, `_dstChargeStretch()`,
-  `_dstEscapeBurn()`, `_dstChargeEscape()`, `_dstFitNotices()`, `_dstExitSecondsLeft()`, `_dstNoticeSecondsLeft()`,
-  `_dstHideNotices()`, `_dstListenToNotices()`, `_dstOnNotice1()`, `_dstOnNotice3()`, `_dstOnNotice4()`, `_dstNote()`,
-  `_dstNoticePlayer()`, `_dstNoticesShowing()`, `_dstTransitPace()`, `_dstApplyPace()`, `_dstStopPace()` and
-  `_dstRestoreMute()`; it overrides `_ready`, `_on_exitingRing`, `_on_gameOver`, `_onFastTravel` and `goToEnceladus`,
+  `_dstKeepVelocity()`, `_dstEndIntro()`, `_dstSkipArrival()`, `_dstChargeExitStretch()`, `_dstOnTitleCard()`,
+  `_dstSkipRescue()`, `_dstChargeStretch()`, `_dstEscapeBurn()`, `_dstChargeEscape()`, `_dstFitNotices()`,
+  `_dstExitSecondsLeft()`, `_dstNoticeSecondsLeft()`, `_dstHideNotices()`, `_dstListenToNotices()`, `_dstOnNotice1()`,
+  `_dstOnNotice3()`, `_dstOnNotice4()`, `_dstNote()`, `_dstNoticePlayer()`, `_dstNoticesShowing()`,
+  `_dstTransitPace()`, `_dstApplyPace()`, `_dstStopPace()` and `_dstRestoreMute()`; it overrides `_ready`, `_on_exitingRing`, `_on_gameOver`, `_onFastTravel` and `goToEnceladus`,
   and adds `_physics_process`, `_process` and `_exit_tree` (`Game.gd`'s own `_process` still runs: Godot runs every
   level of it). Of `Ship.gd`: `DiveSkipTransit` (preload), `_DST_ASTROGATION_BEFORE_JUMP`,
   `_DST_ASTROGATION_AFTER_JUMP`; it overrides `fastTravelTo`. Of `Station.gd`: `DiveSkipTransit` (preload),
@@ -326,7 +360,8 @@ the in-game time around them, to the game's developers, check that it also happe
   the focus and the game is played with a gamepad: the dive entry's badge has the entry). No tunables.
 - Tested only outside the game, in a headless Godot 3.6 (the harness's `skip` suite): the game's `Game.gd` on a stub of
   the ring scene with the game's own title cards and values, the game's `Enceladus.gd` with the game's `FadeInCRT`, the
-  game's `ship-ctrl.gd` (with the extension) for astrogation, and the game's `EnceladusMenu.gd`,
+  game's `ship-ctrl.gd` (with the extension) for astrogation, the arrival velocity kept (no arrival, with the transit
+  skipped or played; astrogation skipped, and played to its end), and the game's `EnceladusMenu.gd`,
   `HidingMarginContainer.gd`, `Shower.tscn`, `TuningItems.gd`, `TuningBoolValue.gd`, `TuningFloatValue.gd` and
   `AnalogControlSlider.gd` in a station built as its scene nests them, with stub ships holding the game's reactor
   scripts and stub thrusters, stand-ins for the notification panel in the ring scene and at the station, and the badge
