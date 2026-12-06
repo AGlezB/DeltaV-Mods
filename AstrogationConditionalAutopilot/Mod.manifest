@@ -1,0 +1,23 @@
+[mod_information]
+
+name="AstrogationConditionalAutopilot"
+id="AGlezB.AstrogationConditionalAutopilot"
+description="Turns the Astrogator tab's Use autopilot on when Enceladus Prime station is the destination picked, and off when any other is."
+author="AGlezB"
+
+[version]
+
+version_major=1
+version_minor=0
+version_bugfix=0
+
+[tags]
+
+group={
+"type": "string",
+"value": "Astrogation"
+}
+
+[manifest_definitions]
+
+manifest_version=2.2

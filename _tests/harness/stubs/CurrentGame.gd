@@ -6,9 +6,10 @@ extends Node
 # menu/NewGamePlus.gd, InGameMoney.gd, MineralMarket.gd, MineralSellSlider.gd, MineralPriceChart.gd, ServiceUI.gd,
 # CrewCheapHireNotifier, GeologyByMass, ShipCopyPaste, DiveSkipTransit, DealerNotifier, TransponderAltCodes,
 # CombatSimulator, MarketAdvisor, ShipSaleAdvisor, LidarContactCallout and DerelictPatientCrew reach (with TheRing.gd
-# and PauseLayer.gd, which connect inGameTimePassed and pauseGame, GalaxyBackground.gd, which asks for the camera, and
-# ConversationPlayer.gd, which draws a conversation's next line with sraf), and the game scripts the bench runs
-# (_bench\: asteroid.gd isInSimulatiorRange, the PDWs' weapons ageToDamageWithSeed).
+# and PauseLayer.gd, which connect inGameTimePassed and pauseGame, GalaxyBackground.gd, which asks for the camera,
+# ConversationPlayer.gd, which draws a conversation's next line with sraf, and AstrogatorPanel.gd, which lists the
+# astrogation destinations), and the game scripts the bench runs (_bench\: asteroid.gd isInSimulatiorRange, the PDWs'
+# weapons ageToDamageWithSeed).
 
 signal dayPassed()
 signal employmentChanged()
@@ -78,6 +79,11 @@ var playtime = {} # what addPlaytime() added, by name
 var usedShipsPool = [] # the models the dealer draws its used ships from, as the game's; the dealer suite fills it
 var forSale = [] # the ships getShipsAvailableForSale() returns; the dealer suite fills it
 var ownedShips = [] # the ships getOwnedShips() returns (Fleet's list); the dealer suite fills it
+
+# The astrogation destinations getCourseDestinations() returns, as the game's lists them: the station first, under its
+# key and with the game's vector and no deadline, then the points of interest, which the astrogation suite adds.
+const DESTINATION_ENCELADUS = "DESTINATION_ENCELADUS"
+var courseDestinations = {DESTINATION_ENCELADUS: {"vector": Vector2(- 1000000000000, 1500000), "time": null}}
 
 # What ShipSaleAdvisor's Prepare and the Repairs screen's rows (ShipRepairAdvisor's buttons) reach: the stored ships'
 # instances by hash (the sale suite fills it) and the lock around them, the crew's repair limit (in %) and mechanics
@@ -246,6 +252,24 @@ func ageToDamageWithSeed(_years, _seed, count, _limit):
 
 func getInGameTimestamp():
 	return time
+
+func getCourseDestinations(_all = false):
+	return courseDestinations
+
+# The game's counts down from a destination's deadline plus the crew's tracking time; any time left will do here.
+func getTimeLeftForDestination(_destination):
+	return 3600.0
+
+# The game's grows once a destination is lost; none here.
+func getDestinationUncertinty(_destination):
+	return 0.0
+
+func setDestinationHighlight(_name, _highlight):
+	pass
+
+# The game's has the ring scene plot a course (plotCourseTo); the suites plot none.
+func fastTravelTo(_target):
+	pass
 
 # As the game's: the current ship's maintenance ends that much later, counted from now if it had ended.
 func addShipMaintanenceTime(seconds):

@@ -18,10 +18,10 @@ Godot project in `TempDir\tests\project` from `_tests\`; the game's own `Docking
 `ServiceUIFactionChange.gd`, `Repairs.gd`, `SystemShipRepairUI.gd`, `SpecificDamageLabel.gd`, `ScrollWithAnalog.gd`,
 `Tool.gd`, `gdunzip.gd`, `MessageLine.gd`, `Player.gd`, `ConversationPlayer.gd`, `Display-K37.gd`, `ShipOnOMSLabel.gd`,
 `ShipOnOMSBearingDistance.gd`, `SystemList.gd`, `DamageLabel.gd`, `laser.gd`, `emp.gd`, `ProcessedCargoManifest.gd`,
-`Settings.gd`, `GalaxyBackground.gd`, `SettingsLayer.gd`, `SteamingMode.gd`, `Shower.tscn`, the derelicts' conversation
-(`comms/conversation/DerelictConversation.tscn`, whose subtrees, placeholders of scenes it doesn't copy, are never
-loaded), audio buses
-(`default_bus_layout.tres`), the skill icons `CrewBio.gd` preloads and a Fleet entry's Use icon
+`Settings.gd`, `GalaxyBackground.gd`, `SettingsLayer.gd`, `SteamingMode.gd`, `AstrogatorPanel.gd` (with the
+destinations' icons it preloads, `hud/astrogation/*.png`: their `.png.import` and imported `.stex`), `Shower.tscn`, the
+derelicts' conversation (`comms/conversation/DerelictConversation.tscn`, whose subtrees, placeholders of scenes it
+doesn't copy, are never loaded), audio buses (`default_bus_layout.tres`), the skill icons `CrewBio.gd` preloads and a Fleet entry's Use icon
 (`enceladus/Upgrades/switch.png`; their `.png.import` and imported `.stex`, so they load without an import step), copied
 from the decompiled source on every run and never committed, since they are the game's; a stub mineral scene with the
 chunk radius read from the game's; bare stubs of the two scenes `LIDAR.gd` preloads; and stubs of the Tuning scenes
@@ -95,7 +95,9 @@ ships' instances (`ownedShipInstances`, `removeOwnedShipByHash`) and their lock 
 sets (`getRepairLimit`), and the XP given (`giveXp`, recorded); the game's count of the crew by occupation
 (`getCrewNumberWithRole`), plus mechanics a suite sets without hiring anyone; and, for LidarContactCallout, the game's
 `getCrew` and `isOddity`; and, for DerelictPatientCrew, the game's `sraf`, with which `ConversationPlayer.gd` picks a
-conversation's next line. The game's `Shipyard` (which makes the rescue ship, recorded; for the `dealer` suite, the ship
+conversation's next line; and, for AstrogationConditionalAutopilot, the astrogation destinations as the game lists them
+(`getCourseDestinations`: the station first, under the game's key, `DESTINATION_ENCELADUS`, then the points of interest
+a suite adds to `courseDestinations`), with time left and no uncertainty for each. The game's `Shipyard` (which makes the rescue ship, recorded; for the `dealer` suite, the ship
 models' scenes, aliases and default configs (`getDefaultConfigByName`, falling back to the base model's, as the game's),
 and a `createShipByConfig` that records each config, keeps it and its `config` by reference and, as the game's,
 registers a transponder for a config without one; and, as the game's, the build `stripEmpheralsFromConfig` keys codes
@@ -134,7 +136,8 @@ not parsed as arrays. Exit code 0 = every run passed; a script error fails its r
 
 The suites are ported from the claude.ai harness (DVModTestHarness 1.0.0; the original was deleted once ported), except
 `hold`, `boot`, `lidar`, `hud`, `crew`, `geology`, `fleet`, `skip`, `dealer`, `transponder`, `combat`, `drones`,
-`market`, `services`, `sale`, `repairs`, `callout`, `turret`, `power`, `starfield` and `derelict`. `units`, `still`,
+`market`, `services`, `sale`, `repairs`, `callout`, `turret`, `power`, `starfield`, `derelict` and `astrogation`.
+`units`, `still`,
 `moving` and
 `hold` load
 the two arm mods by default, `dive` loads DiveDisableAdrenalineBooster, `boot` loads BootSkipLogos, `lidar` loads
@@ -143,7 +146,8 @@ loads ShipCopyPaste, `skip` loads DiveSkipTransit, `dealer` loads DealerNotifier
 TransponderAltCodes, `combat` loads CombatSimulator, `drones` loads DroneAltPriorities and GeologyByMass, `market`
 loads MarketAdvisor, `services` loads ServiceNotifier, `sale` loads ShipCopyPaste and ShipSaleAdvisor, `repairs` loads
 ShipRepairAdvisor, `callout` loads LidarContactCallout, `turret` loads TurretLockableFacing, `power` loads
-WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads DerelictPatientCrew.
+WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads DerelictPatientCrew, `astrogation` loads
+AstrogationConditionalAutopilot.
 
 - `units` (`suites/units.gd`): the claude.ai unit tests (its `arm/main.gd`) nearly verbatim, on synthetic arms around
   the game's `DockingArm.gd`. TargetSelection: area geometry on turned, scaled and offset arms, reach, the strip, the
@@ -1271,6 +1275,22 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads Derelict
   of a conversation from another scene, the impatience line and the end after the `timeout`. The control checks (with
   `-Mods @()`): the game says the impatience line after the `timeout`, after the short wait with the AI off, and ends
   the conversation.
+- `astrogation` (`suites/astrogation.gd`): the OMS Astrogator tab, the game's `hud/AstrogatorPanel.gd` (with the mod,
+  its extension) on stand-ins of the nodes its scene gives it (`hud/AstrogatorPanel.tscn`: the destination list, *PLOT
+  A COURSE*, the velocity slider with its value and line, *Use autopilot* and *Show lost destinations*), in the tree,
+  for a stub ship of the suite's own (the astrogation members at the game's defaults and a top speed) that is the
+  `CurrentGame` stub's player ship; the destinations are the stub's, the station first, then two points of interest far
+  enough away that *PLOT A COURSE* isn't disabled. The game's own handlers run: the list's `item_selected` (a click or a
+  key), the tab shown (`visibility_changed`), the list refreshed (`poiDiscovered`, `employmentChanged`), the slider's
+  `value_changed` and the switch's `toggled`, which writes the ship's `astrogationVelocityMatch`. Before each event the
+  switch is flipped by hand against what the rule gives after it (the ship following each flip), so a change shows.
+  Checks: the extension, and the mod's key for the station the game's. *Use autopilot* on, with the ship's setting, for
+  the station picked when the tab shows, off for a point of interest picked, kept as flipped when the slider moves with
+  a point of interest picked (the game running its pick again, the mod's flag cleared after it), off again when the
+  list refreshes and when the tab shows again, on for the station picked, kept when the slider moves with the station
+  picked (the game running no pick), off for the other point of interest, and on when that one is gone at a refresh
+  and the game falls back to the station. The control checks (with `-Mods @()`; also run with the mod, on the
+  extension's base): the same events, the switch kept as flipped every time.
 - `_tests\harness\rig.gd` builds the arm's node tree as the game nests it, with the values in
   `_tests\harness\vp_data.gd`; each cites its scene file and line, so re-check them after a game update. The ship
   is a stub moved by hand (it takes the arm's impulses and torque; inertia from the hull); the rotors don't collide.
@@ -1312,7 +1332,8 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads Derelict
   `power` 67 (the same with DiveSkipTransit, GeologyByMass and ArmAltPullBehavior too, in every load order, and with
   DiveDisableAdrenalineBooster too, and with TurretLockableFacing too, in both; 2 control checks with `-Mods @()`),
   `starfield` 40 (3 control checks with `-Mods @()`), `derelict` 43 (the same with ArmAltPullBehavior, DiveSkipTransit,
-  GeologyByMass and WeaponMaxPowerSwitch too, in every load order; 4 control checks with `-Mods @()`), all passing;
+  GeologyByMass and WeaponMaxPowerSwitch too, in every load order; 4 control checks with `-Mods @()`), `astrogation`
+  59 (28 control checks with `-Mods @()`), all passing;
   `power` and `skip` give the same with DerelictPatientCrew too; `units` gives 11 control
   checks with `-Mods @()`; `-Matrix` gives 16 of 16 in every combination.
   Feeding, a chunk beside the hull is in after 3.0–3.7 s.

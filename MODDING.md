@@ -94,6 +94,8 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
    - ArmAltPullBehavior: `Code.gd` → `ships/modules/DockingArm.gd`; `Ship.gd` → `ships/ship-ctrl.gd` (every ship's
      script, whose flight computer turns the player's ship no faster than its arms can hold their targets through).
    - ArmAltTargetSelection: `Code.gd` → `ships/modules/DockingArm.gd`.
+   - AstrogationConditionalAutopilot: `Code.gd` → `hud/AstrogatorPanel.gd` (the OMS *Astrogator* tab, whose
+     *Use autopilot* switch it sets at every destination the tab picks).
    - BootSkipLogos: `Code.gd` → `Boot.gd`.
    - CombatSimulator: `CurrentGame.gd` → `CurrentGame.gd` (the autoload, which holds the running arena and keeps what
      its ships do out of the save); `Code.gd` → `enceladus/Enceladus.gd` (the station, where Shift+Click on the

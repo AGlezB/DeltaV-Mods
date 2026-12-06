@@ -30,6 +30,8 @@ These pages explain what each mod does, for players. The code, and the notes for
 
 ### Dives
 
+- [AstrogationConditionalAutopilot](AstrogationConditionalAutopilot): when you astrogate, the autopilot takes over only
+  for the trip back to the station.
 - [DerelictPatientCrew](DerelictPatientCrew): when a crew member at a derelict asks you something, they ask again
   until you answer, so you never lose its EVA for answering too late.
 - [DiveDisableAdrenalineBooster](DiveDisableAdrenalineBooster): your ship's Adrenaline booster starts every dive
@@ -95,6 +97,8 @@ Most of these mods only change what you see on screen. These also change how som
   first.
 - [ArmAltPullBehavior](ArmAltPullBehavior#changes-how-the-game-plays): how the arm brings a chunk in and holds it, and
   how fast your ship turns while it does.
+- [AstrogationConditionalAutopilot](AstrogationConditionalAutopilot#changes-how-the-game-plays): when you astrogate
+  within the rings, flying your ship up to the travel velocity is up to you.
 - [DerelictPatientCrew](DerelictPatientCrew#changes-how-the-game-plays): not answering a derelict's question in time
   no longer ends its EVA.
 - [DiveDisableAdrenalineBooster](DiveDisableAdrenalineBooster#changes-how-the-game-plays): the Adrenaline booster

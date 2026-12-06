@@ -15,6 +15,7 @@ in its folder, has the details for modders.
 |---|---|
 | [ArmAltPullBehavior](../../wiki/ArmAltPullBehavior) | Changes how the ship's AR-1500 arm brings a target in and holds it: along curved paths through the opening of the grinder or excavator, clear of the rotors, claws and hull, and steady against the ship's turns and thrust; while it holds a target, the ship turns no faster than it can hold it through. |
 | [ArmAltTargetSelection](../../wiki/ArmAltTargetSelection) | Changes how the ship's AR-1500 arm chooses its target: only what it can reach, ships first and roids last, preferring targets lined up with its intake. |
+| [AstrogationConditionalAutopilot](../../wiki/AstrogationConditionalAutopilot) | In the OMS's *Astrogator* tab, *Use autopilot* turns on when *Enceladus Prime station* is the destination picked, and off when any other is: the autopilot flies the trip back to the station, and you fly the others your own way. |
 | [BootSkipLogos](../../wiki/BootSkipLogos) | The game starts on the title screen, where the save slots are, without the logo sequence first. |
 | [CombatSimulator](../../wiki/CombatSimulator) | Shift+Click on the simulator's button runs a fight at the station instead, against the enemy ships, distance, rocks and remass you pick, with nothing carried over to the save. Its wiki page explains every ship and weapon in a fight. |
 | [CrewCheapHireNotifier](../../wiki/CrewCheapHireNotifier) | Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire, and shows who on the Hire screen. |
@@ -55,6 +56,9 @@ Warning section of its README.
 - [ArmAltTargetSelection](../../wiki/ArmAltTargetSelection#changes-how-the-game-plays): which targets the arm takes, and which one first.
 - [ArmAltPullBehavior](../../wiki/ArmAltPullBehavior#changes-how-the-game-plays): how the arm brings a chunk in and holds it, on ships with a
   grinder or an excavator, and how fast the ship turns while it holds one.
+- [AstrogationConditionalAutopilot](../../wiki/AstrogationConditionalAutopilot#changes-how-the-game-plays): with a
+  destination in the rings picked, *Use autopilot* is off, so *PLOT A COURSE* leaves bringing the ship up to the travel
+  velocity to you; a change to the switch by hand lasts until the tab picks a destination again.
 - [DerelictPatientCrew](../../wiki/DerelictPatientCrew#changes-how-the-game-plays): a derelict's question left
   unanswered is asked again instead of ending its EVA, also at an *ND-LIS Kitsune* derelict, where the game cuts the
   wait while your ship is close.

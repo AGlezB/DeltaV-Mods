@@ -57,12 +57,25 @@ of it is `DockingArm.gd`, `_physics_process` but where named.
 
 ## Astrogation
 
-- The trip: the ship first speeds up to the tab's travel velocity (`HUD_VELOCITY`), flown by the autopilot while Use
-  autopilot (`HUD_ASTROGATION_AUTOPILOT_MATCH`) is on (`Game.gd` `initiateFastTravel`). Then it jumps to the
+- The trip: the ship first speeds up to the tab's travel velocity (`HUD_VELOCITY`), flown by the autopilot or by the
+  player (*Use autopilot*, `HUD_ASTROGATION_AUTOPILOT_MATCH`, below). Then it jumps to the
   destination, in-game time advances by the distance divided by that velocity, and the autopilot brakes the ship
   (`ship-ctrl.gd` `fastTravelTo`). A faster trip takes less time and more remass, for speeding up and braking. A
   destination too close can't be picked (`HINT_POI_TOO_CLOSE`). Enceladus (`DESTINATION_ENCELADUS`) is always
   listed: picking it leaves the ring, through the exit cutscene and the transit back.
+- *Use autopilot*, read at *PLOT A COURSE* (the ship's `astrogationVelocityMatch`, `Game.gd` `initiateFastTravel`): on,
+  it switches the autopilot on with the travel velocity towards the destination as the velocity to fly (and the AI's,
+  `aiImperativeDirection`) and the heading towards it, nose first; off, the autopilot is left as it is, and the player
+  flies the ship up to that velocity, any way round. The trip moves on while the ship's velocity is within a dead zone of
+  it, and falls back while it isn't (`ship-ctrl.gd` `handleTrajectoryProgress`, `getTrajectoryVelocityDeadzone`); the
+  trip to Enceladus is a hot burn, from a standstill, and moves on only while the nose points out of the ring, at most
+  at 30 × cos(angle off) − 29 of its rate, so not at all from about 15° off. The switch isn't saved: it is on in every
+  new ship (`ship-ctrl.gd`), so at the start of every dive, and the tab takes it in its `_ready`.
+- The tab picks a destination (`hud/AstrogatorPanel.gd` `_destinationPicked`) on a click or a key in the list, when it
+  shows and when the list refreshes (`fillDestinations`: the one picked before again, or Enceladus, listed first, when
+  that one is gone); the velocity slider runs it again while another destination is picked, only to check its distance.
+  AstrogationConditionalAutopilot sets *Use autopilot* at every pick but the slider's: on for Enceladus, off for any
+  other.
 - The jump moves the world, not the ship (`ship-ctrl.gd` `teleportTo`): the global offset changes, and every other
   body in the scene is shifted back by the same vector, but the ship's cargo, what it holds and the small ships
   following it. The ship stays the same node: `Game.gd` `_respawn_ship` connects the ship's `teleport` signal to build

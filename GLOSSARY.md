@@ -61,7 +61,9 @@ Fast travel.
 
 Travel inside the ring to a known destination, picked in the *Astrogator* tab and started with *PLOT A COURSE*
 (`HUD_PLOT_COURSE`; `hud/AstrogatorPanel.gd`, `CurrentGame.fastTravelTo`): the ship speeds up, then jumps to the
-destination and brakes in a cutscene, and in-game time passes. Destinations are kept per save
+destination and brakes in a cutscene, and in-game time passes. The tab's *Use autopilot* switch
+(`HUD_ASTROGATION_AUTOPILOT_MATCH`) has the autopilot fly the ship up to speed, nose towards the destination;
+AstrogationConditionalAutopilot sets it by the destination picked. Destinations are kept per save
 (`CurrentGame.state.astrogation`), each with a deadline, and are lost some time after it. Details:
 [GAME.md](GAME.md#astrogation).
 
