@@ -534,7 +534,8 @@ A turret that aims and fires a weapon by itself (`ships/modules/PDT.gd`). The pl
 command is held, `autoFire` false), which the *Equipment* screen offers only after a story event. Each targets hostile
 ships and roids, never a chunk. The same script runs the AEMD-14 and the CL-200AP (`SYSTEM_ACTEMD14`, `SYSTEM_ACL200P`),
 gimballed weapons that turn only a little (`gimbalLimit`). TurretLockableFacing locks the player's turrets facing where
-their hardpoints point. Details: [GAME.md](GAME.md#point-defence-turret).
+their hardpoints point; MassDriverLeadAim has every ship's mass drivers on them aim where their target will be.
+Details: [GAME.md](GAME.md#point-defence-turret).
 
 ## Racing drone
 

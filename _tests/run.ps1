@@ -90,6 +90,8 @@
 	  DerelictConversation.tscn, with lines of the game's ConversationPlayer.gd.
 	- astrogation: AstrogationConditionalAutopilot. Builds the OMS Astrogator tab around the game's
 	  AstrogatorPanel.gd, on stand-ins of its scene's nodes, for a stub ship.
+	- lead: MassDriverLeadAim. Mounts of the game's PDT.gd firing the game's massdriver.gd, on stub ships, at
+	  targets the engine's physics moves.
 
 .EXAMPLE
 	pwsh _tests\run.ps1
@@ -105,8 +107,8 @@
 #>
 [CmdletBinding()]
 param(
-	[ValidateSet('units', 'still', 'moving', 'dive', 'boot', 'lidar', 'hud', 'crew', 'geology', 'fleet', 'skip', 'dealer', 'transponder', 'combat', 'drones', 'market', 'services', 'sale', 'repairs', 'callout', 'hold', 'turret', 'power', 'starfield', 'derelict', 'astrogation')]
-	[string[]] $Suite = @('units', 'still', 'moving', 'hold', 'dive', 'boot', 'lidar', 'hud', 'crew', 'geology', 'fleet', 'skip', 'dealer', 'transponder', 'combat', 'drones', 'market', 'services', 'sale', 'repairs', 'callout', 'turret', 'power', 'starfield', 'derelict', 'astrogation'),
+	[ValidateSet('units', 'still', 'moving', 'dive', 'boot', 'lidar', 'hud', 'crew', 'geology', 'fleet', 'skip', 'dealer', 'transponder', 'combat', 'drones', 'market', 'services', 'sale', 'repairs', 'callout', 'hold', 'turret', 'power', 'starfield', 'derelict', 'astrogation', 'lead')]
+	[string[]] $Suite = @('units', 'still', 'moving', 'hold', 'dive', 'boot', 'lidar', 'hud', 'crew', 'geology', 'fleet', 'skip', 'dealer', 'transponder', 'combat', 'drones', 'market', 'services', 'sale', 'repairs', 'callout', 'turret', 'power', 'starfield', 'derelict', 'astrogation', 'lead'),
 
 	# Mod folders to load for every selected suite, in load order (the game's order: by path); @() = none.
 	# Default: each suite's own mods (see the description).
@@ -1753,6 +1755,7 @@ $suiteMods = @{
 	starfield = @('HideStarfield')
 	derelict = @('DerelictPatientCrew')
 	astrogation = @('AstrogationConditionalAutopilot')
+	lead = @('MassDriverLeadAim')
 }
 $given = @{}
 foreach ($z in $ModZip)

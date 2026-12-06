@@ -959,6 +959,16 @@ node's own rotation on its hardpoint: the side versions of the turrets (`-L`, `-
 for the left and right hardpoints) are turned outward there, the *ONMWG-650*'s by 60° and the *NDPT-4205*'s by 30°
 (`weapons/WeaponSlot.tscn`). The actuation sound plays only in the frames the script turns the pivot itself.
 
+The aim: a mount turns its pivot to the angle from the pivot to its target plus `aimOffset` (the scene's turn of the
+weapon, 270° on these mounts), straight at where the target is now (`_physics_process`), and the angle part of its
+target choice is the turn to that angle (`score`, weighted by *Targeting criteria: turret movement distance*,
+`TUNE_WEIGHT_ANGLE`). *Safety Protocol* (`TUNE_SAFETY`) fires only while the line is clear (`perhapsFire`), and
+*Ignore obscured targets* (`TUNE_SAFETY_INVALID`) skips a target whose line isn't (`getTarget`): each traces three rays
+from `safetyDistance` out to the weapon's boresight range, along the line to the target and at the boresight's angle
+either way (`isSafeToFire`), a first hit on the target counting as clear. A mass driver's round flies straight on in
+the frame moving with the ship (see [Weapons](#weapons)), so a target moving compared with the ship is missed by how
+far it moves while the round flies. MassDriverLeadAim turns the mass drivers' mounts to where the target will be.
+
 ## Reactor
 
 The reactor engages and disengages by itself to hold its target temperature, a *Tuning* setting
@@ -1318,9 +1328,16 @@ By family, as CombatSimulator's wiki page explains them:
 - mass drivers (`weapons/massdriver.gd`): the *EMD-14* (`SYSTEM_EMD14`), *ERFMD-17* (`SYSTEM_EMD17RF`),
   *MPI Railgun MkI* (`SYSTEM_RAILTOR`), AEMD-14 (`SYSTEM_ACTEMD14`, on a mount of `ships/modules/PDT.gd` that aims it
   within its `gimbalLimit`, `ships/modules/act-massdriver.tscn`) and the *NDPT-4205*'s (see [Point Defence
-  Turret](#point-defence-turret)). A shot pushes its slug frame by frame for `timeFire`, takes ammunition (`SLOT_AMMO`)
-  and recoils on the ship; slugs (`weapons/projectiles/projectile.gd`) have no lifetime, and the AI aims within the
-  boresight's range;
+  Turret](#point-defence-turret)). A shot takes ammunition (`SLOT_AMMO`) and pushes its slug once each physics frame
+  while its stage is within `timeFire`, with the tuned thrust (`thrust` × √(power ÷ default)) and the energy it gets,
+  recoiling on the ship. Then the slug spawns ahead of the weapon (`velOffsetFactor` × the ship's speed, plus
+  `constantSpawnDistanceRange`, plus a random share of `randomSpawnDistanceRange`), with the ship's velocity, along the
+  barrel spread by `defocusAngleDegrees` × (the *Warped barrel* share² + `focusMin`); it drifts one physics step, then
+  takes the whole push as one impulse, less what *Wear* takes (the wear share⁴, at most 95 %: `chokeCache`;
+  `weapons/projectiles/projectile.gd` `lingeringImpulse`). Nothing slows it after: the game has no gravity or damping
+  (`project.godot`). *Misalignment* turns the weapon off its mount by a random −1 to 1, drawn when the weapon is
+  loaded, times the bend share², at most `maxMissalignment` (`doApplyBend`). Slugs have no lifetime, and the AI aims
+  within the boresight's range;
 - lasers (`weapons/laser.gd`): the *CL-150* (`SYSTEM_CL150`, a steady beam), the pulse lasers *CL-600P*
   (`SYSTEM_CL600P`) and CL-200AP (`SYSTEM_ACL200P`, aimed as the AEMD-14, `act-laser.tscn`), whose pulses split into
   heat and a kinetic part (`kineticPart`), and a laser turret no ship carries and the station never sells

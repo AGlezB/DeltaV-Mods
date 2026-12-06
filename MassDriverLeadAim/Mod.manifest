@@ -1,0 +1,23 @@
+[mod_information]
+
+name="MassDriverLeadAim"
+id="AGlezB.MassDriverLeadAim"
+description="Mass drivers on turrets and gimballed mounts aim where their target will be when the round gets there, not where it is now."
+author="AGlezB"
+
+[version]
+
+version_major=1
+version_minor=0
+version_bugfix=0
+
+[tags]
+
+group={
+"type": "string",
+"value": "PDT"
+}
+
+[manifest_definitions]
+
+manifest_version=2.2

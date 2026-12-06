@@ -41,6 +41,8 @@ These pages explain what each mod does, for players. The code, and the notes for
 - [DroneAltPriorities](DroneAltPriorities): your tug and haul drones go for the most valuable chunks first.
 - [GeologyByMass](GeologyByMass): your geologist, your arm and your drones judge chunks by how much of a mineral they
   hold, not by what they are worth.
+- [MassDriverLeadAim](MassDriverLeadAim): your turrets' mass drivers aim ahead of a moving target, so their rounds meet
+  it.
 - [TurretLockableFacing](TurretLockableFacing): your turrets face where their hardpoints point, at an angle you set,
   and fire only when you pull the trigger.
 - [WeaponMaxPowerSwitch](WeaponMaxPowerSwitch): a switch, and a key, send your weapons to full power when a fight
@@ -111,6 +113,8 @@ Most of these mods only change what you see on screen. These also change how som
   and the drones go for.
 - [LidarContactCallout](LidarContactCallout#changes-how-the-game-plays): your crew tells you roughly where things with
   no transponder are, before your astrogator marks them.
+- [MassDriverLeadAim](MassDriverLeadAim#changes-how-the-game-plays): mass drivers that aim by themselves hit moving
+  targets the game's aim misses, on every ship.
 - [TransponderAltCodes](TransponderAltCodes#changes-how-the-game-plays): you can tell a ship's model from its code
   before you see it.
 - [TurretLockableFacing](TurretLockableFacing#changes-how-the-game-plays): while you lock them, your turrets don't

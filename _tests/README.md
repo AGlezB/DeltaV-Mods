@@ -136,7 +136,8 @@ not parsed as arrays. Exit code 0 = every run passed; a script error fails its r
 
 The suites are ported from the claude.ai harness (DVModTestHarness 1.0.0; the original was deleted once ported), except
 `hold`, `boot`, `lidar`, `hud`, `crew`, `geology`, `fleet`, `skip`, `dealer`, `transponder`, `combat`, `drones`,
-`market`, `services`, `sale`, `repairs`, `callout`, `turret`, `power`, `starfield`, `derelict` and `astrogation`.
+`market`, `services`, `sale`, `repairs`, `callout`, `turret`, `power`, `starfield`, `derelict`, `astrogation` and
+`lead`.
 `units`, `still`,
 `moving` and
 `hold` load
@@ -147,7 +148,7 @@ TransponderAltCodes, `combat` loads CombatSimulator, `drones` loads DroneAltPrio
 loads MarketAdvisor, `services` loads ServiceNotifier, `sale` loads ShipCopyPaste and ShipSaleAdvisor, `repairs` loads
 ShipRepairAdvisor, `callout` loads LidarContactCallout, `turret` loads TurretLockableFacing, `power` loads
 WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads DerelictPatientCrew, `astrogation` loads
-AstrogationConditionalAutopilot.
+AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
 
 - `units` (`suites/units.gd`): the claude.ai unit tests (its `arm/main.gd`) nearly verbatim, on synthetic arms around
   the game's `DockingArm.gd`. TargetSelection: area geometry on turned, scaled and offset arms, reach, the strip, the
@@ -1309,6 +1310,29 @@ AstrogationConditionalAutopilot.
   picked (the game running no pick), off for the other point of interest, and on when that one is gone at a refresh
   and the game falls back to the station. The control checks (with `-Mods @()`; also run with the mod, on the
   extension's base): the same events, the switch kept as flipped every time.
+- `lead` (`suites/lead.gd`): mounts of the game's `ships/modules/PDT.gd` (with the mod, its extension) nested as the
+  *NDPT-4205*'s scene nests them (`ships/modules/PDT-minigun.tscn`: the mount's values, its pivot and the weapon on it),
+  on the turret suite's stub hardpoints and a stub ship of the suite's own (`turret_ship.gd` with a velocity, the
+  recoil the weapon pushes on it and the *Mass driver power* it reads), each firing the game's `weapons/massdriver.gd`
+  with the minirail's values (`weapons/minirail.tscn`), given its script once in the tree (the suite sets what its
+  `_ready` and onready vars would), and a stub round (`harness/lead_round.gd`: the minigun round's mass, the push at its
+  first physics frame as `projectile.gd` gives it, no collisions, gravity or damping). A shot runs in one physics
+  frame, from the callback of a node of the suite's own: the mount's `getTarget`, the pivot turned to the aim as
+  `PDT.gd` turns it (at once), then the weapon's own `_physics_process` until it spawns the round, which drifts a
+  physics step before its push, as in the game; then the engine's physics moves the round and the target (a body with
+  no collisions, gravity or damping), and the suite measures how close the round passes to the target's centre,
+  between physics frames included. Checks: the extension. Six shots each on target (within 1 m), five of them on a
+  ship the player doesn't fly: a roid 300 m ahead crossing at 100 m/s (also on the player's ship), the ship flying at
+  150 m/s past a still roid ahead to the side, and a crossing roid with the weapon worn and at a higher power, each
+  aimed off the target; a roid keeping pace with the ship and one coming straight at it, each aimed at it. The lead in
+  `aimOffset` while the shot is aimed, the scene's back at the next physics frame. `score` the game's score with the
+  candidate's lead in `aimOffset`, leaving `aimOffset` as it was. The safety traces: a body on the line to the lead
+  point makes it unsafe to fire, one on the line straight to the target doesn't, the game's own the other way round. A
+  mount whose weapon isn't a mass driver keeps the scene's `aimOffset`; one whose weapon path leads to a hardpoint
+  holding the mass driver leads as one holding it directly. With TurretLockableFacing too, a locked turret finds no
+  target and gets no lead, and leads again once unlocked. The control checks (with `-Mods @()`; also run with the mod,
+  on the extension's base): the same six shots, the four that cross the line of fire missed by more than 3 m, the
+  two along it on target.
 - `_tests\harness\rig.gd` builds the arm's node tree as the game nests it, with the values in
   `_tests\harness\vp_data.gd`; each cites its scene file and line, so re-check them after a game update. The ship
   is a stub moved by hand (it takes the arm's impulses and torque; inertia from the hull); the rotors don't collide.
@@ -1339,19 +1363,21 @@ AstrogationConditionalAutopilot.
   with CrewCheapHireNotifier and DiveSkipTransit too, in every load order, 136 with MarketAdvisor and ServiceNotifier as
   well; 136 with ShipCopyPaste, ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too; 8 with the two ship-list mods
   alone; 2 control checks with `-Mods @()`), `transponder` 63 (3 control checks with `-Mods @()`; the same 63 with
-  CombatSimulator too), `combat` 157 (the same with TransponderAltCodes too, and with TurretLockableFacing too, in both
-  load orders; 8 control checks with `-Mods @()`),
+  CombatSimulator too), `combat` 157 (the same with TransponderAltCodes too, and with TurretLockableFacing too, and with
+  MassDriverLeadAim too, in both load orders; 8 control checks with `-Mods @()`),
   `drones` 79 (the same in both load orders, with DroneAltPriorities alone and with LidarContactCallout too; 3 control
   checks with `-Mods @()`), `market` 125 (4 control checks with `-Mods @()`), `services` 53 (3 control checks with
   `-Mods @()`), `sale` 75 with ShipCopyPaste (in both load orders; 2 control checks with `-Mods ShipCopyPaste` and with
   `-Mods @()`), `repairs` 156 (2 control checks with `-Mods @()`), `callout` 89 (the same with DroneAltPriorities and
   GeologyByMass too, in every load order; 3 control checks with `-Mods @()`), `turret` 101 (the same with
-  CombatSimulator too, and with WeaponMaxPowerSwitch too, in both load orders; 2 control checks with `-Mods @()`),
+  CombatSimulator too, with WeaponMaxPowerSwitch too, and with MassDriverLeadAim too, in both load orders; 2 control
+  checks with `-Mods @()`),
   `power` 67 (the same with DiveSkipTransit, GeologyByMass and ArmAltPullBehavior too, in every load order, and with
   DiveDisableAdrenalineBooster too, and with TurretLockableFacing too, in both; 2 control checks with `-Mods @()`),
   `starfield` 40 (3 control checks with `-Mods @()`), `derelict` 43 (the same with ArmAltPullBehavior, DiveSkipTransit,
   GeologyByMass and WeaponMaxPowerSwitch too, in every load order; 4 control checks with `-Mods @()`), `astrogation`
-  59 (28 control checks with `-Mods @()`), all passing;
+  59 (28 control checks with `-Mods @()`), `lead` 29 (31 with CombatSimulator and TurretLockableFacing too, in every
+  load order; 6 control checks with `-Mods @()`), all passing;
   `power` and `skip` give the same with DerelictPatientCrew too; `units` gives 11 control
   checks with `-Mods @()`; `-Matrix` gives 16 of 16 in every combination.
   Feeding, a chunk beside the hull is in after 3.0–3.7 s.

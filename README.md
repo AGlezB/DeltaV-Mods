@@ -32,6 +32,7 @@ in its folder, has the details for modders.
 | [LidarContactCallout](../../wiki/LidarContactCallout) | In a dive or a simulator, a crew member calls out each new LIDAR contact on the comms line, with its bearing and distance: exact once the astrogator has marked it, approximate before. With an astrogator aboard, also the oddities the astrogator can't mark. |
 | [LidarLouderPing](../../wiki/LidarLouderPing) | The LIDAR's ping for sensor contacts plays louder, by as much as you set in the ship's Tuning. |
 | [MarketAdvisor](../../wiki/MarketAdvisor) | Keeps the cash reserve you set, within a tolerance, by putting the rest of your cash in ore at the Mineral Market, with a Trade button that trades on the best days the price charts show, and marks the Mineral Market entry when a trade is due. You set it with Shift+Click on its Trade button. |
+| [MassDriverLeadAim](../../wiki/MassDriverLeadAim) | The mass drivers that aim by themselves, the *NDPT-4205* turret and the *AEMD-14 mass driver*, aim where a moving target will be when the round gets there, not where it is now, on every ship. |
 | [ServiceNotifier](../../wiki/ServiceNotifier) | Marks the Services entry of the Enceladus Prime menu when a service you pick can be bought again: one with a cooldown, such as The Twins or Jameson's Insurance, or a compensation to a faction. You pick the services with Shift+Click on Services. |
 | [ShipCopyPaste](../../wiki/ShipCopyPaste) | On the Fleet screen, copies another ship's setup onto the ship you fly when both are the same model, in the parts you choose: its settings (the tuning and the mineral targeting), its crew aboard, and its equipment, bought at the Equipment screen's prices. |
 | [ShipHighlightTypeAndPrice](../../wiki/ShipHighlightTypeAndPrice) | Makes the type of every ship in the Dealer and Fleet lists stand out, and hides the ship image behind each row. |
@@ -78,6 +79,9 @@ Warning section of its README.
 - [LidarContactCallout](../../wiki/LidarContactCallout#changes-how-the-game-plays): the crew calls out objects with no
   transponder once the LIDAR has seen them, with an approximate bearing and distance, before the astrogator marks them,
   and, with an astrogator aboard, the oddities the astrogator can't mark.
+- [MassDriverLeadAim](../../wiki/MassDriverLeadAim#changes-how-the-game-plays): the *NDPT-4205* and the
+  *AEMD-14 mass driver* aim where a moving target will be, on every ship, so they hit targets the game's aim misses;
+  *Safety Protocol*, *Ignore obscured targets* and a turret's choice of target follow that aim.
 - [TransponderAltCodes](../../wiki/TransponderAltCodes#changes-how-the-game-plays): a ship's model shows in its
   transponder code, on the LIDAR and in the Pilot tab, before the ship is in sight.
 - [TurretLockableFacing](../../wiki/TurretLockableFacing#changes-how-the-game-plays): while the facing lock is on,

@@ -71,7 +71,8 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   DiveSkipTransit `ship-ctrl.gd`,
   DiveDisableAdrenalineBooster `CabinLight.gd`, DroneAltPriorities `Hud.gd`, GeologyByMass `ship-ctrl.gd`, `Hud.gd` and
   `ProcessedCargoManifest.gd`, on the HUD's displays, LidarContactCallout `Hud.gd`, LidarLouderPing `LIDAR.gd`,
-  TurretLockableFacing `PDT.gd` and `SystemList.gd`, WeaponMaxPowerSwitch `ship-ctrl.gd` and `SystemList.gd`).
+  MassDriverLeadAim `PDT.gd`, TurretLockableFacing `PDT.gd` and `SystemList.gd`, WeaponMaxPowerSwitch `ship-ctrl.gd`
+  and `SystemList.gd`).
   That is why CombatSimulator has no Shipyard extension; none of the game scripts the mods extend preloads a ship
   scene. ArmAltPullBehavior, first in path order, loads `ships/ship-ctrl.gd` that way, with the two scenes it preloads
   (`sfx/WeldingSparks.tscn`, `ships/modules/EVAflight.tscn`), whose scripts no mod extends (an extension of one of
@@ -152,6 +153,9 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
      settings screen in the market's place, which copies the *Mineral Market*'s frame and the *Tuning* screen's
      description window); `StationMenu.gd` → `enceladus/EnceladusMenu.gd` (the alert mark on the *Mineral Market* entry,
      which a setting switches off; the entry's Shift+Click is left free).
+   - MassDriverLeadAim: `Code.gd` → `ships/modules/PDT.gd` (the gimballed mounts, of which it changes those whose
+     weapon is a mass driver, on every ship: their aim, through `aimOffset` from `getTarget` to the end of that physics
+     frame, their target choice and their safety traces).
    - ServiceNotifier: `Code.gd` → `enceladus/EnceladusMenu.gd` (the alert mark on the *Services* entry, from the game's
      own rows of the *Services* screen, and Shift+Click on it opening its settings screen, which copies the *Services*
      screen's frame and the *Tuning* screen's description window).
@@ -287,11 +291,17 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   ShipCopyPaste gives `Use` and `Sell`, with its Copy, copies of their button styles with narrower side margins
   (`add_stylebox_override`), which ShipSaleAdvisor doesn't touch. Their member names must stay distinct. Loaded together
   in `fleet` and `sale` (both orders).
-- CombatSimulator (`Turret.gd`) and TurretLockableFacing (`Code.gd`) both extend `ships/modules/PDT.gd`: by path the
-  chain is game ← CombatSimulator ← TurretLockableFacing. They override different functions (CombatSimulator `fire` and
-  `perhapsFire`; TurretLockableFacing `getTarget`, and `_ready` and `_physics_process`, without calling the parent's).
-  CombatSimulator disarms a turret by zeroing `firepower`, which a locked turret fires with, so a disarmed turret stays
-  disarmed. Their member names must stay distinct. Loaded together in `combat` and `turret` (both orders).
+- CombatSimulator (`Turret.gd`), MassDriverLeadAim (`Code.gd`) and TurretLockableFacing (`Code.gd`) all extend
+  `ships/modules/PDT.gd`: by path the chain is game ← CombatSimulator ← MassDriverLeadAim ← TurretLockableFacing.
+  CombatSimulator overrides `fire` and `perhapsFire`; MassDriverLeadAim `getTarget`, `score` and
+  `isSafeToFireWithAngleAdjustment`, each calling the parent's, and `_ready`, without; TurretLockableFacing
+  `getTarget`, and `_ready` and `_physics_process`, without calling the parent's. TurretLockableFacing's `getTarget`
+  returns no target while the facing lock is on, without calling the parent's, and falls through to it otherwise, so a
+  locked turret gets no lead and an unlocked one does. MassDriverLeadAim's lead is in `aimOffset` only from its
+  `getTarget` to the end of that physics frame, and TurretLockableFacing reads `aimOffset` only while locked, when there
+  is none in it. CombatSimulator disarms a turret by zeroing `firepower`, which a locked turret fires with, so a
+  disarmed turret stays disarmed. Their member names must stay distinct. Loaded together in `combat` and `turret` (both
+  orders, each also with MassDriverLeadAim, in both orders) and `lead` (all three, every order).
 - TurretLockableFacing (`MechanicTab.gd`) and WeaponMaxPowerSwitch (`MechanicTab.gd`) both extend `hud/SystemList.gd`,
   the OMS *Mechanic* tab's list: by path the chain is game ← TurretLockableFacing ← WeaponMaxPowerSwitch. Both override
   `update`, calling the parent's first, and add `_input` (the game's script has none), each for its own key action.

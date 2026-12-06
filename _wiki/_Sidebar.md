@@ -16,6 +16,7 @@
 - [DiveSkipTransit](DiveSkipTransit)
 - [DroneAltPriorities](DroneAltPriorities)
 - [GeologyByMass](GeologyByMass)
+- [MassDriverLeadAim](MassDriverLeadAim)
 - [TurretLockableFacing](TurretLockableFacing)
 - [WeaponMaxPowerSwitch](WeaponMaxPowerSwitch)
 
