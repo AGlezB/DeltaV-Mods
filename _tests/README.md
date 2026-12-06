@@ -18,13 +18,15 @@ Godot project in `TempDir\tests\project` from `_tests\`; the game's own `Docking
 `ServiceUIFactionChange.gd`, `Repairs.gd`, `SystemShipRepairUI.gd`, `SpecificDamageLabel.gd`, `ScrollWithAnalog.gd`,
 `Tool.gd`, `gdunzip.gd`, `MessageLine.gd`, `Player.gd`, `ConversationPlayer.gd`, `Display-K37.gd`, `ShipOnOMSLabel.gd`,
 `ShipOnOMSBearingDistance.gd`, `SystemList.gd`, `DamageLabel.gd`, `laser.gd`, `emp.gd`, `ProcessedCargoManifest.gd`,
-`Settings.gd`, `GalaxyBackground.gd`, `SettingsLayer.gd`, `SteamingMode.gd`, `AstrogatorPanel.gd` (with the
+`Settings.gd`, `GalaxyBackground.gd`, `SettingsLayer.gd`, `SteamingMode.gd`, `Details.gd`, `AstrogatorPanel.gd` (with the
 destinations' icons it preloads, `hud/astrogation/*.png`: their `.png.import` and imported `.stex`), `Shower.tscn`, the
 derelicts' conversation (`comms/conversation/DerelictConversation.tscn`, whose subtrees, placeholders of scenes it
 doesn't copy, are never loaded), audio buses (`default_bus_layout.tres`), the skill icons `CrewBio.gd` preloads and a Fleet entry's Use icon
 (`enceladus/Upgrades/switch.png`; their `.png.import` and imported `.stex`, so they load without an import step), copied
 from the decompiled source on every run and never committed, since they are the game's; a stub mineral scene with the
-chunk radius read from the game's; bare stubs of the two scenes `LIDAR.gd` preloads; and stubs of the Tuning scenes
+chunk radius read from the game's; bare stubs of the two scenes `LIDAR.gd` preloads; a stub of the LIDAR's scene
+(`hud/components/LIDAR.tscn`: its root and its ping, the `Bleep`, with the sound and bus read from the game's scene, the
+sound imported as the game ships it); and stubs of the Tuning scenes
 (`TuningFloatValue.tscn`, `TuningItems.tscn`, `TuningBoolValue.tscn`, with the game's scripts, node paths and
 connections, and `HeaderWithMoney.tscn`, with your cash, `Money.tscn`, and the hidden insurance row, both on the game's
 `InGameMoney.gd`), of a Hire screen entry (`CrewBio.tscn`, with a portrait stub, `harness/crew_video.gd`, and the game's
@@ -111,7 +113,9 @@ compile. The drone bench (`_bench\README.md`) reuses these stubs and the mod loa
 scripts read and what the mods' badges read (`Settings` particle settings, its `control` enum and a `controlScheme` that
 emits `controlSchemeChaged` on a change, as the game's, `Factions.noFaction`, `CurrentGame.isInSimulatiorRange`), and
 what the game's starry sky and Accessibility switches read (`Settings.opera`, the `Settings` stub's `postprocessing` and
-`visualCue` at the game's defaults, `CurrentGame.getCurrentCamera`, which gives no camera).
+`visualCue` at the game's defaults, `CurrentGame.getCurrentCamera`, which gives no camera), and what the settings
+screen's sliders read and call (`menu/Details.gd`: *Double-press sensitivity*'s `doubleTapTime` at the game's default,
+and `applySettings`, which emits `settingsChanged` only when `cfg` changed since its last run, as the game's does).
 `CurrentGame` and `Achivements` also declare the signals the game's notification panel connects, with the game's
 arguments, since DiveSkipTransit connects each by its count of arguments. A script compiled once the autoloads exist has
 its calls on them checked against the stubs' scripts, arguments included, so the stubs take the game's arguments
@@ -207,17 +211,45 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   `Boot.tscn`. Checks that this startup scene got the extension, runs the game's own start-up and then asks for the
   title screen; that the first launch (`Settings.firstBoot`) keeps the logos; and, as control, that the game's
   script alone does not leave them. A `Loader` stub records the calls instead of switching scenes.
-- `lidar` (`suites/lidar.gd`): hidden LIDARs built in code around the game's `LIDAR.gd`, with a `Bleep` on the
-  game's `PitchAdjustedAudio.gd` that records each `play()` (`harness/recording_bleep.gd`), under stubs of the HUD and
-  the ship (`harness/lidar_reader.gd`, `lidar_ship.gd`). Checks that the slider is registered right below the Tuning
-  switch, in its group, with the mod's range, and stays there; that its value (clamped, the default for a non-number)
-  moves the ping to the mod's bus, which sends to its own bus (`ShipBowels`, or `SFX`) with the gain, and a gain of 0
-  back to its own bus; that the bus is shared, not added twice, and that a LIDAR without a ping is left alone; that
-  the switch still sets `doBleep`. The demo, on a preview's LIDAR (`dynamicConnect`) with a synthetic sound, driven
-  frame by frame with the game's `TuningFloatValue` row focused: the game's volume and pitch for each distance, the
-  spacing and the interval, the preview's own pings muted, nothing with another row, no focus, the switch off or a
-  LIDAR that isn't a preview's. And the texts of `i18n/en.po`, also in a language without them. The control checks (the
-  ping stays on its bus) run on the game's own script.
+- `lidar` (`suites/lidar.gd`): hidden LIDARs built in code around the game's `LIDAR.gd` (with the mod, its
+  extension), with a `Bleep` on the game's `PitchAdjustedAudio.gd` that records each `play()`
+  (`harness/recording_bleep.gd`), under stubs of the HUD and the ship (`harness/lidar_reader.gd`, `lidar_ship.gd`);
+  the game's settings on instances of the game's `Settings.gd` (with the mod, its extension), out of the tree, on a file
+  in the suite's own project, as in `starfield`, the `Settings` stub's `cfg` given the mod's entry as the extended
+  autoload makes it; the settings screen, a popup on the game's `menu/SettingsLayer.gd` (with the mod, its extension)
+  holding the Accessibility tab's node path, with the game's switches on `menu/SteamingMode.gd` and the DLC's box after
+  them, and the Settings tab's grid with *Double-press sensitivity* (a label and the game's `menu/Details.gd` slider);
+  the slider's demo on `harness/lidar_demo.gd` (the mod's `PingDemo.gd` on a clock the suite sets, recording each
+  `play()`). Checks: the extensions and the mod's id. The settings: the entry in `cfg` on a first start, the boost at
+  its default, with the format and mod versions; saved by the game with its own sections; read back at the next start,
+  with `settingsChanged`; an unsaved change put back by loading the file again (Cancel), with `settingsChanged`, and
+  none when nothing changed; a hand-edited boost that isn't a number loading as the default and the versions as the
+  mod's, the game's own settings still loaded, one above or below the range as its top or bottom; an entry that isn't
+  a dictionary made again and read; reading never writing. The ping: the LIDAR's Tuning entries the game's, none
+  added; at a default of 0, the ping on its own bus and no bus added; a boost set (with `settingsChanged`) moving it
+  at once to the mod's bus, which sends to its own bus (`ShipBowels`, or `SFX` for the K225 and the Kitsune), after it,
+  with no effects, its volume the boost and following it; a LIDAR made later, and a preview's (`dynamicConnect`), on
+  it too, kept through a Tuning change and the preview's frames; a boost of 0 back to its own bus and above 0 back on
+  the mod's; a boost above or below the range kept at its top or bottom, the default for a non-number; a ping already
+  on the mod's bus not boosted twice, and at 0 on the bus the mod's sends to; a LIDAR without a ping left alone; none
+  of these adding a bus; the switch still setting `doBleep`. The screen: the row, a `MarginContainer`, below the
+  game's switches, right before the DLC's box, once, with the box's top margin; with HideStarfield too, its row right
+  under *Reduce Flickering* and the mod's after it; a grid with the Settings tab's columns and size flags, holding a
+  copy of *Double-press sensitivity*'s label (the mod's text and hint) and of its slider (the game's script, size flags
+  and ticks, the hint), bound to the mod's entry with the mod's range and step; *Double-press sensitivity* left as it
+  was; the texts in English, also in a language without them; the demo in the slider, with the LIDAR scene's sound and
+  bus, silent; no row on a screen without *Double-press sensitivity*; on a screen without the DLC's box, the row last,
+  with the mod's fallback margin, the box's. Shown: the slider showing the stored boost, the grid the margin below the
+  row's top; moved, the boost stored and the ping on the mod's bus at once at that boost, *Double-press sensitivity*'s
+  setting untouched; at 0, the ping back on its own bus. The demo: nothing without the focus; with it, two sequences of
+  a ping per distance, the first at once, each with the game's volume and pitch for its distance, waiting for the
+  previous one to end plus the gap, a sequence every `LOUDER_PING_DEMO_INTERVAL`, through the mod's bus at the boost;
+  the boost moved to 0 while it plays, the next pings on the game's bus; stopping when the focus is lost, moves to
+  another control or the screen closes, and starting again at once from the far contact. With a gamepad: the D-pad
+  from the control above to the slider and back, right and left changing the boost by a step. With HideStarfield too
+  (both extend `Settings.gd` and `SettingsLayer.gd`), in both load orders, the same checks pass. The control checks
+  (with `-Mods @()`; also run with the mod, on the extensions' bases): the ping stays on its bus and no bus is added;
+  the Accessibility tab has no such row; the settings file holds only the game's sections.
 - `hud` (`suites/hud.gd`): trees built in code with the node paths and types of the OCP-209's HUD
   (`hud/Display-OCP209.tscn`), the station's Equipment screen and the OMS (`hud/OMS.tscn`), each scene root
   marked by its `filename`; the HUD is added in one go under stubs of the ship and its Hud (the `lidar` suite's),
@@ -1351,7 +1383,8 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   alone, the same with DiveSkipTransit, GeologyByMass and WeaponMaxPowerSwitch too, in every load order; 75 with
   TargetSelection alone), `still` 9, `moving` 16, `hold` 65, `dive` 8 (the same with
   WeaponMaxPowerSwitch too, in both load orders; 1 control check with `-Mods @()`),
-  `boot` 5 (3 control checks with `-Mods @()`), `lidar` 40 (3 control checks with `-Mods @()`), `hud` 13 (the same with
+  `boot` 5 (3 control checks with `-Mods @()`), `lidar` 73 (74 with HideStarfield too, in both load orders; 4 control
+  checks with `-Mods @()`), `hud` 13 (the same with
   LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 251 (255 with CrewPerfectSort too, in both load
   orders; the same 251 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 212 (the same with
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
@@ -1374,7 +1407,7 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   checks with `-Mods @()`),
   `power` 67 (the same with DiveSkipTransit, GeologyByMass and ArmAltPullBehavior too, in every load order, and with
   DiveDisableAdrenalineBooster too, and with TurretLockableFacing too, in both; 2 control checks with `-Mods @()`),
-  `starfield` 40 (3 control checks with `-Mods @()`), `derelict` 43 (the same with ArmAltPullBehavior, DiveSkipTransit,
+  `starfield` 40 (the same with LidarLouderPing too, in both load orders; 3 control checks with `-Mods @()`), `derelict` 43 (the same with ArmAltPullBehavior, DiveSkipTransit,
   GeologyByMass and WeaponMaxPowerSwitch too, in every load order; 4 control checks with `-Mods @()`), `astrogation`
   59 (28 control checks with `-Mods @()`), `lead` 29 (31 with CombatSimulator and TurretLockableFacing too, in every
   load order; 6 control checks with `-Mods @()`), all passing;

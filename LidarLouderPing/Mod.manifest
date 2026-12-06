@@ -2,14 +2,14 @@
 
 name="LidarLouderPing"
 id="AGlezB.LidarLouderPing"
-description="The LIDAR's ping for sensor contacts plays louder, by a boost set in the ship's Tuning."
+description="The LIDAR's ping for sensor contacts plays louder, by a boost set in the game's Accessibility settings."
 author="AGlezB"
 
 [version]
 
-version_major=1
-version_minor=2
-version_bugfix=5
+version_major=2
+version_minor=0
+version_bugfix=0
 
 [tags]
 

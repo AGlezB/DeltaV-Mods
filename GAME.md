@@ -1132,7 +1132,10 @@ start (`firstBoot`).
 
 The screen (`menu/SettingsLayer.gd`, a popup) applies each change as it is made: each control writes `cfg`, then calls
 `applySettings` or only emits `settingsChanged` (`menu/SteamingMode.gd`, the generic switch, which reads its value back
-whenever it is shown: *Music Visual Cues*, *Reduce Flickering*, the DLC's switches). Opening it saves the file
+whenever it is shown: *Music Visual Cues*, *Reduce Flickering*, the DLC's switches; `menu/Details.gd`, the generic
+slider, which writes `cfg[type][setting]` and calls `applySettings` when moved, reads its value back whenever it is
+shown too, and keeps stepping while the D-pad's left or right is held, every `echo` seconds: *Double-press sensitivity*
+and the *Details* tab's sliders). Opening it saves the file
 (`_on_SettingsPopup_about_to_show`); *Save settings* saves it and closes; *Cancel* and Esc (`ui_cancel`) load the file
 again, then `applySettings`, and close. `applySettings` emits `settingsChanged` only when `cfg.hash()` differs from its
 own last run, so a switch that only emits it, put back by *Cancel*, gets no signal unless something else changed since,

@@ -8,7 +8,9 @@ extends Node
 # cloud (particlesForbidden); and the control scheme the mods' Shift badges follow (Badge.gd: controlScheme, control,
 # controlSchemeChaged), set by the suites as menu/Mouse.gd sets the game's. Also what the starry sky
 # (sfx/GalaxyBackground.gd: opera.background, cfg.display.postprocessing and lights) and the Accessibility tab's
-# switches (menu/SteamingMode.gd: cfg.display.visualCue and reduceFlicker) read, at the game's defaults.
+# switches (menu/SteamingMode.gd: cfg.display.visualCue and reduceFlicker) read, at the game's defaults, and what the
+# settings screen's sliders (menu/Details.gd) read and call: Double-press sensitivity's cfg.gameplay.doubleTapTime, at
+# the game's default, and applySettings.
 
 signal settingsChanged
 signal particlesSettingsChanged
@@ -28,7 +30,7 @@ func _setControlScheme(v):
 		controlScheme = v
 		emit_signal("controlSchemeChaged")
 
-var cfg = {"display": {"lights": 1.0, "particlesExplosion": 1.0, "reduceFlicker": false, "visualCue": false, "postprocessing": true}, "gameplay": {"tutorial": false, "streaming": false}}
+var cfg = {"display": {"lights": 1.0, "particlesExplosion": 1.0, "reduceFlicker": false, "visualCue": false, "postprocessing": true}, "gameplay": {"tutorial": false, "streaming": false, "doubleTapTime": 0.5}}
 
 # The Asteroid Opera DLC's settings, the game's defaults (its cfg.opera is read only with the DLC).
 var opera = {"background": "galaxy"}
@@ -47,3 +49,13 @@ func getFps() -> int:
 
 func getControlDeviceNr():
 	return 0
+
+# As the game's applySettings, of which only its signal matters here: settingsChanged when cfg changed since its last
+# run (settingsHash), and not otherwise.
+var settingsHash = 0
+
+func applySettings():
+	var h = cfg.hash()
+	if h != settingsHash:
+		settingsHash = h
+		emit_signal("settingsChanged")

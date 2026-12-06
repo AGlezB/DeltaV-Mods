@@ -644,7 +644,8 @@ The game's settings screen, which *Settings* opens on the title screen and in th
 a dive or at the station), with four tabs: *Settings*, *Controls*, *Details* and *Accessibility* (`MENU_SETTINGS`,
 `SETTINGS_CONTROLS`, `SETTINGS_GRAPHICS`, `SETTINGS_ACCESSIBILITY`), and *Save settings* and *Cancel* at the bottom of
 each. The `Settings` autoload keeps them, game-wide, for every save game: `cfg`, one dictionary per section, in
-`user://settings.cfg`. HideStarfield adds its switch to the *Accessibility* tab, and its entry to `cfg`. Details:
+`user://settings.cfg`. HideStarfield adds its switch to the *Accessibility* tab, and LidarLouderPing its slider, each
+with its entry in `cfg`. Details:
 [GAME.md](GAME.md#settings).
 
 ## Shift badge

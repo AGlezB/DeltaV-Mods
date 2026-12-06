@@ -56,8 +56,9 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   (BootSkipLogos relies on it; the `boot` suite checks it). Autoloads after `ModLoader` in the game's
   `project.godot` (`Settings`, `Loader`, `CurrentGame`, …) are still null at that point. The engine creates them
   afterwards from their script paths, so an extension of one of their scripts installed then applies to the autoload
-  itself (TransponderAltCodes extends `CurrentGame.gd`, HideStarfield `Settings.gd`; their throwaway instances are safe
-  because the game's scripts have no `_init` and no initializer that needs another autoload).
+  itself (TransponderAltCodes extends `CurrentGame.gd`, HideStarfield and LidarLouderPing `Settings.gd`; their
+  throwaway instances are safe because the game's scripts have no `_init` and no initializer that needs another
+  autoload).
 - `modLoader.installScriptExtension(path)` loads the child script, makes **one throwaway instance** of it (its
   `_init` runs with no scene or ship), then `take_over_path`s the parent's path: everything loaded afterwards gets
   the child. A second mod extending the same game script extends the first mod's extension. The throwaway instance
@@ -146,7 +147,10 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
      gets the switch, a copy of the game's *Reduce Flickering*).
    - LidarContactCallout: `Code.gd` → `hud/Hud.gd` (the player's HUD in a dive or a simulator, whose comms line it
      adds its callouts to, as `gotMessage` adds the game's lines).
-   - LidarLouderPing: `Code.gd` → `hud/LIDAR.gd`.
+   - LidarLouderPing: `Code.gd` → `hud/LIDAR.gd` (the LIDAR's ping, which it moves to a bus of its own with the
+     boost); `GameSettings.gd` → `Settings.gd` (the autoload, whose `cfg` gets the mod's entry before the game loads it
+     from the file); `SettingsScreen.gd` → `menu/SettingsLayer.gd` (the game's Settings screen, whose *Accessibility*
+     tab gets the slider, a copy of the game's *Double-press sensitivity* row, above the DLC's box).
    - MarketAdvisor: `Code.gd` → `enceladus/MineralMarket.gd` (the *Mineral Market*: the row of advice and the *Trade*
      button at its bottom, which trades through the market's own slider rows, the row under your cash in its header with
      what the ore it bought would sell for today, and Shift+Click on the *Trade* button, even disabled, opening its
@@ -186,8 +190,7 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
    Rules that let mods stack on the same script (the arm mods' headers sum them up):
    - Never call the parent's `_ready`, `_process`, `_physics_process` or `_notification`. Godot 3 runs them at every
      level of the script chain by itself: `_ready` base first (so `ship` etc. are set), `_process`,
-     `_physics_process` and `_notification` child first. LidarLouderPing overrides `onSetup` (an ordinary function)
-     and `_process`.
+     `_physics_process` and `_notification` child first.
    - Ordinary functions are not chained: call the parent with `.name()`, and fall through to it where the mod does
      not apply (`if not _targeting: return .switchTarget()`).
    - Gate the change on a condition (`systemName == "SYSTEM_SALVAGE_ARM" and ship != null`,
@@ -302,6 +305,14 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   is none in it. CombatSimulator disarms a turret by zeroing `firepower`, which a locked turret fires with, so a
   disarmed turret stays disarmed. Their member names must stay distinct. Loaded together in `combat` and `turret` (both
   orders, each also with MassDriverLeadAim, in both orders) and `lead` (all three, every order).
+- HideStarfield and LidarLouderPing both extend `Settings.gd` (`GameSettings.gd`) and `menu/SettingsLayer.gd`
+  (`SettingsScreen.gd`): by path both chains are game ← HideStarfield ← LidarLouderPing. Both override `loadFromFile`,
+  each calling the parent's and making its own entry in `cfg` whole, under its own mod id, and each emitting
+  `settingsChanged` when a load changes its own setting. Both override the screen's `_ready` without calling the
+  parent's, and each adds only its own row to the *Accessibility* tab: HideStarfield's right under *Reduce Flickering*,
+  LidarLouderPing's right before the DLC's box, so HideStarfield's comes first in either load order. Their member names
+  must stay distinct (each preloads its `Shared.gd` under its own mod's name). Loaded together in `starfield` and
+  `lidar` (both orders).
 - TurretLockableFacing (`MechanicTab.gd`) and WeaponMaxPowerSwitch (`MechanicTab.gd`) both extend `hud/SystemList.gd`,
   the OMS *Mechanic* tab's list: by path the chain is game ← TurretLockableFacing ← WeaponMaxPowerSwitch. Both override
   `update`, calling the parent's first, and add `_input` (the game's script has none), each for its own key action.
@@ -534,8 +545,8 @@ lines in Home and the sidebar; removing a mod removes them.
   - A second script extension next to `Code.gd` is named for the screen it changes (CrewCheapHireNotifier's
     `HireScreen.gd`, the *Hire* screen; DiveSkipTransit's `StationMenu.gd`, the station menu), or, for a part of the
     game that isn't a screen, for the part (CombatSimulator's `PauseMenu.gd`, the pause menu; `Hardpoint.gd`,
-    `ships/WeaponSlot.gd`; HideStarfield's `GameSettings.gd`, the game's `Settings.gd`, since a mod's `Settings.gd` is
-    its settings model). Every script extension is listed in [The two ways these mods hook
+    `ships/WeaponSlot.gd`; HideStarfield's and LidarLouderPing's `GameSettings.gd`, the game's `Settings.gd`, since a
+    mod's `Settings.gd` is its settings model). Every script extension is listed in [The two ways these mods hook
     in](#the-two-ways-these-mods-hook-in). Code more than one of them uses goes in `Settings.gd`, which they already
     share (CrewCheapHireNotifier's rules, `limitFor` / `isCheapHire` / `isMentor` / `isExcess`, and its crew screens'
     badge, `entryBadge`; DiveSkipTransit's static helpers, `playThrough`, `chargeDv`, `chargeSeconds`, `holdVelocity`,
@@ -547,9 +558,10 @@ lines in Home and the sidebar; removing a mod removes them.
     `extends` but never installed: a subclass made with `new()`, not a replacement of the game's script) and
     `ShipList.gd` (its dialog's ship list, a tab of `SettingsUI.gd`); MarketAdvisor's, ShipRepairAdvisor's and
     ShipSaleAdvisor's `Advisor.gd` (the advice: static functions of what the player can see, which touch neither the
-    game nor the scene); ShipRepairAdvisor's `ParkDialog.gd` (its *Park* button's confirmation); ShipSaleAdvisor's
-    `FleetNote.gd` (its note at the bottom of the *Fleet* screen); `Badge.gd` (the badges, see
-    [Shift badge](GLOSSARY.md#shift-badge)), the same file in every mod that has one.
+    game nor the scene); LidarLouderPing's `PingDemo.gd` (the pings its slider plays while it has the focus, a node the
+    settings screen's extension adds to the slider); ShipRepairAdvisor's `ParkDialog.gd` (its *Park* button's
+    confirmation); ShipSaleAdvisor's `FleetNote.gd` (its note at the bottom of the *Fleet* screen); `Badge.gd` (the
+    badges, see [Shift badge](GLOSSARY.md#shift-badge)), the same file in every mod that has one.
   - `SettingsUI.gd` is the mod's settings UI, when it has one.
   - `Settings.gd`, only in a mod with a settings UI, is the settings model `Code.gd` and `SettingsUI.gd` share, built
     like the game's own `Settings` autoload (`res://Settings.gd`: a `cfg` dict of defaults, a `ConfigFile` in
@@ -633,7 +645,7 @@ lines in Home and the sidebar; removing a mod removes them.
   - A mod without a settings UI has no `Settings.gd`, and no constants file either: that would only add a prefix to
     every use. Code its scripts share goes in `Shared.gd` (above).
   - Settings that belong to a ship system go in the game's *Tuning* screen instead (`registerSubsystem` from the
-    system's `onSetup`; LidarLouderPing). The game draws them, keeps them per ship with its tuning (saved with the
+    system's `onSetup`; no mod has one now). The game draws them, keeps them per ship with its tuning (saved with the
     game) and signals a change (`tuningChanged`), so the mod has no stored value, saving or signal of its own. With
     one or two, their default, range and step are constants in `Code.gd`, read through a clamping helper. With more,
     or spread over several game systems, they split into `Settings.gd` (the descriptions and a clamped read from a
@@ -657,10 +669,11 @@ lines in Home and the sidebar; removing a mod removes them.
     setting meant to last only one dive (GeologyByMass's *Bypass mode*) stays out of the config: it is a meta of the
     ship node, which the game builds anew for every dive, so it is never saved and every dive starts with its default.
   - A game-wide setting that changes what the game's own settings already decide (HideStarfield's switch, beside the
-    game's *Postprocessing* and *Lights*, which decide whether the starry sky shows) goes in the game's Settings screen
-    and file, as a setting of the game's own: a row on the screen's tab, a copy of a game switch
-    (`menu/SteamingMode.gd`) bound to the mod's entry, and that entry in the `Settings` autoload's `cfg`, under the
-    mod's id, with `formatVersion` and `modVersion`. An extension of `Settings.gd` puts the entry in `cfg` before the
+    game's *Postprocessing* and *Lights*, which decide whether the starry sky shows; LidarLouderPing's boost, beside
+    the game's volumes and *Accessibility* switches, for a sound the game plays the same on every ship) goes in the
+    game's Settings screen and file, as a setting of the game's own: a row on the screen's tab, a copy of a game switch
+    (`menu/SteamingMode.gd`) or of a game slider's row (`menu/Details.gd` and its label) bound to the mod's entry, and
+    that entry in the `Settings` autoload's `cfg`, under the mod's id, with `formatVersion` and `modVersion`. An extension of `Settings.gd` puts the entry in `cfg` before the
     game's `loadFromFile` reads it and makes it whole after (a value that isn't valid gives the default), so the game
     loads it, saves it and puts it back on *Cancel* with its own; the mod emits `settingsChanged` when a load changes
     it, which the game's `applySettings` may not. The mod has no settings UI of its own, so no `Settings.gd`: the
@@ -673,16 +686,18 @@ lines in Home and the sidebar; removing a mod removes them.
     named for the list it sorts, with `Sorted` after it (`EvaCrewSorted.gd`, the EVA choice).
 - Tunables are commented `const`s at the top of `Code.gd`, and the README names them as what a user may edit inside
   the zip. In a mod with a settings UI they are settings in `Settings.gd`, and the README names them as settings; a
-  *Tuning* entry's default, range and step stay constants in `Code.gd` (see above), and the README names the entry.
+  *Tuning* entry's default, range and step stay constants in `Code.gd` (see above), and a setting in the game's
+  Settings screen has them in `Shared.gd` (HideStarfield, LidarLouderPing), and the README names the entry or the
+  setting.
 - **A constant's value exists in one place only: where the constant is declared**, so that changing it touches nothing
   but that file. READMEs, manifests, these docs, `CLAUDE.md`, comments in other files and the tests refer to a constant
   by its name and never repeat its value or a figure computed from it. The one exception is the users' wiki, which shows
   players the values they meet: each page lists every value it shows in its values block, and `wiki.ps1` fails when one
   no longer matches the code (see [The users' wiki](#the-users-wiki)). The tests read constants from the mod (`_const`
-  in `units.gd`, the instance in `lidar.gd`, the script's constant map in `hud.gd`) and build their layouts from them,
-  so another value of a constant still passes. Base-game values a modder would have trouble finding may be quoted (the
-  arm's 45 m reach; the game shows 10 world units as 1 m). The arm diagrams, whose legends show values of their mods'
-  constants, are pictures of the users' wiki, listed in their pages' values blocks.
+  in `units.gd`, the mod's `Shared.gd` and a demo's instance in `lidar.gd`, the script's constant map in `hud.gd`) and
+  build their layouts from them, so another value of a constant still passes. Base-game values a modder would have
+  trouble finding may be quoted (the arm's 45 m reach; the game shows 10 world units as 1 m). The arm diagrams, whose
+  legends show values of their mods' constants, are pictures of the users' wiki, listed in their pages' values blocks.
 - **Every Shift+Click has a gamepad twin**, so a mod works with a controller as well as with a mouse: `PAD_BUTTON`
   pressed on the highlighted control while `PAD_MODIFIER` is held (`Badge.gd` `isPadShortcut`; at the station the game
   gives neither button a use), and for a key with Shift, its gamepad button with `PAD_MODIFIER` (CombatSimulator's twin

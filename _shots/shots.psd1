@@ -229,12 +229,17 @@
 			'shot|prospector-bald|0,725,1600,175'
 		)
 	}
+
+	# In a dive, the game's settings from the pause menu (PauseLayer.tscn: Pause, then Settings), on the Accessibility
+	# tab, from the tabs down to the mod's row, at its default as at first.
 	LidarLouderPing = @{
 		Steps = @(
 			'load', 'wait|10'
-			'press|{menu}/ShipTuning', 'wait|3'
-			'scroll|{screens}/Tuning|1300', 'wait|1'
-			'shot|tuning|560,570,1020,315'
+			'dive', 'wait|5'
+			'action|pause', 'wait|2'
+			'press|PauseMenu/PauseContainer/MarginContainer/VBoxContainer/Settings', 'wait|2'
+			'tab|PauseMenu/PauseContainer/NoMargins/SettingsPopup/CenterContainer/TabHintContainer/TabsWithGamepadControl|SETTINGS_ACCESSIBILITY', 'wait|2'
+			'shot|settings|205,72,1110,380'
 		)
 	}
 
