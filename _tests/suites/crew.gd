@@ -32,6 +32,13 @@ const PILOT_EN = "Pilot"
 const PILOT_DE = "Pilotin"
 const GEOLOGIST = "CREW_OCCUPATION_GEOLOGIST"
 const ASTROGATOR = "CREW_OCCUPATION_ASTROGATOR"
+const PASSENGER = "CREW_OCCUPATION_PASSENGER"
+
+# The Crew screen's tabs (enceladus/Crew.tscn), named by their titles' keys, with test titles in the two languages.
+const YOUR_CREW_TAB = "ENCELADUS_CREW_CURRENT"
+const HIRE_TAB = "ENCELADUS_CREW_HIRE"
+const TABS_EN = {YOUR_CREW_TAB: "Your Crew", HIRE_TAB: "Hire"}
+const TABS_DE = {YOUR_CREW_TAB: "Deine Crew", HIRE_TAB: "Anheuern"}
 
 # The jobs' names in the two test languages, in a different alphabetical order in each, and neither the game's
 # (CurrentGame.occupations); the German one isn't the keys' either. One English name is lowercase: sorted by case
@@ -320,10 +327,26 @@ func mentorKey(tab, m) -> String:
 	var badge = mentorBadge(tab, crewEntry(tab, m))
 	return badge.get_child(0).text if badge != null and badge.visible else ""
 
-# The badge where the mod puts it: in the Education row, centred on it, its right edge one grid column gap left of
+# The entry's excess badge, by the mod's node name, on its salary value.
+func excessBadge(tab, e):
+	return e.salaryNode.get_node_or_null(tab._CHEAP_HIRE_EXCESS_BADGE) if e != null else null
+
+# The key a visible excess badge reads, or "" for no badge or a hidden one.
+func excessKey(tab, m) -> String:
+	var badge = excessBadge(tab, crewEntry(tab, m))
+	return badge.get_child(0).text if badge != null and badge.visible else ""
+
+# The crew members of `members` with a visible excess badge.
+func excessShown(tab, members) -> Array:
+	var out = []
+	for m in members:
+		if excessKey(tab, m) != "":
+			out.append(m.fullName)
+	return out
+
+# A badge where the mod puts it: in a value's row (`label`), centred on it, its right edge one grid column gap left of
 # the value's text (right-aligned), at its minimum size.
-func mentorPlaced(badge, e) -> bool:
-	var label = e.educationNode
+func placedLeftOf(badge, label) -> bool:
 	var font = label.get_font("font")
 	var textLeft = label.rect_global_position.x + label.rect_size.x - font.get_string_size(tr(label.text)).x
 	var right = badge.rect_global_position.x + badge.rect_size.x
@@ -331,9 +354,15 @@ func mentorPlaced(badge, e) -> bool:
 	var rowMiddle = label.rect_global_position.y + label.rect_size.y / 2
 	return is_equal_approx(right, textLeft - label.get_parent().get_constant("hseparation")) and is_equal_approx(middle, rowMiddle) and badge.rect_size == badge.get_combined_minimum_size()
 
+func placementLeftOf(badge, label) -> String:
+	return "badge %s %s (least %s), value %s %s reading %s (%s px)" % [badge.rect_global_position, badge.rect_size, badge.get_combined_minimum_size(), label.rect_global_position, label.rect_size, tr(label.text), label.get_font("font").get_string_size(tr(label.text)).x]
+
+# The mentor badge, left of the Education.
+func mentorPlaced(badge, e) -> bool:
+	return placedLeftOf(badge, e.educationNode)
+
 func mentorPlacement(badge, e) -> String:
-	var label = e.educationNode
-	return "badge %s %s (least %s), Education %s %s reading %s (%s px)" % [badge.rect_global_position, badge.rect_size, badge.get_combined_minimum_size(), label.rect_global_position, label.rect_size, tr(label.text), label.get_font("font").get_string_size(tr(label.text)).x]
+	return placementLeftOf(badge, e.educationNode)
 
 # No badge, or a hidden one.
 func unbadged(tab, e) -> bool:
@@ -410,8 +439,9 @@ func rootScript(script):
 
 # The station as enceladus/Enceladus.tscn nests the menu and the right-hand screens: MarginContainer > HBoxContainer >
 # Options (the menu), and MarginContainer > CanvasLayer > MarginContainer (HidingMarginContainer.gd, hiding its screens
-# when a menu entry takes focus) > the Crew screen (wired to the entry's `pressed` as the scene does) and the Tuning
-# screen, hidden, with a frame of its own for the settings screen to copy.
+# when a menu entry takes focus) > the Crew screen (wired to the entry's `pressed` as the scene does; its tabs nested as
+# enceladus/Crew.tscn nests them, TabHintContainer > Tabs, a TabContainer, > the Your Crew and Hire tabs, named by
+# their titles' keys) and the Tuning screen, hidden, with a frame of its own for the settings screen to copy.
 func station(withTuning = true):
 	var root = MarginContainer.new()
 	root.name = "MarginContainer"
@@ -439,6 +469,13 @@ func station(withTuning = true):
 	var crewScreen = Control.new(); crewScreen.name = "Crew"; crewScreen.visible = false
 	crewScreen.set_script(load("res://harness/crew_screen.gd"))
 	screens.add_child(crewScreen)
+	var hints = Control.new(); hints.name = "TabHintContainer"
+	crewScreen.add_child(hints)
+	var tabs = TabContainer.new(); tabs.name = "Tabs"
+	hints.add_child(tabs)
+	for key in [YOUR_CREW_TAB, HIRE_TAB]:
+		var tab = Tabs.new(); tab.name = key
+		tabs.add_child(tab)
 	crew.connect("pressed", crewScreen, "_on_Crew_pressed")
 	var tuning = null
 	if withTuning:
@@ -449,7 +486,11 @@ func station(withTuning = true):
 		tuning.size_flags_horizontal = Control.SIZE_SHRINK_END
 		screens.add_child(tuning)
 	add_child(root)
-	return {"root": root, "menu": menu, "crew": crew, "logs": logs, "screens": screens, "crewScreen": crewScreen, "tuning": tuning}
+	return {"root": root, "menu": menu, "crew": crew, "logs": logs, "screens": screens, "crewScreen": crewScreen, "tabs": tabs, "tuning": tuning}
+
+# The title a Crew screen tab has, by its key: its node name until the mod sets one.
+func tabTitle(s, key) -> String:
+	return s.tabs.get_tab_title(s.tabs.get_node(key).get_index())
 
 # A left click on `button` through the scene tree's input, as the mouse makes it: the press, then the release.
 func click(button, shift):
@@ -617,6 +658,8 @@ func run():
 	var game = rootScript(load("res://enceladus/EnceladusMenu.gd"))
 	addTranslation("en", TEXT_EN, JOBS_EN)
 	addTranslation("de", TEXT_DE, JOBS_DE)
+	addTranslation("en", TEXT_EN, TABS_EN)
+	addTranslation("de", TEXT_DE, TABS_DE)
 	TranslationServer.set_locale("en")
 
 	var t = 0 # the salary threshold's default; without the mod any salary will do
@@ -739,8 +782,10 @@ func run():
 		menu._cheapHireModel.setValue(CREW_LIMIT, 0, PILOT)
 		day([member("Pilot", PILOT, t - 100)])
 		check("a limit of 0 with nobody in the job: even a hire below the threshold is not marked", entry(menu) == KEY, entry(menu))
-		day([member("Pilot", PILOT, h - 100)], hired)
-		check("and with someone in it, a hire earning less than them is", entry(menu) == marked, entry(menu))
+		# Someone in a job with a limit of 0 is beyond it, which marks the entry by itself: the rule is asked directly.
+		var underPaid = member("Pilot", PILOT, h - 100)
+		day([underPaid], hired)
+		check("and with someone in it, a hire earning less than them counts", menu._cheapHireModel.isCheapHire(underPaid) and not menu._cheapHireModel.isCheapHire(member("Pilot", PILOT, h)) and entry(menu) == marked, entry(menu))
 		# Firing frees the job and hiring fills it, as CurrentGame.fireCrewmember and hireCrewmember announce it.
 		menu._cheapHireModel.setValue(CREW_LIMIT, 1, PILOT)
 		var atThreshold = member("Pilot", PILOT, t)
@@ -753,6 +798,19 @@ func run():
 		setCrew([atThreshold], [lowHired])
 		CurrentGame.emit_signal("employmentChanged")
 		check("and hiring one fills it again", entry(menu) == KEY, entry(menu))
+		# More crew in a job than its limit marks the entry too, whoever is for hire: Your Crew shows who is beyond it.
+		var twoPilots = [member("Hired Pilot", PILOT, h), lowHired]
+		day([], twoPilots)
+		check("more crew in a job than its limit marks the entry, with nobody for hire", entry(menu) == marked, entry(menu))
+		menu._cheapHireModel.setValue(CREW_LIMIT, 2, PILOT)
+		check("raising the limit to the crew hired clears the mark at once", entry(menu) == KEY, entry(menu))
+		menu._cheapHireModel.setValue(CREW_LIMIT, 1, PILOT)
+		check("lowering it again marks it at once", entry(menu) == marked, entry(menu))
+		setCrew([], [lowHired])
+		CurrentGame.emit_signal("employmentChanged")
+		check("dismissing the one too many clears it (employmentChanged)", entry(menu) == KEY, entry(menu))
+		day([], [lowHired, member("Passenger One", PASSENGER, 0), member("Passenger Two", PASSENGER, 0)])
+		check("passengers count toward no job's limit", entry(menu) == KEY, entry(menu))
 	CurrentGame.state.ui = {}
 	menu._cheapHireModel.loadFromState()
 	check("a save game without the mod's settings gives every job the default crew limit again", everyJob(menu._cheapHireModel, crewLimit.default))
@@ -899,6 +957,40 @@ func run():
 	settings.setValue(CREW_LIMIT, 0, PILOT)
 	check("mentor: a crew limit of 0, no slot and no better mentor", not settings.hasMentorSlot(PILOT) and not settings.isBetterMentor(keen) and settings.jobLimit(PILOT) == 0)
 	check("mentor: another job is untouched", not settings.hasMentorSlot(MECHANIC) and settings.mentorOf(MECHANIC) == null)
+
+	# Crew beyond a job's limit in the model (excessOf, isExcess, hasExcess): the best-paid, never the mentor.
+	settings.setValue(mk, false)
+	settings.setValue(CREW_LIMIT, 3, PILOT)
+	setCrew([], [pupil1, pupil2, teacher])
+	check("excess: a job at its limit has nobody beyond it", settings.excessOf(PILOT).empty() and not settings.isExcess(teacher) and not settings.hasExcess())
+	settings.setValue(CREW_LIMIT, 2, PILOT)
+	check("excess: one over, its best-paid is beyond it", fullNames(settings.excessOf(PILOT)) == [teacher.fullName] and settings.isExcess(teacher) and not settings.isExcess(pupil2) and not settings.isExcess(pupil1) and settings.hasExcess(), fullNames(settings.excessOf(PILOT)))
+	settings.setValue(CREW_LIMIT, 1, PILOT)
+	check("excess: two over, the two best-paid, best-paid first", fullNames(settings.excessOf(PILOT)) == [teacher.fullName, pupil2.fullName], fullNames(settings.excessOf(PILOT)))
+	check("excess: another job is untouched", settings.excessOf(MECHANIC).empty())
+	var dull = member("Dull Pilot", PILOT, teacher.salary); dull.talent = teacher.talent - 0.2
+	settings.setValue(CREW_LIMIT, 2, PILOT)
+	setCrew([], [pupil1, teacher, dull])
+	check("excess: of equal salaries, the lower Education first", fullNames(settings.excessOf(PILOT)) == [dull.fullName], fullNames(settings.excessOf(PILOT)))
+	var dullTwin = member("Abel Pilot", PILOT, teacher.salary); dullTwin.talent = dull.talent
+	setCrew([], [pupil1, dull, dullTwin])
+	check("excess: of equal salaries and Educations, by full name", fullNames(settings.excessOf(PILOT)) == [dullTwin.fullName], fullNames(settings.excessOf(PILOT)))
+	settings.setValue(CREW_LIMIT, 1, PILOT)
+	var awayCrew = [pupil1, benched(member("Benched Pilot", PILOT, 3000)), onLeave(member("Away Pilot", PILOT, 2000))]
+	setCrew([], awayCrew)
+	check("excess: benched and on-leave crew count, and can be beyond the limit", fullNames(settings.excessOf(PILOT)) == [awayCrew[1].fullName, awayCrew[2].fullName], fullNames(settings.excessOf(PILOT)))
+	settings.setValue(mk, true)
+	setCrew([], [pupil1, pupil2, teacher])
+	check("excess: with mentor hiring on, a best-paid mentor's slot raises the limit, and the mentor is kept: the best-paid but them is beyond it", settings.hasMentorSlot(PILOT) and fullNames(settings.excessOf(PILOT)) == [pupil2.fullName] and not settings.isExcess(teacher), fullNames(settings.excessOf(PILOT)))
+	setCrew([], [pupil1, richPupil, teacher])
+	check("excess: a mentor who isn't the best-paid has no slot, and is still kept", not settings.hasMentorSlot(PILOT) and fullNames(settings.excessOf(PILOT)) == [richPupil.fullName, pupil1.fullName] and not settings.isExcess(teacher), fullNames(settings.excessOf(PILOT)))
+	settings.setValue(CREW_LIMIT, 0, PILOT)
+	check("excess: a crew limit of 0 has no mentor: everyone is beyond it, best-paid first", fullNames(settings.excessOf(PILOT)) == [richPupil.fullName, teacher.fullName, pupil1.fullName], fullNames(settings.excessOf(PILOT)))
+	setCrew([], [pupil1, teacher])
+	check("excess: a crew member no longer in the crew (dismissed) is never beyond it", not settings.isExcess(richPupil) and settings.isExcess(teacher))
+	var rider = member("Rider One", PASSENGER, 0)
+	setCrew([], [rider, member("Rider Two", PASSENGER, 0)])
+	check("excess: passengers are no job's crew: never beyond a limit", settings.excessOf(PASSENGER).empty() and not settings.isExcess(rider) and not settings.hasExcess())
 	CurrentGame.state.ui[id] = {mk: "yes"}
 	settings.loadFromState()
 	check("mentor: a saved switch that isn't a bool gives the default", settings.getValue(mk) == false)
@@ -910,7 +1002,7 @@ func run():
 	setCrew([], [])
 
 	# The texts (i18n/en.po), also in a language without them (Godot's fallback, en)
-	var textKeys = [load(MENU_SCRIPT)._CHEAP_HIRE_ALERT, load(MENU_SCRIPT)._CHEAP_HIRE_SETTINGS_TOOLTIP, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_LIMIT_TOOLTIP, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_FULL_TOOLTIP, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_HIRED_TOOLTIP, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_BADGE_TEXT, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_MENTOR_TOOLTIP, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_MENTOR_BADGE, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_MENTOR_LIMIT, load(CREW_TAB_SCRIPT)._CHEAP_HIRE_MENTOR_TEXT, load(CREW_TAB_SCRIPT)._CHEAP_HIRE_MENTOR_SLOT_TEXT, load(UI_SCRIPT).GROUP_LABEL, load(UI_SCRIPT).CREW_LIMIT_VALUE, load(UI_SCRIPT).MENTOR_LIMIT]
+	var textKeys = [load(MENU_SCRIPT)._CHEAP_HIRE_ALERT, load(MENU_SCRIPT)._CHEAP_HIRE_SETTINGS_TOOLTIP, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_LIMIT_TOOLTIP, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_FULL_TOOLTIP, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_HIRED_TOOLTIP, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_BADGE_TEXT, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_MENTOR_TOOLTIP, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_MENTOR_BADGE, load(HIRE_TAB_SCRIPT)._CHEAP_HIRE_MENTOR_LIMIT, load(CREW_TAB_SCRIPT)._CHEAP_HIRE_MENTOR_TEXT, load(CREW_TAB_SCRIPT)._CHEAP_HIRE_MENTOR_SLOT_TEXT, load(CREW_TAB_SCRIPT)._CHEAP_HIRE_EXCESS_TEXT, load(UI_SCRIPT).GROUP_LABEL, load(UI_SCRIPT).CREW_LIMIT_VALUE, load(UI_SCRIPT).MENTOR_LIMIT]
 	for key in model.SETTINGS:
 		textKeys.append(model.SETTINGS[key].label)
 	var translated = true
@@ -1140,6 +1232,20 @@ func run():
 	yc.visible = true
 	yield(frames(3), "completed")
 	check("your crew: with the switch off, nobody has a mentor badge", crewEntry(yc, yTeacher) != null and mentorKey(yc, yTeacher) == "" and mentorKey(yc, yMentor) == "", [mentorKey(yc, yTeacher), mentorKey(yc, yMentor)])
+	var everyone = [yPupil, yTeacher, yMentor, yDear, yPassenger]
+	check("your crew: every job within its limit, nobody has an excess badge", excessShown(yc, everyone).empty(), excessShown(yc, everyone))
+	settings.setValue(CREW_LIMIT, 1, PILOT)
+	yield(frames(2), "completed")
+	var xe = crewEntry(yc, yTeacher)
+	var xb = excessBadge(yc, xe)
+	check("your crew: a crew limit lowered below the pilots hired gives their best-paid an excess badge, and nobody else", excessShown(yc, everyone) == [yTeacher.fullName] and excessKey(yc, yTeacher) == yc._CHEAP_HIRE_EXCESS_TEXT and tr(yc._CHEAP_HIRE_EXCESS_TEXT) != yc._CHEAP_HIRE_EXCESS_TEXT, excessShown(yc, everyone))
+	if xb != null:
+		check("your crew: the excess badge is left of the salary, one column gap from its text, centred on its row, at its minimum size", xe.salaryNode.text != "" and placedLeftOf(xb, xe.salaryNode), placementLeftOf(xb, xe.salaryNode))
+		var xLabel = xb.get_child(0)
+		check("your crew: in the red of a worse stat: the Hire button's font color times colorWorse, a copy of its frame with a colorWorse border", xLabel.get_color("font_color").is_equal_approx(HIRE_FONT_COLOR * xe.colorWorse) and xb.get_stylebox("panel") is StyleBoxFlat and xb.get_stylebox("panel").border_color == xe.colorWorse and yc.theme.get_stylebox("normal", "Button").border_color == HIRE_FRAME_BORDER)
+		check("your crew: it takes no mouse", xb.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	settings.setValue(CREW_LIMIT, 2, PILOT)
+	check("your crew: the limit raised back, the badge hides", excessShown(yc, everyone).empty(), excessShown(yc, everyone))
 	settings.setValue("mentorHiring", true)
 	yield(frames(2), "completed")
 	var te = crewEntry(yc, yTeacher)
@@ -1162,6 +1268,7 @@ func run():
 		check("your crew: and back", mentorPlaced(tb, te), mentorPlacement(tb, te))
 	settings.setValue(CREW_LIMIT, 0, PILOT)
 	check("your crew: a crew limit of 0 hides the pilots' badge, not the mechanics'", mentorKey(yc, yTeacher) == "" and mentorKey(yc, yMentor) == yc._CHEAP_HIRE_MENTOR_TEXT, [mentorKey(yc, yTeacher), mentorKey(yc, yMentor)])
+	check("your crew: and both pilots are beyond it, the former mentor too", excessShown(yc, everyone) == [yPupil.fullName, yTeacher.fullName], excessShown(yc, everyone))
 	settings.setValue(CREW_LIMIT, 2, PILOT)
 	setCrew([], [yPupil, yTeacher, yKeen, yMentor, yDear, yPassenger])
 	CurrentGame.emit_signal("employmentChanged")
@@ -1170,8 +1277,14 @@ func run():
 	var ke = crewEntry(yc, yKeen)
 	if ke != null and mentorBadge(yc, ke) != null:
 		check("your crew: the new entry's badge is placed once its Education is set", mentorPlaced(mentorBadge(yc, ke), ke), mentorPlacement(mentorBadge(yc, ke), ke))
+	var hiredNow = [yPupil, yTeacher, yKeen, yMentor, yDear, yPassenger]
+	check("your crew: the mentor's slot keeps three pilots within a crew limit of 2: no excess badge", excessShown(yc, hiredNow).empty(), excessShown(yc, hiredNow))
+	settings.setValue(CREW_LIMIT, 1, PILOT)
+	check("your crew: lowered to 1, the mentor, the best-paid, is kept: the best-paid but them gets the excess badge", excessShown(yc, hiredNow) == [yTeacher.fullName] and mentorKey(yc, yKeen) == yc._CHEAP_HIRE_MENTOR_SLOT_TEXT, excessShown(yc, hiredNow))
+	settings.setValue(CREW_LIMIT, 2, PILOT)
 	settings.setValue("mentorHiring", false)
 	check("your crew: switched off, every badge hides", mentorKey(yc, yKeen) == "" and mentorKey(yc, yMentor) == "", [mentorKey(yc, yKeen), mentorKey(yc, yMentor)])
+	check("your crew: and without the slot the pilots are one over: the former mentor, their best-paid, gets the excess badge", excessShown(yc, hiredNow) == [yKeen.fullName], excessShown(yc, hiredNow))
 	yc.queue_free()
 	TranslationServer.remove_translation(levels)
 	yield(frames(2), "completed")
@@ -1197,6 +1310,31 @@ func run():
 	check("after a language change the tooltip is in the new language", badgeTip(s.crew) == SETTINGS_TOOLTIP_DE % [OS.get_scancode_string(KEY_SHIFT), manifestValue("mod_information", "name")], badgeTip(s.crew))
 	TranslationServer.set_locale("en")
 	check("and back", badgeTip(s.crew) == settingsTip(s.menu), badgeTip(s.crew))
+
+	# The Crew screen's tabs: Hire marked while someone for hire counts, Your Crew while a job has more crew than its
+	# limit, the entry in either case; unmarked, a tab's title is its key again, which the TabContainer translates.
+	var alert = s.menu._CHEAP_HIRE_ALERT
+	check("the Crew screen's tabs keep their keys, and the entry its own, with nobody to look at", tabTitle(s, YOUR_CREW_TAB) == YOUR_CREW_TAB and tabTitle(s, HIRE_TAB) == HIRE_TAB and entry(s.menu) == KEY, [tabTitle(s, YOUR_CREW_TAB), tabTitle(s, HIRE_TAB)])
+	var tabHire = member("Cheap Pilot", PILOT, top - 100)
+	day([tabHire])
+	check("a cheap hire marks the Hire tab and the entry, not Your Crew", tabTitle(s, HIRE_TAB) == tr(alert) % TABS_EN[HIRE_TAB] and tabTitle(s, YOUR_CREW_TAB) == YOUR_CREW_TAB and entry(s.menu) == marked, [tabTitle(s, YOUR_CREW_TAB), tabTitle(s, HIRE_TAB), entry(s.menu)])
+	var tabPilots = [member("Hired Pilot", PILOT, h), member("Low Pilot", PILOT, t - 100)]
+	settings.setValue(CREW_LIMIT, 1, PILOT)
+	day([], tabPilots)
+	check("more pilots than their limit, nobody for hire: Your Crew and the entry are marked, not Hire", tabTitle(s, YOUR_CREW_TAB) == tr(alert) % TABS_EN[YOUR_CREW_TAB] and tabTitle(s, HIRE_TAB) == HIRE_TAB and entry(s.menu) == marked, [tabTitle(s, YOUR_CREW_TAB), tabTitle(s, HIRE_TAB), entry(s.menu)])
+	var lowHire = member("Lower Pilot", PILOT, t - 200)
+	day([lowHire], tabPilots)
+	check("both: both tabs and the entry are marked", tabTitle(s, YOUR_CREW_TAB) == tr(alert) % TABS_EN[YOUR_CREW_TAB] and tabTitle(s, HIRE_TAB) == tr(alert) % TABS_EN[HIRE_TAB] and entry(s.menu) == marked, [tabTitle(s, YOUR_CREW_TAB), tabTitle(s, HIRE_TAB), entry(s.menu)])
+	TranslationServer.set_locale("de")
+	check("after a language change both marked tabs are in the new language", tabTitle(s, YOUR_CREW_TAB) == tr(alert) % TABS_DE[YOUR_CREW_TAB] and tabTitle(s, HIRE_TAB) == tr(alert) % TABS_DE[HIRE_TAB], [tabTitle(s, YOUR_CREW_TAB), tabTitle(s, HIRE_TAB)])
+	TranslationServer.set_locale("en")
+	settings.setValue(CREW_LIMIT, 2, PILOT)
+	check("the limit raised to the pilots hired: Your Crew gets its key back at once, Hire stays marked", tabTitle(s, YOUR_CREW_TAB) == YOUR_CREW_TAB and tabTitle(s, HIRE_TAB) == tr(alert) % TABS_EN[HIRE_TAB], [tabTitle(s, YOUR_CREW_TAB), tabTitle(s, HIRE_TAB)])
+	day([])
+	check("nobody to look at again: both tabs and the entry have their keys back", tabTitle(s, YOUR_CREW_TAB) == YOUR_CREW_TAB and tabTitle(s, HIRE_TAB) == HIRE_TAB and entry(s.menu) == KEY, [tabTitle(s, YOUR_CREW_TAB), tabTitle(s, HIRE_TAB), entry(s.menu)])
+	CurrentGame.state.ui = {}
+	settings.loadFromState()
+	setCrew([], [])
 	click(s.crew, false)
 	yield(frames(2), "completed")
 	check("a plain click on Crew opens the Crew screen and not the settings", s.crewScreen.opened == 1 and settingsScreen(s) == null, s.crewScreen.opened)

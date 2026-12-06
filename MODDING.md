@@ -106,11 +106,12 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
      weapons); `HudRingMap.gd` → `hud/Video.gd`, `HudGravimetric.gd` → `hud/GravimetricReadout.gd` and `MassDriver.gd`
      → `weapons/massdriver.gd` (the HUD's ring map, its gravimetric readout and the mass driver's reload sound, which the
      game keeps for a ship in the rings).
-   - CrewCheapHireNotifier: `Code.gd` → `enceladus/EnceladusMenu.gd` (the *Crew* entry; it also adds its settings screen
-     to the station's right-hand screens, the children of `enceladus/HidingMarginContainer.gd`, copying the *Tuning*
-     screen's frame and behaving like the game's screens); `HireScreen.gd` → `enceladus/HireableCrew.gd` (the *Hire*
-     screen); `YourCrewScreen.gd` → `enceladus/CurrentCrewManagement.gd` (*Your Crew*, where its *Mentor hiring* marks
-     each job's mentor).
+   - CrewCheapHireNotifier: `Code.gd` → `enceladus/EnceladusMenu.gd` (the *Crew* entry, and the titles of the Crew
+     screen's tabs, which it marks with the entry; it also adds its settings screen to the station's right-hand screens,
+     the children of `enceladus/HidingMarginContainer.gd`, copying the *Tuning* screen's frame and behaving like the
+     game's screens); `HireScreen.gd` → `enceladus/HireableCrew.gd` (the *Hire* screen); `YourCrewScreen.gd` →
+     `enceladus/CurrentCrewManagement.gd` (*Your Crew*, where its *Mentor hiring* marks each job's mentor, and the crew
+     beyond a job's limit get a badge).
    - CrewPerfectSort: `HireableCrewSorted.gd` → `enceladus/HireableCrew.gd`; `CurrentCrewManagementSorted.gd` →
      `enceladus/CurrentCrewManagement.gd`; `EvaCrewSorted.gd` → `CurrentGame.gd` (the autoload, which picks the crew a
      derelict's conversation offers for an EVA).
@@ -213,7 +214,7 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
 - CrewCheapHireNotifier (`YourCrewScreen.gd`) and CrewPerfectSort (`CurrentCrewManagementSorted.gd`) both extend
   `CurrentCrewManagement.gd`, *Your Crew*, the same way: both override `fillCrew`, each calling the parent's first; by
   path the chain is game ← CrewCheapHireNotifier ← CrewPerfectSort. CrewPerfectSort only reorders the entries, and
-  CrewCheapHireNotifier's mentor badge hangs inside an entry, so it moves with it (both orders tested in `crew`).
+  CrewCheapHireNotifier's badges hang inside an entry, so they move with it (both orders tested in `crew`).
   CrewCheapHireNotifier also overrides `_ready`, without calling the parent's, which CrewPerfectSort leaves alone.
   Their member names must stay distinct.
 - CrewHighlightJobAndSalary and CrewCheapHireNotifier (`HireScreen.gd`) both change the *Hire* screen's entries
@@ -222,7 +223,8 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   Label with colours of its own, so the badge keeps its look under the dimmed name.
 - CrewCheapHireNotifier (`Code.gd`), DealerNotifier (`Code.gd`), DiveSkipTransit (`StationMenu.gd`), MarketAdvisor
   (`StationMenu.gd`) and ServiceNotifier (`Code.gd`) all extend `EnceladusMenu.gd`, each for its own menu entry
-  (MarketAdvisor's: *Mineral Market*; ServiceNotifier's: *Services*), and each writes only its own entry's text. By path
+  (MarketAdvisor's: *Mineral Market*; ServiceNotifier's: *Services*), and each writes only its own entry's text
+  (CrewCheapHireNotifier's also the titles of the Crew screen's tabs, which no other mod touches). By path
   the chain is game ← CrewCheapHireNotifier ← DealerNotifier ← DiveSkipTransit ← MarketAdvisor ← ServiceNotifier; all
   override `_ready`, and all but DiveSkipTransit `_notification` (the game's script has neither), without calling the
   parent's. Their member names must stay distinct; opening one screen hides the others (`hidefoka`). Loaded together in
@@ -525,8 +527,8 @@ lines in Home and the sidebar; removing a mod removes them.
     `ships/WeaponSlot.gd`; HideStarfield's `GameSettings.gd`, the game's `Settings.gd`, since a mod's `Settings.gd` is
     its settings model). Every script extension is listed in [The two ways these mods hook
     in](#the-two-ways-these-mods-hook-in). Code more than one of them uses goes in `Settings.gd`, which they already
-    share (CrewCheapHireNotifier's rules, `limitFor` / `isCheapHire` / `isMentor`, and its crew screens' badge,
-    `entryBadge`; DiveSkipTransit's static helpers, `playThrough`, `chargeDv`, `chargeSeconds`, `holdVelocity`,
+    share (CrewCheapHireNotifier's rules, `limitFor` / `isCheapHire` / `isMentor` / `isExcess`, and its crew screens'
+    badge, `entryBadge`; DiveSkipTransit's static helpers, `playThrough`, `chargeDv`, `chargeSeconds`, `holdVelocity`,
     `handOverGrace`), and in a mod without one, in `Shared.gd`: static functions in a script never instanced
     (`extends Reference`), reached through a preload constant named for the mod as `Settings.gd` is (CrewPerfectSort's
     *Your Crew* order, `yourCrewBefore`). The code is never copied into each script.

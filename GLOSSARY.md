@@ -39,7 +39,8 @@ Not the game's: these mods' own term.
 
 The ` (*)` a mod puts after the text of a station menu entry while something behind it is worth a look, each mod with
 its own text for it (`<MOD>_ALERT`, `%s (*)`, whose `%s` is the entry's text). CrewCheapHireNotifier puts it on *Crew*,
-DealerNotifier on *Dealer*, MarketAdvisor on *Mineral Market*, ServiceNotifier on *Services*.
+and on the tab of the Crew screen worth a look (*Your Crew* or *Hire*), DealerNotifier on *Dealer*, MarketAdvisor on
+*Mineral Market*, ServiceNotifier on *Services*.
 
 ## Antonoff Ore Purifier
 

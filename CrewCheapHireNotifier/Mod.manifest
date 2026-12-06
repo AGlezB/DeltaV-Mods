@@ -2,13 +2,13 @@
 
 name="CrewCheapHireNotifier"
 id="AGlezB.CrewCheapHireNotifier"
-description="Marks the station menu's Crew entry while someone cheap is for hire, and who it is on the Hire screen."
+description="Marks the station menu's Crew entry while someone cheap is for hire or a job has more crew than you want, and shows who on the Hire and Your Crew screens."
 author="AGlezB"
 
 [version]
 
 version_major=1
-version_minor=11
+version_minor=12
 version_bugfix=0
 
 [tags]

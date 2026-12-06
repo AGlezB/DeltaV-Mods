@@ -1,13 +1,15 @@
 # CrewCheapHireNotifier - ΔV: Rings of Saturn
 
-Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire, and shows who on the Hire screen.
+Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire, or while a job has more crew than you
+want, and shows who: on the Hire screen, and on Your Crew.
 
 ## What it does and why
 - **What:** the limit for a job is the higher of the *Salary threshold* setting and the salary of your best-paid crew
   member with that job changed by the *Salary tolerance* setting. While the Hire list has someone whose salary is at
   most the limit for their job (equal counts), the station menu's Crew entry gets a mark: it reads as the
-  `CREWCHEAPHIRENOTIFIER_ALERT` text says, with the entry's own text (in the game's language) in place of `%s`. While
-  nobody qualifies, the entry is the game's own.
+  `CREWCHEAPHIRENOTIFIER_ALERT` text says, with the entry's own text (in the game's language) in place of `%s`. It is
+  marked the same way while a job has crew beyond its limit (below). While neither is the case, the entry is the
+  game's own.
 - **Full jobs:** each job (Pilot, Mechanic, Geologist, Astrogator: the jobs the game draws everyone for hire from) has
   a *Crew limit*, how many crew members with that job you want. Once you have that many or more, the job is full, and
   a hire in it counts only while earning less than your best-paid crew member in that job: hiring them would mean
@@ -42,6 +44,16 @@ Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire
 - **On Your Crew** (with *Mentor hiring* on): each job's mentor gets a badge in the same look, left of their Education,
   reading as the `CREWCHEAPHIRENOTIFIER_MENTOR` text says, or as the `CREWCHEAPHIRENOTIFIER_MENTOR_SLOT` one while they
   hold the place beyond the crew limit.
+- **Crew beyond a job's limit:** while you have more crew members with a job than its limit (the *Crew limit*, one
+  more while the job's mentor holds the place beyond it), the ones beyond it get a badge on Your Crew, left of their
+  salary, reading as the `CREWCHEAPHIRENOTIFIER_EXCESS` text says, in the same frame outlined and lettered in the light
+  red the crew screens use for a worse stat. They are the best-paid in the job, and of equal salaries the one with the
+  lower Education; while *Mentor hiring* applies to the job, never its mentor, who is there for their Education. You
+  then decide whether to dismiss them or raise the limit. A job with a limit of 0 has no mentor, so everyone in it is
+  beyond it.
+- **The Crew screen's tabs** get the same mark as the menu entry, the `CREWCHEAPHIRENOTIFIER_ALERT` text with the tab's
+  own title: Hire while someone there has a badge, Your Crew while a job has crew beyond its limit. The menu entry is
+  marked in either case, so the tabs say which screen to look at.
 - **The tolerance:** a percentage of your best-paid crew member's salary in that job. A positive one lets a hire earn
   up to that much more and still count (50 % would let a salary up to half as much again count); a negative one
   requires them to earn at least that much less (−20 %: a fifth less, or more); 0 % means as much or less. Its range is
@@ -57,8 +69,8 @@ Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire
   fire someone: someone you fire while still for hire is back on the list at once.
 - **Why:** so you know when the Hire screen is worth a look without opening it every day, and who to look at once
   there. The crew limit keeps it quiet about jobs you already have enough people in, except for a cheaper
-  replacement. *Mentor hiring* points out the one hire worth paying more for, and keeps that hire from crowding out
-  the cheap ones.
+  replacement, and points out the crew you pay beyond it, the dearest first, when you lower it. *Mentor hiring* points
+  out the one hire worth paying more for, and keeps that hire from crowding out the cheap ones.
 - **Settings:**
   - **Shift+Click** the Crew entry to open them, or use its gamepad twin: highlight the entry, hold the `PAD_MODIFIER`
     button and press the `PAD_BUTTON` one (constants of `CrewCheapHireNotifier/Badge.gd`). A plain click still opens
@@ -77,7 +89,8 @@ Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire
     the `CREWCHEAPHIRENOTIFIER_CREW_LIMIT_VALUE` text says, counted as the screen opens, with the mentor's place as the
     `CREWCHEAPHIRENOTIFIER_MENTOR_LIMIT` text adds it while the job has one. The two numbers turn light red, the crew
     screens' colour for a worse stat, while you have hired more than the limit (the mentor's place included), and
-    green, their colour for a better stat, when exactly as many.
+    green, their colour for a better stat, when exactly as many. A crew limit lowered below the crew hired marks the
+    crew beyond it on Your Crew at once.
   - They are kept in your save game, each save with its own, and written to disk the next time the game saves (when
     you launch a dive, or quit through the pause menu). A new game, or a save made before the mod, starts from the
     defaults.
@@ -87,7 +100,8 @@ Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire
     `CrewCheapHireNotifier/i18n/en.po`.
 
 ## For modders
-- Six scripts: `Code.gd` (the station menu's script extension: the Crew entry, opening the settings), `HireScreen.gd`
+- Six scripts: `Code.gd` (the station menu's script extension: the Crew entry and the Crew screen's tabs, opening the
+  settings), `HireScreen.gd`
   (the Hire screen's script extension), `YourCrewScreen.gd` (Your Crew's script extension), `SettingsUI.gd` (the
   settings screen), `Settings.gd` (the settings model, the rules and the crew screens' badge look, which the other four
   share) and `Badge.gd` (the badges: the Shift badge beside the Crew entry and the crew screens', and the gamepad's twin
@@ -98,10 +112,19 @@ Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire
   game script.
 - The Crew entry is the menu's `Crew` child, a plain `Button` with no script whose text is the translation key
   `ENCELADUS_CREW`. A Godot 3 `Button` translates its own text. The mod reads the key from the button and puts it back
-  while nobody qualifies, so the game shows its own label. While marked, the text is
+  while there is nothing to mark, so the game shows its own label. While marked, the text is
   `tr(_CHEAP_HIRE_ALERT) % tr(key)`. A language change (`Settings.gd` calls `TranslationServer.set_locale`) sends
   every node `NOTIFICATION_TRANSLATION_CHANGED`, and the mod then sets the text again, because the button cannot
   translate text that is already translated.
+- **The Crew screen's tabs:** the Crew screen is the station's right-hand screen `_CHEAP_HIRE_CREW_SCREEN`
+  (`enceladus/Crew.tscn` in `enceladus/Enceladus.tscn`); its tabs, a `TabContainer` at `_CHEAP_HIRE_CREW_TABS`, are
+  `Tabs` nodes named by their titles' translation keys, `_CHEAP_HIRE_YOUR_CREW_TAB` and `_CHEAP_HIRE_HIRE_TAB`. A
+  Godot 3 `TabContainer` draws a tab's title through `tr()`: the node's name until `set_tab_title` sets one. Marked, a tab's
+  title is `tr(_CHEAP_HIRE_ALERT) % tr(name)` (`_markCheapHireTab()`); unmarked, its name again, so the game's own
+  title comes back. The game never sets those titles. `_updateCheapHire()` sets the entry and both tabs together, from
+  `_cheapHireAvailable()` (Hire) and the settings model's `hasExcess()` (Your Crew), so they can't disagree, also
+  before the Crew screen is first opened; on a language change too, since a marked title is already translated. The
+  station builds the menu and the Crew screen together, so `_ready` finds the tabs; without them, they are left alone.
 - The data are the game's own: `CurrentGame.getAvailableCrew()`, the call `HireableCrew.gd` `fillCrew` fills the Hire
   list with, and `CurrentGame.state.crew`, your crew by full name. Every entry has `occupation` and `salary`. A salary
   never changes once someone is hired (`randomizeAvailableCrewMember` sets it, in whole hundreds).
@@ -118,7 +141,15 @@ Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire
   most `limitFor`. `isBetterMentor(member)`: while mentor hiring applies to the job, a `talent` above the mentor's.
   Both take a hire list member or a Hire screen entry alike, since both have `occupation`, `salary` and `talent`.
   `isMentor(member)` (a crew entry or a member of the crew, told apart by `fullName`) is the mentor while mentor hiring
-  applies.
+  applies. `excessOf(occupation)`: your crew with that job beyond `jobLimit`, empty for anything but one of `jobs()`
+  and for a job within its limit; everyone in the job but the mentor while mentor hiring applies, sorted by `salary`
+  (highest first), then `talent` (lowest first), then `fullName`, so the same people are picked every time, and the
+  first `crewCount` less `jobLimit` of them. While mentor hiring applies the crew limit is at least 1, so everyone else
+  is enough. `isExcess(member)` (either kind `isMentor` takes) is one of them; `hasExcess()`, some job of `jobs()` with
+  `crewCount` above `jobLimit`.
+- **Why the best-paid are excess:** a job beyond its limit costs more wages than you want to pay, and dismissing the
+  best-paid saves the most; in a full job, a cheaper hire can replace them later. The mentor is kept, since a mentor is
+  hired for their Education and raises everyone else's in the job.
 - **Why the slot needs the mentor to be the best-paid:** a mentor is hired at a price, for their Education, and the
   slot keeps that hire from taking a cheap place or raising the salary cheap hires are judged by. A mentor who isn't
   the best-paid costs no more than the cheap crew, so the job counts as with the switch off. A cheap hire earning more
@@ -220,20 +251,25 @@ Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire
   installed in `ModMain.gd`), the script of the `CurrentCrewManagement` node of the Your Crew tab in
   `enceladus/Crew.tscn`. Each crew member is a `CrewBio.gd` entry in its `crewNode`.
   - Overrides `fillCrew`, which the game calls on every `employmentChanged` and whenever the tab shows: it calls the
-    parent's, then marks (`_markCheapHireMentor()`). It also marks again on the settings' `settingsChanged` (the
-    switch and the crew limits decide who is the mentor and whether they hold the slot). Education needs no signal
-    here: everyone else's only grows towards the mentor's, so nobody overtakes them. The game keeps an entry while its
-    crew member stays and plays the dismissal's animation before freeing one, so each entry is judged again, and one
-    being freed is skipped.
-  - **The badge** is `entryBadge()` named `_CHEAP_HIRE_MENTOR_BADGE`, a child of the entry's Education value
-    (`educationNode`), reading the key `_CHEAP_HIRE_MENTOR_TEXT`, or `_CHEAP_HIRE_MENTOR_SLOT_TEXT` while
-    `hasMentorSlot`, which its Label translates. Only shown or hidden afterwards; the game never touches it.
-  - **Where:** the value is a Label spanning the values' column to the details grid's right edge, its text
-    right-aligned (`CrewBio.tscn`), and a Label leaves its children where they put themselves. The badge is anchored to
+    parent's, then marks (`_markCheapHireCrew()`). It also marks again on the settings' `settingsChanged` (the switch
+    and the crew limits decide who is the mentor, whether they hold the slot and who is beyond a job's limit).
+    Education needs no signal here: everyone else's only grows towards the mentor's, so nobody overtakes them, and a
+    salary never changes. The game keeps an entry while its crew member stays and plays the dismissal's animation
+    before freeing one, so each entry is judged again, and one being freed is skipped; a dismissed crew member is no
+    longer in the crew, so neither the mentor nor beyond a limit.
+  - **The badges** are `entryBadge()`s (`_cheapHireValueBadge()`), made the first time they show and only shown or
+    hidden afterwards; the game never touches them. The mentor's, named `_CHEAP_HIRE_MENTOR_BADGE`, a child of the
+    entry's Education value (`educationNode`), in `colorBetter`, reads the key `_CHEAP_HIRE_MENTOR_TEXT`, or
+    `_CHEAP_HIRE_MENTOR_SLOT_TEXT` while `hasMentorSlot`. The excess one, named `_CHEAP_HIRE_EXCESS_BADGE`, a child of
+    the entry's salary value (`salaryNode`), the figure that picked them, in `colorWorse`, reads the key
+    `_CHEAP_HIRE_EXCESS_TEXT` while `isExcess`. Their Labels translate the keys. A mentor is never excess, so no entry
+    has both.
+  - **Where:** each value is a Label spanning the values' column to the details grid's right edge, its text
+    right-aligned (`CrewBio.tscn`), and a Label leaves its children where they put themselves. A badge is anchored to
     the middle of its right side (`PRESET_CENTER_RIGHT`), growing left, up and down to its minimum size, centred on the
-    row, and `_placeCheapHireMentorBadge()` puts its right edge one grid column gap (the grid's `hseparation`) left of
-    the text, whose translated width is the Label's minimum width. The game sets the text a frame after it fills an
-    entry, and a Label redraws on every change of its text, language or visibility, so the badge is placed again on the
+    row, and `_placeCheapHireBadge()` puts its right edge one grid column gap (the grid's `hseparation`) left of the
+    text, whose translated width is the Label's minimum width. The game sets the text a frame after it fills an entry,
+    and a Label redraws on every change of its text, language or visibility, so the badge is placed again on the
     Label's every `draw`. Its `mouse_filter` is `IGNORE`, so the wheel still scrolls the list.
   - Another mod that extends the same script and overrides `fillCrew` too, calling the parent's first and only
     reordering the entries, keeps the badges, in either load order (tested).
@@ -297,8 +333,9 @@ Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire
   setting; `toShown` / `fromShown`, `loadFromState()` (the defaults, overlaid by the saved values, each clamped and
   snapped, so a save edited by hand can't break anything) and `saveToState()`. `modId()`, `modName()` and
   `modVersion()` read `Mod.manifest`. Scripts reach it through the preload constant `CrewCheapHireNotifier`, never
-  `Settings`, which would hide the game's autoload. It also holds the rules (above) and the static `entryBadge(entry)`
-  (`_BADGE_SCRIPT`), the crew screens' badge look.
+  `Settings`, which would hide the game's autoload. It also holds the rules (above) and the static
+  `entryBadge(entry, color)` (`_BADGE_SCRIPT`), the crew screens' badge look, in the entry's `colorBetter` unless
+  another colour is given (Your Crew's excess badge: `colorWorse`).
 - **The save:** `CurrentGame.state.ui` is the game's per-save store for UI values (`setUiValue` / `getUiValue`, used by
   `enceladus/CheckButtonWithSavedState.gd`); `CurrentGame.saveToFile` writes it with the state as JSON, so numbers
   come back as floats. The mod's entry is keyed by its id from `Mod.manifest`, so it can't collide with another
@@ -307,8 +344,9 @@ Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire
   JSON keeps. A saved key renamed without a migration, or a new id, would lose the saved values; a setting missing from
   an older save gives its default.
 - **The texts.** `i18n/en.po` (the game keeps its own in `i18n/` too) holds every text the mod shows, under keys that
-  start with `CREWCHEAPHIRENOTIFIER_`: the mark, the Hire screen badge and its better mentor's form, a limit with the
-  mentor's place, Your Crew's two badges, the six tooltip texts (the Shift badge's two, one per control scheme, and the
+  start with `CREWCHEAPHIRENOTIFIER_`: the mark (on the Crew entry and the Crew screen's tabs), the Hire screen badge
+  and its better mentor's form, a limit with the mentor's place, Your Crew's badges (the mentor's two and the excess
+  one), the six tooltip texts (the Shift badge's two, one per control scheme, and the
   Hire screen badge's four), the settings group's title, each setting's name (its `label`) and description (its
   `label` + `DESCRIPTION_SUFFIX`), and the crew limit rows' value. `ModMain.gd` loads it
   with `load()` and `TranslationServer.add_translation`, as the game loads its own `.po` files. English is Godot's
@@ -318,14 +356,16 @@ Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire
 - The menu's and the Hire screen's extensions override `_ready` and `_notification`, Your Crew's `_ready`, and none
   calls the parent's (`HireableCrew.gd` and `CurrentCrewManagement.gd` have a `_ready`, `EnceladusMenu.gd` neither):
   Godot runs every level of them by itself, `_ready` base first. A menu without a `Crew` button is left alone.
-- Other mods may extend `EnceladusMenu.gd` for their own entries: this one writes only the Crew entry's text, and
-  opening another screen hides its settings screen (`hidefoka`), as opening its own hides the others.
+- Other mods may extend `EnceladusMenu.gd` for their own entries: this one writes only the Crew entry's text and the
+  Crew screen's tab titles, and opening another screen hides its settings screen (`hidefoka`), as opening its own
+  hides the others.
 - Members of the menu's extension (`Code.gd`): `CrewCheapHireNotifier`, `_CHEAP_HIRE_SETTINGS_UI` and
   `_CHEAP_HIRE_BADGE_SCRIPT` (preloads), `_CHEAP_HIRE_ALERT`, `_CHEAP_HIRE_SETTINGS_TOOLTIP` and
-  `_CHEAP_HIRE_SETTINGS_TOOLTIP_PAD` (translation keys), `_CHEAP_HIRE_TUNING_SCREEN`, `_cheapHireButton`,
-  `_cheapHireKey`, `_cheapHireShiftBadge`, `_cheapHireSettings`, `_cheapHireScreens`, `_cheapHireTuning`,
-  `_cheapHireModel`, `_updateCheapHire()`, `_makeCheapHireShiftBadge()`, `_cheapHireAvailable()`, `_onCrewInput()` and
-  `_openCheapHireSettings()`.
+  `_CHEAP_HIRE_SETTINGS_TOOLTIP_PAD` (translation keys), `_CHEAP_HIRE_TUNING_SCREEN`, `_CHEAP_HIRE_CREW_SCREEN`,
+  `_CHEAP_HIRE_CREW_TABS`, `_CHEAP_HIRE_YOUR_CREW_TAB`, `_CHEAP_HIRE_HIRE_TAB`, `_cheapHireButton`, `_cheapHireKey`,
+  `_cheapHireShiftBadge`, `_cheapHireSettings`, `_cheapHireScreens`, `_cheapHireTuning`, `_cheapHireModel`,
+  `_cheapHireYourCrewTab`, `_cheapHireHireTab`, `_updateCheapHire()`, `_markCheapHireTab()`,
+  `_makeCheapHireShiftBadge()`, `_cheapHireAvailable()`, `_onCrewInput()` and `_openCheapHireSettings()`.
 - Members of the Hire screen's extension (`HireScreen.gd`): `CrewCheapHireNotifier` (preload),
   `_CHEAP_HIRE_LIMIT_TOOLTIP`, `_CHEAP_HIRE_FULL_TOOLTIP`, `_CHEAP_HIRE_MENTOR_TOOLTIP`, `_CHEAP_HIRE_HIRED_TOOLTIP`,
   `_CHEAP_HIRE_BADGE_TEXT`, `_CHEAP_HIRE_MENTOR_BADGE` and `_CHEAP_HIRE_MENTOR_LIMIT` (translation keys),
@@ -333,8 +373,9 @@ Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire
   `_cheapHireLimitText()`, `_cheapHireTooltip()`, `_cheapHirePercent()`, `_cheapHireAnchor()`, `_cheapHireBadge()` and
   `_cheapHireInitials()`.
 - Members of Your Crew's extension (`YourCrewScreen.gd`): `CrewCheapHireNotifier` (preload),
-  `_CHEAP_HIRE_MENTOR_TEXT` and `_CHEAP_HIRE_MENTOR_SLOT_TEXT` (translation keys), `_CHEAP_HIRE_MENTOR_BADGE`,
-  `_markCheapHireMentor()`, `_cheapHireMentorBadge()` and `_placeCheapHireMentorBadge()`.
+  `_CHEAP_HIRE_MENTOR_TEXT`, `_CHEAP_HIRE_MENTOR_SLOT_TEXT` and `_CHEAP_HIRE_EXCESS_TEXT` (translation keys),
+  `_CHEAP_HIRE_MENTOR_BADGE`, `_CHEAP_HIRE_EXCESS_BADGE`, `_markCheapHireCrew()`, `_cheapHireValueBadge()` and
+  `_placeCheapHireBadge()`.
 - **`Badge.gd`** is the same file in every mod of the repository that has a Shift badge: keep the copies identical.
   Constants: `SMALL_FONT_THEME`, `TOOLTIP_DELAY`, `TOOLTIP_FADE`, `BUTTON_HOVER_MUTE` (how long the game's tooltip node
   keeps its hover sound off as the mouse crosses the edge of a badge that lets it through to a button), `PAD_MODIFIER`,
@@ -348,10 +389,13 @@ Marks the Crew entry of the Enceladus Prime menu while someone cheap is for hire
   and the Your Crew tab are built in code as their scenes nest them, with a stub of a crew entry's scene and stubs of
   `CurrentGame` and of the Crew and Tuning screens (the `crew` suite of the repository's test harness), alone and, in
   both load orders, with another mod that reorders the crew screens' entries. The mentor rules are checked at their
-  edges (ties, the slot, its cap, a crew limit of 0, nobody hired, passengers). The badges' text is checked wherever it
-  is shown, and Your Crew's badge's place beside an Education of any width; the Hire screen badge's size when the text
-  gets shorter, and its tooltip with a mouse moved through the scene tree's input, and with a gamepad on the Hire
-  button's focus.
+  edges (ties, the slot, its cap, a crew limit of 0, nobody hired, passengers), and so are the crew beyond a job's
+  limit (their order, equal salaries and Educations, benched and on-leave crew, the mentor kept with and without the
+  slot, a limit of 0, a dismissed crew member, passengers). The badges' text is checked wherever it is shown, Your
+  Crew's mentor badge's place beside an Education of any width and its excess badge's beside the salary; the Hire
+  screen badge's size when the text gets shorter, and its tooltip with a mouse moved through the scene tree's input,
+  and with a gamepad on the Hire button's focus. The Crew screen's tabs are built as `enceladus/Crew.tscn` nests them,
+  and their marks checked with the entry's, in two languages.
   A dismissal is checked to bring the crew member back to the Hire screen at once. The Shift badge's text and tooltip
   are checked with each control scheme and after a language change, and Shift+Click's gamepad twin with gamepad button
   events. The crew limit rows' value and its colours are checked on opening, as a slider moves and as the switch

@@ -6,7 +6,9 @@ msgstr ""
 "Language: en\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
-# The station menu's Crew entry while someone cheap is for hire; %s is the entry's own text.
+# The alert mark: on the Crew screen's Hire tab while someone there has a badge, on its Your Crew tab while more crew
+# are hired than a job's Crew limit, and on the station menu's Crew entry in either case; %s is the entry's or the tab's
+# own text.
 msgid "CREWCHEAPHIRENOTIFIER_ALERT"
 msgstr "%s (*)"
 
@@ -40,6 +42,10 @@ msgstr "Mentor"
 # The same while the mentor holds the place beyond the job's Crew limit (they are also its best-paid).
 msgid "CREWCHEAPHIRENOTIFIER_MENTOR_SLOT"
 msgstr "Mentor +1"
+
+# The Your Crew badge of each crew member beyond their job's Crew limit: the best-paid in the job, never its mentor.
+msgid "CREWCHEAPHIRENOTIFIER_EXCESS"
+msgstr "Excess"
 
 # The badge's tooltip; the first %s is the job, the second the limit.
 msgid "CREWCHEAPHIRENOTIFIER_LIMIT_TOOLTIP"
@@ -111,7 +117,8 @@ msgstr ""
 "less than your best-paid crew member in it counts.\n"
 "\n"
 "Each row shows how many of that job you have hired, then the limit, +1 for a mentor (see Mentor hiring): in green "
-"when they are the same, in red when you have hired more."
+"when they are the same, in red when you have hired more. Then Your Crew marks the best-paid beyond the limit as "
+"Excess (never the mentor), and Crew is marked in the station menu."
 
 # A Crew limit row's value; the first %s is how many crew members with that job you have hired, the second the crew
 # limit the row sets.

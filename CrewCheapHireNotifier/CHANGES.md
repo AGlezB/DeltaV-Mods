@@ -1,5 +1,22 @@
 # CrewCheapHireNotifier - Changes
 
+## 1.12.0
+- Crew beyond a job's limit: while a job has more crew members than its limit (its *Crew limit*, one more for a mentor
+  holding the extra place), the best-paid beyond it get a badge on *Your Crew*, left of their salary, in the red of a
+  worse stat (`CREWCHEAPHIRENOTIFIER_EXCESS`); of equal salaries, the lower Education first. While *Mentor hiring*
+  applies to the job, its mentor is never one of them. The player then dismisses them or raises the limit.
+- The alert mark on the Crew screen's tabs: *Hire* while someone there has a badge, *Your Crew* while a job has crew
+  beyond its limit. The station menu's Crew entry is marked in either case (before, only for someone for hire).
+- `CREWCHEAPHIRENOTIFIER_CREW_LIMIT_DESC` says so.
+- `Settings.gd`: `excessOf()`, `isExcess()` and `hasExcess()`; `entryBadge()` takes the badge's colour, by default the
+  green of a better stat.
+- `Code.gd`: the tabs' marks, `_markCheapHireTab()`, with `_CHEAP_HIRE_CREW_SCREEN`, `_CHEAP_HIRE_CREW_TABS`,
+  `_CHEAP_HIRE_YOUR_CREW_TAB`, `_CHEAP_HIRE_HIRE_TAB`, `_cheapHireYourCrewTab` and `_cheapHireHireTab`.
+- `YourCrewScreen.gd`: `_CHEAP_HIRE_EXCESS_TEXT` and `_CHEAP_HIRE_EXCESS_BADGE`; `_markCheapHireCrew()` (was
+  `_markCheapHireMentor()`), `_cheapHireValueBadge()` (was `_cheapHireMentorBadge()`) and `_placeCheapHireBadge()` (was
+  `_placeCheapHireMentorBadge()`), shared by both badges.
+- The manifest's `description` and the README: crew beyond a job's limit, and the tabs' marks.
+
 ## 1.11.0
 - New setting, *Mentor hiring*, a switch in the *Cheap hire alert* group, off at first. A job's mentor is the crew
   member with the highest Education in it (of equals, the best-paid), towards whom the game raises everyone else's in

@@ -1,10 +1,10 @@
 extends Reference
 
 # CrewCheapHireNotifier's settings model, shared by Code.gd, HireScreen.gd, YourCrewScreen.gd and SettingsUI.gd: one
-# instance (shared()) holds the current values, and the rules they define (isCheapHire, isBetterMentor, isMentor); the
-# crew screens' badges share their look (entryBadge). The values are kept per save game, in the game's UI store
-# (CurrentGame.state.ui, which CurrentGame.saveToFile writes with the rest of the state), under the mod's id from
-# Mod.manifest.
+# instance (shared()) holds the current values, and the rules they define (isCheapHire, isBetterMentor, isMentor,
+# isExcess, hasExcess); the crew screens' badges share their look (entryBadge). The values are kept per save game, in
+# the game's UI store (CurrentGame.state.ui, which CurrentGame.saveToFile writes with the rest of the state), under the
+# mod's id from Mod.manifest.
 
 signal settingsChanged()
 
@@ -194,6 +194,43 @@ func isMentor(member) -> bool:
 	var mentor = mentorOf(member.occupation)
 	return mentor != null and mentor.fullName == member.fullName
 
+# Your crew members with `occupation` beyond its limit (jobLimit), members of CurrentGame.state.crew: the best-paid
+# first, of equal salaries the lower Education, then by full name, so the same people are picked every time. While
+# mentor hiring applies to the job, its mentor is never one of them: a mentor is there for their Education. Then the
+# crew limit is at least 1, so everyone else is enough. Empty for anything but a job (passengers are listed with the
+# crew) and for a job within its limit.
+func excessOf(occupation) -> Array:
+	if not jobs().has(occupation):
+		return []
+	var extra = crewCount(occupation) - jobLimit(occupation)
+	if extra <= 0:
+		return []
+	var kept = mentorOf(occupation) if _mentorHiringFor(occupation) else null
+	var members = []
+	for memberName in CurrentGame.state.crew:
+		var member = CurrentGame.state.crew[memberName]
+		if member.occupation == occupation and member != kept:
+			members.append(member)
+	members.sort_custom(self, "_excessBefore")
+	members.resize(int(min(extra, members.size())))
+	return members
+
+# Whether `member` is one of the crew beyond their job's limit (excessOf). `member` is a crew entry
+# (enceladus/CrewBio.gd) or a member of CurrentGame.state.crew: both have `fullName`, which tells crew members apart. A
+# dismissed crew member is no longer in the crew, so never beyond the limit.
+func isExcess(member) -> bool:
+	for excess in excessOf(member.occupation):
+		if excess.fullName == member.fullName:
+			return true
+	return false
+
+# Whether some job has more crew members than its limit (jobLimit).
+func hasExcess() -> bool:
+	for job in jobs():
+		if crewCount(job) > jobLimit(job):
+			return true
+	return false
+
 # Whether mentor hiring applies to `occupation`: its switch is on, the occupation is a job (passengers are listed with
 # the crew, and a job's setting would give them its default), and the job's crew limit leaves someone to teach.
 func _mentorHiringFor(occupation) -> bool:
@@ -209,6 +246,15 @@ func _bestPaidBut(occupation, except) -> float:
 		if member.occupation == occupation and member != except:
 			best = max(best, member.salary)
 	return best
+
+# The order excessOf picks crew members in (sort_custom): the higher salary first, of equals the lower Education, then
+# the full name.
+func _excessBefore(a, b) -> bool:
+	if a.salary != b.salary:
+		return a.salary > b.salary
+	if a.talent != b.talent:
+		return a.talent < b.talent
+	return a.fullName < b.fullName
 
 # The most a hire with `occupation` may earn and still count while the job isn't full: the higher of the salary
 # threshold and the best-paid salary in that job changed by the salary tolerance, up when positive, down when negative.
@@ -239,17 +285,20 @@ func isCheapHire(member) -> bool:
 
 # A badge for a crew entry (enceladus/CrewBio.gd), the look the Hire screen's and Your Crew's share, its text and place
 # left to the screen. The frame is a copy of the entry's Hire button's (menu/ButtonRoundCorners.tres in the game; Your
-# Crew's entries have the button too, hidden) with its border in the entry's colorBetter: the game's border is
-# overbright, and tinted it would clip to white. The letters are in the green the entry shows for a better stat
-# (compareStats sets colorBetter as that stat button's modulate), in the entry's font.
-static func entryBadge(entry):
+# Crew's entries have the button too, hidden) with its border in `color`: the game's border is overbright, and tinted
+# it would clip to white. The letters are in `color` too, in the entry's font. `color` is the green the entry shows for
+# a better stat (colorBetter; compareStats sets it as that stat button's modulate) unless given: the red of a worse
+# stat (colorWorse) for crew beyond a job's limit.
+static func entryBadge(entry, color = null):
+	if color == null:
+		color = entry.colorBetter
 	var badge = _BADGE_SCRIPT.new()
 	var frame = entry.hireButton.get_stylebox("normal").duplicate()
 	if frame is StyleBoxFlat:
-		frame.border_color = entry.colorBetter
+		frame.border_color = color
 	badge.add_stylebox_override("panel", frame)
 	var label = Label.new()
-	label.add_color_override("font_color", entry.hireButton.get_color("font_color") * entry.colorBetter)
+	label.add_color_override("font_color", entry.hireButton.get_color("font_color") * color)
 	badge.add_child(label)
 	return badge
 

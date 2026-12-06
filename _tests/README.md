@@ -237,7 +237,9 @@ AstrogationConditionalAutopilot.
   the crew limit (a job below it judged as usual; a limit lowered to the crew hired fills the job at once; in a full
   job a hire at the best-paid salary not marked and one below it marked, the threshold and the tolerance at its
   minimum ignored; another job judged as usual; benched and on-leave crew counted; a limit of 0 with nobody in the job
-  and with someone; firing frees the job and hiring fills it);
+  and with someone; firing frees the job and hiring fills it); more crew in a job than its limit marking the entry
+  with nobody for hire, raising the limit or dismissing the one too many clearing it, lowering it again marking it
+  at once, and passengers counting toward no job's limit;
   that `dayPassed` and `employmentChanged` refresh it both ways and an unmarked entry gets its key back; that a marked entry follows a language change; and
   that the other entries, a menu without `Crew` and the game's `disable()` are untouched. The settings model: one
   shared instance; the crew limit per job, for each of `CurrentGame.occupations`, and the salary settings not;
@@ -252,7 +254,12 @@ AstrogationConditionalAutopilot.
   the best-paid but the mentor); in a job that isn't full, the salary limit capped at the mentor's salary whatever the
   threshold, a hire at it counting and one above it not, with no cap switched off or without the slot; a mentor who
   isn't the best-paid gets no slot and counts for the best-paid; a higher Education is a better mentor, an equal one
-  not; nobody hired, or a crew limit of 0, no mentor, slot or better mentor; another job untouched. The texts of
+  not; nobody hired, or a crew limit of 0, no mentor, slot or better mentor; another job untouched. Crew beyond a job's
+  limit: nobody at the limit; one over, the best-paid; two over, the two best-paid, best-paid first; another job
+  untouched; of equal salaries the lower Education first, of equal Educations too by full name; benched and on-leave
+  crew counted and picked; with Mentor hiring on, the mentor kept, with the slot (the limit +1, the best-paid but the
+  mentor picked) and without it; a crew limit of 0, everyone, the former mentor too; a dismissed crew member never;
+  passengers never, nor counted. The texts of
   `i18n/en.po`, also in a language without them. The Hire screen: the Hire tab built as `enceladus/Crew.tscn` nests it, around the game's
   `HireableCrew.gd` and `CrewBio.gd`, with a theme holding a Button font color and a flat frame with an overbright
   border, and the menu beside it. Each qualifying person's entry, at and below the limit, has a visible badge:
@@ -284,16 +291,27 @@ AstrogationConditionalAutopilot.
   (the game's level, set a frame after the entry is made), one grid column gap from it, centred on its row, at its
   minimum size, inside the value's cell, also after a longer Education text and back; the Hire screen badge's look;
   letting no mouse through; a crew limit of 0 hides that job's badge only; hiring a better mentor (`employmentChanged`)
-  moves the badge to them, placed once their Education is set; switched off, every badge hides. With CrewPerfectSort
-  loaded too (`-Mods CrewCheapHireNotifier,CrewPerfectSort`), the Hire list is sorted and the badges stay, Your Crew is
-  built with both extensions and the mentor badges stay; and the derelict conversation's
+  moves the badge to them, placed once their Education is set; switched off, every badge hides. The excess badge: none
+  with every job within its limit; a crew limit lowered below the pilots hired gives their best-paid one, and nobody
+  else, reading the mod's text, translated; left of the salary's text, one grid column gap from it, centred on its
+  row, at its minimum size; in the Hire button's font color times `colorWorse`, a copy of its frame with a
+  `colorWorse` border, the theme's frame unchanged; letting no mouse through; the limit raised back, hidden; a crew
+  limit of 0, both pilots, the former mentor too; with Mentor hiring on, three pilots within a limit of 2 thanks to the
+  slot, none, and at a limit of 1 the best-paid but the mentor; switched off, the former mentor, their best-paid. With
+  CrewPerfectSort loaded too (`-Mods CrewCheapHireNotifier,CrewPerfectSort`), the Hire list is sorted and the badges
+  stay, Your Crew is built with both extensions and the mentor and excess badges stay; and the derelict conversation's
   EVA choice, from the game's `CurrentGame.gd` with the extension, instanced out of the tree (its `state` set from
   `initialState`, as entering the tree would): `getSpecificMemberNr` gives the crew aboard by job, then salary, then
   name, from crew hired in another order, without the benched and on-leave crew, and nobody past the last, while
   `getActiveMembers` keeps the hire order. Then a station built as
   `enceladus/Enceladus.tscn` nests it (the menu, and the game's `HidingMarginContainer.gd` with stubs of the Crew and
-  Tuning screens, `harness/crew_screen.gd`), clicked through the scene tree's input: the tooltip, on the entry's Shift
-  badge (the entry has none of its own), also after a language change; Shift+Click opens the settings and not the Crew
+  Tuning screens, `harness/crew_screen.gd`, the Crew screen with its tabs nested as `enceladus/Crew.tscn` nests them, a
+  `TabContainer` of two tabs named by their keys, with test titles in two languages), clicked through the scene tree's
+  input: the tooltip, on the entry's Shift badge (the entry has none of its own), also after a language change; the
+  tabs' marks: their keys and the entry's with nobody to look at, Hire and the entry marked for a cheap hire, Your Crew
+  and the entry for more pilots than their limit, both together, both in the second language after a language change,
+  Your Crew's key back at once with the limit raised to the pilots hired, every key back with nobody to look at;
+  Shift+Click opens the settings and not the Crew
   screen, a plain click the Crew screen, a disabled entry nothing; the screen copies Tuning's frame and place; it has
   two groups in an `Items` box right below the header (the settings that are not per job, then the crew limit, one row
   per job named by its key, in alphabetical order of the jobs' names whatever the case, and in a second language that
@@ -1310,8 +1328,8 @@ AstrogationConditionalAutopilot.
   TargetSelection alone), `still` 9, `moving` 16, `hold` 65, `dive` 8 (the same with
   WeaponMaxPowerSwitch too, in both load orders; 1 control check with `-Mods @()`),
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 40 (3 control checks with `-Mods @()`), `hud` 13 (the same with
-  LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 217 (221 with CrewPerfectSort too, in both load
-  orders; the same 217 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 212 (the same with
+  LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 251 (255 with CrewPerfectSort too, in both load
+  orders; the same 251 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 212 (the same with
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
   6 control checks with `-Mods @()`),
   `fleet` 98 (the same with ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too, and with ShipSaleAdvisor too, in
