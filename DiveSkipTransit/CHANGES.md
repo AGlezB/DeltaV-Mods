@@ -1,5 +1,15 @@
 # DiveSkipTransit - Changes
 
+## 1.2.1
+- Fix: with *Keep arrival velocity* on, the start of a dive sounded as if the ship had been hit, and could damage it.
+  The game gives the arriving ship its speed, but not the ship's own moving parts (an *Eagle Prospector*'s cargo
+  baffles and grinder arms), which strike the hull as they are pulled up to its speed. In the game, the arrival
+  cutscene and the few seconds of protection its end leaves (no impact sound, no damage) hide that, and the mod left
+  out both. Wherever the mod hands the ship over (with the arrival velocity kept, with the transit skipped, and after a
+  skipped astrogation, which also left the ship without it), the ship now gets that protection.
+- `Settings.gd`: new static `handOverGrace()`.
+- README: the protection at each hand-over (*For modders*).
+
 ## 1.2.0
 - New setting, *Keep arrival velocity*, in the *Skip* group after *Astrogation*, off at first: the game no longer
   brakes and turns the ship where it hands it over, and you get it at the velocity and heading it arrives with. At the

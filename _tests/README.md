@@ -484,16 +484,17 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
   scene prepared, the ship's power handler connected), that the station then goes to the ring scene at once, and that
   both sequences are stopped. The arrival: the ring scene stub instanced as the station loads it, with
   `harness/skip_ship.gd` as the player's ship (`CurrentGame.recreatePlayerShip`; the game's `drawReactiveMass` and
-  `getRemassRequiredForDv`, a transit to the rings that costs remass and time, and the `aiImperativeDirection` the
-  EIAA-1337's AI flies), holding nodes of the game's reactor scripts: a running fission reactor, one switched off but
-  still at its `coldLimit`, one switched off below it, one exploding and a fusion reactor, each with its own turbine
-  consumption. Checks that the scene gets the extension;
+  `getRemassRequiredForDv`, a transit to the rings that costs remass and time, the `aiImperativeDirection` the
+  EIAA-1337's AI flies, and the game's `cutscenePreventDamage` and `cutsceneDamagePrevention`, the grace a cutscene's
+  end leaves the ship, which only the mod sets: the stub has no `_physics_process`), holding nodes of the game's reactor
+  scripts: a running fission reactor, one switched off but still at its `coldLimit`, one switched off below it, one
+  exploding and a fusion reactor, each with its own turbine consumption. Checks that the scene gets the extension;
   that the ship starts at the position and speed the cutscene's braking leaves it (from the scene's own values) and
   the title card is at its end, hidden; that the game's `_process` ends the cutscene on its first frame, with the ship
-  already facing where the game turns it; and that after the ship's `setup` the remass charged is the transit's plus
-  the braking (`getRemassRequiredForDv`, the mod's `UNITS_PER_METRE`) plus the turbines of the running and
-  still-hot fission reactors only, and the time charged is the transit's plus `totalCutsceneTime`. The exit: the ship
-  set up, then leaving as `escapeTheRing` leaves (its escape velocity, the cutscene), with four
+  already facing where the game turns it and with the grace; and that after the ship's `setup` the remass charged is
+  the transit's plus the braking (`getRemassRequiredForDv`, the mod's `UNITS_PER_METRE`) plus the turbines of the
+  running and still-hot fission reactors only, and the time charged is the transit's plus `totalCutsceneTime`. The
+  exit: the ship set up, then leaving as `escapeTheRing` leaves (its escape velocity, the cutscene), with four
   `harness/skip_thruster.gd` thrusters (ahead, angled, sideways, behind; the game's `getThrust` and `getChoke`), the
   ship being `CurrentGame.getPlayerShip`, which `interlunarToEnceladus` charges. Diving back from a full stop on a ship
   that reaches the escape speed within the cutscene, and overspeed heading into the rings on one too weak to: checks
@@ -523,29 +524,30 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
   given their script once in the tree and static, so neither processing nor physics runs, with a running fission
   reactor, a stub thruster, mass, remass and speed, and a body beside them; checks that `fastTravelTo` doesn't yield,
   lands the ship at the game's arrival point plus the drift after the jump (the mod's wait constants), folds space as
-  the game does (the body moves by the jump, the ship doesn't), leaves the game's end state, signals `fastTraveling`
-  but never `cutscene`, and charges the travel time and the waits, the turbine over the waits and the change to the
-  travel velocity (`getRemassRequiredForDv`); that another ship's is the game's (it yields); and that the ring's
-  `fasttravel` card is jumped to its end. The station's fade-in: a station with the menu where `Enceladus.tscn` nests
-  it (the game's `EnceladusMenu.gd`, its entries disabled) and the game's `FadeInCRT` (the tracks whose nodes it lacks
-  removed), whose extension `_ready` is called as the engine calls it after the base's: the menu enabled at once, the
-  animation at its end. The settings model: defaults, in a dive's order, the transit's two in a group of their own; a
-  change stored and signalled once; the file written at once, its section named by the manifest's id, with the format
-  and mod versions; read back by a new instance; a value that isn't a switch's gives the default, also in a
-  hand-edited file; the speed snapped to its step, kept in its range, its default for anything not a number; a
-  format-2 file's arrival and exit switches becoming the transit's (skipped only if both were). Each switch off: that
-  sequence plays (the launch; the transit both ways, the arrival under its title card at the game's speed, only the
-  transit to the rings charged, the exit with nothing charged yet; astrogation with its waits and its card; the rescue
-  and the game over, nothing called yet; the fade-in, the menu disabled) while the others are still skipped. The
-  arrival velocity kept (`keepVelocity` on), with the transit skipped and with it played at the most speed: no arrival,
-  the ship the player's from the first frame where the game spawns it, at its velocity, tail first, the autopilot and
-  its AI (`aiImperativeDirection`) holding that velocity and heading, the title card at its end, hidden; a few frames
-  later nothing braked or turned, in normal time at the game's physics rate with the sound on; after setup only the
-  transit charged. Astrogation skipped with it on: the same trip as with it off (at once, landing and charged alike),
-  ending with the autopilot and its AI holding the travel velocity where with it off both stop; played (its waits sped
-  up), the game's trip with its waits, ending out of the cutscene, space folded as the game folds it, with both holding
-  the velocity the ship arrives with where with it off both brake. The
-  transit's speed, with its switch off: at a speed up to the game's Space speed (`_DST_SPACE_SPEED`, read from the
+  the game does (the body moves by the jump, the ship doesn't), leaves the game's end state with the grace its
+  cutscene's end would leave, signals `fastTraveling` but never `cutscene`, and charges the travel time and the waits,
+  the turbine over the waits and the change to the travel velocity (`getRemassRequiredForDv`); that another ship's is
+  the game's (it yields); and that the ring's `fasttravel` card is jumped to its end. The station's fade-in: a station
+  with the menu where `Enceladus.tscn` nests it (the game's `EnceladusMenu.gd`, its entries disabled) and the game's
+  `FadeInCRT` (the tracks whose nodes it lacks removed), whose extension `_ready` is called as the engine calls it
+  after the base's: the menu enabled at once, the animation at its end. The settings model: defaults, in a dive's
+  order, the transit's two in a group of their own; a change stored and signalled once; the file written at once, its
+  section named by the manifest's id, with the format and mod versions; read back by a new instance; a value that isn't
+  a switch's gives the default, also in a hand-edited file; the speed snapped to its step, kept in its range, its
+  default for anything not a number; a format-2 file's arrival and exit switches becoming the transit's (skipped only
+  if both were). Each switch off: that sequence plays (the launch; the transit both ways, the arrival under its title
+  card at the game's speed, only the transit to the rings charged, the exit with nothing charged yet; astrogation with
+  its waits and its card; the rescue and the game over, nothing called yet; the fade-in, the menu disabled) while the
+  others are still skipped. The arrival velocity kept (`keepVelocity` on), with the transit skipped and with it played
+  at the most speed: no arrival, the ship the player's from the first frame where the game spawns it, at its velocity,
+  tail first, the autopilot and its AI (`aiImperativeDirection`) holding that velocity and heading, the title card at
+  its end, hidden, the ship with the grace a cutscene's end leaves; a few frames later nothing braked or turned, in
+  normal time at the game's physics rate with the sound on; after setup only the transit charged. Astrogation skipped
+  with it on: the same trip as with it off (at once, landing and charged alike), ending with the autopilot and its AI
+  holding the travel velocity where with it off both stop; played (its waits sped up), the game's trip with its waits,
+  ending out of the cutscene, space folded as the game folds it, with both holding the velocity the ship arrives with
+  where with it off both brake. The transit's speed, with its switch off: at a speed up to the game's Space speed
+  (`_DST_SPACE_SPEED`, read from the
   mod), the arrival's time scale follows the speed tapered to 1x, the physics rate stays the game's, the sound on, and
   holding Space gives the game's own (higher) speed; when the arrival ends (idle frames: at a raised rate several
   physics frames fit in one), the game's rate, sound and normal time. At the most (`transitSpeed`'s `max`), the rate
@@ -1243,8 +1245,8 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
   6 control checks with `-Mods @()`),
   `fleet` 98 (the same with ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too, and with ShipSaleAdvisor too, in
-  both load orders; 3 control checks with `-Mods @()`), `skip` 149 (152 with CrewCheapHireNotifier too, the same with
-  DealerNotifier as well; the same 149 with CombatSimulator too, and with GeologyByMass and WeaponMaxPowerSwitch too, in
+  both load orders; 3 control checks with `-Mods @()`), `skip` 153 (156 with CrewCheapHireNotifier too, the same with
+  DealerNotifier as well; the same 153 with CombatSimulator too, and with GeologyByMass and WeaponMaxPowerSwitch too, in
   every load order; 13 control checks with `-Mods @()`), `dealer` 130 (133
   with CrewCheapHireNotifier and DiveSkipTransit too, in every load order, 136 with MarketAdvisor and ServiceNotifier as
   well; 136 with ShipCopyPaste, ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too; 8 with the two ship-list mods

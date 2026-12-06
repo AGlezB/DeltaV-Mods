@@ -5,7 +5,8 @@ extends Node2D
 # nothing moves it between checks. Remass as the game's: drawReactiveMass, and getRemassRequiredForDv on a fixed mass
 # with one thruster's exhaust velocity. The suite fills `reactors` with nodes of the game's reactor scripts and
 # `thrusters` with harness/skip_thruster.gd nodes, keyed by name as the game's (each {node, vector}, the thruster's push
-# in the ship's frame). The transit back records the remass and in-game time it was charged from in `events`.
+# in the ship's frame). The transit back records the remass and in-game time it was charged from in `events`. It has
+# no _physics_process, so the grace a cutscene's end leaves the ship is only what the mod sets.
 
 signal setup()
 signal exitingRing()
@@ -22,6 +23,8 @@ var autopilotDesiredVelocity = Vector2(0, 0)
 var autopilotDesiredRotation = 0.0
 var aiImperativeDirection = Vector2(0, 0) # the velocity the EIAA-1337's AI flies the player's ship at (aiControl)
 var cutscene = false
+var cutscenePreventDamage = 3.0 # the game's: the grace a cutscene's end leaves the player's ship, in seconds
+var cutsceneDamagePrevention = 0.0 # what is left of it (the game's _physics_process sets it and runs it down)
 var fastTravelDirection = 0
 var frozen = null # the game's starts null (setFrozen)
 var reactiveMass = 40000.0 # kg

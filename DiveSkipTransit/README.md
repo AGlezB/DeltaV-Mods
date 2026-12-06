@@ -130,6 +130,13 @@ the in-game time around them, to the game's developers, check that it also happe
   player's ship at `aiImperativeDirection` (`ship-ctrl.gd` `autopilotControl`, `aiControl`), so the game sets the two
   together wherever it gives the autopilot a velocity to hold (the end of `fastTravelTo`, `processEnteringCargoBay`).
   The heading stays the autopilot's.
+- **The grace** (`Settings.gd` `handOverGrace(ship)`): the end of a cutscene leaves the player's ship
+  `cutscenePreventDamage` seconds with no impact sound, no impact damage and no damage to its systems, while
+  `cutsceneDamagePrevention` is above 0 (`ship-ctrl.gd` `avFeedback`, `applyIntegratedDamage`, `changeSystemDamage`).
+  The game's `_physics_process` sets it on every frame of a cutscene and runs it down after, but only once the ship is
+  set up, which takes several frames. A cutscene the mod ends before then (the arrival, skipped or with `keepVelocity`)
+  or never starts (the skipped astrogation) would leave the ship none, so the mod sets it where it hands the ship over.
+  Until setup it holds, since `_physics_process` returns at once, and then runs down as after the game's cutscene.
 - **The launch.** `Station.gd` extends `res://enceladus/Enceladus.gd`. It overrides `_on_DiveTarget_launch` and calls
   the parent's, which starts loading the ring scene (`Loader.prepare(game, true)`) and plays the launch sequence:
   `ExitPlayer`'s `LaunchSequence`, then, once the ship has power (`shipPowerToggle`), `Autopilot`'s `GoToRing`, which
@@ -149,6 +156,7 @@ the in-game time around them, to the game's developers, check that it also happe
     `_process` turns it;
   - sets `eclapsedTime` to `totalCutsceneTime`, so the game's `_process` ends the cutscene on its next frame with its
     own code (the ship's `cutscene` off, the autopilot's end values, the time scale);
+  - gives the ship the grace (`handOverGrace`), which the game never sets: its cutscene ends before the ship is set up;
   - seeks the title card, `TitleAnimPlayer`'s `intro`, to its end;
   - once the ship is set up, charges `chargeDv` for the braking and `chargeSeconds` for the cutscene's length.
 
@@ -159,7 +167,11 @@ the in-game time around them, to the game's developers, check that it also happe
   ship's velocity (`holdVelocity`) instead of the braking's end value, and seeks the title card to its end
   (`_dstEndIntro`, which `_dstSkipArrival` shares). Nothing is charged: `_ready` charges the transit after setup, as in
   the game, and the braking doesn't happen. The ship isn't in the tree yet (`_respawn_ship` adds it deferred), so what
-  reads its cutscene flag as it enters (`hud/Tutorial.gd`) finds it off.
+  reads its cutscene flag as it enters (`hud/Tutorial.gd`) finds it off. It gives the ship the grace too:
+  `_respawn_ship` gives `initialSpeed` to the hull alone, not to the ship's own jointed parts (an *Eagle Prospector*'s
+  cargo baffles and grinder arms), which start at rest and strike the hull as the joints pull them up to its speed.
+  Until setup leaves them out (`fillInPhysicsExclude`), those strikes count as impacts (`_integrate_forces`), which at
+  the arrival's speed play the impact sound and do damage; in the game, the cutscene hides them.
 - **The return.** Diving back (the Astrogator's course to Enceladus, from a full stop) and overspeed both end in
   `ship-ctrl.gd` `escapeTheRing`: it turns the ship to the escape heading, sets the autopilot's desired velocity far
   out of the rings, with comfort and collisions off, claims the cargo and emits `exitingRing`. `Game.gd`
@@ -249,13 +261,13 @@ the in-game time around them, to the game's developers, check that it also happe
   same steps without the waits: one `teleportTo` lands the ship at the game's arrival point plus the drift of the wait
   after the jump (`_DST_ASTROGATION_AFTER_JUMP`), at the travel velocity, and it charges `chargeDv` for the change to
   the travel velocity and `chargeSeconds` for the waits (`_DST_ASTROGATION_BEFORE_JUMP` and the after-jump wait).
-  It never touches the ship's `cutscene` flag, whose setter would signal it on and off in the same frame. Otherwise it
-  calls the parent's. `Code.gd` overrides `_onFastTravel`, calls the parent's, and while `skipAstrogation` is on plays
-  the title card through. While `keepVelocity` is on, the skipped trip ends with `holdVelocity` instead of the game's
-  stop; and a trip the game plays (`skipAstrogation` off: the parent's returns its function state at its first wait) is
-  followed to its end (`yield` on its `completed`), where in the same frame the game has just set the autopilot to brake
-  and `holdVelocity` sets it to hold the velocity instead. The override then returns a state of its own; the game's
-  caller doesn't read it.
+  It never touches the ship's `cutscene` flag, whose setter would signal it on and off in the same frame, and ends with
+  the grace the game's cutscene would leave (`handOverGrace`). Otherwise it calls the parent's. `Code.gd` overrides
+  `_onFastTravel`, calls the parent's, and while `skipAstrogation` is on plays the title card through. While
+  `keepVelocity` is on, the skipped trip ends with `holdVelocity` instead of the game's stop; and a trip the game plays
+  (`skipAstrogation` off: the parent's returns its function state at its first wait) is followed to its end (`yield` on
+  its `completed`), where in the same frame the game has just set the autopilot to brake and `holdVelocity` sets it to
+  hold the velocity instead. The override then returns a state of its own; the game's caller doesn't read it.
 - **The settings** follow the pattern MODDING.md [Conventions](../MODDING.md#conventions) describes, with the game-wide
   storage of the game's own settings:
   - **Shift+Click:** `StationMenu.gd` extends `res://enceladus/EnceladusMenu.gd`, the station menu. Its `_ready` finds
@@ -361,12 +373,12 @@ the in-game time around them, to the game's developers, check that it also happe
 - Tested only outside the game, in a headless Godot 3.6 (the harness's `skip` suite): the game's `Game.gd` on a stub of
   the ring scene with the game's own title cards and values, the game's `Enceladus.gd` with the game's `FadeInCRT`, the
   game's `ship-ctrl.gd` (with the extension) for astrogation, the arrival velocity kept (no arrival, with the transit
-  skipped or played; astrogation skipped, and played to its end), and the game's `EnceladusMenu.gd`,
-  `HidingMarginContainer.gd`, `Shower.tscn`, `TuningItems.gd`, `TuningBoolValue.gd`, `TuningFloatValue.gd` and
-  `AnalogControlSlider.gd` in a station built as its scene nests them, with stub ships holding the game's reactor
-  scripts and stub thrusters, stand-ins for the notification panel in the ring scene and at the station, and the badge
-  and the gamepad's twin with either control scheme; alone and with another mod on the station menu. The real check is
-  playing the game.
+  skipped or played; astrogation skipped, and played to its end), the grace at each hand-over, and the game's
+  `EnceladusMenu.gd`, `HidingMarginContainer.gd`, `Shower.tscn`, `TuningItems.gd`, `TuningBoolValue.gd`,
+  `TuningFloatValue.gd` and `AnalogControlSlider.gd` in a station built as its scene nests them, with stub ships holding
+  the game's reactor scripts and stub thrusters, stand-ins for the notification panel in the ring scene and at the
+  station, and the badge and the gamepad's twin with either control scheme; alone and with another mod on the station
+  menu. The real check is playing the game.
 
 ## Install
 1. In the game folder (next to `Delta-V.exe`), create a folder named `mods`.

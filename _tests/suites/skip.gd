@@ -287,6 +287,7 @@ func arrival(mod):
 	yield(frames(3), "completed")
 	check("arrival: the game's _process ends the cutscene on its first frame", not ship.cutscene and not scene.cutscene and ship.fastTravelDirection == 0)
 	check("arrival: the ship already faces where the game turns it", is_equal_approx(ship.rotation, ship.autopilotDesiredRotation), [ship.rotation, ship.autopilotDesiredRotation])
+	check("arrival: the ship has the grace a cutscene's end leaves it, though it was never set up in the cutscene", ship.cutsceneDamagePrevention > 0 and ship.cutsceneDamagePrevention == ship.cutscenePreventDamage, [ship.cutsceneDamagePrevention, ship.cutscenePreventDamage])
 	var before = ship.reactiveMass
 	var dv = braking.length() * seconds / load("res://DiveSkipTransit/Settings.gd").UNITS_PER_METRE
 	var expected = ship.interlunarRemass + ship.getRemassRequiredForDv(dv) + turbinesPerSecond(ship) * seconds
@@ -715,6 +716,7 @@ func astrogation(mod):
 	check("astrogation: space folds as the game folds it: the world moves, not the ship", a[2].position.distance_to(bodyBefore - (arrival - start)) < TOLERANCE and ship.position == Vector2(1000, 2000), [a[2].position, bodyBefore - (arrival - start)])
 	check("astrogation: the game's end state (travel velocity, the autopilot stopped, the course done)", ship.linear_velocity.distance_to(velocity) < TOLERANCE and ship.autopilotDesiredVelocity == Vector2(0, 0) and ship.fastTravelDirection == -1 and ship.trajectoryTarget == null and ship.trajectoryProgress == null)
 	check("astrogation: fastTraveling is signalled, and the cutscene flag never is", recorded == ["fastTraveling"], recorded)
+	check("astrogation: the ship has the grace the cutscene's end would leave it", ship.cutsceneDamagePrevention > 0 and ship.cutsceneDamagePrevention == ship.cutscenePreventDamage, [ship.cutsceneDamagePrevention, ship.cutscenePreventDamage])
 	check("astrogation: the travel time and the waits are charged", is_equal_approx(CurrentGame.state.time, dvec.length() / ship.astrogationVelocity + waits), CurrentGame.advanced)
 	check("astrogation: the turbine over the waits and the speed change are charged", abs(remass - ship.reactiveMass - expected) < TOLERANCE, [remass - ship.reactiveMass, expected])
 	freeAstrogator(a)
@@ -936,9 +938,10 @@ func switchesOff():
 # ---- The arrival velocity kept ----
 
 # The switch on: there is no arrival, the ship is the player's as Game.gd _respawn_ship spawns it, at the velocity and
-# heading it comes in with, and the autopilot and the EIAA-1337's AI (aiImperativeDirection) hold both; with the
-# transit skipped, and with it played at the most speed, whose pacing then never starts. Astrogation, skipped or
-# played, ends with both holding the velocity the ship arrives with, where the switch off has them brake it.
+# heading it comes in with, and the autopilot and the EIAA-1337's AI (aiImperativeDirection) hold both, with the grace a
+# cutscene's end leaves it; with the transit skipped, and with it played at the most speed, whose pacing then never
+# starts. Astrogation, skipped or played, ends with both holding the velocity the ship arrives with, where the switch
+# off has them brake it.
 func keepVelocity():
 	var spec = load("res://DiveSkipTransit/Settings.gd").SETTINGS.transitSpeed
 	var base = Engine.iterations_per_second
@@ -954,6 +957,7 @@ func keepVelocity():
 		check("keep velocity (%s): no arrival, the ship the player's where the game spawns it, at its velocity, tail first" % how, ship.position == scene.initialPosition and ship.linear_velocity == scene.initialSpeed and forward.dot(ship.linear_velocity.normalized()) < -0.999 and not ship.cutscene and not scene.cutscene and ship.fastTravelDirection == 0, [ship.position, ship.linear_velocity, ship.rotation, ship.cutscene, scene.cutscene])
 		check("keep velocity (%s): the autopilot and its AI hold that velocity and heading" % how, ship.autopilot and ship.autopilotDesiredVelocity == scene.initialSpeed and ship.aiImperativeDirection == scene.initialSpeed and is_equal_approx(ship.autopilotDesiredRotation, ship.rotation), [ship.autopilotDesiredVelocity, ship.aiImperativeDirection, ship.autopilotDesiredRotation])
 		check("keep velocity (%s): the title card is at its end, hidden" % how, introHidden(scene))
+		check("keep velocity (%s): the ship has the grace a cutscene's end leaves it" % how, ship.cutsceneDamagePrevention > 0 and ship.cutsceneDamagePrevention == ship.cutscenePreventDamage, [ship.cutsceneDamagePrevention, ship.cutscenePreventDamage])
 		yield(frames(3), "completed")
 		check("keep velocity (%s): the game's _process brakes and turns nothing, in normal time with the game's rate and sound" % how, ship.autopilotDesiredVelocity == scene.initialSpeed and is_equal_approx(ship.autopilotDesiredRotation, ship.rotation) and CurrentGame.targetTimeScale == 1.0 and Engine.time_scale == 1.0 and Engine.iterations_per_second == base and not muted(), [ship.autopilotDesiredVelocity, ship.autopilotDesiredRotation, Engine.time_scale, Engine.iterations_per_second])
 		var before = ship.reactiveMass

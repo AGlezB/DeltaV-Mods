@@ -269,6 +269,20 @@ once it is slow enough near the end, and hands it over with the autopilot holdin
 astrogation and the exit really fly the ship: its thrusters and its reactor's turbine burn remass, and in-game time
 passes.
 
+When a cutscene of the player's ship ends, the ship has a grace of `cutscenePreventDamage` (3 s in game 1.93.1): while
+`cutsceneDamagePrevention` is above 0, a contact plays no impact sound (`ship-ctrl.gd` `avFeedback`, which plays none
+during the cutscene either) and does no impact damage (`applyIntegratedDamage`), and no system takes damage
+(`changeSystemDamage`). `_physics_process` sets it on every frame of the cutscene and runs it down after (as
+`handleEscapeCondition` sets it while the forced return counts down), but only once the ship is set up: until then
+`_physics_process` returns at once, and setup takes several frames (`_ready` defers `initializePlaceholders`, and the
+systems load one after another before `setupShip`), so a cutscene that ends sooner leaves no grace. The arrival needs
+it: `_respawn_ship` gives `initialSpeed` to the hull alone, not to the ship's own jointed parts (an
+*Eagle Prospector*'s cargo baffles and grinder arms, bodies pinned to it), which start at rest and strike the hull as
+the joints pull them up to its speed. Until `setupShip` leaves them out of the ship's contacts (`fillInPhysicsExclude`),
+each strike counts as an impact (`_integrate_forces`: its energy is `penetration` × the relative speed² × the lighter
+mass ÷ 2000), at the arrival's speed enough to play the impact sound (an accumulated energy above 20), and to do damage
+where one strike is above 100; the cutscene and its grace keep them silent and harmless.
+
 ## Dealer
 
 - The stock is stored nowhere: `CurrentGame.getShipsAvailableForSale` builds it anew on every call from the in-game

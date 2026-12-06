@@ -4,8 +4,9 @@ extends Reference
 # instance (shared()) holds whether each skip is on, and the transit's speed while it isn't skipped. They are
 # game-wide, a player's choice for every save, kept in a ConfigFile in user:// as the game keeps its own settings
 # (Settings.gd loadFromFile / saveToFile), and written at every change. Below them, the code the skips share (static):
-# playing a cutscene through at once, and charging what its seconds would have cost; and the notices of the game's
-# notification panel that the ring scene hands to the station (NOTICES, carriedNotices).
+# playing a cutscene through at once, charging what its seconds would have cost, and handing the ship over where a
+# cutscene would (holdVelocity, handOverGrace); and the notices of the game's notification panel that the ring scene
+# hands to the station (NOTICES, carriedNotices).
 
 signal settingsChanged()
 
@@ -258,6 +259,15 @@ static func chargeDv(ship, dv):
 static func holdVelocity(ship):
 	ship.autopilotDesiredVelocity = ship.linear_velocity
 	ship.aiImperativeDirection = ship.linear_velocity
+
+# Hands `ship` over with the grace the end of a cutscene leaves it: for cutscenePreventDamage seconds, no impact sound,
+# no impact damage and no damage to its systems (ships/ship-ctrl.gd avFeedback, applyIntegratedDamage,
+# changeSystemDamage). The game's cutscene sets the grace on every physics frame of a ship that is set up
+# (_physics_process), and it runs down once the cutscene is over, so a cutscene the mod ends before the ship is set up,
+# or never starts, would leave the ship without it. Until the ship is set up its _physics_process returns at once, so
+# the grace holds until then and runs down from there.
+static func handOverGrace(ship):
+	ship.cutsceneDamagePrevention = ship.cutscenePreventDamage
 
 # What `seconds` in the ring cost besides thrust: the in-game time (the asteroid field advances it every frame,
 # AsteroidSpawner.gd _process), and the remass each fission reactor's turbine draws, turbineConsumption per second

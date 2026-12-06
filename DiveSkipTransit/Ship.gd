@@ -6,9 +6,10 @@ extends "res://ships/ship-ctrl.gd"
 # put the ship short of the destination (teleportTo: the world moves, not the ship), waits again and stops, setting the
 # autopilot to brake the ship to a standstill. While its setting is on, the mod takes those steps at once for the
 # player's ship and charges what the waits would have cost: their in-game time and turbine remass, and the change to
-# the travel velocity. With the arrival velocity kept, the trip, skipped or played, ends with the autopilot holding the
-# velocity the ship arrives with instead (DiveSkipTransit.holdVelocity). Other ships, and the course to Enceladus
-# (escapeTheRing, the exit cutscene), are left to the game.
+# the travel velocity; the ship is handed over with the grace the cutscene's end would leave it
+# (DiveSkipTransit.handOverGrace). With the arrival velocity kept, the trip, skipped or played, ends with the autopilot
+# holding the velocity the ship arrives with instead (DiveSkipTransit.holdVelocity). Other ships, and the course to
+# Enceladus (escapeTheRing, the exit cutscene), are left to the game.
 
 # The settings (which skips are on), shared with the settings screen, and the code the skips share.
 const DiveSkipTransit = preload("res://DiveSkipTransit/Settings.gd")
@@ -54,3 +55,5 @@ func fastTravelTo(target):
 	else:
 		autopilotDesiredVelocity = Vector2(0, 0)
 		aiImperativeDirection = Vector2(0, 0)
+	# The game's trip is a cutscene, whose end leaves the ship a grace; the skipped trip never starts one.
+	DiveSkipTransit.handOverGrace(self)
