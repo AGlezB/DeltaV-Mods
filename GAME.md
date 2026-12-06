@@ -400,6 +400,21 @@ back with nothing, or injured (leave days, `addAgendaLeaveTime`). What they find
 subtrees: brick, junk, solo dead, hole, ghost ship). The arm can also hold one until the dive ends at the station (see
 [Salvage claim](#salvage-claim)).
 
+The one sent answers in one of three ways, each as likely, picked by a hash of the reply that sent them, the spot, the
+in-game week and both ships' transponders (`ConversationPlayer.gd` `locationTimeRandom`), so the same choice gets the
+same answer. "Sure. Let's do this. Getting into EVA." (`DIALOG_DERELICT_GO_SURE`) and "Well... I guess I am now. I'll
+get my EVA suit." (`DIALOG_DERELICT_GO_I_GUESS`) go on by themselves. "I have a bad feeling about this..."
+(`DIALOG_DERELICT_GO_RECONSIDER`) waits for one of two replies: "It's too dangerous to board. This piece of junk has to
+be towed.", which ends the conversation, or "Even damaged it's worth a lot. Let's do this.", which sends them. The
+derelict waits 30 s for a reply (`ConversationPlayer.gd` `timeout`, its default), 3 s while the player's ship is
+astrogating away (`ship-ctrl.gd` `aiImpatienceWhenAstrogatingAway`), and the replies show only in the OMS's *Comms* log,
+never on the HUD (`hud/Hud.gd` `gotMessage`). At the first question, silence gets "Captain?"
+(`DIALOG_DERELICT_IMPATIENT_CONTINUE`), then "Look, see the cracked reactor shielding? She won't fly."
+(`DIALOG_DERELICT_IMPATIENT_ABORT`), which ends it. After "I have a bad feeling about this..." there is no such line:
+both replies are the player's, so when the wait runs out the derelict has nothing to say (`ship-ctrl.gd`
+`aiDialogSendMessage`) and the conversation ends without a word. A derelict talks only once (`aiEndDialog` puts the
+player's ship in its `aiKnow`), so its EVA is lost, and only the arm can still bring it home.
+
 While the talking ship's AI is off, the game cuts every wait of its conversation to `aiImpatienceWhenAstrogatingAway`
 (3 s), the wait for a reply and the pause after a line that needs none, as it does while the player's ship astrogates
 away (`ship-ctrl.gd` `aiHandleImpatience`). The *ND-LIS Kitsune* (`ships/kitsune.tscn`), the only model a derelict can
