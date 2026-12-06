@@ -408,7 +408,8 @@ in volume by the distance; a *Tuning* switch (`doBleep`) turns the pings off. Wh
 
 An escape pod, `ships/Lifepod.tscn`, a ship of its own (`ship-ctrl.gd`) and an oddity (see [Oddity](#oddity)). A ship
 whose scene names a `lifepod` leaves one when it explodes (`ship-ctrl.gd` `vanish`), with the ship's transponder,
-faction and speed; others float alone in the rings ([EVENTS.md](EVENTS.md#lifepodisfloating)). Details:
+faction and speed; a pirate ship's is a *Bounty* (`ODDITY_LIFEPOD_BOUNTY`, `ships/LifepodPirate.tscn`). Others float
+alone in the rings ([EVENTS.md](EVENTS.md#lifepodisfloating)). Details:
 [GAME.md](GAME.md#lifepod).
 
 ## MAD-CERF

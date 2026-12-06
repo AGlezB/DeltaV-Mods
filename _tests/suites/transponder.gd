@@ -299,6 +299,10 @@ func checkPods():
 	var named = ship("ODDITY_LIFEPOD", "PVUL-2222")
 	cg._tacNodeAdded(named)
 	check("a ship's lifepod keeps the ship's stored name", cg.state.shipNames.get(named.transponder) == "Rocinante", cg.state.shipNames)
+	var bounty = ship("ODDITY_LIFEPOD_BOUNTY", "PVUL-3127")
+	bounty.faction = "pirate"
+	cg._tacNodeAdded(bounty)
+	check("a pirate's lifepod: the ship's code and the lifepod suffix too, still broadcasting none", bounty.transponder == "PVUL-3127" + ext.LIFEPOD_SUFFIX and bounty.getTransponder() == "", bounty.transponder)
 	var pool = {}
 	for entry in cg.usedShipsPool:
 		pool[codeOf(entry.name)] = true
@@ -324,7 +328,7 @@ func checkPods():
 	var habitat = ship("", "", BODY_BEACON)
 	cg._tacNodeAdded(habitat)
 	check("the destroyed habitat's beacon, without a code yet, is untouched", habitat.transponder == "", habitat.transponder)
-	for s in [pod, named, lone, core, bare, plain, beacon, habitat]:
+	for s in [pod, named, bounty, lone, core, bare, plain, beacon, habitat]:
 		s.free()
 
 # A frozen body (the game's story/body.gd) added to the tree with `code`.

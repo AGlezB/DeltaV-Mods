@@ -50,7 +50,8 @@ Things that belong to a ship add a word of their own to its code:
 <summary><b>SPOILER ALERT</b>: things you can't buy at the station (click to show)</summary>
 
 - **Lifepods.** When a ship explodes and leaves a lifepod, the pod broadcasts the ship's code with -LPD at the end, so
-  C212-7KX2M leaves C212-7KX2M-LPD. It keeps the ship's name, as without the mod. A lifepod you find floating on its own
+  C212-7KX2M leaves C212-7KX2M-LPD. It keeps the ship's name, as without the mod. A pirate's lifepod broadcasts nothing,
+  as pirates don't, but when it talks to you it gives its code, with -LPD. A lifepod you find floating on its own
   gets the code of a ship like the ones the Dealer sells, with -LPD.
 - **The AI core** an ATLAS drone leaves behind: the drone's code with -AIC.
 - **Frozen bodies.** The bodies you find floating together share the code of a lost ship with -CRW (crew): their beacon

@@ -703,7 +703,8 @@ once every 720 hours (see [Services](#services)).
 Every ship model has one but the Tsukuyomi, the racing drone and the Obonto habitat. Others float alone in the rings,
 or are a pirate's bait, in random events ([`LifepodIsFloating`](EVENTS.md#lifepodisfloating),
 [`PirateTrap`](EVENTS.md#piratetrap)); a lone one gets a random transponder (`ships/LifepodFeedback.gd`). A pirate's
-own lifepod (`ships/LifepodPirate.tscn`) is a bounty (`ODDITY_LIFEPOD_BOUNTY`). It talks to the ship that picks it up
+own lifepod (`ships/LifepodPirate.tscn`) is a bounty (`ODDITY_LIFEPOD_BOUNTY`), which broadcasts no code, as its ship
+didn't, but names it when it talks (see [Transponder](#transponder)). It talks to the ship that picks it up
 (`comms/conversation/LifepodConversation.tscn`, `DIALOG_LIFEPOD_*`). The ATLAS drone leaves an AI core instead
 (`ships/drone/AICore.tscn`, `ODDITY_AICORE`, "Quantum computer retrieval reward").
 
@@ -1243,8 +1244,13 @@ covers it in `xenonBurnToEnceladus` (96 h) and burns none.
 - Codes made from a ship's: its lifepod's is the ship's; a drone's is `<ship>-CC42` (`ClaimOwner.gd`); frozen
   bodies take their group's plus initials. Fixed codes: the stations (`IRRS-*`, the habitats `SRA-01`–`SRA-07`)
   and beacons (`SE1`, `SE1-SG`).
-- Pirates broadcast none (`ship-ctrl.gd` `getTransponder` returns ""; the LIDAR's tutorial sticker,
-  `TUTORIAL_STICKER_LIDAR`, says *NO TRANSPONDER - pirate RUN!*).
+- Pirates broadcast none (`ship-ctrl.gd` `getTransponder` returns "" for faction `pirate`; the LIDAR's tutorial
+  sticker, `TUTORIAL_STICKER_LIDAR`, says *NO TRANSPONDER - pirate RUN!*), so the HUD's ship marks, the LIDAR, the
+  *Pilot* tab and the brackets of their comms lines show none (UIO; `hud/Hud.gd` `gotMessage`). They still hold a code,
+  as every ship the Shipyard builds does, and a comms line's text reads it as it is: `Tool.gd`
+  `getTranslationDictionary` sets `origin/transponder` from it, and `origin/shipname` from that, the same for
+  `target/`. So a pirate's lifepod, which `vanish` gives the ship's code and faction, names them in its lines
+  (`DIALOG_LIFEPOD_*`). The game's developer has called this intentional, in answer to a bug report.
 
 ## Tsukuyomi
 

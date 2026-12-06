@@ -690,7 +690,8 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
   its model, a save's code is kept. The game's New Game Options screen, built on the node paths its script reads: the
   extension, a code of the new game's ship model and the name the game makes from it. `_tacNodeAdded` on ships of the
   game's `ship-ctrl.gd` out of the tree: a ship's lifepod (the suffix, the name of the ship's code kept, the forgotten
-  code not stored back; a ship's stored name kept; added again, unchanged), a lone lifepod (a `usedShipsPool` ship's
+  code not stored back; a ship's stored name kept; added again, unchanged), a pirate's lifepod (`ODDITY_LIFEPOD_BOUNTY`:
+  the suffix too, still broadcasting none), a lone lifepod (a `usedShipsPool` ship's
   code and the suffix, a model set around it kept), the AI core (with and without a code), another ship untouched, the
   bodies' beacon and the destroyed habitat's (no code yet, untouched). Through the tree's `node_added`: frozen bodies
   of the game's `body.gd` (the group's code, the crew suffix, the initials; at the habitat; without a code, the
@@ -1247,7 +1248,7 @@ WeaponMaxPowerSwitch, `starfield` loads HideStarfield.
   every load order; 13 control checks with `-Mods @()`), `dealer` 130 (133
   with CrewCheapHireNotifier and DiveSkipTransit too, in every load order, 136 with MarketAdvisor and ServiceNotifier as
   well; 136 with ShipCopyPaste, ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too; 8 with the two ship-list mods
-  alone; 2 control checks with `-Mods @()`), `transponder` 62 (3 control checks with `-Mods @()`; the same 62 with
+  alone; 2 control checks with `-Mods @()`), `transponder` 63 (3 control checks with `-Mods @()`; the same 63 with
   CombatSimulator too), `combat` 157 (the same with TransponderAltCodes too, and with TurretLockableFacing too, in both
   load orders; 8 control checks with `-Mods @()`),
   `drones` 79 (the same in both load orders, with DroneAltPriorities alone and with LidarContactCallout too; 3 control

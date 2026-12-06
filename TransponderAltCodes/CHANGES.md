@@ -1,5 +1,11 @@
 # TransponderAltCodes - Changes
 
+## 1.1.3
+- A pirate's lifepod gets `LIFEPOD_SUFFIX` after its ship's code too, as every other ship's lifepod does. The game
+  shows no code for pirates, so the suffix shows only in the pod's own comms lines, which give its code.
+- New constant `_TAC_BOUNTY_POD_NAME`.
+- The README says so: *What it does and why* and *For modders*.
+
 ## 1.1.2
 - The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
   no behaviour changed.

@@ -79,6 +79,7 @@ const _TAC_STORY_BEACON_SCRIPTS = ["res://story/ClaimBeacon-1.gd", "res://story/
 const _TAC_STORY_BEACON_FORMAT = "%%s-%s%%d" # their transponderFormat, "%s-CB%d"
 const _TAC_BODY_BEACON_SCENE = "res://story/DeadTalkingBeacon.tscn" # the frozen bodies' beacon (story/DeadBody.gd)
 const _TAC_LIFEPOD_NAME = "ODDITY_LIFEPOD" # specialName of ships/Lifepod.tscn and the scenes inheriting it
+const _TAC_BOUNTY_POD_NAME = "ODDITY_LIFEPOD_BOUNTY" # specialName of ships/LifepodPirate.tscn, the lifepod pirate ships leave
 const _TAC_AI_CORE_NAME = "ODDITY_AICORE" # specialName of ships/drone/AICore.tscn, the ATLAS's lifepod
 const _TAC_GAME_DIGITS = 4 # the digits in place of %s in the game's transponderFormats (getNewTransponder)
 const _TAC_RECODE_TRIES = 10 # seeds _tacRecode tries for a free code, as getTransponder's bail
@@ -217,7 +218,7 @@ func _tacNodeAdded(node: Node):
 
 func _tacShipAdded(ship: Node):
 	match ship.specialName:
-		_TAC_LIFEPOD_NAME:
+		_TAC_LIFEPOD_NAME, _TAC_BOUNTY_POD_NAME:
 			if ship.transponder == "":
 				var previous = _tacModel
 				_tacModel = null

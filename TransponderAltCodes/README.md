@@ -22,7 +22,9 @@ also happens without the mod.
   the one the New Game Options screen offers).
 - **What:** the objects whose code the game makes from a ship's get a suffix that says what they are:
   - a ship's lifepod: the ship's code and `LIFEPOD_SUFFIX`; a lifepod found floating: a random ship's code (drawn as
-    the Dealer draws its used ships) and the same suffix. The pod keeps the name the game gives its ship's code.
+    the Dealer draws its used ships) and the same suffix. The pod keeps the name the game gives its ship's code. A
+    pirate's lifepod gets the suffix too: the game shows no code for pirates (`ship-ctrl.gd` `getTransponder`), but
+    the pod's own comms lines give its code (`Tool.gd` `getTranslationDictionary` reads `transponder` itself).
   - the ATLAS drone's AI core: the drone's code and `AI_CORE_SUFFIX`.
   - frozen bodies: their beacon shows a random ship's code and `CREW_SUFFIX`, and each body adds its initials. The
     bodies around the destroyed habitat get the suffix after the habitat's code.
@@ -81,13 +83,13 @@ also happens without the mod.
     around the parent's call, which gives the player's ship a code when it has none.
   - `_ready` (the game's runs first) connects the tree's `node_added` to `_tacNodeAdded`, which matches the new node's
     `get_script().resource_path` (kept by `take_over_path`, so other mods' extensions still match) and acts before the
-    node's own `_ready`: a lifepod (`ship-ctrl.gd` with `specialName` `ODDITY_LIFEPOD`) and the AI core
-    (`ODDITY_AICORE`) get their suffix, a lone lifepod a code first (so `ships/LifepodFeedback.gd` keeps it); the
-    frozen bodies' beacon (scene `story/DeadTalkingBeacon.tscn`) and the bodies (`story/body.gd`) the crew suffix; a
-    drone dock on a ship (`ships/modules/ClaimOwner.gd`) and the story's claim beacons (`story/ClaimBeacon-1.gd`,
-    `ClaimBeaconForeign.gd`) a new `transponderFormat`. Each step leaves a code that already has its suffix, so a node
-    added again isn't changed twice. The destroyed habitat's beacon gets its code later, from its dock, which isn't on
-    a ship: it keeps the game's.
+    node's own `_ready`: a lifepod (`ship-ctrl.gd` with `specialName` `ODDITY_LIFEPOD`, or `ODDITY_LIFEPOD_BOUNTY` for
+    a pirate's, `ships/LifepodPirate.tscn`) and the AI core (`ODDITY_AICORE`) get their suffix, a lone lifepod a code
+    first (so `ships/LifepodFeedback.gd` keeps it); the frozen bodies' beacon (scene `story/DeadTalkingBeacon.tscn`)
+    and the bodies (`story/body.gd`) the crew suffix; a drone dock on a ship (`ships/modules/ClaimOwner.gd`) and the
+    story's claim beacons (`story/ClaimBeacon-1.gd`, `ClaimBeaconForeign.gd`) a new `transponderFormat`. Each step
+    leaves a code that already has its suffix, so a node added again isn't changed twice. The destroyed habitat's
+    beacon gets its code later, from its dock, which isn't on a ship: it keeps the game's.
   - `NewGamePlusScreen.gd` overrides `rerollNames()`: `_tacModel` set to the model of `CurrentGame.initialShip` (the
     new game's ship) around the parent's call, through `set` and `get`.
 - Other mods may extend `CurrentGame.gd` too, from `_init` as well: `_ready` doesn't call the parent's (Godot runs
@@ -100,7 +102,7 @@ also happens without the mod.
   (script paths, transponder formats, scene and `specialName`, the digits of the game's codes, the game's bail count
   for a free code), `_TAC_SHIP_SCRIPT`, `_TAC_BODY_SCRIPT`, `_TAC_DOCK_SCRIPT`, `_TAC_DOCK_FORMAT`,
   `_TAC_STORY_BEACON_SCRIPTS`, `_TAC_STORY_BEACON_FORMAT`, `_TAC_BODY_BEACON_SCENE`, `_TAC_LIFEPOD_NAME`,
-  `_TAC_AI_CORE_NAME`, `_TAC_GAME_DIGITS` and `_TAC_RECODE_TRIES`.
+  `_TAC_BOUNTY_POD_NAME`, `_TAC_AI_CORE_NAME`, `_TAC_GAME_DIGITS` and `_TAC_RECODE_TRIES`.
 - Constants (`Code.gd`) a player may edit inside the zip: `MODEL_CODES` (one code per model key of the game's
   `ships/Shipyard.gd`, all the same length), `MODEL_CODE_PAD` (fills the code of a model missing from the table, made
   from its key), `SERIAL_LENGTH` and `SERIAL_CHARS` (the serial), `LIFEPOD_SUFFIX`, `AI_CORE_SUFFIX`, `CREW_SUFFIX`
