@@ -51,7 +51,9 @@ of it is `DockingArm.gd`, `_physics_process` but where named.
 - When it holds on: the arm is `locked`, and pulls, only while `dv` is 0. A target more than `maxDist` (35 m) from the
   dock slot makes it more than 0, sooner the faster the target moves relative to the dock slot (that speed's excess
   over `maxVelocity` adds to the distance's share of `conDist` − `maxDist`, 25 m), and so does one more than two arm
-  lengths (45 m) from the arm base (`reachDv`). Then the arm lets go, and takes hold again once the target is back
+  lengths (45 m) from the arm base (`reachDv`), or an arm not fully out (`engagement` below 1: it rises at
+  `engagementPerSecond` while the arm is switched on, and falls while it is off, dropping the target at 0; the dock
+  slot moves out with it from `restDockSlot`). Then the arm lets go, and takes hold again once the target is back
   within both; a ship target's lock and release also play the lock sounds and set its AI. `hardLock` (off on the
   AR-1500) would pin a target within `distanceToHardLock` of the dock slot to it.
 - Turning at the lock: the pull waits until the arm's sections have reached the target (`nodeArm.hasGrab()`; until

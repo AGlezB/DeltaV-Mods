@@ -167,20 +167,25 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   not feeding, and while feeding pulled along its path, kept off the hull, or straight in, never outwards, once in line
   with the opening), the EIME's claws, the corridor's edge (pulled straight in exactly while in line with the opening),
   closed beak, switching ship types, cost, a target held at the dock slot while the ship accelerates (pushed along with
-  it, never ahead of it, the ship taking the opposite push: the 1.3.0 bug flung it away). Plus 7 checks on the real
+  it, never ahead of it, the ship taking the opposite push: the 1.3.0 bug flung it away). Plus 8 checks on the real
   Eagle-Prospector-VP rig, including the hull inertia `moving` uses; with the grinder open as feeding opens it
   (`GRINDER_OPEN_ARM_ANGLE`), the opening cut to what the hold lets a chunk in without touching its walls;
   PullBehavior's cap on a target's speed relative to the hull (`_hitSpeed`) against the game's impact rule (a hit at it
   has `HIT_ENERGY_SHARE` of an impact's energy, the lighter of target and ship counting, and ahead of the rotors it
-  brakes to that by their front); and its turn limit before the arm reaches its target (`_lockTurnLimit`) against the
-  game's lock rule (a drifting chunk: at the limit over `LOCK_TURN_SHARE`, one way it moves relative to the dock slot
-  at exactly the speed the game lets go above, the other way no faster). Then 9 of PullBehavior's cap on the ship's turn
-  (`Ship.gd`), on a ship of the game's `ship-ctrl.gd` (with the extension, and any other mod's on top) out of the tree,
-  with arms of the mod's own script given their limits by hand: each salvage arm adds itself to its ship once, another
-  arm doesn't; holding nothing, the turn to a heading at the Tuning's Autopilot angular velocity limit; the lowest arm's
-  limit caps it, and a limit above the Tuning's leaves the Tuning's; the fly-by-wire turn keys' turn and the turn rate
-  the autopilot asks for are capped both ways, a slower one kept; an arm that is gone is skipped; no cap in a cutscene or on
-  a ship the player doesn't fly. A group whose mod is not loaded runs "control" checks of the game alone.
+  brakes to that by their front); and its turn limit (`_lockTurnLimit`) against the game's lock rule: before the arm
+  reaches its target, chunks near the edge of the lock, off to the side drifting and behind the dock slot drifting
+  across, the ship turning either way at the limit over `LOCK_TURN_SHARE`, move relative to the dock slot no faster than
+  the game lets go above, and away from it no faster than `RESPONSE_RATE` / 4 times how far they are from `maxDist`,
+  each at one of the two exactly, and each rule setting the limit somewhere; after the arm reaches its target, the
+  distance still counts while the target is farther from the dock slot than the opening (at the edge, the same limit as
+  before), and not nearer (a chunk moving away from the dock slot inside the opening's distance: only its speed counts).
+  An older zip whose `_lockTurnLimit` takes one argument fails both checks. Then 9 of PullBehavior's cap on the ship's
+  turn (`Ship.gd`), on a ship of the game's `ship-ctrl.gd` (with the extension, and any other mod's on top) out of the
+  tree, with arms of the mod's own script given their limits by hand: each salvage arm adds itself to its ship once,
+  another arm doesn't; holding nothing, the turn to a heading at the Tuning's Autopilot angular velocity limit; the
+  lowest arm's limit caps it, and a limit above the Tuning's leaves the Tuning's; the fly-by-wire turn keys' turn and
+  the turn rate the autopilot asks for are capped both ways, a slower one kept; an arm that is gone is skipped; no cap
+  in a cutscene or on a ship the player doesn't fly. A group whose mod is not loaded runs "control" checks of the game alone.
 - `still` (9 cases, `suites/still.gd`, the claude.ai `arm/real.gd`) and `moving` (16 cases, `suites/moving.gd`, its
   `arm/real_move.gd`): ArmAltPullBehavior bringing a chunk in on a simulated Eagle-Prospector-VP, standing still, held
   in place, cruising at 10–40 m/s or turning, feeding or not; two start points are where the author's in-game logs
@@ -214,12 +219,9 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   each moves relative to the hull slower than a hit the game counts as an impact (`ships/ship-ctrl.gd`
   `_integrate_forces`), and gets in. Turning from the lock: a chunk fed from 35, 28 and 16 m from the dock slot, the
   ship turning 90° towards it or away from it at the game's default turn limit from the moment the arm locks on, flown
-  no faster than `_turnLimit` (as a flight computer flies a rate, without chasing a heading): the arm keeps its lock and
-  the chunk gets in, turning towards it from all three and away from it from 16 m. Turning away from the two farther
-  ones is a note: the limit keeps the chunk's speed relative to the dock slot within what the game allows, but the dock
-  slot still swings away from it, and nothing pulls it until the arm reaches it, so it ends up more than `maxDist` from
-  the dock slot and is lost. Each case is also run with the turn not limited, as a note: the game lets go of the chunk
-  in all six, and four are lost.
+  no faster than `_turnLimit` (as a flight computer flies a rate, without chasing a heading): in all six, the arm keeps
+  its lock and the chunk gets in. Each case is also run with the turn not limited, as a note: the game lets go of the
+  chunk in all six, and four are lost.
 - `dive` (`suites/dive.gd`, the claude.ai `dive/main.gd`): the player's Adrenaline booster (the game's `CabinLight.gd`)
   starts disabled; another ship's booster, other cabin-light systems and a light with no ship are untouched; switching
   it on sticks; it gives adrenaline only when enabled. The control check (the game alone starts it enabled) runs on the
@@ -1399,9 +1401,9 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   button added to the root (cause not found); in `crew` it does, so the hover is checked there only (`Badge.gd` is the
   same file in every mod). `harness\dive_ship.gd` is the ship `dive` gives the game's `CabinLight.gd`: what it and
   DiveDisableAdrenalineBooster read.
-- **Baseline** (both arm load orders give the same results): `units` 140 checks with both arm mods (76 with PullBehavior
+- **Baseline** (both arm load orders give the same results): `units` 141 checks with both arm mods (77 with PullBehavior
   alone, the same with DiveSkipTransit, GeologyByMass and WeaponMaxPowerSwitch too, in every load order; 75 with
-  TargetSelection alone), `still` 9, `moving` 16, `hold` 75, `dive` 8 (the same with
+  TargetSelection alone), `still` 9, `moving` 16, `hold` 77, `dive` 8 (the same with
   WeaponMaxPowerSwitch too, in both load orders; 1 control check with `-Mods @()`),
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 73 (74 with HideStarfield too, in both load orders; 4 control
   checks with `-Mods @()`), `hud` 13 (the same with
@@ -1434,11 +1436,14 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   `power` and `skip` give the same with DerelictPatientCrew too; `units` gives 11 control
   checks with `-Mods @()`; `-Matrix` gives 16 of 16 in every combination.
   Feeding, a chunk beside the hull is in after 3.0–3.7 s.
-  For comparison with `-ModZip` and older release zips: PullBehavior 1.7.2 fails 3 `units` checks (the opening with the
-  grinder open, which it leaves tip to tip, 2.8 m on each side of the middle; and the speed cap and the turn limit
-  before the arm reaches its target, which it doesn't have) and 8 `hold` checks: 5 of the 6 hit cases (it feeds at
-  28 m/s, against an impact from 16.9 m/s for a 7 t chunk; a 2.8 t chunk while turning stays below its 26.7 m/s) and
-  3 of the 4 turns from the lock (its limit starts once the arm reaches the target). PullBehavior 1.5.4 (the same pull
+  For comparison with `-ModZip` and older release zips: PullBehavior 1.8.0 fails 2 `units` checks (the turn limit's
+  two: its `_lockTurnLimit`, with one argument, leaves the distance out) and 2 `hold` checks (turning away from the
+  chunks locked on 35 and 28 m from the dock slot, which the dock slot leaves more than `maxDist` behind before the arm
+  reaches them). PullBehavior 1.7.2 fails 4 `units` checks (the opening with the grinder open, which it leaves tip to
+  tip, 2.8 m on each side of the middle; the speed cap; and the turn limit's two, which it doesn't have) and 10 `hold`
+  checks: 5 of the 6 hit cases (it feeds at 28 m/s, against an impact from 16.9 m/s for a 7 t chunk; a 2.8 t chunk
+  while turning stays below its 26.7 m/s) and 5 of the 6 turns from the lock (its limit starts once the arm reaches
+  the target). PullBehavior 1.5.4 (the same pull
   as 1.5.0) takes 4.2–4.8 s there, and fails the 3 cases that move a chunk straight forward and then expect it held at
   the dock slot (it hands the chunk back to the game's pull); 1.4.0 (the claude.ai results, case for case)
   took 5.9–6.3 s there, now fails 17 of the 25 cases (every feeding case, since it hands the chunk to the game's feed

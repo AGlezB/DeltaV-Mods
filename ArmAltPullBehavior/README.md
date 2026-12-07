@@ -160,8 +160,8 @@ check that it also happens without the mod.
   intake, so that doesn't bring it in.
 
 ### 5. The ship's turn while the arm holds a target
-- **What:** from the moment the arm locks on a target the mod covers (`locked`), feeding or not, the player's ship turns
-  no faster than the lower of two limits:
+- **What:** from the moment the arm locks on a target the mod covers (`locked`, from the physics frame the game locks
+  on: see The lock), feeding or not, the player's ship turns no faster than the lower of two limits:
   - the turn the arm can hold the target through: the turning speed whose pull outwards on the target (that speed
     squared times the target's distance from the ship's centre) takes `TURN_SHARE` of the arm's strength at rest
     relative to the hull (see 3), less for a worn or overheated arm, whose pull is weaker (see 6);
@@ -179,15 +179,32 @@ check that it also happens without the mod.
   Not capped: the turn keys without fly-by-wire, which fire the thrusters directly (`manualControl`); a knock; other
   ships; cutscenes, where the game flies the ship. A light target held closer while the ship turns (see 4) is nearer the
   ship's centre, so the limit rises as it comes in.
-- **The lock:** the game lets go of a target that moves relative to the dock slot faster than `maxVelocity` plus
-  (`maxVelocityConsidered` − `maxVelocity`) for each (`conDist` − `maxDist`) it is nearer than `maxDist` to the dock
-  slot (see For modders), and a turn swings the dock slot, about 44 m ahead of the Vulture's centre, faster than
-  anything else on the ship. A turning speed w moves the dock slot past the target at w times its distance from where
-  the turn is reckoned from: before the arm reaches the target (`nodeArm.hasGrab()`), the ship's centre, as nothing
-  pulls the target and it keeps its own velocity; after, the target itself, as the mod moves it with the hull under it.
-  The mod works out the turning speed each way at which the target's speed relative to the dock slot reaches what the
-  game allows, and takes the slower. Just after the arm reaches the target, while it still moves fast relative to the
-  hull, that keeps the turn slow; once it moves with the hull, the turn the arm can hold it through is the lower limit.
+- **The lock:** the game lets go of a target more than `maxDist` from the dock slot, or that moves relative to the dock
+  slot faster than `maxVelocity` plus (`maxVelocityConsidered` − `maxVelocity`) for each (`conDist` − `maxDist`) it is
+  nearer than `maxDist` to it (see For modders), and a turn swings the dock slot, about 44 m ahead of the Vulture's
+  centre, faster than anything else on the ship. A turning speed w moves the dock slot past the target at w times its
+  distance from where the turn is reckoned from: before the arm reaches the target (`nodeArm.hasGrab()`), the ship's
+  centre, as nothing pulls the target and it keeps its own velocity; after, the target itself, as the mod moves it with
+  the hull under it. The mod works out the turning speed each way at which the target's speed relative to the dock slot
+  reaches what the game allows, and takes the slower. Just after the arm reaches the target, while it still moves fast
+  relative to the hull, that keeps the turn slow; once it moves with the hull, the turn the arm can hold it through is
+  the lower limit.
+
+  The speed alone doesn't keep the lock: a turn that swings the dock slot away from a target the arm doesn't pull yet
+  leaves the target behind, more than `maxDist` from it. So the turn also keeps the target moving away from the dock
+  slot no faster than `RESPONSE_RATE` / 4 times how far it still is from `maxDist`, the way a held target slows down
+  near where it is held (see 2): it nears that distance but doesn't reach it. That counts with the target keeping its
+  own velocity through the turn, as before the arm reaches it, since once the arm pulls it, the pull takes a while to
+  bring it up to the hull's speed. It holds before the arm reaches the target, and after, while the target is farther
+  from the dock slot than the opening: nearer, a target moving away from the dock slot is the mod's own feed, and the
+  opening is well within the lock. The cap is the same both ways, and where no turn keeps the target that slow, the
+  ship doesn't turn: right after the arm locks on a target near `maxDist`, the ship barely turns until the arm has
+  pulled it in a little.
+
+  The limit starts in the physics frame the game locks on: the mod runs the game's test for the lock itself
+  (`_locksOn`), as the game's `_physics_process`, which sets `locked`, runs right after the mod's. Waiting for `locked`
+  started the limit a frame later, and a frame of a full-speed turn could carry a target locked on near `maxDist` out of
+  the lock.
 - **Why:** to grab a chunk and turn at once to line up on the next, without feeding (feeding while turning lets chunks
   escape the hold). Without a limit the ship turns as fast as its Tuning allows, which can be faster than the arm can
   hold the target, and the arm lets go of it. What loses a target is mostly the end of a turn: the flight computer stops
@@ -196,10 +213,6 @@ check that it also happens without the mod.
   lock, not once the arm reaches the target (when the mod's pull starts, as the game's does): a turn started at the
   lock, at full speed while the arm still reached out, swung the dock slot away so fast that the game let go of the
   target, and then nothing limited the turn, so the target ended up out of reach.
-- **Still lost:** a target locked on far from the dock slot, with the ship turning away from it at once. The limit keeps
-  its speed relative to the dock slot within what the game allows, but the dock slot still moves away from it, and the
-  target, which nothing pulls until the arm reaches it, ends up more than `maxDist` from the dock slot, where the game
-  lets go of it.
 - **The value:** tuned in the real game, on a Vulture Prospector with its arm at its lowest power limit and physics at
   165 and 60 steps a second: chunks grabbed while closing at 5 to 15 m/s, then turns of 45°, 90° and 180° with the
   mouse, and with the fly-by-wire key, started the moment the arm grabbed them. `TURN_SHARE` is the highest share that
@@ -210,7 +223,8 @@ check that it also happens without the mod.
   computer runs over a limit at the start of a turn, by about 5 to 10°/s. It was tuned in the real game too, on a
   Vulture Prospector at both physics rates, with chunks of every mineral locked on from four places and turns of 90°
   either way with the mouse, started the moment the arm locked on: it is the share that lost the fewest chunks at both
-  rates together, about a third of what the limit lost when it started only once the arm reached the target.
+  rates together, about a third of what the limit lost when it started only once the arm reached the target, before
+  the distance counted. With the distance, none of those chunks was lost at either rate.
 
 ### 6. Cost of the mod's pull
 - **What:** the mod's pull costs what the game's own pull costs, with the game's own formula: energy, capped by the arm's
@@ -251,7 +265,9 @@ check that it also happens without the mod.
   (the speed towards a place it is held at); `_forceFor` (the force for an acceleration relative to the hull, the ship's
   give included); `_updateCloser` (how far in a light target is held); `_strength` (the arm's strength on a target at
   rest relative to the hull, as an acceleration relative to it); `_updateTurnLimit` (the turn the arm can hold its
-  target through); `_lockTurnLimit` (the turn that keeps the game's lock on it, before and after the arm reaches it);
+  target through); `_lockTurnLimit` (the turn that keeps the game's lock on it, by its speed relative to the dock slot
+  and its distance from it, before and after the arm reaches it); `_locksOn` (whether the game locks on the target in
+  this physics frame);
   `_measureShip` (the ship's acceleration without the mod's own push); `_cost` (the game's energy, power limit, wear
   and weakening for an impulse); `_shipVelocityAt` (the velocity of the ship's hull at a point) and `_showPower` (the
   arm's `power`, which its OMS entry shows: the game's `_physics_process`, which runs right after the mod's, sets it
@@ -267,9 +283,9 @@ check that it also happens without the mod.
   member names different.
 - The mod reads the arm's `feed` (the excavator command), `feedVelocity`, `areaDockSlot` (its dock slot), `maxVelocity`,
   `easeDistance`, `thrust`, `targetMassThrust`, `fullThrust`, `maxVelocityConsidered`, `maxDist`, `conDist`, `locked`,
-  `nodeArm.hasGrab()` (the arm has reached its target), `damageModel`, `wearCache` and `overheatCache`, the target's
-  `mass` and `linear_velocity`, and the ship's `mass`, `linear_velocity`, `angular_velocity`, `cutscene` and
-  `isPlayerControlled()`.
+  `engagement` (how far out the arm is, 1 when fully out), `nodeArm.hasGrab()` (the arm has reached its target),
+  `damageModel`, `wearCache` and `overheatCache`, the target's `mass` and `linear_velocity`, and the ship's `mass`,
+  `linear_velocity`, `angular_velocity`, `cutscene` and `isPlayerControlled()`.
 - Everything is taken from the game: the ship's `grinder1node` / `grinder2node` (grinder) or `Claw Left` / `Claw Right`
   (excavator) found through `ship.hasSystem`, their collision shapes, the ship's own collision shapes (its hull), and
   the arm's own values. No list of ship models is needed.

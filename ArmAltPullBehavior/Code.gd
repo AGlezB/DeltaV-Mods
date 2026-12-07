@@ -587,29 +587,51 @@ func _updateTurnLimit():
 #   hull, `b` comes from the dock slot's offset from the target. Just after the reach, while the target still moves fast
 #   relative to the hull, that keeps the turn slow; once it moves with the hull, the turn the arm can hold it through
 #   (_updateTurnLimit) is the lower limit wherever the arm holds or feeds it.
-# INF where the target already moves too fast for any turn to keep the lock.
-func _lockTurnLimit(grabbed: bool) -> float:
+# The speed alone doesn't keep the lock: the game also lets go of a target more than maxDist from the dock slot, and a
+# turn that swings the dock slot away from a target that doesn't move with the hull carries it there. So the target
+# also moves away from the dock slot no faster than RESPONSE_RATE / 4 times how far it is from maxDist (the rule
+# _parkVelocity comes to rest by): it nears that distance but doesn't reach it. That counts with the target keeping its
+# velocity through the turn, as before the arm reaches it: once the arm pulls it, it takes the pull a while to bring the
+# target up to the hull's speed. It holds before the arm reaches the target, and after while the target is farther from
+# the dock slot than `inner`, the farthest the mod moves a target to (the opening): nearer, the target moving away from
+# the dock slot is the mod's own feed, and the opening is within the lock. The cap is the same both ways, so the turn
+# that brings the dock slot nearer is limited too; where even no turn keeps the target that slow, the ship doesn't
+# turn. INF where the target already moves too fast for any turn to keep the lock, and the distance doesn't limit it.
+func _lockTurnLimit(grabbed: bool, inner: float) -> float:
 	var slot = areaDockSlot.global_position
-	var allowed = maxVelocity + (maxDist - slot.distance_to(target.global_position)) / (conDist - maxDist) * (maxVelocityConsidered - maxVelocity)
+	var off = target.global_position - slot
+	var d = off.length()
+	var allowed = maxVelocity + (maxDist - d) / (conDist - maxDist) * (maxVelocityConsidered - maxVelocity)
 	var tv = target.linear_velocity
 	var v = tv if tv != null else Vector2()
-	var a
-	var r
-	if grabbed:
-		a = v - _shipVelocityAt(target.global_position)
-		r = slot - target.global_position
-	else:
-		a = v - ship.linear_velocity
-		r = slot - ship.global_position
+	# the target's velocity relative to the ship's own, and the dock slot's offset from the ship's centre turned a
+	# quarter: before the arm reaches the target (and for the distance after), a - w b
+	var a = v - ship.linear_velocity
+	var r = slot - ship.global_position
 	var b = Vector2(- r.y, r.x)
-	var bb = b.length_squared()
-	var rest = a.length_squared() - allowed * allowed
-	if allowed <= 0.0 or rest >= 0.0 or bb <= 0.0:
-		return INF
-	# |a - w b| reaches `allowed` at w = (a.b - root) / bb below 0 and at w = (a.b + root) / bb above it
-	var ab = a.dot(b)
-	var root = sqrt(ab * ab - bb * rest)
-	return LOCK_TURN_SHARE * min(root - ab, root + ab) / bb
+	var sa = a
+	var sb = b
+	if grabbed:
+		sa = v - _shipVelocityAt(target.global_position)
+		r = slot - target.global_position
+		sb = Vector2(- r.y, r.x)
+	var bb = sb.length_squared()
+	var limit = INF
+	var rest = sa.length_squared() - allowed * allowed
+	if allowed > 0.0 and rest < 0.0 and bb > 0.0:
+		# |sa - w sb| reaches `allowed` at w = (sa.sb - root) / bb below 0 and at w = (sa.sb + root) / bb above it
+		var ab = sa.dot(sb)
+		var root = sqrt(ab * ab - bb * rest)
+		limit = min(root - ab, root + ab) / bb
+	if d > 0.0 and (not grabbed or d > inner):
+		# the speed away from the dock slot, (a - w b).u, reaches RESPONSE_RATE / 4 x (maxDist - d) at w = edge; the
+		# turns beyond it on one side are too fast (above it where b.u < 0, below it where b.u > 0)
+		var u = off / d
+		var bu = b.dot(u)
+		if bu != 0.0:
+			var edge = (a.dot(u) - RESPONSE_RATE / 4.0 * (maxDist - d)) / bu
+			limit = min(limit, max(0.0, edge if bu < 0.0 else - edge))
+	return LOCK_TURN_SHARE * limit
 
 # Measures the ship's acceleration over the last frame (`delta`), from the change in its velocity, leaving out what the
 # mod's own last impulse did to it (the ship got the opposite of it), so only the rest counts: its thrusters, knocks,
@@ -669,26 +691,44 @@ func _physics_process(delta):
 		return
 	var side = _outside(entry)
 	maxThrust = _maxThrust if side == null else 0.0
-	if side != null and enabled and locked and not hardLocked and Tool.claim(ship):
+	if side != null and enabled and not hardLocked and Tool.claim(ship):
 		if Tool.claim(target):
-			# from the lock on, while the arm still reaches for the target too
-			var grabbed = nodeArm.hasGrab()
-			_updateTurnLimit()
-			_turnLimit = min(_turnLimit, _lockTurnLimit(grabbed))
-			# the pull waits for the arm to reach the target, as the game's does
-			if grabbed:
-				var tv = target.linear_velocity
-				var rel = _shipVelocityAt(target.global_position) - (tv if tv != null else Vector2())
-				var impulse = _pullTo(side, rel, delta)
-				_drawn = 0.0
-				if impulse.length() > 0:
-					impulse *= _cost(impulse.length(), rel, delta) / impulse.length()
-				target.apply_central_impulse(impulse)
-				ship.apply_impulse(target.global_position - ship.global_position, - impulse)
-				_lastImpulse = impulse
-				call_deferred("_showPower")
+			# from the lock on, the frame the game locks on included, while the arm still reaches for the target too
+			if locked or _locksOn():
+				var grabbed = locked and nodeArm.hasGrab()
+				_updateTurnLimit()
+				_turnLimit = min(_turnLimit, _lockTurnLimit(grabbed, areaDockSlot.global_position.distance_to(entry[0])))
+				# the pull waits for the arm to reach the target, as the game's does
+				if grabbed:
+					var tv = target.linear_velocity
+					var rel = _shipVelocityAt(target.global_position) - (tv if tv != null else Vector2())
+					var impulse = _pullTo(side, rel, delta)
+					_drawn = 0.0
+					if impulse.length() > 0:
+						impulse *= _cost(impulse.length(), rel, delta) / impulse.length()
+					target.apply_central_impulse(impulse)
+					ship.apply_impulse(target.global_position - ship.global_position, - impulse)
+					_lastImpulse = impulse
+					call_deferred("_showPower")
 			Tool.release(target)
 		Tool.release(ship)
+
+# Whether the game locks the arm on its target in this physics frame, in its _physics_process, which runs right after
+# the mod's (DockingArm.gd: dv 0, the arm fully out): the target no farther than maxDist from the dock slot, nearer the
+# faster it moves relative to the dock slot (by the ship's velocity there, which the game measures as the dock slot's
+# change of place), and within two arm lengths of the arm base. So the turn limit starts in the frame of the lock, not
+# a frame later, as the flight computer reads it in the next frame (see Ship.gd) and a turn of a frame at full speed
+# could carry a target locked on at the edge out of the lock.
+func _locksOn() -> bool:
+	if engagement < 1.0:
+		return false
+	var slot = areaDockSlot.global_position
+	var tv = target.linear_velocity
+	var rvel = (tv if tv != null else Vector2()) - _shipVelocityAt(slot)
+	var far = (slot.distance_to(target.global_position) - maxDist) / (conDist - maxDist)
+	var fast = max(0.0, rvel.length() - maxVelocity) / (maxVelocityConsidered - maxVelocity)
+	var reach = 2.0 * scale.x * nodeArm.scale.x * nodeArm.armLength
+	return far + fast <= 0.0 and target.global_position.distance_to(global_position) <= reach
 
 # The arm's power, which its OMS entry shows (hud/SystemList.gd, through ship-ctrl.gd's status of the system): the
 # game's _physics_process, which runs right after the mod's, sets it from what its own pull drew this frame

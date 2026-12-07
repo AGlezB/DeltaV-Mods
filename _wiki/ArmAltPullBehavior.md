@@ -30,11 +30,12 @@ an *Excavator* (a beak that opens in the middle, like the *Eon Interstellar Mode
   is on (in the *Tuning*), or when the autopilot steers by itself. The farther from your ship's centre the arm holds it,
   the slower you turn, so a chunk pulled in closer lets you turn faster. Right after the arm locks on, before it has
   reached the chunk, you turn more slowly still: the game lets go of a chunk that moves too fast compared with the spot
-  where the arm holds it, far ahead of your ship, and turning swings that spot round quickly. With nothing held, your
-  ship turns as the *Autopilot angular velocity limit* in the *Tuning* says.
+  where the arm holds it, far ahead of your ship, or that gets too far from that spot, and turning swings that spot
+  round quickly. So when the arm locks on to a chunk far from that spot, your ship barely turns for a moment, until the
+  arm has pulled the chunk in a little. With nothing held, your ship turns as the *Autopilot angular velocity limit* in
+  the *Tuning* says.
 - **Hard turns:** the arm still has its limits. A burn stronger than the arm, a knock, or the turn keys while the
-  *Fly-by-wire system* is off can swing the chunk out, and if it goes past the arm's reach, the arm lets go of it. So
-  can turning away at once from a chunk the arm has just locked on to far out, before the arm reaches it.
+  *Fly-by-wire system* is off can swing the chunk out, and if it goes past the arm's reach, the arm lets go of it.
 - **Same cost:** the mod's pull uses as much power, and wears the arm as much, as the game's own.
 
 ![While feeding: the paths a chunk takes into the Grinder of a Vulture Prospector, coloured by speed](images/ArmAltPullBehavior-feeding.png)

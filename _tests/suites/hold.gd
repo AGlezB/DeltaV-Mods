@@ -87,11 +87,10 @@ func run():
 	for mass in HIT_MASSES:
 		for mo in [["the ship still", 0.0], ["turning at 50%", 0.5]]:
 			yield(hits(mass, mo[0], mo[1], starts), "completed")
-	# turning from the moment the arm locks on: a chunk 35, 28 and 16 m from the dock slot; turning away from the two
-	# farther ones is a note, as the turn carries them out of the lock before the arm reaches them (see lockTurn)
-	for st in [["off to the side", Vector2(250, -200), false], ["ahead-left", Vector2(-211, -259), false], ["near the dock slot, to the left", Vector2(-120, -330), true]]:
+	# turning from the moment the arm locks on: a chunk 35, 28 and 16 m from the dock slot
+	for st in [["off to the side", Vector2(250, -200)], ["ahead-left", Vector2(-211, -259)], ["near the dock slot, to the left", Vector2(-120, -330)]]:
 		for turn in [["towards it", 1.0], ["away from it", -1.0]]:
-			yield(lockTurn(st[0] + ", " + turn[0], st[1], turn[1] * sign(st[1].x) * PI / 2, turn[1] > 0.0 or st[2]), "completed")
+			yield(lockTurn(st[0] + ", " + turn[0], st[1], turn[1] * sign(st[1].x) * PI / 2), "completed")
 
 # The turn rate (rad/s) and acceleration (ship frame) the ship is asked for at time t of a manoeuvre `length` s long.
 func target(kind, turnShare, accelShare, t, length):
@@ -264,19 +263,11 @@ func hits(mass, label, turnShare, starts):
 
 # A chunk fed from `start`, the ship turning by `turn` at TURN_RATE from the moment the arm locks on, as the flight
 # computer flies a turn to a heading: no faster than the arm's turn limit (_turnLimit, which Ship.gd caps the flight
-# computer at; the units suite checks that cap and the limit before the arm reaches its target). Where `kept`, the arm
-# keeps its lock on the chunk from then on, and the chunk comes in on a rotor's inner side; otherwise a note: turning
-# away from a chunk locked on far from the dock slot, the limit keeps its speed relative to the dock slot within what
-# the game allows, but the dock slot still swings away from it, and the chunk, which nothing pulls until the arm reaches
-# it, ends up more than maxDist from the dock slot, where the game lets go of it. With the turn not limited, a note.
-func lockTurn(label, start, turn, kept):
+# computer at; the units suite checks that cap and the limit before the arm reaches its target). The arm keeps its lock
+# on the chunk from then on, and the chunk comes in on a rotor's inner side. With the turn not limited, a note.
+func lockTurn(label, start, turn):
 	var res = yield(_feedRun(start, chunkMass, 0.0, 0.0, Vector2(), turn, true), "completed")
-	var text = "lock turn: feeding from " + label + ", turning from the lock on"
-	var details = "turning at up to %.1f deg/s, %s" % [rad2deg(res.fastest), _feedDetails(res)]
-	if kept:
-		check(text + ": kept, in on a rotor's inner side", not res.lost and not res.unlocked and res.in != null and not res.outer, details)
-	else:
-		note(text + ": " + details)
+	check("lock turn: feeding from " + label + ", turning from the lock on: kept, in on a rotor's inner side", not res.lost and not res.unlocked and res.in != null and not res.outer, "turning at up to %.1f deg/s, %s" % [rad2deg(res.fastest), _feedDetails(res)])
 	var uncapped = yield(_feedRun(start, chunkMass, 0.0, 0.0, Vector2(), turn, false), "completed")
 	note("lock turn: feeding from %s, the turn not limited: turning at up to %.1f deg/s, %s" % [label, rad2deg(uncapped.fastest), _feedDetails(uncapped)])
 

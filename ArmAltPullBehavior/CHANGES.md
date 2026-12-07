@@ -1,5 +1,17 @@
 # ArmAltPullBehavior - Changes
 
+## 1.8.1
+- Turning away at once from a target locked on far from the dock slot no longer makes the arm let go of it: the turn
+  limit from the lock also keeps the target from drifting more than `maxDist` from the dock slot, where the game lets
+  go. The target moves away from the dock slot no faster than `RESPONSE_RATE` / 4 times how far it is from `maxDist`,
+  before the arm reaches it and after, while it is farther from the dock slot than the opening. Right after locking on
+  a target near that distance, the ship barely turns, either way, until the arm has pulled it in a little.
+- The turn limit starts in the physics frame the game locks on, not one frame later, when a full-speed turn could
+  already have carried a target locked on at the edge out of the lock.
+- `Code.gd`: `_lockTurnLimit` takes the opening's distance from the dock slot as a second argument; new function
+  `_locksOn`; the mod reads the arm's `engagement`.
+- The README says so: section 5 and For modders.
+
 ## 1.8.0
 - Wherever a target can reach the hull, the mod never moves it relative to the hull faster than a hit the game would
   count as an impact, which damages the ship's systems near the hit: a heavy chunk fed into the Vulture Prospector no
