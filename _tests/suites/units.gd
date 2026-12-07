@@ -642,6 +642,23 @@ func vp():
 		var entry = arm._entry()
 		var redLine = VP.ROTOR_RADIUS + _const(arm, "CHUNK_RADIUS_CLEARENCE_FACTOR") * VP.CHUNK_RADIUS
 		check("VP: opening tip to tip between the real rotors, red line ahead of them", entry != null and entry[0].distance_to(tip) < 0.01 and abs(entry[1] - abs(rotors[0].x)) < 0.01 and abs(entry[2] - redLine) < 0.01, str(entry))
+		# The grinder open as feeding opens it: tip to tip wider than the hold behind it lets a chunk in, so the opening
+		# is cut to where a chunk swept straight back from the front of the rotors just clears the hold's inner walls.
+		for holder in ["ArmLeft", "RightArm"]:
+			rig.grinder.get_node(holder).rotation = VP.GRINDER_OPEN_ARM_ANGLE
+		var open = arm._entry()
+		var tips = abs(rig.ship.to_local(rig.grinder.grinder1node.global_position).x)
+		var mouth = VP.HOLD_WALL_X - VP.CHUNK_RADIUS
+		check("VP: the grinder open, the opening no wider than the hold lets a chunk in without touching the hull", open != null and tips > mouth and open[1] <= mouth and open[1] >= mouth - VP.CHUNK_RADIUS / 16.0 - 0.01, "%.2f m on each side of the middle, the hold lets a chunk in %.2f m, tip to tip %.2f m" % [-1.0 if open == null else open[1] / 10.0, mouth / 10.0, tips / 10.0])
+		# older zips (-ModZip) have neither function
+		if arm.has_method("_hitSpeed"):
+			yield(hitSpeed(rig), "completed")
+		else:
+			check("hit speed: the mod caps a target's speed relative to the hull (_hitSpeed)", false, "not in this version")
+		if arm.has_method("_lockTurnLimit"):
+			yield(lockTurn(rig), "completed")
+		else:
+			check("lock turn: the mod limits the turn by the game's lock rule (_lockTurnLimit)", false, "not in this version")
 	rig.field.queue_free()
 	yield(frames(1), "completed")
 
@@ -662,6 +679,60 @@ func vp():
 	var expected = VP.SHIP_INERTIA_PER_TONNE * VP.SHIP_MASS
 	check("VP: the hull's turning inertia in this Godot matches the one moving.gd uses", abs(body.inertia - expected) / expected < 0.005, "%.1f, expected %.1f" % [body.inertia, expected])
 	body.queue_free()
+	yield(frames(1), "completed")
+
+# PullBehavior's cap on a target's speed relative to the hull (Code.gd _hitSpeed), against how the game counts a hit
+# (ships/ship-ctrl.gd _integrate_forces: the speed squared times the lighter of the two masses, over 2000; an impact
+# above 100): from the front of the rotors on, a hit at that speed has HIT_ENERGY_SHARE of an impact's energy, the
+# lighter of the target and the ship counting; ahead of it, the target goes no faster than BRAKE_SHARE of the arm's
+# spare strength can brake to that speed by the front of the rotors. Targets set by hand, between two physics frames.
+func hitSpeed(rig):
+	var arm = rig.arm
+	var share = _const(arm, "HIT_ENERGY_SHARE")
+	var brake = _const(arm, "BRAKE_SHARE")
+	var spare = 50.0 # world units/s^2
+	var ahead = 30.0 # world units ahead of the front of the rotors
+	var ok = true
+	var details = []
+	for mass in [chunkMass, 7.0, 2.0 * shipMass]:
+		var body = Rig.chunk(rig.field, Vector2(0, -600), mass)
+		arm.target = body
+		arm._toFront = -5.0
+		var behind = arm._hitSpeed(spare)
+		arm._toFront = ahead
+		var before = arm._hitSpeed(spare)
+		arm.target = null
+		body.free()
+		var energy = behind * behind * min(mass, shipMass) / 2000.0
+		var braked = sqrt(max(0.0, before * before - 2.0 * brake * spare * ahead))
+		ok = ok and abs(energy - share * 100.0) < 0.001 and abs(braked - behind) < 0.001
+		details.append("%.1f t: %.1f m/s (a hit of %.1f), %.1f m/s %.0f m ahead" % [mass, behind / 10.0, energy, before / 10.0, ahead / 10.0])
+	check("hit speed: from the front of the rotors on, a hit has HIT_ENERGY_SHARE of an impact's energy, the lighter mass counting; ahead, it brakes to that by there", ok, "; ".join(details))
+	yield(frames(1), "completed")
+
+# PullBehavior's turn limit before the arm reaches its target (Code.gd _lockTurnLimit, not grabbed), against the game's
+# lock rule (DockingArm.gd _physics_process): the game lets go of a target that moves relative to the dock slot faster
+# than maxVelocity plus (maxVelocityConsidered - maxVelocity) for each (conDist - maxDist) it is nearer than maxDist to
+# it. A chunk off to the side, drifting, the ship still: turning at the limit over LOCK_TURN_SHARE, one way the chunk
+# moves relative to the dock slot at exactly that speed, the other way no faster. Target set by hand, between two
+# physics frames.
+func lockTurn(rig):
+	var arm = rig.arm
+	var ship = rig.ship
+	var lockShare = _const(arm, "LOCK_TURN_SHARE")
+	var body = Rig.chunk(rig.field, ship.global_position + Vector2(200, -250), chunkMass, Vector2(-30, 40))
+	arm.target = body
+	var limit = arm._lockTurnLimit(false)
+	arm.target = null
+	var slot = arm.areaDockSlot.global_position
+	var d = slot.distance_to(body.global_position)
+	var allowed = arm.maxVelocity + (arm.maxDist - d) / (arm.conDist - arm.maxDist) * (arm.maxVelocityConsidered - arm.maxVelocity)
+	var r = slot - ship.global_position
+	var speeds = []
+	for w in [limit / lockShare, - limit / lockShare]:
+		speeds.append((body.linear_velocity - (ship.linear_velocity + Vector2(- r.y, r.x) * w)).length())
+	body.free()
+	check("lock turn: before the arm reaches its target, LOCK_TURN_SHARE of the turn at which the game lets go of it", limit < INF and abs(max(speeds[0], speeds[1]) - allowed) <= 0.001 * allowed and min(speeds[0], speeds[1]) <= allowed, "%.1f deg/s; at %.1f deg/s the chunk moves %.1f and %.1f m/s relative to the dock slot, %.1f m from it, where the game lets go above %.1f m/s" % [rad2deg(limit), rad2deg(limit / lockShare), speeds[0] / 10.0, speeds[1] / 10.0, d / 10.0, allowed / 10.0])
 	yield(frames(1), "completed")
 
 func _pick(arm, names):

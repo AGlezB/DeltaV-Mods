@@ -17,6 +17,17 @@ const HULL = [
 	Vector2(73, 63), Vector2(49, 39), Vector2(49, 13), Vector2(42, 6), Vector2(33, 6), Vector2(33, -171),
 	Vector2(24, -171), Vector2(24, 23), Vector2(-24, 23), Vector2(-24, -171)]
 
+# The hold's inner walls in HULL: x = -+24, from its mouth (y = -171) back.
+const HOLD_WALL_X = 24.0
+
+# ships/Eagle-Prospector-VP.tscn:32, the front and the half width of the hold's area (CargoHoldArea, at the ship's
+# origin in Eagle-Prospector.tscn:212; x runs from -27 to 26 or 27). A chunk that overlaps it counts as cargo
+# CARGO_GRACE_TIME later (ships/ship-ctrl.gd cargoBodyGraceTime, processCargoBodyEntry); until then, its hits on the
+# hull count.
+const CARGO_AREA_FRONT = -167.0
+const CARGO_AREA_HALF = 26.0
+const CARGO_GRACE_TIME = 0.2
+
 # ships/Eagle-Prospector-VP.tscn:80, the WeaponSlot holding the arm (slot "main", WeaponSlot.gd).
 const WEAPON_SLOT_POSITION = Vector2(0, -235)
 
@@ -73,6 +84,11 @@ const GRINDER_POSITION = Vector2(0, -148)
 const GRINDER_ARMS = [[Vector2(-28, -8), 0.593412], [Vector2(28, -8), -0.593412]]
 const ROTOR_POSITION = Vector2(0, -28)
 const ROTOR_RADIUS = 12.0
+
+# The grinder's arms while feeding: ships/modules/Grinder.gd swings them out from restAngle by open x openFactor, and
+# the chunks push them farther; in the game the opening ran 2.8 to 2.9 m on each side of the middle (measured in hidden
+# copies of the game, from a save), as with the arms at 0.
+const GRINDER_OPEN_ARM_ANGLE = 0.0
 
 # asteroids/mineral-fe-1.tscn, the chunk's collision circle (all mineral scenes share it).
 const CHUNK_RADIUS = 10.4048

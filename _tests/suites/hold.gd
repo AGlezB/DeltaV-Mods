@@ -20,6 +20,10 @@ const ACCEL_CAP = 400.0 # world units/s^2 (40 m/s^2), the autopilot's
 const SETTLE = 4.0 # s into a manoeuvre before its steady part is measured
 const AFTER = 10.0 # s after a manoeuvre before the target must be back at the dock slot
 const DT = 1.0 / 60.0
+const TURN_RATE = PI / 2 # rad/s: the default Autopilot angular velocity limit (ship-ctrl.gd autopilotMaxRotation)
+
+# t: the user's chunk, a 5 t one and an iron one, about the heaviest chunk
+const HIT_MASSES = [VP.CHUNK_MASS, 5.0, 7.0]
 
 var wmax = 0.0 # the turn limit at the dock slot, rad/s
 var amax = 0.0 # the linear limit, world units/s^2
@@ -79,6 +83,15 @@ func run():
 	for st in starts:
 		for mo in motions:
 			yield(feed(st[0] + ", " + mo[0], st[1], mo[1], mo[2], mo[3]), "completed")
+	# hits on the hull while feeding
+	for mass in HIT_MASSES:
+		for mo in [["the ship still", 0.0], ["turning at 50%", 0.5]]:
+			yield(hits(mass, mo[0], mo[1], starts), "completed")
+	# turning from the moment the arm locks on: a chunk 35, 28 and 16 m from the dock slot; turning away from the two
+	# farther ones is a note, as the turn carries them out of the lock before the arm reaches them (see lockTurn)
+	for st in [["off to the side", Vector2(250, -200), false], ["ahead-left", Vector2(-211, -259), false], ["near the dock slot, to the left", Vector2(-120, -330), true]]:
+		for turn in [["towards it", 1.0], ["away from it", -1.0]]:
+			yield(lockTurn(st[0] + ", " + turn[0], st[1], turn[1] * sign(st[1].x) * PI / 2, turn[1] > 0.0 or st[2]), "completed")
 
 # The turn rate (rad/s) and acceleration (ship frame) the ship is asked for at time t of a manoeuvre `length` s long.
 func target(kind, turnShare, accelShare, t, length):
@@ -229,42 +242,128 @@ func grab(label, start, turnShare):
 # ship turns at turnShare (spinning up at 0.3 rad/s^2) and accelerates at accelShare (forward if positive). In when it
 # first touches a rotor on its inner side; a touch on an outer half fails.
 func feed(label, start, turnShare, accelShare, cruise):
+	var res = yield(_feedRun(start, chunkMass, turnShare, accelShare, cruise), "completed")
+	check("hold: feeding from " + label + ": in on a rotor's inner side", not res.lost and res.in != null and not res.outer, _feedDetails(res))
+
+# Feeding a chunk of `mass` t from each of `starts`, the grinder open as feeding opens it, the ship still or turning at
+# turnShare from the lock on: from the front of the rotors until the game counts it as cargo, the chunk moves relative
+# to the hull under it slower than a hit on the hull that counts as an impact in the game (ships/ship-ctrl.gd
+# _integrate_forces: the speed squared times the lighter of the two masses, over 2000, above 100), so nothing it hits
+# there is damaged; it first touches a rotor on the inner side, and gets into the hold.
+func hits(mass, label, turnShare, starts):
+	var impact = sqrt(100.0 * 2000.0 / min(mass, shipMass))
+	var peak = 0.0
+	var ok = true
+	var details = []
+	for st in starts:
+		var res = yield(_feedRun(st[1], mass, turnShare, 0.0, Vector2(), null, true, true), "completed")
+		ok = ok and not res.lost and res.cargo != null and not res.outer and res.peak < impact
+		peak = max(peak, res.peak)
+		details.append("%s %.1f m/s, %s" % [st[0], res.peak / 10.0, _feedDetails(res)])
+	check("hit: feeding a %.1f t chunk, %s: from the front of the rotors on, slower than a hit that counts as an impact" % [mass, label], ok, "at most %.1f m/s, an impact from %.1f m/s; %s" % [peak / 10.0, impact / 10.0, "; ".join(details)])
+
+# A chunk fed from `start`, the ship turning by `turn` at TURN_RATE from the moment the arm locks on, as the flight
+# computer flies a turn to a heading: no faster than the arm's turn limit (_turnLimit, which Ship.gd caps the flight
+# computer at; the units suite checks that cap and the limit before the arm reaches its target). Where `kept`, the arm
+# keeps its lock on the chunk from then on, and the chunk comes in on a rotor's inner side; otherwise a note: turning
+# away from a chunk locked on far from the dock slot, the limit keeps its speed relative to the dock slot within what
+# the game allows, but the dock slot still swings away from it, and the chunk, which nothing pulls until the arm reaches
+# it, ends up more than maxDist from the dock slot, where the game lets go of it. With the turn not limited, a note.
+func lockTurn(label, start, turn, kept):
+	var res = yield(_feedRun(start, chunkMass, 0.0, 0.0, Vector2(), turn, true), "completed")
+	var text = "lock turn: feeding from " + label + ", turning from the lock on"
+	var details = "turning at up to %.1f deg/s, %s" % [rad2deg(res.fastest), _feedDetails(res)]
+	if kept:
+		check(text + ": kept, in on a rotor's inner side", not res.lost and not res.unlocked and res.in != null and not res.outer, details)
+	else:
+		note(text + ": " + details)
+	var uncapped = yield(_feedRun(start, chunkMass, 0.0, 0.0, Vector2(), turn, false), "completed")
+	note("lock turn: feeding from %s, the turn not limited: turning at up to %.1f deg/s, %s" % [label, rad2deg(uncapped.fastest), _feedDetails(uncapped)])
+
+# Feeds a chunk of `mass` t from `start` (ship coordinates), the ship at `cruise` to begin with. Once the arm first
+# locks on, the ship accelerates at accelShare (forward if positive) and turns: with `turn` null, at turnShare (spinning
+# up at 0.3 rad/s^2); otherwise by the angle `turn` at TURN_RATE, no faster than the arm's turn limit where `capped`.
+# Ends at the chunk's first touch of a rotor, or with `intoHold`, the grinder open as feeding opens it, when the game
+# would count it as cargo (the harness's rotors don't collide, so it goes on between them). Returns "in" (when it first
+# touched a rotor, null if never), "outer" (that touch on an outer half), "cargo" (when it counted as cargo, with
+# `intoHold`), "lost" (the arm took another target), "unlocked" (the game let go of it after the first lock), "peak"
+# (its fastest speed relative to the hull under it from the front of the rotors on) and "fastest" (the fastest turn).
+func _feedRun(start, mass, turnShare, accelShare, cruise, turn = null, capped = true, intoHold = false):
 	var rig = Rig.build(self, {"shipMass": shipMass})
 	var ship = rig.ship
 	var arm = rig.arm
-	var chunk = Rig.chunk(rig.field, start, chunkMass, cruise)
+	if intoHold:
+		for holder in ["ArmLeft", "RightArm"]:
+			rig.grinder.get_node(holder).rotation = VP.GRINDER_OPEN_ARM_ANGLE
+	var chunk = Rig.chunk(rig.field, start, mass, cruise)
 	yield(get_tree(), "physics_frame")
 	if not arm.queue.has(chunk):
 		arm.queue.append(chunk)
 	arm.target = chunk
 	arm.feed = 1.0
-	var rotors = Rig.rotorCentres()
+	var rotors = [ship.to_local(rig.grinder.grinder1node.global_position), ship.to_local(rig.grinder.grinder2node.global_position)]
+	var front = min(rotors[0].y, rotors[1].y) - VP.ROTOR_RADIUS
 	var state = {"heading": 0.0, "vcmd": cruise, "w": 0.0}
 	ship.linear_velocity = cruise
 	var lockedOnce = null
-	var inAt = null
-	var outer = false
-	var lost = false
+	var entered = null
+	var turned = 0.0
+	var res = {"in": null, "outer": false, "cargo": null, "lost": false, "unlocked": false, "peak": 0.0, "fastest": 0.0}
 	for i in 900:
 		if lockedOnce == null and arm.locked:
 			lockedOnce = i
+		elif lockedOnce != null and not arm.locked:
+			res.unlocked = true
 		var going = lockedOnce != null
-		state.w = move_toward(state.w, turnShare * wmax if going else 0.0, 0.3 * DT)
+		if turn == null:
+			state.w = move_toward(state.w, turnShare * wmax if going else 0.0, 0.3 * DT)
+		else:
+			var w = 0.0
+			if going and turned < abs(turn):
+				w = min(TURN_RATE, arm._turnLimit) if capped else TURN_RATE
+				w = min(w, (abs(turn) - turned) / DT)
+				turned += w * DT
+			state.w = w * sign(turn)
+			# the flight computer flies the turn rate, capped, not a heading the cap would leave it behind
+			state.heading = ship.rotation
 		fly(ship, state, state.w, Vector2(0, - accelShare * amax) if going else Vector2(), DT)
 		yield(get_tree(), "physics_frame")
+		res.fastest = max(res.fastest, abs(ship.angular_velocity))
 		if arm.target != chunk:
-			lost = true
+			res.lost = true
 			break
 		var local = ship.global_transform.affine_inverse().xform(chunk.global_position)
+		if local.y >= front:
+			var r = chunk.global_position - ship.global_position
+			res.peak = max(res.peak, (chunk.linear_velocity - ship.linear_velocity - Vector2(- r.y, r.x) * ship.angular_velocity).length())
 		for centre in rotors:
-			if inAt == null and local.distance_to(centre) <= VP.ROTOR_RADIUS + VP.CHUNK_RADIUS:
-				inAt = (i + 1) * DT
-				outer = sign(centre.x) * local.x > abs(centre.x)
-		if inAt != null:
+			if res.in == null and local.distance_to(centre) <= VP.ROTOR_RADIUS + VP.CHUNK_RADIUS:
+				res.in = (i + 1) * DT
+				res.outer = sign(centre.x) * local.x > abs(centre.x)
+		if entered == null and local.y + VP.CHUNK_RADIUS >= VP.CARGO_AREA_FRONT and abs(local.x) - VP.CHUNK_RADIUS <= VP.CARGO_AREA_HALF:
+			entered = i
+		if not intoHold and res.in != null:
 			break
-	check("hold: feeding from " + label + ": in on a rotor's inner side", not lost and inAt != null and not outer, "in after %s s%s%s" % ["-" if inAt == null else "%.2f" % inAt, " on an OUTER HALF" if outer else "", ", lost" if lost else ""])
+		if intoHold and entered != null and (i - entered) * DT >= VP.CARGO_GRACE_TIME:
+			res.cargo = (i + 1) * DT
+			break
 	rig.field.queue_free()
 	yield(get_tree(), "physics_frame")
+	return res
+
+func _feedDetails(res) -> String:
+	var parts = []
+	if res.in != null:
+		parts.append("in after %.2f s%s" % [res.in, " on an OUTER HALF" if res.outer else ""])
+	if res.cargo != null:
+		parts.append("cargo after %.2f s" % res.cargo)
+	if parts.empty():
+		parts.append("NOT IN")
+	if res.lost:
+		parts.append("lost")
+	if res.unlocked:
+		parts.append("let go of after the lock")
+	return ", ".join(parts)
 
 # How far the mod's one-frame-ahead view of the ship puts a target held at `point` off it: the ship's speed there times
 # a frame (see the header).

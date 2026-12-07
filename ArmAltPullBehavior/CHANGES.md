@@ -1,5 +1,25 @@
 # ArmAltPullBehavior - Changes
 
+## 1.8.0
+- Wherever a target can reach the hull, the mod never moves it relative to the hull faster than a hit the game would
+  count as an impact, which damages the ship's systems near the hit: a heavy chunk fed into the Vulture Prospector no
+  longer damages its front thrusters by hitting the inside of the hold before it counts as cargo. From the front of the
+  rotors / claws on, a hit at the target's speed has `HIT_ENERGY_SHARE` of the energy the game counts as an impact, the
+  lighter of the target and the ship counting; ahead of that, the target slows down to that speed by the front of the
+  rotors / claws. It holds while feeding, for the pull straight forward beside the hull, and for the hold at the dock
+  slot. `HIT_ENERGY_SHARE` was tuned in the real game, on the Vulture Prospector.
+- The opening is never wider than the hold behind the rotors / claws lets a chunk into without touching the hull:
+  feeding opens the Vulture Prospector's grinder wider than its hold.
+- The ship's turn is limited from the moment the arm locks on a target, not only once the arm reaches it, and also to
+  what keeps the game's lock on the target: the game lets go of a target that moves too fast relative to the dock slot
+  for how near it is, and a turn swings the dock slot, far ahead of the ship's centre. A turn started right at the lock
+  no longer makes the arm let go, unless the ship turns away from a target locked on far from the dock slot.
+  `LOCK_TURN_SHARE` was tuned in the real game, on the Vulture Prospector.
+- `Code.gd`: new constants `IMPACT_ENERGY_DIVISOR` and `IMPACT_ENERGY_LIMIT` (the game's values), `HIT_ENERGY_SHARE` and
+  `LOCK_TURN_SHARE`, member `_toFront`, functions `_mouthHalf`, `_hitSpeed` and `_lockTurnLimit`.
+- The README says so: the summary, the pictures' caption, the Warning, sections 1 and 5, and For modders; the feeding
+  picture shows the grinder open, the front of the hold with the front thrusters, and the slower speed near the hull.
+
 ## 1.7.2
 - README: the picture's caption is plain text, and the section of the repository's docs it points to is a link,
   instead of italics, which in those docs now mark only text the game shows.

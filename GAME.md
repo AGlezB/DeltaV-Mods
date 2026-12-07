@@ -54,6 +54,11 @@ of it is `DockingArm.gd`, `_physics_process` but where named.
   lengths (45 m) from the arm base (`reachDv`). Then the arm lets go, and takes hold again once the target is back
   within both; a ship target's lock and release also play the lock sounds and set its AI. `hardLock` (off on the
   AR-1500) would pin a target within `distanceToHardLock` of the dock slot to it.
+- Turning at the lock: the pull waits until the arm's sections have reached the target (`nodeArm.hasGrab()`; until
+  then the force is 0), a fraction of a second after the lock. Meanwhile nothing pulls the target, and a turn swings
+  the dock slot past it (on a *Vulture Prospector*, the dock slot is about 44 m ahead of the ship's centre): turning
+  fast right at the lock, the target moves too fast relative to the dock slot, or ends up more than `maxDist` from it,
+  and the arm lets go of it.
 
 ## Astrogation
 
@@ -154,6 +159,35 @@ All of it is `ships/ship-ctrl.gd`.
 - What each computes (`autopilotControl`): the MLF solves thrust only, the MA-337 also observes the ship's turning,
   the NDCI only computes the turn, the EIAA-1337 and the ER-42 all three. The *Autopilot dummy plug* does nothing
   outside cutscenes, and an autopilot without power (`isAutopilotPowered`) doesn't fly the ship.
+
+## Cargo hold
+
+All of it is `ships/ship-ctrl.gd` but where named.
+
+- When a body becomes cargo: `cargoBodyGraceTime` (0.2 s) after it first overlaps the ship's `CargoHoldArea` (on the
+  Eagle Prospectors, `CargoHoldAreaHull` too, with the same handler, `_on_CargoHoldArea_body_entered`), counted every
+  physics frame (`processCargoBodyEntry`); one that leaves before then never counts. Then `processEnteringCargoBay`
+  takes it, unless it is the ship itself, not beside the ship in its parent, equipment, or heavier than
+  `maxMassAboard`: it goes into `cargo` and `cargoLut`, and out of the arm's queue (`removeFromQueue`).
+- Hits on the hull: every contact of the ship with a body that has a mass, isn't cargo yet (not in `cargoLut`), isn't
+  one of the ship's own jointed parts (`physicsExclude`) and isn't `fresh` counts (`_integrate_forces`). Its energy is
+  `penetration` (1 unless the body sets it) × the speed of the hull relative to the body at the contact² × the lighter
+  of the two masses (in t) ÷ 2000; a body with collision layer bit 2 set (gas) counts apart. Above 100, outside
+  cutscenes, it is an impact (`addIntegratedDamage`, averaged over that body's contacts in the frame):
+  `applyIntegratedDamage` signals `damageImpact`, with the energy and the place, to every system, unless the grace after
+  a cutscene or `invunerability` holds (see [Cutscene](#cutscene)). A thruster bends by the energy × 10 ÷ max(15,
+  distance in world units) less `damageBentThreshold` × the frame's length × 60, and wears with it, and chokes by the
+  energy × 100 ÷ the distance² less `damageChokeThreshold` the same way (`sfx/thruster.gd` `_on_impact`; by default
+  350 and 200, each piece its own); the arm bends the same way (`DockingArm.gd` `_on_impact`, 70 on the AR-1500), and a
+  reactor leaks (see [Reactor leak](#reactor-leak)). The threshold is per frame, so a higher physics rate lets the same
+  hit do more damage (see [Physics rate](#physics-rate)).
+- On a *Vulture Prospector* (`ships/Eagle-Prospector-VP.tscn` over `Eagle-Prospector.tscn`): the hold's area starts
+  16.7 m ahead of the ship's centre, 2.7 m to either side, and the hull's walls inside the hold run 2.4 m to either side
+  of the middle, from its mouth (17.1 m ahead) back. The front thrusters (`thruster-tl`, `thruster-tr`, 3.5 m to either
+  side and 12.7 m ahead) sit 1.1 m outside those walls, nearer than the 1.5 m the distance is floored at. The grinder's
+  arms and the cargo baffles are bodies of their own, pinned to the hull and left out of its contacts, so hitting them
+  counts nothing, but they knock a chunk on its way in against the walls. Feeding opens the grinder
+  (`ships/modules/Grinder.gd`) wider than the hold: measured in the game, 2.8 to 2.9 m to either side of the middle.
 
 ## Chaos
 
@@ -943,9 +977,11 @@ the MPU is `enabled` (the OMS *Mechanic* tab's switch), it works on each chunk i
 With *Dynamic Temporal Simulation Simplification* on, `Settings.gd` `_process` moves the rate once a second towards the
 real frame rate, never below 30. What counts physics frames changes with it: a mass driver pushes its slug frame by
 frame for `timeFire` (`weapons/massdriver.gd`), so at 30 its slugs carry more energy; a pulse laser fires at most one
-pulse a step; the per-hit floors of roids (`asteroid.gd` `applyKineticDamage`, `hardness`) and reactors (`Reactor.gd`
-`_on_impact`, `damageLeakThreshold`) scale with the step. Godot 3 seems to work the step's length out in 32 bits,
-which puts 1/60 s a hair over (CombatSimulator's wiki page relies on it for a few figures; not measured).
+pulse a step; the per-hit floors of roids (`asteroid.gd` `applyKineticDamage`, `hardness`), reactors (`Reactor.gd`
+`_on_impact`, `damageLeakThreshold`), thrusters and the arm (`sfx/thruster.gd` and `DockingArm.gd` `_on_impact`,
+`damageBentThreshold`; see [Cargo hold](#cargo-hold)) scale with the step. Godot 3 seems to work the step's length
+out in 32 bits, which puts 1/60 s a hair over (CombatSimulator's wiki page relies on it for a few figures; not
+measured).
 
 ## Pilot tab
 

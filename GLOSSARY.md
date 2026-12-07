@@ -95,6 +95,16 @@ turns to the heading mouse steering sets, no faster than the *Tuning*'s *Autopil
 much a turn holds back its thrust is the *Tuning*'s *Autopilot rotation priority* (`TUNE_ROTATION_PRIORITY`).
 ArmAltPullBehavior caps its turns while an arm holds a target. Details: [GAME.md](GAME.md#autopilot).
 
+## Cargo hold
+
+`HUD_CARGO`, *cargo hold*; the cargo bay.
+
+The room inside a ship where the chunks and other bodies it takes in go, the ship's `CargoHoldArea` (an `Area2D` of
+the ship's scene, `ships/ship-ctrl.gd` `_on_CargoHoldArea_body_entered`), its walls part of the hull. A body becomes
+cargo a moment after it enters it, and until then its hits on the hull can damage the ship; the MPU processes the
+chunks in it. ArmAltPullBehavior slows a chunk it feeds to a speed at which such a hit damages nothing. Details:
+[GAME.md](GAME.md#cargo-hold).
+
 ## Chaos
 
 No text of its own in `en.po`. A value from 0 to 1 for each spot of the rings: the red channel of the ring map
