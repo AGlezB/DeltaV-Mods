@@ -24,9 +24,9 @@ screen's prices.
   leaves as they are keep their own tuning and filters.
 - **Crew aboard:** the other ship's crew list, put aboard at once: the portraits at the station change with it. The crew
   belongs to you, not to a ship: a ship only remembers who goes aboard once you have hired, fired or changed who dives
-  while flying it. A ship without such a list has no crew, so copying its crew leaves nobody aboard (the game, when you
-  switch to such a ship, keeps whoever is aboard instead). People you have fired since are left out. The same people in
-  another order read the same.
+  while flying it. A ship without such a list, the other ship or the one you fly, counts as having whoever is aboard,
+  as the game does when you switch to such a ship, which keeps them. So two ships that read the same one way read the
+  same the other way too. People you have fired since are left out. The same people in another order read the same.
 - **Equipment:** each piece that differs is bought as on the Equipment screen: its price (times the number of slots,
   for pieces that fill several), minus the trade-in of the piece it replaces; a refund when the other ship's piece is
   the cheaper one. Replacing a damaged piece adds its repair time, as on the Equipment screen. Pieces already the same
@@ -105,15 +105,16 @@ screen's prices.
   The mineral targeting and each slot's `config` (but the slots kept) compare by what they hold: numbers by value,
   dictionaries by key, arrays in any order; a missing or empty one reads as what the game gives a system without one
   (`CurrentGame.traceMinerals`, `_SHIP_COPY_PASTE_MINERALS_DEFAULT`; `hud/Hud.gd`, `DockingArm.gd`,
-  `weapons/drone-plant.gd` `_ready`). The crew compares the other ship's list with the current ship's (or, without one,
-  those aboard), in any order.
+  `weapons/drone-plant.gd` `_ready`). The crew compares the other ship's list with the current ship's, each one, without
+  a list, read as those aboard, in any order.
 - **The crew:** a ship's crew list is its config's `preferredCrew`, which `CurrentGame.gd` writes to the current ship
   only (`hireCrewmember`, `fireCrewmember`, `setMemberActive`) and `validateEmployment` puts aboard when the ship is set
-  up (and on every new day); without one, the game keeps the crew aboard as it was. The mod reads a missing list as
-  an empty one. Firing someone takes them off the current ship's list only (`fireCrewmember`), so another ship's list
-  can still name them: the copy leaves out anyone no longer in `CurrentGame.state.crew`, and calls
-  `CurrentGame.validateEmployment()` right after writing it, so the crew goes aboard at once and the station's
-  portraits (`enceladus/CurrentCrew.gd`, on `employmentChanged`) follow.
+  up (and on every new day); without one, the game keeps the crew aboard as it was (`validateEmployment` falls back to
+  `getCurrentlyActiveCrewNames()`). The mod reads a missing list the same way, on either ship: as those active now, so
+  copying from a ship without one keeps the crew aboard. Firing someone takes them off the current ship's list only
+  (`fireCrewmember`), so another ship's list can still name them: the copy leaves out anyone no longer in
+  `CurrentGame.state.crew`, and calls `CurrentGame.validateEmployment()` right after writing it, so the crew goes aboard
+  at once and the station's portraits (`enceladus/CurrentCrew.gd`, on `employmentChanged`) follow.
 - **Applying**, as `Upgrades.gd` `buy()` does, for the whole plan at once, each part only if switched on: each item's
   `clearDamageInSlot(slot)` and `setConfig(slot, value)` on the player's ship, whose `shipConfig` is
   `CurrentGame.state.ship.config`; then the settings; then the crew; then `CurrentGame.changeMoney(-total)` (insurance

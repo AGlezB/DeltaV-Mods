@@ -1,5 +1,12 @@
 # ShipCopyPaste - Changes
 
+## 1.2.4
+- Copying no longer takes the crew off a ship. A ship without a crew list (one whose crew you never hired, fired or
+  changed while flying it) counted as having whoever is aboard when you flew it, but nobody when you copied it: after a
+  copy whose crew read *Same*, copying back the other way read the crew as different, and *OK* left nobody aboard. Now
+  such a ship counts as having whoever is aboard on both sides, as the game does when you switch to it, so copying from
+  it keeps the crew aboard. The README (*Crew aboard*, *For modders*) says so.
+
 ## 1.2.3
 - README: the money for a copy comes from the cash alone, worded as "insurance doesn't count" instead of "without
   insurance", which read unclearly.

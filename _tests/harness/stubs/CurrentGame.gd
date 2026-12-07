@@ -285,9 +285,22 @@ func getShipNameByTransponder(transponder):
 func getStory(story):
 	return stories.get(story, 0)
 
-# The game's puts the current ship's crew list aboard; this one records the list it would put aboard.
+# As the game's: the current ship's crew list, or without one whoever is aboard, put aboard (each member active only if
+# it names them), without the game's crew limit, leave or achievement; it also records the list.
 func validateEmployment():
-	validated.append(state.ship.config.get("preferredCrew"))
+	var list = state.ship.config.get("preferredCrew")
+	validated.append(list)
+	var preferred = list if list is Array else getCurrentlyActiveCrewNames()
+	for memberName in state.crew:
+		state.crew[memberName].active = preferred.has(memberName)
+
+# As the game's: the crew aboard, those `active` (a member without the flag counts as active).
+func getCurrentlyActiveCrewNames():
+	var names = []
+	for memberName in state.crew:
+		if state.crew[memberName].get("active", true):
+			names.append(memberName)
+	return names
 
 func getAgendaMember(_agenda):
 	return null

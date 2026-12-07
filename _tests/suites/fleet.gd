@@ -353,8 +353,9 @@ func run():
 	CurrentGame.state.ship = spareShip()
 	CurrentGame.state.garage = [copiedShip(), otherModelShip()]
 	CurrentGame.state.shipNames = {"SE1-0001": "Tortoise", "SE1-0002": "Hare"}
-	# The crew the ships' lists name, hired (the game's state.crew, by full name).
-	CurrentGame.state.crew = {"Ann": {"fullName": "Ann"}, "Bob": {"fullName": "Bob"}, "Cid": {"fullName": "Cid"}}
+	# The crew the ships' lists name, hired (the game's state.crew, by full name): aboard, those the current ship's list
+	# names.
+	CurrentGame.state.crew = {"Ann": {"fullName": "Ann", "active": false}, "Bob": {"fullName": "Bob", "active": false}, "Cid": {"fullName": "Cid", "active": true}}
 	player = load("res://harness/fleet_ship.gd").new()
 	player.useConfig(CurrentGame.state.ship)
 	# Before the items are made: each caches its slot's count the first time it is priced (SystemShipUpgradeUI.gd
@@ -472,8 +473,8 @@ func run():
 	var sameLabel = "label:" + tr(spare._SHIP_COPY_PASTE_TEXT_SAME)
 
 	# The comparisons
-	var noList = spare._shipCopyPasteCrew(null)
-	check("a ship without a crew list has no crew", noList is Array and noList.empty(), noList)
+	var noList = spare._shipCopyPasteCrewNow({})
+	check("a ship without a crew list has whoever is aboard", same(noList, ["Cid"]), noList)
 	check("values compare by what they hold: arrays in any order, ints as floats", spare._shipCopyPasteEqual({"a": [1, "b"]}, {"a": ["b", 1.0]}))
 	check("a key more differs, and so does another element or count", not spare._shipCopyPasteEqual({"a": 1}, {"a": 1, "b": 1}) and not spare._shipCopyPasteEqual([1, 2], [1, 3]) and not spare._shipCopyPasteEqual([1, 1, 2], [1, 2, 2]))
 	var tuned = spare._shipCopyPasteTuning({"tuning": {"a": {"type_X": {"t": 1}, "type_Y": {"t": 2}}}}, {"tuning": {}}, {"a.type": "X"})
@@ -698,17 +699,19 @@ func run():
 	press(ok)
 	yield(idle(), "completed")
 	check("OK puts aboard only those still in your crew", same(config.preferredCrew, ["Ann"]) and CurrentGame.validated.size() == validatedBefore + 1 and same(CurrentGame.validated.back(), ["Ann"]), config.preferredCrew)
+	check("(the game puts that list aboard)", same(CurrentGame.getCurrentlyActiveCrewNames(), ["Ann"]), CurrentGame.getCurrentlyActiveCrewNames())
+	# A ship without a crew list has whoever is aboard, as the game keeps them when the player switches to it
+	# (CurrentGame.gd validateEmployment), on either side of the copy: a copy whose crew reads Same one way reads Same
+	# the other way too, so copying back takes nobody off.
 	garageConfig("SE1-0001").config.erase("preferredCrew")
 	yield(open(copied), "completed")
-	check("a copied ship without a crew list has no crew: with someone aboard, the crew's switch", states(copied).crew == "switch:on", states(copied))
-	toggle(copied, "equipment", false)
-	validatedBefore = CurrentGame.validated.size()
-	press(ok)
+	check("a copied ship without a crew list has whoever is aboard: the crew reads Same", states(copied).crew == sameLabel, states(copied))
+	press(cancel)
 	yield(idle(), "completed")
-	var nobody = config.get("preferredCrew")
-	check("OK leaves an empty crew list, put aboard", nobody is Array and nobody.empty() and CurrentGame.validated.size() == validatedBefore + 1, nobody)
+	config.erase("preferredCrew")
+	garageConfig("SE1-0001").config.preferredCrew = ["Ann"]
 	yield(open(copied), "completed")
-	check("with nobody aboard either, the crew reads Same", states(copied).crew == sameLabel, states(copied))
+	check("so does the ship flown without one, the copied ship's list naming whoever is aboard", states(copied).crew == sameLabel, states(copied))
 	press(cancel)
 	yield(idle(), "completed")
 	config.preferredCrew = ["Ann", "Bob"]

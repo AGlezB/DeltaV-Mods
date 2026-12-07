@@ -38,8 +38,8 @@ already the same, the row says *Same*.
 - **Ship settings:** the Tuning, the mineral targeting of the *Geologist* tab, and the mineral filters of the arm and
   the drone plants, all together.
 - **Crew aboard:** who dives with the ship. A ship only remembers its crew once you have hired, fired or changed who
-  dives while flying it. A ship that doesn't remember anyone has no crew, so copying its crew leaves nobody aboard.
-  People you have fired since are left out.
+  dives while flying it. A ship that doesn't remember anyone counts as having whoever is aboard, as when you switch to
+  it in the game, so copying from it keeps your crew as it is. People you have fired since are left out.
 - **Equipment:** each piece that differs is bought at the Equipment screen's price, minus what the old piece is worth.
   Under the row, each piece with its price, then the total: what you pay in red, with a minus sign, and money you get
   back (when the copied piece is cheaper) in green, with a plus sign. Replacing a damaged piece adds its repair time,

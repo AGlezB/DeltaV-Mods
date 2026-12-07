@@ -531,8 +531,10 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   prices the suite sets as the game does (`setValuesDiscount`); the ships are `harness/fleet_ship.gd` (the game's
   config accessors, a recording `clearDamageInSlot`, and `getSystems`), the current one with equipment that has Tuning
   settings (`harness/fleet_system.gd`, and `harness/fleet_slot_system.gd` for a piece on a slot, with its
-  `slotName`), the game's state the `CurrentGame` stub's (`state.ship`, `state.garage`, money, log, maintenance; a
-  `validateEmployment` that records the crew list it would put aboard).
+  `slotName`), the game's state the `CurrentGame` stub's (`state.ship`, `state.garage`, money, log, maintenance; the
+  crew aboard, `state.crew`'s `active`, read by the game's `getCurrentlyActiveCrewNames`; a `validateEmployment` that
+  records the current ship's crew list and puts it aboard, or without one keeps whoever is aboard, as the game's
+  without its crew limit and leave).
   Checks that the market's entry gets nothing; every Fleet entry gets Copy, then a spacer, right before Use, Copy a copy
   of Use; Copy shows on the other ships' entries, the spacer on the current ship's (Copy's size, the mouse and the
   focus passing by), so the details and Use sit at the same x on every entry; Copy, Use and Sell share copies of the
@@ -541,7 +543,7 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   load of their files) and the market entry's buttons keeping theirs; Copy enabled on another ship of the
   current ship's model, disabled on another model with the tooltip saying why; Copy's icon has the Use icon's size,
   flags and colours (light strokes, dark edge), and differs from it; switching ships swaps Copy and the spacer. The
-  comparisons: no crew list is no crew; values by what they hold (arrays in any order, ints as floats); a piece kept
+  comparisons: no crew list is whoever is aboard; values by what they hold (arrays in any order, ints as floats); a piece kept
   keeps its own Tuning entries, and loses the copied ship's where it has none. The dialog: a disabled or hidden Copy
   opens nothing; Copy reprices the Equipment screen first, then opens a `ConfirmationDialog` without a title, a child
   of the copied ship's entry, its Buy confirmation untouched, without switching ships; in the menu theme's window
@@ -568,9 +570,10 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   settings on: nothing bought, logged or added; the tuning copied with the ship's own entries for the piece kept, whose
   slot keeps its config; the same crew not put aboard again. Pieces not sold or not available: Incompatible equipment
   in place of the switch, and only those pieces listed with the reason (a system by its name, a number by its slot).
-  The crew: a copied list naming someone fired since puts aboard only those still employed; a copied ship without a
-  list has no crew, and OK leaves an empty list, put aboard, after which the crew reads Same; the same crew in another
-  order reads Same. A long question wraps at `MAX_WIDTH_SHARE` of the screen, the rows as narrow as before; the same
+  The crew: a copied list naming someone fired since puts aboard only those still employed; a ship without a list has
+  whoever is aboard, on either side: the copied ship without one, and the ship flown without one with the copied list
+  naming those aboard, both read Same (ShipCopyPaste 1.2.3 read the first as differing, and OK took everyone off); the
+  same crew in another order reads Same. A long question wraps at `MAX_WIDTH_SHARE` of the screen, the rows as narrow as before; the same
   ship reads Same on every row, with no list and OK disabled; an empty slot and its default item (None) count as the
   same, either way round; the copied ship sold, or the Fleet screen closed, closes the dialog (Copy disabled). The texts
   of `i18n/en.po`, also in a language without them; the entries' script keeps the game's path. With a gamepad: the

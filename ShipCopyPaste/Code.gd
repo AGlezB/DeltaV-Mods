@@ -32,9 +32,9 @@ extends "res://enceladus/SystemBuyUI.gd"
 # - Crew: the copied ship's crew aboard, as `preferredCrew`, put aboard at once with CurrentGame.gd validateEmployment
 #   (as the game does when the player switches ships or a day passes), which redraws the crew's portraits through
 #   `employmentChanged`. The game keeps a ship's `preferredCrew` only once its crew changed while it was flown
-#   (hireCrewmember, fireCrewmember, setMemberActive). A copied ship without one has no crew, so copying its crew
-#   leaves nobody aboard: the author's rule, where the game, switching to such a ship, keeps whoever is aboard
-#   (validateEmployment falls back to the crew active then).
+#   (hireCrewmember, fireCrewmember, setMemberActive). A ship without one, the copied one as the current one, reads as
+#   whoever is aboard, as the game does when the player switches to such a ship (validateEmployment falls back to the
+#   crew active then): both sides read alike, so a copy one way that reads the same also reads the same the other way.
 # - Then, as Dealer.gd use() does after a switch: the Fleet screen's `shipChanged` (enceladus/Enceladus.gd shipChanged
 #   rebuilds the docked ship from CurrentGame.state.ship, which emits playerShipChanged) and addShips().
 #
@@ -674,7 +674,7 @@ func _shipCopyPastePlanNow():
 #   refund), offerPrice and offerTime (s): their sums;
 # - differing: the slots that differ, with the target's value;
 # - unfit: the names of the copied ship's pieces that can't be fitted;
-# - crew: the copied ship's crew aboard, none without a crew list; mine: the target's;
+# - crew: the copied ship's crew aboard; mine: the target's (each _shipCopyPasteCrewNow);
 # - source; name: the copied ship's; target: the current ship's name.
 func _shipCopyPastePlan(source: Dictionary, target, items: Array) -> Dictionary:
 	var groups = {}
@@ -723,7 +723,7 @@ func _shipCopyPastePlan(source: Dictionary, target, items: Array) -> Dictionary:
 			plan.prices.append(price)
 			plan.offerPrice += price
 			plan.offerTime += max(0.0, pick.actualReplacementTime)
-	plan.crew = _shipCopyPasteCrew(source.config.get("preferredCrew"))
+	plan.crew = _shipCopyPasteCrewNow(source.config)
 	plan.mine = _shipCopyPasteCrewNow(target.shipConfig)
 	return plan
 
@@ -767,8 +767,8 @@ func _shipCopyPasteCrew(list) -> Array:
 			crew.append(memberName)
 	return crew
 
-# The crew the current ship takes aboard: its crew list, or without one whoever is aboard (CurrentGame.gd
-# validateEmployment), those still employed only.
+# The crew a ship's config takes aboard (the current ship's, or the copied ship's once pasted): its crew list, or
+# without one whoever is aboard (CurrentGame.gd validateEmployment), those still employed only.
 func _shipCopyPasteCrewNow(config: Dictionary) -> Array:
 	var list = config.get("preferredCrew")
 	if not list is Array:
