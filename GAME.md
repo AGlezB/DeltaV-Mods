@@ -96,6 +96,15 @@ of it is `DockingArm.gd`, `_physics_process` but where named.
   tracking time (`getDestinationUncertinty`). Destinations that aren't trackable (timed events) drop off the list
   at their deadline. Every in-game hour counts against them: transit, the dive itself, astrogation and the hours
   spent at the station.
+- Near the ring's edges, a destination is read away from where it was found. Every read of one (`CurrentGame.gd`
+  `poiVector`) moves a destination less than 10 map km deep (x below 100,000, see [Depth](#depth)) 2.5 to 5 km deeper,
+  and one past 2990 map km as much shallower, by an amount its spot and the save's seed fix (`undriftPoi`). The list,
+  the distance shown, the trip and the game's searches for destinations near a spot (`findEventInRadiusMatching`,
+  `getEventInRadius`) all use the moved position; but a search measures from a spot that isn't moved, and its cache
+  files each destination under the moved one. So there, a discovery meant to replace the destination of another within
+  2 km (`story/Discovery.gd` `override`, `overrideRadius`) never finds it, and both stay listed: a
+  [`Humongus`](EVENTS.md#humongus) 5.8 map km deep kept its *Moonlet* beside its *Uranium Caves*, their spots 2.8 m
+  apart, the *Moonlet* read 4.4 km deeper and the *Uranium Caves* 3.1 km.
 
 ## ATLAS
 

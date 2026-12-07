@@ -1100,8 +1100,9 @@ A huge hollow rock with uranium crystals inside, and sometimes a pirate hiding b
   - Nearby: no other event within 100 km.
 - **What happens**: the mystery music plays until its discoveries are made: *Moonlet* (`POI_MOONLET`, with the
   achievement *This is no Moon*, `DISCOVER_MOONLET`), then, inside, *Uranium Caves* (`POI_URANIUM_CAVES`, with the
-  achievement *Fissile Goods*, `DISCOVER_URANIUM`), which replaces the *Moonlet* destination there. A crystal charges up
-  under heat and EMP, lasers and *MWG*s included, and when full it pops, scorching everything within 250 m
+  achievement *Fissile Goods*, `DISCOVER_URANIUM`), which replaces the *Moonlet* destination there, except within
+  10 map km of either edge of the ring, where both stay (GAME.md [Astrogation](GAME.md#astrogation)). A crystal charges
+  up under heat and EMP, lasers and *MWG*s included, and when full it pops, scorching everything within 250 m
   (`story/UraniumCrystal.gd`).
 - **Conversation**: None (the pirate's own, see [`PirateCombat`](#piratecombat)).
 - **Outcome**: the crystals, each an oddity, *Serenity torbernite crystal* (`ODDITY_URANIUM_CRYSTAL`), 40,000 E$; the
@@ -1203,7 +1204,8 @@ with a storm that doesn't exist.
   - Discoveries (`story/Discovery.gd`): flying into the moonlet gives the destination *Moonlet* (`POI_MOONLET`) and the
     achievement *This is no Moon* (`ACHIEVEMENT_DISCOVER_MOONLET`, "Discover a Moonlet"); flying into the workshop gives
     *Airtist's Atelier* (`POI_AIRTIST_WORKSHOP`), which replaces that *Moonlet* destination there (`override`,
-    `supersede`).
+    `supersede`), except within 10 map km of either edge of the ring, where both stay (GAME.md
+    [Astrogation](GAME.md#astrogation)).
 - **Conversation** (`comms/conversation/PhageThetaConversation.tscn`): the station opens with "Greetings,
   {target/shipname}: An electromagnetic storm is forecasted for our location, potentially disrupting navigation and
   communication. Detouring is recommended for your protection." (`DIALOG_PHAGE_THETA_WELCOME_EXCUSE_STORM`). Every
@@ -1433,8 +1435,9 @@ The wreck of SRA-01, Obonto's first habitat, with frozen bodies around it and a 
   - Destinations: no usable destination of this event (`lockOutMyEvent`).
   - Nearby: no other event within 100 km.
 - **What happens**: the destination *Moonlet*, with its achievement, then *The Space Bar* (`POI_SPACE_BAR`), which
-  replaces it there, with the achievement *A little break* (`DISCOVER_SPACE_BAR`). While the player's ship is docked,
-  the bar's own song plays (`story/PlayMusicWhenDocked.gd`).
+  replaces it there (except within 10 map km of either edge of the ring, where both stay: GAME.md
+  [Astrogation](GAME.md#astrogation)), with the achievement *A little break* (`DISCOVER_SPACE_BAR`). While the player's
+  ship is docked, the bar's own song plays (`story/PlayMusicWhenDocked.gd`).
 - **Conversation** (`comms/conversation/SpaceBarConversation.tscn`, also on docking): "Welcome to the Space Bar,
   {target/shipname}. What can I get you?" "Yeah, we could sure use some R&R. Round of drinks on me." costs 200 E$ and
   lifts every crew member's morale, once per visit.
