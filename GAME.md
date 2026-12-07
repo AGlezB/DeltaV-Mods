@@ -132,6 +132,19 @@ All of it is `ships/ship-ctrl.gd`.
   NDCI, EIAA-1337 and ER-42: `hasFbw`), the turn keys set `fbwRotationVelocity` to a full turn a second either way, and
   the thrust and strafe keys a velocity to fly, both flown by `autopilotControl(delta, true)`; that turn is added to
   the turn to a heading with no cap. Without it, each key fires its thrusters at full power (`fireMatching`).
+- *Autopilot rotation priority* (`TUNE_ROTATION_PRIORITY`, 0 to 100 % in steps of 10, `getRotationPriority`; by
+  default the ship's `autopilotRotationPriority`: 50 %, but 100 % on the *Eagle*, *Vulture*, *Peacock* and *Pelican
+  Prospector*, the EIME, the ATLAS and the Habitat, 0 % on the MAD-CERF): while the turning thrusters fire at a power p
+  from 0 to 1, the thrust towards the velocity to fly fires at 1 − p × priority of the power asked for (`fireVector`);
+  the reaction wheels turn the ship uncut. At 100 % a full turn holds back all thrust, so the ship turns, then pushes;
+  at 0 % it pushes while it turns, and a thruster that does both fires at most at full power. Fly-by-wire goes through
+  it too: with turn and thrust keys held together, a high priority leaves little thrust while the ship turns. Measured
+  in the game (the autopilot turning 45°, 90° and 180° at 20 m/s, with the ore storage empty and full, one run each):
+  on a *Vulture Prospector* it doesn't change how fast the ship turns (about 2 s), and 100 % uses up to a quarter less
+  remass for a turn and a push; on an *Antonoff-Titan K225* with its two *THI Cargo Container*s, 3 to 5 times slower
+  to turn than an *Antonoff-Titan K225-BB*, 90 to 100 % is best: against 50 %, it settles up to 1.6 times as fast, on a
+  third to half less remass; on the K225-BB, 60 to 70 % is best, as from 90 % a turn and a push overshoots more (14 to
+  20° against 6 to 9°) and takes longer.
 - The EIAA-1337 also flies the player's ship by the AI's rules: `autopilotControl` runs `aiControl` while the player
   neither steers nor uses fly-by-wire, and the turn rate that sets, `autopilotDesiredAngularVelocity`, replaces the turn
   to a heading. The velocity the AI flies is its own, `aiImperativeDirection` (`aiControl` takes it as

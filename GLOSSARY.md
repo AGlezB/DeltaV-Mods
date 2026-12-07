@@ -91,7 +91,8 @@ The ship's flight computer (the game's words, `TUNE_FBW_DESC`), which fires the 
 velocity asked of it (`ships/ship-ctrl.gd` `autopilotControl`): the MLF, MA-337, NDCI, EIAA-1337 and ER-42 Autopilots
 (`SYSTEM_AUTOPILOT_MK1`, `_MK2`, `_MK3`, `_MK4`, `_RTYPE`) and the *Autopilot dummy plug* (`SYSTEM_AUTOPILOT_NONE`). It
 turns to the heading mouse steering sets, no faster than the *Tuning*'s *Autopilot angular velocity limit*
-(`TUNE_MAX_ROTATION`), and, with the *Fly-by-wire system* on (`TUNE_FBW`), flies the turn and thrust keys too.
+(`TUNE_MAX_ROTATION`), and, with the *Fly-by-wire system* on (`TUNE_FBW`), flies the turn and thrust keys too. How
+much a turn holds back its thrust is the *Tuning*'s *Autopilot rotation priority* (`TUNE_ROTATION_PRIORITY`).
 ArmAltPullBehavior caps its turns while an arm holds a target. Details: [GAME.md](GAME.md#autopilot).
 
 ## Chaos
