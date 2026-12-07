@@ -5,14 +5,13 @@ target. Station dock arms are left alone.
 
 ![What the mod changes, shown on the Eagle-Prospector-VP](../_wiki/images/ArmAltTargetSelection-area.png)
 
-Eagle-Prospector-VP, arm base at the white dot, ship facing right. Cyan: the area the mod gives the arm,
-a polygon of `AREA_SEGMENTS` straight segments (the dots). Orange: the buffer area, the part of it beyond the arm's
-45 m reach. Purple: the first 7 m ahead of the arm base, whose targets are taken last among targets of their
-kind. Dashed rectangle: the game's own area.
+Eagle-Prospector-VP, arm base at the white dot, ship facing right. Cyan: the area the mod gives the arm, the arm's
+45 m reach ahead of its base, a polygon of `AREA_SEGMENTS` straight segments (the dots). Purple: the first 7 m ahead
+of the arm base, whose targets are taken last among targets of their kind. Dashed rectangle: the game's own area.
 
 ## Warning
 This mod changes how the game plays. Compared to vanilla, the AR-1500 arm on your ship:
-- only takes targets it can reach, plus a little beyond straight ahead, not from the game's much larger area;
+- only takes targets it can reach, not from the game's much larger area;
 - also takes targets right next to its base, but only when no other target of their kind is in reach;
 - takes derelicts first, then other ships, then every other object, then chunks, then roids, and among targets of
   one kind the one best lined up with the intake, not the one that came into range first;
@@ -25,19 +24,14 @@ Before reporting a bug with the arm to the game's developers, check that it also
 
 ### 1. Target area
 - **What:** the shape of the arm's dock area (`areaDockArea`) is replaced with the area the arm can reach:
-  a circle with the arm's reach as its radius, its centre moved `BUFFER_AREA_FACTOR` times the reach in the
-  direction the arm faces, cut by a line through the arm base across that direction. Since this is
-  the area itself, the game's own checks follow it: only targets in it enter the arm's queue, and a target that
-  leaves it is dropped.
-- **Buffer area:** the part of that area beyond the arm's reach from its base. Moving the circle puts it there:
-  `BUFFER_AREA_FACTOR` times the reach deep straight ahead of the arm, thinning to nothing towards the sides, where
-  the reach stays the arm's own. It is part of the polygon, and its targets count like any other. On
-  most ships the arm faces forward; on the OCP-209, whose arm mounts are turned, it points out of the side
-  opening.
+  the half of a circle around the arm base, with the arm's reach as its radius, in the direction the arm faces, cut
+  by a line through the arm base across that direction. On most ships the arm faces forward; on the OCP-209, whose
+  arm mounts are turned, it points out of the side opening. Since this is the area itself, the game's own checks
+  follow it: only targets in it enter the arm's queue, and a target that leaves it is dropped.
 - **Why:** the game's area is much bigger than what the arm can reach (it extends 78.5 m ahead of the arm base,
-  the arm reaches 45 m), so the arm would pick targets it cannot bring in. The buffer area is there because the intake
-  is ahead of the arm base, so it can still take in a target a little past the arm's nominal reach straight
-  ahead of the arm.
+  the arm reaches 45 m), so the arm would pick targets it cannot bring in. The area ends at the reach even straight
+  ahead, where the intake sits in front of the arm base: a target beyond it can only be brought in once the ship has
+  closed in on it, so with the ship still or slow the arm would pick, and keep, a target it can't bring in.
 - **Shape:** a polygon of `AREA_SEGMENTS` straight segments along the arc, plus the line at the arm base.
   A straight segment cuts slightly inside the circle, most in the middle of the segment. A mineral chunk's radius
   is about 1 m and a chunk counts as in the area as soon as its edge touches it, so the difference only shows as a
@@ -106,10 +100,9 @@ Before reporting a bug with the arm to the game's developers, check that it also
 - The area's `CollisionShape2D` gets a new `ConvexPolygonShape2D` in place of the game's `RectangleShape2D`;
   nothing in the game reads that shape, only the area's overlaps.
 - The mod only applies where `systemName == "SYSTEM_SALVAGE_ARM"` and the arm has a `ship`.
-- Constants at the top of `ArmAltTargetSelection/Code.gd` inside the zip:
-  `BUFFER_AREA_FACTOR`, `BALANCE`, `AREA_SEGMENTS`, `INTAKES`. Below them, the game's marks of each kind of target
-  (`SHIP_GROUP`, `DRONE_MODEL`, `DERELICT_FACTION`, `CHUNK_SCRIPT`, `ROID_SCRIPT`) follow the game, not a choice of the
-  mod's.
+- Constants at the top of `ArmAltTargetSelection/Code.gd` inside the zip: `BALANCE`, `AREA_SEGMENTS`, `INTAKES`.
+  Below them, the game's marks of each kind of target (`SHIP_GROUP`, `DRONE_MODEL`, `DERELICT_FACTION`,
+  `CHUNK_SCRIPT`, `ROID_SCRIPT`) follow the game, not a choice of the mod's.
 - Tested in the harness (`_tests\`, suite `units`): a headless Godot 3.6 with the game's scripts (`DockingArm.gd`,
   `Tool.gd` ...) and stub scenes. The real check is playing the game.
 

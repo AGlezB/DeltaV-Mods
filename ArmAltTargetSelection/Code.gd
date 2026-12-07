@@ -23,13 +23,6 @@
 # member names unique (everything here that is not an override starts with "_" or is documented).
 extends "res://ships/modules/DockingArm.gd"
 
-# Fraction of the reach by which the centre of the reach circle is moved in the direction the arm
-# faces (see _buildArea). The part of the area that this puts beyond the reach is the buffer area:
-# targets straight ahead of the arm may be that much farther away, thinning to nothing at the sides.
-# The intake is ahead of the arm base, so it can still take in targets a little past the arm's
-# nominal reach there. Tuned value.
-const BUFFER_AREA_FACTOR = 0.10
-
 # Weight of the distance to the intake's centerline in the target score. 1.0 = only the distance to
 # the centerline counts, 0.5 = both equal, 0.0 = only the distance to the entry point.
 # A high value prefers targets that are lined up with the intake over merely close ones. Tuned value.
@@ -100,11 +93,11 @@ func _reach() -> float:
 	return 2.0 * scale.x * nodeArm.scale.x * nodeArm.armLength
 
 # Replaces the shape of the dock area (areaDockArea) with the area the arm can reach, so the game's
-# own checks (what enters the queue, when a target is lost) follow it: the reach circle, its centre
-# moved BUFFER_AREA_FACTOR of the reach in the direction the arm faces (its local up; this adds the
-# buffer area), cut by the line through the arm base across that direction. It is a polygon:
-# AREA_SEGMENTS straight segments along the arc (a mineral chunk's radius is about 1 m, and a chunk
-# is in the area as soon as its edge touches it), and that line.
+# own checks (what enters the queue, when a target is lost) follow it: the half of the reach circle
+# around the arm base in the direction the arm faces (its local up), cut by the line through the
+# base across that direction. It is a polygon: AREA_SEGMENTS straight segments along the arc (a
+# mineral chunk's radius is about 1 m, and a chunk is in the area as soon as its edge touches it),
+# and that line.
 # The game's area starts some way ahead of the arm base (7 m for the AR-1500). That edge is read
 # first (_rear): the strip behind it is now in the area, but switchTarget takes targets there only
 # when there is nothing else.
@@ -117,14 +110,12 @@ func _buildArea():
 			for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 				_rear = min(_rear, (cs.global_transform.xform(corner * cs.shape.extents) - global_position).dot(axis))
 	_rear = max(0.0, _rear) if _rear < INF else 0.0
-	var centre = global_position + axis * BUFFER_AREA_FACTOR * reach
-	var half = acos(- BUFFER_AREA_FACTOR) # the arc's ends, on the line through the base, as angles from the axis
 	for cs in areaDockArea.get_children():
 		if cs is CollisionShape2D:
 			var toShape = cs.global_transform.affine_inverse()
 			var points = PoolVector2Array()
 			for i in range(AREA_SEGMENTS + 1):
-				points.append(toShape.xform(centre + Vector2(reach, 0).rotated(axis.angle() + lerp(- half, half, float(i) / AREA_SEGMENTS))))
+				points.append(toShape.xform(global_position + Vector2(reach, 0).rotated(axis.angle() + lerp(- PI / 2, PI / 2, float(i) / AREA_SEGMENTS))))
 			cs.shape = ConvexPolygonShape2D.new()
 			cs.shape.points = points
 

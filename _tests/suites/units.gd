@@ -44,7 +44,6 @@ func geometry(label, ship_rot, arm_pos, arm_rot, arm_scale, extents, area_off, r
 	var R = 2.0 * arm_scale.x * 300
 	var base = arm.global_position
 	var axis = Vector2(0, -1).rotated(arm.global_rotation)
-	var centre = base + axis * _const(arm, "BUFFER_AREA_FACTOR") * R
 	var n = arm.AREA_SEGMENTS
 	var ok = cs.shape is ConvexPolygonShape2D and cs.shape.points.size() == n + 1
 	var why = ""
@@ -53,18 +52,18 @@ func geometry(label, ship_rot, arm_pos, arm_rot, arm_scale, extents, area_off, r
 		for p in cs.shape.points:
 			world.append(cs.global_transform.xform(p))
 		for i in range(n + 1):
-			if abs(world[i].distance_to(centre) - R) > 0.01:
+			if abs(world[i].distance_to(base) - R) > 0.01:
 				ok = false; why += " point %d off the circle" % i
 			if (world[i] - base).dot(axis) < -0.01:
 				ok = false; why += " point %d behind the base" % i
 		for i in [0, n]:
 			if abs((world[i] - base).dot(axis)) > 0.01:
 				ok = false; why += " end %d not on the base line" % i
-		var step = (world[1] - centre).angle_to(world[0] - centre)
+		var step = (world[1] - base).angle_to(world[0] - base)
 		for i in range(1, n):
-			if abs((world[i + 1] - centre).angle_to(world[i] - centre) - step) > 1e-4:
+			if abs((world[i + 1] - base).angle_to(world[i] - base) - step) > 1e-4:
 				ok = false; why += " uneven step at %d" % i
-		var front = centre + axis * R * 0.999
+		var front = base + axis * R * 0.999
 		if not Geometry.is_point_in_polygon(cs.global_transform.affine_inverse().xform(front), cs.shape.points):
 			ok = false; why += " straight ahead is outside"
 	check("geometry " + label + ": %d segments on the reach circle, cut at the arm base" % n, ok, why)
@@ -94,10 +93,10 @@ func run():
 	ship.cutscene = false
 	var sb = {}
 	var bal = _const(arm, "BALANCE")
-	# the base line: y = -20; the strip: -89.9 < y < -20. The targets outside the strip are placed from the reach
-	# circle, whose centre BUFFER_AREA_FACTOR moves ahead of the arm base.
+	# the base line: y = -20; the strip: -89.9 < y < -20. The targets outside the strip are placed from the arm base,
+	# the reach circle's centre.
 	var reach = 2.0 * 0.75 * 300
-	var centre = Vector2(60, -20) + Vector2(0, -1) * _const(arm, "BUFFER_AREA_FACTOR", 0.0) * reach
+	var centre = Vector2(60, -20)
 	var sp = {"S1": Vector2(60, -50), "S2": Vector2(200, -60), "N1": centre + Vector2(240, -235), "N2": centre + Vector2(-260, -335),
 		"Behind": Vector2(60, 10), "Far": centre + Vector2(0, - (reach + 45)), "Side": centre + Vector2(reach + 50, 0),
 		"Edge": centre + Vector2(0, - (reach - 10))}
@@ -110,7 +109,7 @@ func run():
 		var a2 = arm.areaDockArea
 		check("area: strip targets S1, S2 are in it", a2.overlaps_body(sb["S1"]) and a2.overlaps_body(sb["S2"]))
 		check("area: N1, N2 are in it", a2.overlaps_body(sb["N1"]) and a2.overlaps_body(sb["N2"]))
-		check("area: straight ahead, just inside the reach circle (the buffer area, if any) is in it", a2.overlaps_body(sb["Edge"]))
+		check("area: straight ahead, just inside the reach circle is in it", a2.overlaps_body(sb["Edge"]))
 		check("area: behind the arm base is not", not a2.overlaps_body(sb["Behind"]))
 		check("area: straight ahead, just beyond the reach circle is not", not a2.overlaps_body(sb["Far"]))
 		check("area: beyond the reach at the side is not", not a2.overlaps_body(sb["Side"]))
@@ -129,15 +128,15 @@ func run():
 	if hasT:
 		yield(_kinds(), "completed")
 
-	# ---- selection (arm at (60, -20), reach 600, the circle centre moved BUFFER_AREA_FACTOR of it ahead, base line
-	# y = -20). C and D lie straight ahead (x = 0), E and F 10 ahead of the base line, just beyond / inside the circle.
+	# ---- selection (arm at (60, -20), the centre of its reach circle, reach 600, base line y = -20). C and D lie
+	# straight ahead (x = 0), E and F 10 ahead of the base line, just beyond / inside the circle.
 	r = make_arm(0.0, Vector2(60, -20), 0.0, Vector2(1, 1), Vector2(1500, 1500), Vector2(0, 0))
 	add_child(r[0])
 	ship = r[1]; arm = r[2]
 	ship.cutscene = false
 	var bodies = {}
 	reach = 600.0
-	centre = Vector2(60, -20) + Vector2(0, -1) * _const(arm, "BUFFER_AREA_FACTOR", 0.0) * reach
+	centre = Vector2(60, -20)
 	var sideDy = -30 - centre.y
 	var mk = {"A": Vector2(5, -400), "B": Vector2(100, -200), "C": Vector2(0, centre.y - sqrt(pow(reach + 43, 2) - 3600)),
 		"D": Vector2(0, centre.y - sqrt(pow(reach - 37, 2) - 3600)), "E": Vector2(60 + sqrt(pow(reach + 42, 2) - sideDy * sideDy), -30),
@@ -781,7 +780,7 @@ func _pick(arm, names):
 # as ship-ctrl.gd has (a stranded one, out of remass or power, reads DERELICT_FACTION as a derelict does); a drone has
 # DRONE_MODEL. Chunks and roids carry scripts at the mod's CHUNK_SCRIPT and ROID_SCRIPT paths (take_over_path), as the
 # game's chunk and roid scenes do: the harness's project has neither game script, and nothing else in this suite loads
-# either path. Bodies outside the strip are placed from the reach circle's centre, which BUFFER_AREA_FACTOR moves.
+# either path. Bodies outside the strip are placed from the arm base, the reach circle's centre.
 func _kinds():
 	var r = make_arm(0.0, Vector2(60, -20), 0.0, Vector2(0.75, 0.75), Vector2(633.553, 476.834), Vector2(0, -570))
 	add_child(r[0])
@@ -793,7 +792,7 @@ func _kinds():
 	var chunkScript = _kindScript("extends RigidBody2D\n", _const(arm, "CHUNK_SCRIPT"))
 	var roidScript = _kindScript("extends RigidBody2D\n", _const(arm, "ROID_SCRIPT"))
 	var oddScript = _kindScript("extends RigidBody2D\nvar specialPrice = 1000\n")
-	var cy = -20 - _const(arm, "BUFFER_AREA_FACTOR", 0.0) * 2.0 * 0.75 * 300
+	var cy = -20 # the arm base's y
 	# the strip: -89.9 < y < -20 ahead of the arm base at (60, -20); the entry point is the ship's centre (0, 0), the
 	# intake's centerline x = 0
 	var made = {}

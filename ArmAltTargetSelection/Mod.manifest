@@ -8,8 +8,8 @@ author="AGlezB"
 [version]
 
 version_major=1
-version_minor=3
-version_bugfix=3
+version_minor=4
+version_bugfix=0
 
 [tags]
 

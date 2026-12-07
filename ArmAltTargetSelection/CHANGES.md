@@ -1,5 +1,12 @@
 # ArmAltTargetSelection - Changes
 
+## 1.4.0
+- The buffer area is gone: the arm's area is the half of its reach circle around the arm base, in the direction the
+  arm faces, so the arm no longer takes a target beyond its reach straight ahead, which it couldn't bring in while the
+  ship was still or slow. The constant `BUFFER_AREA_FACTOR` is removed.
+- README: the picture without the buffer area and its caption, the Warning, section 1 (What, Why) and For modders say
+  so.
+
 ## 1.3.3
 - README: the Warning and Switching off and on say "the arm" where an "it" beside "on" or "off" could be read as the
   arm's target.

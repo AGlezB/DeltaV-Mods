@@ -9,8 +9,7 @@ home), a lifepod or a container.
 
 - **Where it looks.** Without the mod, the arm looks for chunks in a big box in front of the ship. The box reaches
   about 78.5 m ahead, but the arm only reaches 45 m, so it often picks a chunk it can't bring in yet. With the mod,
-  the arm only looks where it can reach: a half circle in front of it, plus a little more straight ahead (up to
-  4.5 m), because the Grinder or Excavator sits in front of the arm.
+  the arm only looks where it can reach: a half circle in front of it.
 - **What first.** Without the mod, the arm takes whatever came into range first. A derelict is never taken in, so it
   soon gets to the front of the line, and the arm goes for it as soon as it is free. With the mod, the arm goes for
   derelicts first, then other ships, then everything else (lifepods, containers, drones, frozen bodies and the like),
@@ -28,9 +27,8 @@ home), a lifepod or a container.
 ![The Eagle-Prospector-VP from above, facing right: the arm's search box without the mod, and its half circle with the mod](images/ArmAltTargetSelection-area.png)
 
 The picture shows the Eagle-Prospector-VP from above, facing right, with the arm at the white dot. The dashed box is
-where the arm looks without the mod. The blue half circle is where it looks with the mod, and the orange edge is the
-little extra straight ahead. What is in the purple strip right in front of the arm comes last among targets of its
-kind.
+where the arm looks without the mod. The blue half circle is where it looks with the mod. What is in the purple strip
+right in front of the arm comes last among targets of its kind.
 
 It works on every ship that carries the arm. On the OCP-209, whose arm points out of an opening in its side, the half
 circle points that way too.
@@ -39,7 +37,7 @@ circle points that way too.
 
 Compared to the normal game, your arm:
 
-- only takes what it can reach, plus a little more straight ahead, instead of from the game's much bigger box;
+- only takes what it can reach, instead of from the game's much bigger box;
 - also takes what is right in front of it, but only when nothing else of the same kind is in reach;
 - goes for derelicts first, then other ships, then everything else, then chunks, then roids, and among each kind for
   the one best lined up with your Grinder or Excavator, not the one that came into range first;
@@ -58,7 +56,6 @@ See [Installing mods](Home#installing-mods).
 
 <!-- wiki-values (checked by wiki.ps1)
 game-checked: 1.93.1
-ArmAltTargetSelection/Code.gd BUFFER_AREA_FACTOR = 0.10 -> 4.5 m | images/ArmAltTargetSelection-area.png
 ArmAltTargetSelection/Code.gd BALANCE = 0.75 -> three times as much
 ArmAltTargetSelection/Code.gd AREA_SEGMENTS = 16 | images/ArmAltTargetSelection-area.png
 game: 45 m, how far the AR-1500 reaches (ships/modules/SalvageArm.tscn scale, Arm.gd armLength)
