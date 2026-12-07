@@ -18,8 +18,16 @@ msgstr "Start every dive with the mineral switches at their defaults"
 msgid "GEOLOGYBYMASS_AUTO_DISABLE"
 msgstr "Auto-disable ores when full"
 
+# The switch on the right of the one above, on the same row.
+msgid "GEOLOGYBYMASS_COUNT_HOLD"
+msgstr "Count chunks in the cargo hold"
+
 msgid "GEOLOGYBYMASS_REENABLE_FREE"
 msgstr "Free space to re-enable"
+
+# The switch that keeps a little iron, its slider on its right, on the same row.
+msgid "GEOLOGYBYMASS_IRON_RULE"
+msgstr "Iron rule"
 
 # The tag after the worth of a mineral switched off by hand, while the mod switches full minerals off.
 msgid "GEOLOGYBYMASS_MANUAL_OFF"
@@ -33,6 +41,11 @@ msgstr "Refueling mode"
 
 msgid "GEOLOGYBYMASS_REFUEL_TARGET"
 msgstr "Target remass %"
+
+# The switch on the right of the target's slider, on the same row. %s is the game's own name for the remass the trip
+# back needs, as the HUD shows it (HUD_RETURN_FUEL, "Transit reserve").
+msgid "GEOLOGYBYMASS_REFUEL_TRANSIT"
+msgstr "At least the %s"
 
 msgid "GEOLOGYBYMASS_BYPASS"
 msgstr "Bypass mode"

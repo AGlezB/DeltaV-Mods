@@ -548,5 +548,18 @@ func getMineralMarketPricePerKgAt(material, at):
 func getMineralMarketPricePerKg(material):
 	return getMineralMarketPricePerKgAt(material, getInGameTimestamp())
 
+# As the game's: an oddity's reward, or a chunk's composition (t by mineral) at the day's prices; ships/ship-ctrl.gd
+# processEnteringCargoBay prices every body coming into the hold with it.
+func getMarketPrice(of):
+	if isOddity(of):
+		return of.specialPrice
+	if of.has_method("getComposition"):
+		var total = 0
+		var c = of.getComposition()
+		for material in c:
+			total += getMineralMarketPricePerKg(material) * c[material] * 1000
+		return total
+	return 0
+
 func getMineralPricePredictionError(at: float) -> float:
 	return pow(at / (3600 * 24 * 40), 2) / predictionAccuracy

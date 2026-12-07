@@ -730,8 +730,13 @@ function Get-Required([string] $ModName)
 			{
 				if ($setting.Node.Value.Contains($field)) { $required.Add([pscustomobject]@{ File = $settings; Path = "$($setting.Path).$field" }) }
 			}
+			# An empty label is a setting without a text of its own (GeologyByMass's IRON_TARGET, which the switch beside
+			# it names).
 			$label = Resolve-Ref $setting.Node.Value['label'] $consts
-			if ($label.Kind -ceq 'string') { $required.Add([pscustomobject]@{ File = $po; Path = $label.Value }) }
+			if ($label.Kind -ceq 'string' -and $label.Value -ne '')
+			{
+				$required.Add([pscustomobject]@{ File = $po; Path = $label.Value })
+			}
 		}
 	}
 	foreach ($gd in Get-ChildItem -LiteralPath (Join-Path $repo $ModName) -Filter '*.gd' -File)

@@ -32,8 +32,9 @@ func _setControlScheme(v):
 
 var cfg = {"display": {"lights": 1.0, "particlesExplosion": 1.0, "reduceFlicker": false, "visualCue": false, "postprocessing": true}, "gameplay": {"tutorial": false, "streaming": false, "doubleTapTime": 0.5}}
 
-# The Asteroid Opera DLC's settings, the game's defaults (its cfg.opera is read only with the DLC).
-var opera = {"background": "galaxy"}
+# The Asteroid Opera DLC's settings, the game's defaults (its cfg.opera is read only with the DLC): ships/ship-ctrl.gd
+# processEnteringCargoBay reads instantCargo for every body coming into the hold.
+var opera = {"background": "galaxy", "instantCargo": false}
 
 var firstBoot = false # the game's is true only until user://settings.cfg exists (loadFromFile)
 var focused = true # the game's follows the window's focus (_notification), and mutes the master bus without it

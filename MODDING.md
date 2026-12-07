@@ -70,8 +70,9 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   of them misses it. `ships/Shipyard.gd` preloads every ship scene: extending it would make every ship miss the later
   mods' extensions of ship scripts (CombatSimulator `WeaponSlot.gd` and `PDT.gd`, DerelictPatientCrew `ship-ctrl.gd`,
   DiveSkipTransit `ship-ctrl.gd`,
-  DiveDisableAdrenalineBooster `CabinLight.gd`, DroneAltPriorities `Hud.gd`, GeologyByMass `ship-ctrl.gd`, `Hud.gd` and
-  `ProcessedCargoManifest.gd`, on the HUD's displays, LidarContactCallout `Hud.gd`, LidarLouderPing `LIDAR.gd`,
+  DiveDisableAdrenalineBooster `CabinLight.gd`, DroneAltPriorities `Hud.gd`, GeologyByMass `ship-ctrl.gd`, `Hud.gd`,
+  and `ProcessedCargoManifest.gd` and `MineralMark.gd`, on the HUD's displays, LidarContactCallout `Hud.gd`,
+  LidarLouderPing `LIDAR.gd`,
   MassDriverLeadAim `PDT.gd`, TurretLockableFacing `PDT.gd` and `SystemList.gd`, WeaponMaxPowerSwitch `ship-ctrl.gd`
   and `SystemList.gd`).
   That is why CombatSimulator has no Shipyard extension; none of the game scripts the mods extend preloads a ship
@@ -132,15 +133,17 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
      → `hud/Hud.gd` (its OMS tab, on a ship with tug or haul drones, added after the *Geologist* tab as GeologyByMass
      adds its own).
    - GeologyByMass: `Code.gd` → `ships/ship-ctrl.gd` (the rule every row of the *Geologist* tab is judged by,
-     `isValidMineralTarget`, with the chunks its Refueling mode picks to refill the remass tank; the minerals it
-     switches off in its tab when their storage fills, from `addProcessedCargo`, and back on once there is room, from
+     `isValidMineralTarget`, with the chunks its Refueling mode lets through to refill the remass tank; the minerals it
+     switches off in its tab when their ore comes into a full storage, from `addProcessedCargo`, or as a chunk comes
+     into the hold, from `processEnteringCargoBay`, and back on once there is room, with its Iron rule, from
      `_physics_process`; and its switch that puts every mineral's switch in its tab back to its default when the
      player's ship is built for a dive, from `_ready`); `OmsScreen.gd` → `hud/Hud.gd` (its OMS tab, added right after
      the *Geologist* tab from `instance()`); `GeologistTab.gd` → `hud/SystemMineralList.gd` (the *Geologist* tab's
      rows, whose mineral switches and Minimum values it disables and dims while its switch is on and its *Bypass mode*
-     off); `CargoManifest.gd` → `hud/trtl/ProcessedCargoManifest.gd`
-     (the processed cargo list on the HUD's displays and in the OMS, whose full cargo alarm it skips for the minerals
-     switched off in its tab).
+     off); `CargoManifest.gd` → `hud/trtl/ProcessedCargoManifest.gd` (the processed cargo list on the HUD's displays
+     and in the OMS, whose full cargo alarm it skips for the minerals switched off in its tab); `InfoBox.gd` →
+     `hud/MineralMark.gd` (the info box by each identified chunk, which it colours by how much of the chunk would be
+     wasted while its Refueling mode counts the chunk as fuel).
    - HideStarfield: `Code.gd` → `sfx/GalaxyBackground.gd` (the starry sky, which it hides while its switch is on);
      `GameSettings.gd` → `Settings.gd` (the autoload, whose `cfg` gets the mod's entry before the game loads it from
      the file); `SettingsScreen.gd` → `menu/SettingsLayer.gd` (the game's Settings screen, whose *Accessibility* tab
@@ -259,9 +262,9 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   `mineralConfig`, each under its own mod id. Their member names must stay distinct. Loaded together in `drones` (every
   order). DroneAltPriorities's plants still ask the ship which chunks pass their row (`_dapCheck`), so with
   GeologyByMass's switch on and its *Bypass mode* off, the identified chunks they rank are the ones its switches and
-  masses let through, and
-  those its Refueling mode picks (an unidentified one passes by the game's rule); the arm mods keep the game's
-  `isValidTarget`, which asks the same.
+  masses let through, and those its Refueling mode picks (an unidentified one passes by the game's rule); the arm mods
+  keep the game's `isValidTarget`, which asks the same, and for the AR-1500's row Refueling mode lets through every
+  chunk it counts as fuel, not only its pick.
 - LidarContactCallout (`Code.gd`) extends `hud/Hud.gd` too, after both by path: game ← DroneAltPriorities ←
   GeologyByMass ← LidarContactCallout. It overrides `instance()` as they do, calling the parent's first and deferring
   its set-up, and adds no tab, so its place in the chain changes nothing. Its member names must stay distinct from
@@ -272,7 +275,8 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   WeaponMaxPowerSwitch. They override different functions (ArmAltPullBehavior `getMaxRotationVelocity`,
   `autopilotControl` and `aiControl`, each calling the parent's; DerelictPatientCrew `aiDialogGotReply`,
   `aiHandleImpatience` and `aiDialogImpatient`, each falling through to the parent's; DiveSkipTransit `fastTravelTo`,
-  GeologyByMass `isValidMineralTarget` and `addProcessedCargo`, which always calls the parent's, WeaponMaxPowerSwitch
+  GeologyByMass `isValidMineralTarget`, and `addProcessedCargo` and `processEnteringCargoBay`, which always call the
+  parent's first, WeaponMaxPowerSwitch
   `getTunedValue`, which ArmAltPullBehavior's `getMaxRotationVelocity` reaches through the game's, for a *Tuning* entry
   WeaponMaxPowerSwitch leaves as it is); GeologyByMass also has a `_ready` and a `_physics_process`, which Godot runs at
   every level, and the others have neither. Their member names must stay distinct. Loaded together, each time in every
@@ -498,8 +502,8 @@ note: 400 t and 100 t, an example worked out from the share's default: change it
   re-take), or a listed value doesn't show in the page's text or a picture;
 - a number in a page's text isn't in its values block (names such as *OCP-209* or K37 don't count);
 - a setting the mod describes isn't listed: every setting of its `Settings.gd` (its default, its `min` and `max`, the
-  text of its `label`) and every *Tuning* entry it registers (`registerSubsystem`: the constants of its default and
-  range, the text of its key);
+  text of its `label`, unless that is empty: a slider that another control's label names) and every *Tuning* entry it
+  registers (`registerSubsystem`: the constants of its default and range, the text of its key);
 - a mod at 1.0.0 or later has no page, Home or the sidebar doesn't link it, or a page has no mod; a mod below 1.0.0
   has a page; a page's Changes how the game plays section doesn't match its README's Warning section;
 - a link between pages or to a heading doesn't resolve, an image is missing (spelling counts: GitHub's servers are

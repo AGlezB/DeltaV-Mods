@@ -737,6 +737,13 @@ The interlunar trip between the station and the rings, which costs remass and in
 main drives (the ship's thrusters, which burn remass) and the xenon drive share each way's ΔV, the *ΔV for trajectory*
 (`MAP_DV`) of the *Dive entry point* picked. Details: [GAME.md](GAME.md#transit).
 
+## Transit reserve
+
+`HUD_RETURN_FUEL`, the HUD's sensor `return.fuel` (`ships/ship-ctrl.gd` `sensorGet`, `getRemassRequiredForDv`).
+
+The remass the main drives would burn for the whole [Transit](#transit) back to the station, at the ship's mass then,
+cargo included, as the HUD shows it. Details: [GAME.md](GAME.md#transit).
+
 ## Transponder
 
 No key of its own; the word is in many lines, `{origin/transponder}`.

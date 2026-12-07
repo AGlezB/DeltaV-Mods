@@ -1,5 +1,62 @@
 # GeologyByMass - Changes
 
+## 3.2.0
+- Refueling mode: the info boxes and the arm now let through every chunk Refueling mode counts as fuel, wherever it is,
+  and each such info box shows, on its border and its text, how much of its chunk would be wasted against its water:
+  green for nothing, through yellow, to red for nearly all of it. Wasted is the ore the MPU would vent, its storage
+  full, and the minerals switched off in the tab (iron too, once the *Iron rule* has switched it off). The colours are
+  dimmer than the game's boxes, so the chunks that pass on mass stand out. Reaching a chunk costs remass, which the mod
+  can't weigh, so you pick among them by flying. The drones and the NT Mining Companion, which fly out for their
+  chunks, still take only the best ones until their remass covers what is wanted.
+- Refueling mode stops when the tank reaches the target, and starts again only once more than one step of *Target
+  remass %* is wanted: before, it stopped and started over and over at the target, and the info boxes shrank and grew
+  back one by one.
+- Refueling mode counts the remass more closely: only the water the MPU will strip (it leaves the last of a chunk's
+  water, `_GEOLOGY_BY_MASS_WATER_LEFT` of it, and a chunk of `_GEOLOGY_BY_MASS_MASS_LEFT` or less), for the chunks in
+  the hold and the candidates alike, and the chunks the arm holds that the masses pass give their remass with the
+  hold's.
+- Refueling mode's pick: among the chunks with every mineral switched on, the most water now comes before the most
+  mineral, for the fewest trips; the chunks with a mineral switched off now make up what the others don't cover,
+  instead of waiting until none of the others is left.
+- *Auto-disable ores when full* now switches a mineral off whenever its ore comes into its full storage, not only the
+  moment it fills: a mineral switched back on by hand while full goes off again with its next ore, and a storage that
+  filled while the mod didn't apply switches its mineral off with its next ore.
+- New switch *Count chunks in the cargo hold*, on the right of *Auto-disable ores when full*, off at first: the ore the
+  chunks in the hold will still give the MPU counts as stored, so a mineral goes off as a chunk of it comes into the
+  hold and fills its storage, and back on only with the free space set beyond that ore. Dimmed and disabled with
+  *Free space to re-enable*.
+- New switch *Iron rule*, under *Free space to re-enable*, off at first, with the iron to keep on its right
+  (`IRON_TARGET`), at most what the ship's iron storage holds: with *Auto-disable ores when full*, Fe's switch is the
+  mod's, on while the ship holds less iron than that (the hold's included, with *Count chunks in the cargo hold*) and
+  off from it on, so that the Fabrication Plant always has iron for nanodrone parts and slugs. A change by hand is set
+  back at the next check; switched off, the rule leaves Fe's switch as it is. Dimmed and disabled with *Free space to
+  re-enable*, the iron to keep also while the rule is off.
+- New switch *At least the Transit reserve*, on the right of *Target remass %*, off at first: Refueling mode's target is
+  then the HUD's *Transit reserve*, the remass the trip back burns on the main drives, where that is more than the
+  target, never more than the tank. Disabled with the target.
+- With a gamepad, the D-pad goes right from a switch or slider at the bottom to the second control on its row, and back
+  left.
+- New `InfoBox.gd`, a script extension of `res://hud/MineralMark.gd` (the info box), with `_GEOLOGY_BY_MASS_SHADES`,
+  `_GEOLOGY_BY_MASS_SHADE_BRIGHTNESS`, `_GEOLOGY_BY_MASS_BORDER` and `_GEOLOGY_BY_MASS_SHADE_INTERVAL`.
+- `Code.gd`: new override `processEnteringCargoBay()`, which always calls the parent's; `addProcessedCargo()` now calls
+  the parent's first; new `_GEOLOGY_BY_MASS_MASS_LEFT`, `_geologyByMassFuel`, `_geologyByMassWideRows`,
+  `_geologyByMassFueling`, `_geologyByMassHoldOre()`, `_geologyByMassIronRule()`, `_geologyByMassShade()`,
+  `_geologyByMassRefresh()`, `_geologyByMassRows()`, `_geologyByMassStripped()` and `_geologyByMassHeld()`;
+  `_geologyByMassRefuels()` takes the row, `_geologyByMassHold()` the chunks, and `_geologyByMassTakeOn()` gives the
+  remass covered.
+- `Settings.gd`: new `COUNT_HOLD`, `IRON_RULE`, `IRON_TARGET`, `IRON`, `REFUEL_TRANSIT`, `isCountHold()` /
+  `setCountHold()`, `countsHold()`, `isIronRule()` / `setIronRule()`, `getIronTarget()` / `setIronTarget()`,
+  `ironTargetMax()`, `ironTargetKg()`, `ironRuling()`, `setIronByRule()` and `isRefuelTransit()` /
+  `setRefuelTransit()`; `autoReenabling()` leaves iron out while the Iron rule acts. `FORMAT_VERSION` bumped: the saved
+  entry holds `countHold`, `ironRule`, `ironTarget` and `refuelTransit` too, which a format-6 entry reads as their
+  defaults.
+- `SettingsUI.gd`: new `GAME_TRANSIT_RESERVE`, `SWITCH_PAIR_SPACING`, `_countHold`, `_countHoldRow`, `_ironRule`,
+  `_ironRuleRow`, `_ironTarget`, `_refuelTransit`, `_refuelTransitRow`, `_onCountHoldToggled()`,
+  `_onIronRuleToggled()`, `_onIronTargetChanged()` and `_onRefuelTransitToggled()`.
+- New texts `GEOLOGYBYMASS_COUNT_HOLD`, `GEOLOGYBYMASS_IRON_RULE` and `GEOLOGYBYMASS_REFUEL_TRANSIT`.
+- README: the info boxes' colours, the rows that take every fuel chunk, the restart gap, the new switches and the
+  slider, the *Warning*, the new script, overrides, members and saved keys.
+
 ## 3.1.0
 - New switch at the bottom, *Auto-disable ores when full*, off at first, between the switch for the start of a dive and
   the alarm's: while the mod applies, on a ship whose minerals each have a storage of their own, a mineral's switch on

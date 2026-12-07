@@ -128,11 +128,12 @@
 	# Refueling mode can work (the fixture's ship has no MPU), with an example set where it is stored (Settings.gd: the
 	# HUD's mineralConfig, under the mod's id): the switch on, Refueling mode on, Auto-disable ores when full on, with Fe
 	# switched off by hand (its MANUAL tag; a mineral the mod switched off would go back on at once, its storage empty),
-	# the other minerals' switches at their defaults (on), and least masses growing by 200 kg from the dearest mineral to
-	# the cheapest by the game's base prices (CurrentGame.mineralPrices: Be, W, V, Pt, Pd, Fe). The crop takes in the
-	# whole tab, from the switch at the top to Bypass mode at the bottom, with the line on the geologist (the fixture's
-	# hire). The window is taller than the other mods' (WindowSize), since the OMS grows with it and the tab is taller
-	# than a 900 px window's OMS, where it scrolls. Then the Geologist tab's rows, in both runs: with the switch on,
+	# the hold's switch, the Iron rule (which would switch Fe on, the storage empty) and the Transit reserve's switch off
+	# as at first, the other minerals' switches at their defaults (on), and least masses growing by 200 kg from the
+	# dearest mineral to the cheapest by the game's base prices (CurrentGame.mineralPrices: Be, W, V, Pt, Pd, Fe). The crop
+	# takes in the whole tab, from the switch at the top to Bypass mode at the bottom, with the line on the geologist (the
+	# fixture's hire). The window is taller than the other mods' (WindowSize), since the OMS grows with it and the tab is
+	# taller than a 900 px window's OMS, where it scrolls. Then the Geologist tab's rows, in both runs: with the switch on,
 	# their mineral switches and Minimum values are disabled and dimmed (the fixture's ship has only the HUD's row).
 	GeologyByMass = @{
 		WindowSize = 'Vector2( 1600, 1080 )'

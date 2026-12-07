@@ -1,16 +1,17 @@
 extends Reference
 
-# GeologyByMass's settings for one ship, shared by Code.gd (the ship's rule, Refueling mode, and the minerals switched
-# off when their storage fills), CargoManifest.gd (the full cargo alarm), OmsScreen.gd and SettingsUI.gd (the mod's OMS
-# tab) and GeologistTab.gd: the switch at the top of the tab, each mineral's switch and least mass, and at the bottom the
-# switch that puts every mineral's switch back to its default when a dive starts, the switch that switches a mineral off
-# when its storage fills and the free storage that switches it back on, the switch that skips the full cargo alarm for
-# the minerals switched off, Refueling mode and its target remass, and Bypass mode. They live where the game keeps the
-# HUD's Geologist tab settings, the ship's config "hud.config" (hud/Hud.gd _ready: its mineralConfig), under the mod's
-# id from Mod.manifest, and are changed in place, as Hud.gd setMinValue changes the Minimum value. So they are saved,
-# loaded and carried with the ship exactly as the game's own are, and the rule reads the same entry the tab writes.
-# Reading never writes: a ship that never had the mod's entry gets the defaults. Bypass mode alone is never saved: it
-# lives on the ship itself, for one dive (BYPASS).
+# GeologyByMass's settings for one ship, shared by Code.gd (the ship's rule, Refueling mode, the minerals switched off
+# when their storage is full, and the Iron rule), CargoManifest.gd (the full cargo alarm), OmsScreen.gd and
+# SettingsUI.gd (the mod's OMS tab) and GeologistTab.gd: the switch at the top of the tab, each mineral's switch and
+# least mass, and at the bottom the switch that puts every mineral's switch back to its default when a dive starts, the
+# switch that switches a mineral off when its storage is full, the one that counts the hold's chunks with it, the free
+# storage that switches it back on, the Iron rule and the iron it keeps, the switch that skips the full cargo alarm for
+# the minerals switched off, Refueling mode, its target remass and the switch that raises the target to the Transit
+# reserve, and Bypass mode. They live where the game keeps the HUD's Geologist tab settings, the ship's config
+# "hud.config" (hud/Hud.gd _ready: its mineralConfig), under the mod's id from Mod.manifest, and are changed in place,
+# as Hud.gd setMinValue changes the Minimum value. So they are saved, loaded and carried with the ship exactly as the
+# game's own are, and the rule reads the same entry the tab writes. Reading never writes: a ship that never had the
+# mod's entry gets the defaults. Bypass mode alone is never saved: it lives on the ship itself, for one dive (BYPASS).
 
 # The switch: on, the mod's mineral switches and masses decide which identified chunks pass every row of the Geologist
 # tab (the info boxes, the arm, the drones), in place of each row's mineral switches and Minimum value. The default is
@@ -28,13 +29,22 @@ const RESET_AT_DIVE = {
 	"default": false,
 }
 
-# The switch that switches a mineral off here when its processed storage fills, the moment its stored ore reaches
-# its capacity (the full cargo alarm's own test, hud/trtl/ProcessedCargoManifest.gd), and back on once the storage
-# has REENABLE_FREE free again (Code.gd), while the mod applies. A mineral switched off by hand is never
-# switched back on: changing a mineral's switch forgets that this switch turned it off (autoOff). Only on a ship whose
-# minerals each have a storage of their own (hasSharedStorage). The default is declared here only.
+# The switch that switches a mineral off here whenever its ore comes into its processed storage while the storage is
+# full, its stored ore at least its capacity (the full cargo alarm's own test, hud/trtl/ProcessedCargoManifest.gd), and
+# back on once the storage has REENABLE_FREE free again (Code.gd), while the mod applies. A mineral switched off by hand
+# is never switched back on: changing a mineral's switch forgets that this switch turned it off (autoOff). Only on a
+# ship whose minerals each have a storage of their own (hasSharedStorage). The default is declared here only.
 const AUTO_DISABLE = {
 	"label": "GEOLOGYBYMASS_AUTO_DISABLE",
+	"default": false,
+}
+
+# The switch beside AUTO_DISABLE that counts the ore the hold's chunks will still give as stored, by the chunks' mineral
+# content at the MPU's tuned efficiency (Code.gd): a mineral goes off as a chunk of it comes into the hold, and back on
+# only with REENABLE_FREE free beyond that ore. Only while AUTO_DISABLE applies (countsHold). The default is declared
+# here only.
+const COUNT_HOLD = {
+	"label": "GEOLOGYBYMASS_COUNT_HOLD",
 	"default": false,
 }
 
@@ -48,6 +58,30 @@ const REENABLE_FREE = {
 	"step": 1,
 	"unit": "kg",
 }
+
+# The Iron rule: iron's switch here (IRON) set by the mod, on while the ship holds less iron than IRON_TARGET and off
+# from it on, counting the iron the hold's chunks will still give while COUNT_HOLD counts them (Code.gd). Iron weighs
+# the ship down for little value, but the Fabrication Plant prints nanodrone parts and mass driver slugs from it
+# (ships/modules/MineralProcessingUnit.gd tryToDraw), so the ship keeps a little. A change to iron's switch by hand is
+# set back at the next check. Only while AUTO_DISABLE applies (ironRuling). The default is declared here only.
+const IRON_RULE = {
+	"label": "GEOLOGYBYMASS_IRON_RULE",
+	"default": false,
+}
+
+# The iron the Iron rule keeps, in kg, on the slider beside its switch, whose label names it (no label of its own); at
+# most the ship's iron storage (ironTargetMax). Each value is declared here only.
+const IRON_TARGET = {
+	"label": "",
+	"default": 2000,
+	"min": 1000,
+	"max": 5000,
+	"step": 1000,
+	"unit": "kg",
+}
+
+# Iron's key among the minerals (CurrentGame.mineralPrices).
+const IRON = "Fe"
 
 # The switch that skips the ship's alarm for a full processed storage (hud/trtl/ProcessedCargoManifest.gd, through
 # CargoManifest.gd) for the minerals switched off here, while the mod applies (alarmSkipped); the full
@@ -67,7 +101,9 @@ const REFUELING = {
 }
 
 # Refueling mode's target, in % of the remass tank, as its slider shows it: chunks are let through only while the tank,
-# with the remass the hold's chunks will still give, is below it (Code.gd). Each value is declared here only.
+# with the remass the hold's chunks and those the arm holds will still give, is below it, or below the Transit reserve
+# with REFUEL_TRANSIT, and once it is reached, again only from one `step` below it (Code.gd). Each value is declared
+# here only.
 const REFUEL_TARGET = {
 	"label": "GEOLOGYBYMASS_REFUEL_TARGET",
 	"default": 100,
@@ -75,6 +111,16 @@ const REFUEL_TARGET = {
 	"max": 100,
 	"step": 5,
 	"unit": "%",
+}
+
+# The switch on the right of REFUEL_TARGET's slider: on, Refueling mode's target is the Transit reserve where that is
+# more than REFUEL_TARGET, never more than the tank (Code.gd). The Transit reserve is the HUD's figure (sensor
+# return.fuel, ship-ctrl.gd getRemassRequiredForDv): the remass the trip back burns on the main drives at the ship's
+# mass, cargo included; without it, the xenon drive flies the rest, slower. The label holds the game's own name for it
+# (SettingsUI.gd GAME_TRANSIT_RESERVE). The default is declared here only.
+const REFUEL_TRANSIT = {
+	"label": "GEOLOGYBYMASS_REFUEL_TRANSIT",
+	"default": false,
 }
 
 # Bypass mode, the last switch at the bottom: on, the mod does nothing, as with the switch at the top off (applies),
@@ -122,9 +168,10 @@ const WATER = "H2O"
 # had mineral switches, which read as their defaults. Format 3 kept the switch for the start of a dive as "allAtDive",
 # which reads as "resetAtDive" (missing, as its default). Format 4 had Water among the minerals in "minMass" and
 # "mineralOn", which is ignored and dropped at the next change; before format 5 there were no "skipFullAlarm",
-# "refueling" and "refuelTarget", and before format 6 no "autoDisable", "reenableFree" and "autoOff", which read as
-# their defaults (no mineral switched off by AUTO_DISABLE).
-const FORMAT_VERSION = 6
+# "refueling" and "refuelTarget", before format 6 no "autoDisable", "reenableFree" and "autoOff", which read as their
+# defaults (no mineral switched off by AUTO_DISABLE), and before format 7 no "countHold", "ironRule", "ironTarget" and
+# "refuelTransit", which read as their defaults.
+const FORMAT_VERSION = 7
 
 const HUD_CONFIG = "hud.config" # the HUD's mineralConfig in the ship's config (Hud.gd getSlotName("config"))
 
@@ -171,6 +218,20 @@ func isAutoDisable() -> bool:
 func setAutoDisable(how):
 	_setSwitch("autoDisable", how, isAutoDisable())
 
+func isCountHold() -> bool:
+	return _switchOf(_saved(), "countHold", COUNT_HOLD)
+
+func setCountHold(how):
+	_setSwitch("countHold", how, isCountHold())
+
+# Whether the hold's chunks count (COUNT_HOLD): it on while AUTO_DISABLE applies, on a ship whose minerals each have a
+# storage of their own.
+func countsHold() -> bool:
+	if not available() or hasSharedStorage():
+		return false
+	var saved = _saved()
+	return _autoDisablingIn(saved) and _switchOf(saved, "countHold", COUNT_HOLD)
+
 # The free storage that switches back on a mineral AUTO_DISABLE switched off, as its slider shows it: the exponent.
 func getReenableFree() -> float:
 	return _clamped(_saved().get("reenableFree"), REENABLE_FREE)
@@ -181,6 +242,48 @@ func setReenableFree(exponent):
 # The same in kg.
 func reenableFreeKg() -> float:
 	return pow(10, getReenableFree())
+
+func isIronRule() -> bool:
+	return _switchOf(_saved(), "ironRule", IRON_RULE)
+
+# Switched off, the Iron rule leaves iron's switch as it is, the player's again: the mark the rule left on it
+# (setIronByRule) is forgotten, so that AUTO_DISABLE doesn't switch it back on as one of its own.
+func setIronRule(how):
+	how = bool(how)
+	if not available() or how == isIronRule():
+		return
+	var entry = _entry()
+	entry["ironRule"] = how
+	if not how:
+		entry.autoOff.erase(IRON)
+
+# The iron the Iron rule keeps, in kg, as its slider stores it.
+func getIronTarget() -> float:
+	return _clamped(_saved().get("ironTarget"), IRON_TARGET)
+
+func setIronTarget(kg):
+	_setValue("ironTarget", _clamped(kg, IRON_TARGET), getIronTarget())
+
+# The most iron the Iron rule can keep on this ship, in kg: IRON_TARGET's max, or the ship's iron storage
+# (ship-ctrl.gd getProcessedCargoCapacity) down to a step of the slider where that is less, never below its min.
+func ironTargetMax() -> float:
+	var most = float(IRON_TARGET.max)
+	if is_instance_valid(_ship) and _ship.has_method("getProcessedCargoCapacity"):
+		var storage = _ship.getProcessedCargoCapacity(IRON)
+		most = min(most, floor(storage / IRON_TARGET.step) * IRON_TARGET.step)
+	return max(float(IRON_TARGET.min), most)
+
+# The iron the Iron rule keeps on this ship, in kg: the slider's, at most ironTargetMax.
+func ironTargetKg() -> float:
+	return min(getIronTarget(), ironTargetMax())
+
+# Whether the Iron rule acts (IRON_RULE): it on while AUTO_DISABLE applies, on a ship whose minerals each have a storage
+# of their own.
+func ironRuling() -> bool:
+	if not available() or hasSharedStorage():
+		return false
+	var saved = _saved()
+	return _autoDisablingIn(saved) and _switchOf(saved, "ironRule", IRON_RULE)
 
 # Whether the ship's minerals share their storage (ship-ctrl.gd processedCargoStorageType: "amorphic" or "mono", not
 # "divided"), where AUTO_DISABLE does nothing.
@@ -207,6 +310,12 @@ func getRefuelTarget() -> float:
 
 func setRefuelTarget(percent):
 	_setValue("refuelTarget", _clamped(percent, REFUEL_TARGET), getRefuelTarget())
+
+func isRefuelTransit() -> bool:
+	return _switchOf(_saved(), "refuelTransit", REFUEL_TRANSIT)
+
+func setRefuelTransit(how):
+	_setSwitch("refuelTransit", how, isRefuelTransit())
 
 # Bypass mode, from the ship's meta (BYPASS_META): the default while the ship holds none.
 func isBypassMode() -> bool:
@@ -268,8 +377,9 @@ func switchStates() -> Dictionary:
 	var autoDisable = _switchOf(saved, "autoDisable", AUTO_DISABLE) and not hasSharedStorage()
 	return {"on": on, "autoOff": autoOff, "autoDisable": autoDisable}
 
-# When `mineral`'s storage fills (Code.gd): while the mod applies and AUTO_DISABLE is on, on a ship whose minerals each
-# have a storage of their own, the mineral's switch goes off, marked as switched off by AUTO_DISABLE, if it was on.
+# When `mineral`'s ore comes in while its storage is full, or with COUNT_HOLD, while its storage and the hold's chunks
+# fill it (Code.gd): while the mod applies and AUTO_DISABLE is on, on a ship whose minerals each have a storage of their
+# own, the mineral's switch goes off, marked as switched off by AUTO_DISABLE, if it was on.
 func cargoFilled(mineral):
 	if not available() or hasSharedStorage() or not mineral in minerals():
 		return
@@ -282,14 +392,15 @@ func cargoFilled(mineral):
 
 # The minerals AUTO_DISABLE switched off, which go back on once their storage has REENABLE_FREE free (Code.gd), with
 # the saved entry read once: none unless the mod applies and AUTO_DISABLE is on, on a ship whose minerals each have a
-# storage of their own.
+# storage of their own; never iron while the Iron rule sets its switch (ironRuling).
 func autoReenabling() -> Array:
 	var saved = _saved()
 	var marked = []
 	if hasSharedStorage() or not _autoDisablingIn(saved):
 		return marked
+	var ironRuled = _switchOf(saved, "ironRule", IRON_RULE)
 	for mineral in minerals():
-		if _autoOffIn(saved, mineral):
+		if _autoOffIn(saved, mineral) and not (ironRuled and mineral == IRON):
 			marked.append(mineral)
 	return marked
 
@@ -300,6 +411,21 @@ func autoReenable(mineral):
 	var entry = _entry()
 	entry.mineralOn[mineral] = true
 	entry.autoOff.erase(mineral)
+
+# Iron's switch as the Iron rule sets it (Code.gd), written only on a change: on, forgetting the mark, or off, marked as
+# the mod's (autoOff), so the tab shows no MANUAL_OFF tag on it. Nothing unless the rule acts (ironRuling).
+func setIronByRule(on):
+	if not ironRuling():
+		return
+	var saved = _saved()
+	if bool(on) == _switchIn(saved, IRON) and (on or _autoOffIn(saved, IRON)):
+		return
+	var entry = _entry()
+	entry.mineralOn[IRON] = bool(on)
+	if on:
+		entry.autoOff.erase(IRON)
+	else:
+		entry.autoOff[IRON] = true
 
 # The least mass of `mineral` for a chunk to pass while its switch is on.
 func getMinMass(mineral) -> float:
@@ -464,11 +590,15 @@ func _entry() -> Dictionary:
 		"enabled": _enabledIn(saved),
 		"resetAtDive": _resetAtDiveIn(saved),
 		"autoDisable": _switchOf(saved, "autoDisable", AUTO_DISABLE),
+		"countHold": _switchOf(saved, "countHold", COUNT_HOLD),
 		"reenableFree": _clamped(saved.get("reenableFree"), REENABLE_FREE),
+		"ironRule": _switchOf(saved, "ironRule", IRON_RULE),
+		"ironTarget": _clamped(saved.get("ironTarget"), IRON_TARGET),
 		"autoOff": marks,
 		"skipFullAlarm": _switchOf(saved, "skipFullAlarm", SKIP_FULL_ALARM),
 		"refueling": _switchOf(saved, "refueling", REFUELING),
 		"refuelTarget": _clamped(saved.get("refuelTarget"), REFUEL_TARGET),
+		"refuelTransit": _switchOf(saved, "refuelTransit", REFUEL_TRANSIT),
 		"minMass": masses,
 		"mineralOn": switches,
 	}

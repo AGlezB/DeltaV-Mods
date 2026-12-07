@@ -3,10 +3,12 @@ extends Node
 # Stub of a ship's system with mineral targeting for the geology suite, as hud/SystemMineralList.gd reads it to build
 # its row: an AR-1500 arm (ships/modules/DockingArm.gd, without onlyMinerals) or, with onlyMinerals, a cargo
 # container's dock (ships/modules/StorageContainerDock.tscn). Its row as DockingArm.gd keeps it (mineralConfig), with
-# the same setters and getters.
+# the same setters and getters. pickupOnlyMineralTargets is DockingArm.gd's: on for the AR-1500
+# (ships/modules/SalvageArm.tscn), off for the NT Mining Companion's cradle.
 
 var mineralTargetting = true
 var onlyMinerals = false
+var pickupOnlyMineralTargets = true
 var mineralConfig = {"minerals": [], "minValue": 0.0, "albedo": 0.0}
 
 func setMineralConfig(mineral: String, how: bool):

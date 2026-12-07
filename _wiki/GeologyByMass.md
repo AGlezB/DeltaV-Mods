@@ -23,20 +23,31 @@ your geologist hasn't identified yet is judged as in the normal game.
 
 **Refueling mode** brings back some of the chunks the masses hide: those worth taking for their water. Your MPU (the
 Mineral Processing Unit, which turns the chunks you take in into ore) first turns a chunk's water into remass, your
-ship's propellant: the tank takes what fits, and the rest is lost. Then it keeps the chunk's ore, as much as there is
-room for, and loses the rest. With Refueling mode on, the masses still decide, but every row also lets through the
-chunks that would refill your tank best, up to the target you set: they keep a full info box, and your arm and your
-drones go for them. The chunks rich in the ore you want are left for later, to bring back to the station. Which chunks
-it picks:
+ship's propellant: the tank takes what fits, and the rest is lost. It always leaves a little water in a chunk. Then it
+keeps the chunk's ore, as much as there is room for, and loses the rest. With Refueling mode on, the masses still
+decide, but chunks with water also count as fuel while your tank, with the water of the chunks in your hold and of the
+one your arm holds, is below the target you set. The chunks rich in the ore you want are left for later, to bring back
+to the station.
 
-- only while your tank, with the water of the chunks already in your hold, is below the target, and only as many as it
-  takes to reach it;
-- only chunks with water, among those you can see on the screen. A chunk your arm is holding, or your arm or your
-  drones are going for, stays picked, even off screen, so they don't drop it halfway;
+Every fuel chunk keeps a full info box, coloured by how much of it would be wasted for the water it gives: green when
+nothing would, through yellow, to red when nearly all of it would. Wasted is the ore your MPU would lose, its storage
+full, and every mineral you switched off in the **GBM** tab. Getting to a chunk costs remass too, so a yellow chunk
+right ahead of you can be a better pick than a green one behind you: fly to the one you want, and your arm takes it.
+The colours are dimmer than the normal info boxes, so the chunks with the masses you want still stand out.
+
+Your drones and your NT Mining Companion fly out on their own, so they go only for the best fuel chunks, as many as it
+takes to reach the target:
+
+- only chunks you can see on the screen. A chunk your arm is holding, or your arm or your drones are going for, stays
+  picked, even off screen, so they don't drop it halfway;
 - first, chunks whose minerals are all switched on: those that would lose the least ore for each kg of water (the MPU
-  loses the ore it has no room for), then those with the most ore, then those with the most water;
-- chunks with a mineral you switched off only when none of those is left: those with the least of it for each kg of
-  water first, then those with the most water.
+  loses the ore it has no room for), then those with the most water, for the fewest trips, then those with the most
+  ore;
+- then, if those aren't enough, chunks with a mineral you switched off: those with the least of it for each kg of water
+  first, then those with the most water.
+
+Once your tank reaches the target, Refueling mode waits until it is more than 5 % of the tank below it (one step of the
+target's slider) before it looks for fuel again, so that the info boxes don't flicker on and off at the target.
 
 Refueling mode needs an MPU that makes remass, switched on in the *Mechanic* tab. With the *Antonoff Ore Purifier*,
 which keeps no ore and leaves the chunks whole, no chunk loses anything.
@@ -45,12 +56,21 @@ The **GBM** tab can also keep your ship's alarm quiet when a mineral you switche
 more of it, so that's no news. Its row in the cargo list still blinks.
 
 Once a mineral's storage is full, your MPU loses any more of it, so the chunks your arm and your drones bring in for it
-are wasted trips. With **Auto-disable ores when full** on, the mod switches a mineral off in the **GBM** tab the moment
-its storage fills, and switches it back on once its storage has room again: as much as you set, so that a mineral the
-Fabrication Plant uses up a little at a time doesn't come back on for one missing kg. A mineral you switch off yourself
-stays off: the mod never switches it back on, and the tab marks it *MANUAL*, so you can tell the two apart. This works
-only on ships where each mineral has a storage of its own; where all the minerals share one, it can't tell which one
-is full.
+are wasted trips. With **Auto-disable ores when full** on, the mod switches a mineral off in the **GBM** tab whenever
+more of it comes in while its storage is full, and switches it back on once its storage has room again: as much as you
+set, so that a mineral the *Voyager RSLS Fabrication Plant* uses up a little at a time doesn't come back on for one
+missing kg. A mineral you switch off yourself stays off: the mod never switches it back on, and the tab marks it
+*MANUAL*, so you can tell the two apart. This works only on ships where each mineral has a storage of its own; where all
+the minerals share one, it can't tell which one is full.
+
+The chunks already in your hold will fill the storage too, once your MPU gets to them, and by then your arm and your
+drones may have brought in many more. With **Count chunks in the cargo hold** on too, the ore of the chunks in your hold
+counts as stored: a mineral goes off as soon as the chunks of it in your hold will fill its storage.
+
+Iron weighs your ship down for little money, but the *Voyager RSLS Fabrication Plant* prints nanodrone parts and mass
+driver slugs from it. The **Iron rule** keeps a little iron aboard, and no more: with it on, Fe's switch is the mod's,
+on while your ship holds less iron than you set, and off once it holds that much. Once it has switched Fe off, a fuel
+chunk's iron counts as wasted.
 
 **Bypass mode** lets the game judge the chunks again for the rest of the dive, as if the mod were switched off, without
 touching your settings. Every dive starts with it off, so you can't forget it on.
@@ -90,20 +110,33 @@ In the **GBM** tab:
   arm and your drones on the ones still worth the space, the next dive starts with them on again. The switch at the top
   and the masses stay as you set them. Off at first: then the switches stay as you left them, from one dive to the
   next. The simulator doesn't count as a dive.
-- *Auto-disable ores when full*: on, a mineral's switch goes off the moment its storage fills, and back on once the
-  storage has room again (see above). Only that moment counts: a storage that is already full when you switch this on,
-  or a mineral you switch back on while its storage is full, is left alone. When its storage fills, the alarm sounds
-  unless *Skip full cargo alarm for disabled ores* is on. Off at first. On ships whose minerals all share one storage,
-  it is dimmed and you can't switch it on.
+- *Auto-disable ores when full*: on, a mineral's switch goes off whenever more of it comes in while its storage is
+  full, and back on once the storage has room again (see above). If you switch a mineral back on while its storage is
+  full, it goes off again with the next chunk of it your MPU finishes. When its storage fills, the alarm sounds unless
+  *Skip full cargo alarm for disabled ores* is on. Off at first. On ships whose minerals all share one storage, it is
+  dimmed and you can't switch it on, nor the three settings that go with it, below.
+- *Count chunks in the cargo hold*, on its right: on, the ore the chunks in your hold will give counts as stored, so a
+  mineral goes off as a chunk of it comes into the hold and fills its storage, and back on only with the free space set
+  beyond that ore. Off at first. You can switch it only while *Auto-disable ores when full* is on.
 - *Free space to re-enable*: how much room, in kg, a mineral's storage needs before the mod switches it back on: 1, 10,
   100 or 1,000 kg, starting at 100 kg. You can change it only while *Auto-disable ores when full* is on.
+- *Iron rule*, with the iron to keep on its right: on, Fe's switch is the mod's, on while your ship holds less iron
+  than that amount (with the iron of the chunks in your hold, while *Count chunks in the cargo hold* is on), and off
+  from that amount on. If you switch Fe yourself, the mod sets it back within a second. Switched off, it leaves Fe's
+  switch as it is, yours again. Off at first. The iron to keep goes from 1,000 kg to 5,000 kg, in steps of 1,000 kg,
+  starting at 2,000 kg, and no higher than your ship's iron storage holds. You can switch it only while *Auto-disable
+  ores when full* is on, and change the amount only while the rule is on too.
 - *Skip full cargo alarm for disabled ores*: on, your ship's alarm stays quiet when the storage of a mineral you
   switched off fills up. Switch the mineral back on, or this off, and the alarm sounds then if its storage is still
   full. Off at first.
-- *Refueling mode*: on, every row also lets through the chunks that would best refill your tank (see above). Off at
-  first.
+- *Refueling mode*: on, chunks with water count as fuel until your tank reaches the target: every one keeps a coloured
+  info box and your arm takes it, and your drones go for the best ones (see above). Off at first.
 - *Target remass %*: how full Refueling mode fills your tank, from 0 % to 100 %, starting at 100 %. You can change it
   only while Refueling mode is on.
+- *At least the Transit reserve*, on its right: on, the target is at least your HUD's *Transit reserve*, the remass the
+  trip back to the station burns on your main drives with your ship and cargo as they are now (without it, the slower
+  xenon drive flies the rest); never more than a full tank. Off at first. You can switch it only while Refueling mode is
+  on.
 - *Bypass mode*: on, the mod does nothing for now, as if the switch at the top were off: the *Geologist* tab's rows
   judge the chunks again, with their own switches and *Minimum value*, and no mineral is switched off or back on. Your
   settings stay as they are. It's never saved: every dive starts with it off.
@@ -121,24 +154,27 @@ on, back when it had a row, that's forgotten.
 In a small window, where the tab is taller than the Onboard Maintenance System, the tab scrolls, with the mouse wheel.
 
 With a gamepad, the D-pad moves down from the switch at the top into the mineral switches, up and down either column,
-left and right between a mineral's switch and its slider, and down from the last mineral through the switches and the
-sliders at the bottom to *Bypass mode*, and the description of what you select shows under it. The tab scrolls to what
-you select, and with the right stick. Press A on a slider to change it with left and right, then A or B when you are
-done.
+left and right between a mineral's switch and its slider, down from the last mineral through the switches and the
+sliders at the bottom to *Bypass mode*, and right to the second setting on a row and back, and the description of what
+you select shows under it. The tab scrolls to what you select, and with the right stick. Press A on a slider to change
+it with left and right, then A or B when you are done.
 
 In the picture, Refueling mode is on, and a chunk needs less of a dear mineral than of a cheap one: 200 kg of Be, the
 dearest, and 200 kg more for each step down in price, to Fe, the cheapest. *Auto-disable ores when full* is on too, and
-Fe was switched off by hand, so it says *MANUAL*.
+Fe was switched off by hand, so it says *MANUAL*. The *Iron rule* is off, so its amount is dimmed.
 
-![The GBM tab, switched on, with each mineral's switch, mass and worth, the line on the geologist, and the switches and the target at the bottom](images/GeologyByMass-settings.png)
+![The GBM tab, switched on, with each mineral's switch, mass and worth, the line on the geologist, and the switches and sliders at the bottom](images/GeologyByMass-settings.png)
 
 ## Changes how the game plays
 
 Compared to the normal game, while the mod's switch is on, which chunks keep a full info box, and which ones your arm and
 your drones go for, depends on how many kg they hold of the minerals you switch on in its tab, not on what they are
-worth or on the minerals switched on in each row. With Refueling mode on too, the chunks it picks to refill your tank
-also count. With *Auto-disable ores when full* on, the mod also switches a mineral off in its tab when that mineral's
-storage fills, and back on once it has room again. With the switch off, or *Bypass mode* on, nothing changes.
+worth or on the minerals switched on in each row. With Refueling mode on too, chunks also count as fuel to refill your
+tank: every one keeps an info box, coloured by how much of it would be wasted, and your arm takes it, while your drones
+and your NT Mining Companion go for the best ones. With *Auto-disable ores when full* on, the mod also switches a
+mineral off in its tab when more of it comes into its full storage, and back on once it has room again, and with the
+*Iron rule* on too, it sets Fe's switch to keep a little iron aboard. With the switch off, or *Bypass mode* on, nothing
+changes.
 
 If the info boxes, the arm, the drones, the full cargo alarm or the *Geologist* tab do something wrong, try again
 without the mod before you report a bug to the game's developers.
@@ -163,10 +199,19 @@ GeologyByMass/Settings.gd RESET_AT_DIVE.default = false -> Off at first
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_RESET_AT_DIVE = "Start every dive with the mineral switches at their defaults" | images/GeologyByMass-settings.png
 GeologyByMass/Settings.gd AUTO_DISABLE.default = false -> Off at first
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_AUTO_DISABLE = "Auto-disable ores when full" | images/GeologyByMass-settings.png
+GeologyByMass/Settings.gd COUNT_HOLD.default = false -> Off at first
+GeologyByMass/i18n/en.po GEOLOGYBYMASS_COUNT_HOLD = "Count chunks in the cargo hold" | images/GeologyByMass-settings.png
 GeologyByMass/Settings.gd REENABLE_FREE.default = 2 -> 100 kg | images/GeologyByMass-settings.png
 GeologyByMass/Settings.gd REENABLE_FREE.min = 0 -> 1
 GeologyByMass/Settings.gd REENABLE_FREE.max = 3 -> 1,000 kg
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_REENABLE_FREE = "Free space to re-enable" | images/GeologyByMass-settings.png
+GeologyByMass/Settings.gd IRON_RULE.default = false -> Off at first
+GeologyByMass/i18n/en.po GEOLOGYBYMASS_IRON_RULE = "Iron rule" | images/GeologyByMass-settings.png
+GeologyByMass/Settings.gd IRON_TARGET.default = 2000 -> 2,000 kg | images/GeologyByMass-settings.png
+GeologyByMass/Settings.gd IRON_TARGET.min = 1000 -> 1,000 kg
+GeologyByMass/Settings.gd IRON_TARGET.max = 5000 -> 5,000 kg
+GeologyByMass/Settings.gd IRON_TARGET.step = 1000 -> 1,000 kg
+GeologyByMass/Code.gd _GEOLOGY_BY_MASS_REENABLE_INTERVAL = 1.0 -> within a second
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_MANUAL_OFF = "MANUAL" | images/GeologyByMass-settings.png
 GeologyByMass/Settings.gd BYPASS.default = false -> starts with it off
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_BYPASS = "Bypass mode" | images/GeologyByMass-settings.png
@@ -177,7 +222,15 @@ GeologyByMass/i18n/en.po GEOLOGYBYMASS_REFUELING = "Refueling mode" | images/Geo
 GeologyByMass/Settings.gd REFUEL_TARGET.default = 100 -> 100 % | images/GeologyByMass-settings.png
 GeologyByMass/Settings.gd REFUEL_TARGET.min = 0 -> 0 %
 GeologyByMass/Settings.gd REFUEL_TARGET.max = 100 -> 100 %
+GeologyByMass/Settings.gd REFUEL_TARGET.step = 5 -> 5 %
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_REFUEL_TARGET = "Target remass %" | images/GeologyByMass-settings.png
+GeologyByMass/Settings.gd REFUEL_TRANSIT.default = false -> Off at first
+GeologyByMass/i18n/en.po GEOLOGYBYMASS_REFUEL_TRANSIT = "At least the %s" -> At least the | images/GeologyByMass-settings.png
+game: Transit reserve, the HUD's name for the remass the trip back burns on the main drives (i18n/en.po HUD_RETURN_FUEL; ships/ship-ctrl.gd sensorGet return.fuel), in the switch's label in the settings picture
+GeologyByMass/InfoBox.gd _GEOLOGY_BY_MASS_SHADES[0] = Color(0.2, 1, 0.2) -> green
+GeologyByMass/InfoBox.gd _GEOLOGY_BY_MASS_SHADES[1] = Color(1, 1, 0.2) -> yellow
+GeologyByMass/InfoBox.gd _GEOLOGY_BY_MASS_SHADES[2] = Color(1, 0.184314, 0.160784) -> red
+GeologyByMass/InfoBox.gd _GEOLOGY_BY_MASS_SHADE_BRIGHTNESS = 0.7 -> dimmer
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_REFUELING_NO_MPU = "Refueling mode (ERROR: No MPU)"
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_REFUELING_NO_REMASS = "Refueling mode (ERROR: MPU makes no remass)"
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_REFUELING_MPU_OFF = "Refueling mode (ERROR: MPU not active)"
