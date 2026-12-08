@@ -1,5 +1,16 @@
 # ArmAltPullBehavior - Changes
 
+## 1.8.2
+- A fed chunk goes into the excavator of the *K37 TNTRL*, the *Antonoff-Titan K225* and the *Cothon-212*, and of their
+  variants, again: since 1.8.0 the arm held it a chunk's radius past the red line, as behind a closed beak, with the
+  beak open. The hold behind their claws is barely wider than a chunk, so the opening, cut to what the hold lets a chunk
+  into, is less than a chunk's radius; but that cut gives how far from the middle a chunk's centre may pass, not how
+  wide the opening is. The beak now counts as closed only when the gap from tip to tip, before the cut, is narrower
+  than a chunk.
+- `Code.gd`: `_entry` returns a fifth element, half the gap from tip to tip before the cut to the hold, which `_outside`
+  uses to tell a closed beak.
+- The README says so: section 1 and For modders.
+
 ## 1.8.1
 - Turning away at once from a target locked on far from the dock slot no longer makes the arm let go of it: the turn
   limit from the lock also keeps the target from drifting more than `maxDist` from the dock slot, where the game lets

@@ -103,8 +103,12 @@ check that it also happens without the mod.
   behind lets a chunk into: on each side, as far out as a circle as big as a chunk, swept straight back from the front
   of the rotors / claws for the red line's clearance, can go without touching the ship's collision shapes. Feeding
   opens the Vulture's grinder wider than its hold, and a chunk let in farther out would scrape the hold's walls, beside
-  the front thrusters, before it counts as cargo. If the opening is narrower than a chunk (a closed beak), a fed chunk
-  is pulled straight forward to a chunk's radius past the red line and held there until the beak opens.
+  the front thrusters, before it counts as cargo. If the gap from tip to tip, before that cut, is narrower than a chunk
+  (a closed beak), a fed chunk is pulled straight forward to a chunk's radius past the red line and held there until
+  the beak opens. The cut gives how far from the middle a chunk's centre may pass, not how wide the opening is: behind
+  the claws of the *K37 TNTRL*, the *Antonoff-Titan K225* and the *Cothon-212*, and of their variants, the hold is
+  barely wider than a chunk, so the opening is cut to less than a chunk's radius with the beak open, and a centred
+  chunk still goes in.
 
 ### 2. Holding while not feeding
 - **What:** the mod holds the target at the dock slot itself, where the game's pull would take it. It comes to the dock
@@ -254,10 +258,11 @@ check that it also happens without the mod.
   game's), each calling the parent's; members `_apbArms` (the ship's arms, each of which adds itself) and `_apbTurnCap`
   (the lowest `_turnLimit` of those arms, on the player's ship outside cutscenes; `INF` otherwise). Other mods may
   extend `ship-ctrl.gd` for other functions: keep your member names different.
-- Functions: `_readChunkRadius`; `_entry` (the measurements: the tip, half the opening, the red line and the front of the
-  rotors / claws; null where the mod does not apply); `_mouthHalf` (half the opening, cut to what the hold lets a chunk
-  into); `_clawsOf` (an excavator's claws, found once per excavator, since `find_node` searches the whole excavator and
-  `_entry` runs every physics frame); `_frontPoint`; `_outside` (where the target must go; null where the mod does not
+- Functions: `_readChunkRadius`; `_entry` (the measurements: the tip, half the opening, the red line, the front of the
+  rotors / claws and half the gap from tip to tip before the cut to the hold, which tells a closed beak; null where the
+  mod does not apply); `_mouthHalf` (half the opening, cut to what the hold lets a chunk into); `_clawsOf` (an
+  excavator's claws, found once per excavator, since `find_node` searches the whole excavator and `_entry` runs every
+  physics frame); `_frontPoint`; `_outside` (where the target must go; null where the mod does not
   apply); `_pathAt` (the path while feeding: the straight zone and the turned aim); `_inwardSpeed` (the feed's speed);
   `_hitsHull` (the sweep test against the ship's collision shapes); `_pullTo` (the force the target needs, given
   through the game's formula); `_roomFor` (the speed a bend and a turn leave room for); `_shorten` (the overload
@@ -307,10 +312,11 @@ check that it also happens without the mod.
   chunk first touches the rotors on their inner side in every case within the arm's strength, and a held one stays
   near where it is held and comes back to the dock slot. With the grinder open, the opening is cut to the hold, and a
   fed chunk moves relative to the hull slower than an impact from the front of the rotors until it would count as
-  cargo. The turn limit is checked there on that rig, before the arm reaches its target against the game's lock rule,
-  with turns started at the lock, and the cap on ships of the game's `ship-ctrl.gd`. `TURN_SHARE`, `LOCK_TURN_SHARE` and
-  `HIT_ENERGY_SHARE` were tuned in the real game, in hidden copies of it running a Vulture Prospector from a save, with
-  the mod (see 1 and 5).
+  cargo. Behind open claws, a hold barely wider than a chunk cuts the opening to less than a chunk's radius, and a fed
+  chunk still goes in. The turn limit is checked there on that rig, before the arm reaches its target against the
+  game's lock rule, with turns started at the lock, and the cap on ships of the game's `ship-ctrl.gd`. `TURN_SHARE`,
+  `LOCK_TURN_SHARE` and `HIT_ENERGY_SHARE` were tuned in the real game, in hidden copies of it running a Vulture
+  Prospector from a save, with the mod (see 1 and 5).
 
 ## Install
 1. In the game folder (next to `Delta-V.exe`), create a folder named `mods`.

@@ -171,8 +171,11 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   (20 cases: feeding or not, grinder or excavator, a block of hull; since 1.6.0 held at the dock slot by the mod while
   not feeding, and while feeding pulled along its path, kept off the hull, or straight in, never outwards, once in line
   with the opening), the EIME's claws, the corridor's edge (pulled straight in exactly while in line with the opening),
-  closed beak, switching ship types, cost, a target held at the dock slot while the ship accelerates (pushed along with
-  it, never ahead of it, the ship taking the opposite push: the 1.3.0 bug flung it away). Plus 8 checks on the real
+  a hold behind the open claws barely wider than a chunk, as the K37 TNTRL's (the opening cut to under a chunk's
+  radius, the gap from tip to tip kept, and a centred fed chunk pulled along its path ahead of the red line and
+  straight in behind it, not held as behind a closed beak), closed beak, switching ship types, cost, a target held at
+  the dock slot while the ship accelerates (pushed along with it, never ahead of it, the ship taking the opposite push:
+  the 1.3.0 bug flung it away). Plus 8 checks on the real
   Eagle-Prospector-VP rig, including the hull inertia `moving` uses; with the grinder open as feeding opens it
   (`GRINDER_OPEN_ARM_ANGLE`), the opening cut to what the hold lets a chunk in without touching its walls;
   PullBehavior's cap on a target's speed relative to the hull (`_hitSpeed`) against the game's impact rule (a hit at it
@@ -1487,7 +1490,7 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   button added to the root (cause not found); in `crew` it does, so the hover is checked there only (`Badge.gd` is the
   same file in every mod). `harness\dive_ship.gd` is the ship `dive` gives the game's `CabinLight.gd`: what it and
   DiveDisableAdrenalineBooster read.
-- **Baseline** (both arm load orders give the same results): `units` 141 checks with both arm mods (77 with PullBehavior
+- **Baseline** (both arm load orders give the same results): `units` 144 checks with both arm mods (80 with PullBehavior
   alone, the same with DiveSkipTransit, GeologyByMass and WeaponMaxPowerSwitch too, in every load order; 75 with
   TargetSelection alone), `still` 9, `moving` 16, `hold` 77, `dive` 8 (the same with
   WeaponMaxPowerSwitch too, in both load orders; 1 control check with `-Mods @()`),
@@ -1522,11 +1525,14 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   `power` and `skip` give the same with DerelictPatientCrew too; `units` gives 11 control
   checks with `-Mods @()`; `-Matrix` gives 16 of 16 in every combination.
   Feeding, a chunk beside the hull is in after 3.0–3.7 s.
-  For comparison with `-ModZip` and older release zips: PullBehavior 1.8.0 fails 2 `units` checks (the turn limit's
-  two: its `_lockTurnLimit`, with one argument, leaves the distance out) and 2 `hold` checks (turning away from the
+  For comparison with `-ModZip` and older release zips: PullBehavior 1.8.1 fails 3 `units` checks (the hold barely
+  wider than a chunk's three: it measures no gap from tip to tip, and holds the fed chunk as behind a closed beak).
+  PullBehavior 1.8.0 fails those 3 and 2 more `units` checks (the turn limit's two: its `_lockTurnLimit`, with one
+  argument, leaves the distance out) and 2 `hold` checks (turning away from the
   chunks locked on 35 and 28 m from the dock slot, which the dock slot leaves more than `maxDist` behind before the arm
-  reaches them). PullBehavior 1.7.2 fails 4 `units` checks (the opening with the grinder open, which it leaves tip to
-  tip, 2.8 m on each side of the middle; the speed cap; and the turn limit's two, which it doesn't have) and 10 `hold`
+  reaches them). PullBehavior 1.7.2 fails 5 `units` checks (the openings with the grinder open and behind the hold
+  barely wider than a chunk, which it leaves tip to tip, 2.8 m and 4.8 m on each side of the middle, though it feeds
+  that chunk; the speed cap; and the turn limit's two, which it doesn't have) and 10 `hold`
   checks: 5 of the 6 hit cases (it feeds at 28 m/s, against an impact from 16.9 m/s for a 7 t chunk; a 2.8 t chunk
   while turning stays below its 26.7 m/s) and 5 of the 6 turns from the lock (its limit starts once the arm reaches
   the target). PullBehavior 1.5.4 (the same pull

@@ -199,6 +199,14 @@ All of it is `ships/ship-ctrl.gd` but where named.
   arms and the cargo baffles are bodies of their own, pinned to the hull and left out of its contacts, so hitting them
   counts nothing, but they knock a chunk on its way in against the walls. Feeding opens the grinder
   (`ships/modules/Grinder.gd`) wider than the hold: measured in the game, 2.8 to 2.9 m to either side of the middle.
+- On the ships with the excavator `ships/modules/Excavator.tscn` (two claws on `Front Bumper.gd`): every *K37 TNTRL*,
+  *Antonoff-Titan K225* and *Cothon-212* model, `Eagle-Prospector-Bald` and `Eagle-Prospector-Fat`. Behind the claws,
+  the hull leaves a channel into the hold barely wider than a chunk (2.08 m across): a chunk moved straight back from
+  the claws' front clears the hull only within 0.03 to 0.13 m of the middle on the K37 TNTRLs, 0.75 to 0.88 m on the
+  K225s and Cothons, and 1.35 m on `Eagle-Prospector-Bald`. On the K37 TNTRLs, K225s and Cothons that is narrower than
+  the gap between the claws' tips as soon as the claws open far enough to let a chunk between them.
+  `Eagle-Prospector-Fat`'s hull leaves the whole gap between the tips. Worked out in the test harness from the ships'
+  collision shapes, to 0.07 m.
 
 ## Chaos
 

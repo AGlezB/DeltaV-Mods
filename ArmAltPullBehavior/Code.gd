@@ -147,8 +147,9 @@ func _readChunkRadius() -> float:
 # red line is the front of the rotors / claws moved forward by _clearance. The rotors and claws move (the beak opens),
 # so this is measured every time.
 # Returns [tip (the middle of the two), half the width of the opening, how far ahead of the tip the
-# red line is, how far ahead of the tip the front of the rotors / claws is], or null for a ship without a
-# grinder or excavator with two rotors / claws (the OCP-209, for one): the mod leaves such ships to the game.
+# red line is, how far ahead of the tip the front of the rotors / claws is, half the width from tip to tip before the
+# cut to the hold], or null for a ship without a grinder or excavator with two rotors / claws (the OCP-209, for one):
+# the mod leaves such ships to the game.
 func _entry():
 	var axis = Vector2(0, -1).rotated(global_rotation)
 	var lateral = axis.rotated(PI / 2)
@@ -164,8 +165,9 @@ func _entry():
 				var fb = _frontPoint(b, axis)
 				var half = abs((fa - fb).dot(lateral)) / 2.0
 				var front = max(0.0, max((fa - tip).dot(axis), (fb - tip).dot(axis)))
+				var gap = half
 				half = _mouthHalf(tip, axis, lateral, front, half)
-				return [tip, half, front + _clearance, front]
+				return [tip, half, front + _clearance, front, gap]
 	return null
 
 # Half the opening `half`, cut down to what the hold behind the rotors / claws lets a chunk into: the largest offset
@@ -244,8 +246,11 @@ func _frontPoint(part, axis: Vector2) -> Vector2:
 #   back to straight forward only when it is a little (a chunk's radius, or half the opening if that is
 #   less) outside the corridor and a chunk's radius behind the red line, so a target near the line or the
 #   corridor's edge does not switch back and forth.
-# - Where the opening is narrower than a chunk (a closed beak), a fed target is pulled straight forward to a
-#   chunk's radius past the red line and held there until the beak opens.
+# - Where the opening from tip to tip is narrower than a chunk (a closed beak), a fed target is pulled straight forward
+#   to a chunk's radius past the red line and held there until the beak opens. Measured before the cut to the hold
+#   (see _mouthHalf), which gives how far from the middle a chunk's centre may pass, not how wide the opening is: a
+#   hold barely wider than a chunk (the K37's) lets a centred chunk in, and cut that small, the open beak would
+#   count as closed.
 # `entry` is _entry()'s result (it is measured here if not given).
 # Returns the offset from the place the target is pulled to (the pull goes against it; while feeding,
 # the offset from the middle of the rotors / claws), or null if the ship is not covered by the mod.
@@ -265,7 +270,7 @@ func _outside(entry = null):
 	var ahead = off.dot(axis) - entry[2] # how far ahead of the red line
 	_toFront = off.dot(axis) - entry[3]
 	var outside = abs(off.dot(lateral)) - entry[1] # how far outside the corridor
-	var open = entry[1] >= _radius
+	var open = entry[4] >= _radius
 	var margin = min(_radius, entry[1] / 2.0)
 	var feeding = feed > 0
 	if feeding and open:

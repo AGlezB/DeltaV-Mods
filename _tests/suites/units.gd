@@ -491,6 +491,30 @@ func run():
 			if arm._feedIn:
 				break
 		check("feeding: in the corridor, slowed down -> pulled straight in", arm._outside() != null and arm._feedIn, str(pb.position))
+		# a hold behind the open claws barely wider than a chunk (the K37 TNTRL's): two walls of hull 2 outside a centred
+		# chunk, from the tip to past the red line's clearance behind it. The opening is cut to the hold, under a chunk's
+		# radius, but the beak is open, so a fed chunk goes in (1.8.0 and 1.8.1 held it ahead of the red line, as behind a
+		# closed beak)
+		var walls = []
+		for s in [-1.0, 1.0]:
+			var wall = CollisionShape2D.new(); wall.shape = RectangleShape2D.new(); wall.shape.extents = Vector2(20, 40)
+			wall.position = T + Vector2(s * (VP.CHUNK_RADIUS + 2.0 + 20.0), 40); ship.add_child(wall); walls.append(wall)
+		pb.linear_velocity = Vector2(); pb.position = T + Vector2(0, - (RL + 3.0 * VP.CHUNK_RADIUS))
+		arm._lastTarget = null
+		yield(get_tree(), "physics_frame")
+		yield(get_tree(), "idle_frame")
+		var ke = arm._entry()
+		check("narrow hold: the opening cut to it, under a chunk's radius; the gap from tip to tip still 48", ke[1] < VP.CHUNK_RADIUS and ke.size() > 4 and abs(ke[4] - 48.0) < 0.01, str(ke))
+		var ks = arm._outside()
+		check("narrow hold, feeding: centred, ahead of the red line, pulled along its path (not held as behind a closed beak)", ks != null and arm._way != null, "%s, path %s" % [ks, arm._way])
+		pb.position = T + Vector2(0, -100)
+		yield(get_tree(), "physics_frame")
+		yield(get_tree(), "idle_frame")
+		ks = arm._outside()
+		check("narrow hold, feeding: centred, behind the red line, pulled straight in", ks != null and arm._feedIn, "%s, pulled in %s" % [ks, arm._feedIn])
+		for wall in walls:
+			ship.remove_child(wall)
+			wall.free()
 		# a closed beak: nothing fits, so there is no corridor
 		w1.position = T - Vector2(17, 0); w2.position = T + Vector2(17, 0)
 		pb.position = T + Vector2(0, -100)
