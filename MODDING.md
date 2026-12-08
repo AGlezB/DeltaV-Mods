@@ -142,8 +142,10 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
      rows, whose mineral switches and Minimum values it disables and dims while its switch is on and its *Bypass mode*
      off); `CargoManifest.gd` → `hud/trtl/ProcessedCargoManifest.gd` (the processed cargo list on the HUD's displays
      and in the OMS, whose full cargo alarm it skips for the minerals switched off in its tab); `InfoBox.gd` →
-     `hud/MineralMark.gd` (the info box by each identified chunk, which it colours by how much of the chunk would be
-     wasted, and by the iron its Iron rule has switched off, while its Refueling mode counts the chunk as fuel).
+     `hud/MineralMark.gd` (the info box by each identified chunk, whose value it shows along with the kg in a box made
+     while its switch is on and its *Bypass mode* off, playing its own copy of the box's `PopIn`, and which it colours
+     by how much of the chunk would be wasted, and by the iron its Iron rule has switched off, while its Refueling mode
+     counts the chunk as fuel).
    - HideStarfield: `Code.gd` → `sfx/GalaxyBackground.gd` (the starry sky, which it hides while its switch is on);
      `GameSettings.gd` → `Settings.gd` (the autoload, whose `cfg` gets the mod's entry before the game loads it from
      the file); `SettingsScreen.gd` → `menu/SettingsLayer.gd` (the game's Settings screen, whose *Accessibility* tab

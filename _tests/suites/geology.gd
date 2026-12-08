@@ -23,7 +23,8 @@ extends "res://harness/suite.gd"
 # (with the mod, its extension), out of the tree but for the chunks to be seen on screen, compared with the same ship on
 # the game's script where the game decides; the MPU and the chunks in the hold are stubs (harness/geology_mpu.gd,
 # harness/geology_chunk.gd). The info box runs on the game's MineralMark.gd (with the mod, its extension) with the
-# parts it reads of hud/MineralMark.tscn. The tab runs on HUDs from harness/geology_hud.tscn (the game's Hud.gd, with an
+# parts it reads of hud/MineralMark.tscn, its PopIn among them (harness/geology_popin.tres): while the mod applies, the
+# box plays its own copy, which shows the value with the kg. The tab runs on HUDs from harness/geology_hud.tscn (the game's Hud.gd, with an
 # Inventory placeholder of harness/geology_oms.tscn: the game's OMS.gd and TabsWithGamepadControl.gd, and the OMS's
 # four role tabs) on harness/geology_ship.gd, whose isValidMineralTarget records each call in place of the game's rule,
 # and which the cargo list reads. While the switch is on, the Geologist tab (the game's hud/SystemMineralList.gd, with
@@ -364,6 +365,41 @@ func strippedKg(water, mineral, waterLeft, massLeft) -> float:
 # Whether two colours are the same, to a rounding.
 func near(a: Color, b: Color) -> bool:
 	return abs(a.r - b.r) < 1e-4 and abs(a.g - b.g) < 1e-4 and abs(a.b - b.b) < 1e-4 and abs(a.a - b.a) < 1e-4
+
+# The calls of `anim`'s method tracks: [time, method] per key, in the tracks' order.
+func methodKeys(anim: Animation) -> Array:
+	var calls = []
+	for track in anim.get_track_count():
+		if anim.track_get_type(track) == Animation.TYPE_METHOD:
+			for key in anim.track_get_key_count(track):
+				calls.append([anim.track_get_key_time(track, key), anim.method_track_get_name(track, key)])
+	return calls
+
+# Whether two animations have the same length, tracks and keys (times, values and transitions).
+func sameAnimation(a: Animation, b: Animation) -> bool:
+	if a.length != b.length or a.get_track_count() != b.get_track_count():
+		return false
+	for track in a.get_track_count():
+		if a.track_get_path(track) != b.track_get_path(track) or a.track_get_key_count(track) != b.track_get_key_count(track):
+			return false
+		for key in a.track_get_key_count(track):
+			if a.track_get_key_time(track, key) != b.track_get_key_time(track, key) or str(a.track_get_key_value(track, key)) != str(b.track_get_key_value(track, key)) or a.track_get_key_transition(track, key) != b.track_get_key_transition(track, key):
+				return false
+	return true
+
+# A copy of `anim` whose call of `method` is removed, or with `at` moved to that time.
+func movedCall(anim: Animation, method: String, at = null) -> Animation:
+	var copy = anim.duplicate()
+	for track in copy.get_track_count():
+		if copy.track_get_type(track) == Animation.TYPE_METHOD:
+			for key in copy.track_get_key_count(track):
+				if copy.method_track_get_name(track, key) == method:
+					var value = copy.track_get_key_value(track, key)
+					copy.track_remove_key(track, key)
+					if at != null:
+						copy.track_insert_key(track, at, value)
+					return copy
+	return copy
 
 # The processed cargo list (the game's hud/trtl/ProcessedCargoManifest.gd; with the mod, its extension) on `ship`, its
 # reader, processing as while it shows.
@@ -1124,7 +1160,9 @@ func run():
 
 	# The wide rows (_geologyByMassRows): the HUD's and the AR-1500 arm's, each its system's own mineralConfig, let every
 	# candidate through, wherever it is; the other rows only the pick: the NT Mining Companion's cradle (a DockingArm
-	# without pickupOnlyMineralTargets), a drone plant's, a copy of the HUD's (rows compare by reference).
+	# without pickupOnlyMineralTargets), a drone plant's, a copy of the HUD's (rows compare by reference). The HUD is a
+	# child of the ship; the arm, the cradle and the drone plant are each the piece a hardpoint holds
+	# (harness/weapon_slot.gd, its `system`), as the game mounts them (weapons/WeaponSlot.tscn); a hardpoint may be empty.
 	var hudScript = GDScript.new()
 	hudScript.source_code = "extends Node\nvar mineralConfig = {}\nfunc isValidMineralTarget(_body):\n\treturn false\n"
 	hudScript.reload()
@@ -1132,17 +1170,30 @@ func run():
 	wHud.set_script(hudScript)
 	wHud.mineralConfig = rHud
 	rs.add_child(wHud)
+	var wSlots = []
 	var wArm = Node.new()
 	wArm.set_script(load("res://harness/geology_system.gd"))
 	wArm.mineralConfig = rArm
-	rs.add_child(wArm)
 	var rCradle = row(CurrentGame.traceMinerals)
 	var wCradle = Node.new()
 	wCradle.set_script(load("res://harness/geology_system.gd"))
 	wCradle.pickupOnlyMineralTargets = false
 	wCradle.mineralConfig = rCradle
-	rs.add_child(wCradle)
+	var plantScript = GDScript.new()
+	plantScript.source_code = "extends Node\nvar mineralConfig = {}\n"
+	plantScript.reload()
 	var rDrones = row(CurrentGame.traceMinerals)
+	var wPlant = Node.new()
+	wPlant.set_script(plantScript)
+	wPlant.mineralConfig = rDrones
+	for piece in [wArm, wCradle, wPlant, null]:
+		var wSlot = Node2D.new()
+		wSlot.set_script(load("res://harness/weapon_slot.gd"))
+		if piece != null:
+			wSlot.add_child(piece)
+			wSlot.system = piece
+		rs.add_child(wSlot)
+		wSlots.append(wSlot)
 	rs.identifiedObjects.clear()
 	var wBest = seen(rs, {"W": 10, "H2O": 3000})
 	var wNext = seen(rs, {"W": 10, "H2O": 2000})
@@ -1150,8 +1201,8 @@ func run():
 	var wBehind = seen(rs, {"W": 10, "H2O": 1000}, OFF_SCREEN)
 	var wAll = [wBest, wNext, wOff, wBehind]
 	rs.reactiveMass = rs.reactiveMassMax - 1000
-	check("the HUD's and the arm's rows: every candidate, beyond what is wanted, with a mineral switched off, off screen", chosenAre(rs, rHud, wAll, wAll) and chosenAre(rs, rArm, wAll, wAll))
-	check("the cradle's row, a drone plant's and a copy of the HUD's: only the pick", chosenAre(rs, rCradle, wAll, [wBest]) and chosenAre(rs, rDrones, wAll, [wBest]) and chosenAre(rs, rHud.duplicate(true), wAll, [wBest]))
+	check("the HUD's and the arm's rows, the arm on a hardpoint: every candidate, beyond what is wanted, with a mineral switched off, off screen", chosenAre(rs, rHud, wAll, wAll) and chosenAre(rs, rArm, wAll, wAll))
+	check("the cradle's row and a drone plant's, each on a hardpoint, and a copy of the HUD's: only the pick", chosenAre(rs, rCradle, wAll, [wBest]) and chosenAre(rs, rDrones, wAll, [wBest]) and chosenAre(rs, rHud.duplicate(true), wAll, [wBest]))
 	rs.reactiveMass = rs.reactiveMassMax
 	check("the tank at the target: none, on the wide rows too", chosenAre(rs, rHud, wAll, []) and chosenAre(rs, rArm, wAll, []))
 
@@ -1275,8 +1326,87 @@ func run():
 	mark._physics_process(shadeInterval)
 	check("its chunk no longer fuel: the game's look back", panel.get("custom_styles/panel") == gameStyle and not priceCell.has_color_override("font_color"))
 	rs.reactiveMass = 0
+
+	# The PopIn the box plays (MineralMark.gd _process plays the animation its `play` names): the game's
+	# (harness/geology_popin.tres, from hud/MineralMark.tscn) on an AnimationPlayer where the scene has it, the mod's
+	# _ready called directly (the game's only draws the box's error). While the mod applies, the box's own copy:
+	# identifyValue alone, where the game calls identifyMinerals, so the ship gets the masses and the value in one record;
+	# every key up to the GridContainer's last where the game has it, every later one (the Price Label's, the box's
+	# margins) sooner by the time from identifyMinerals to identifyValue, and the animation as much shorter.
+	var gamePopIn = load("res://harness/geology_popin.tres")
+	var popPlayer = AnimationPlayer.new()
+	popPlayer.name = "AnimationPlayer"
+	popPlayer.add_animation("PopIn", gamePopIn.duplicate())
+	mark.add_child(popPlayer)
+	mark.animation = popPlayer
+	mark._ready()
+	var quickName = mark._GEOLOGY_BY_MASS_POP_IN
+	var hasQuick = popPlayer.has_animation(quickName)
+	check("while the mod applies, the box plays its own copy of PopIn, the game's left as it was", mark.play == quickName and hasQuick and sameAnimation(popPlayer.get_animation("PopIn"), gamePopIn), [mark.play, hasQuick])
+	var quick = popPlayer.get_animation(quickName) if hasQuick else Animation.new()
+	var mineralsAt = -1.0
+	var valueAt = -1.0
+	for pair in methodKeys(gamePopIn):
+		if pair[1] == "identifyMinerals":
+			mineralsAt = pair[0]
+		elif pair[1] == "identifyValue":
+			valueAt = pair[0]
+	var cut = valueAt - mineralsAt
+	var quickCalls = methodKeys(quick)
+	check("its copy calls identifyValue alone, where the game calls identifyMinerals", mineralsAt >= 0 and cut > 0 and quickCalls.size() == 1 and quickCalls[0][1] == "identifyValue" and is_equal_approx(quickCalls[0][0], mineralsAt), [mineralsAt, valueAt, quickCalls])
+	var gridShown = 0.0
+	for track in gamePopIn.get_track_count():
+		if gamePopIn.track_get_type(track) != Animation.TYPE_METHOD and str(gamePopIn.track_get_path(track)).begins_with("PanelContainer/GridContainer:"):
+			for key in gamePopIn.track_get_key_count(track):
+				gridShown = max(gridShown, gamePopIn.track_get_key_time(track, key))
+	var keysAsExpected = true
+	var keysMoved = 0
+	for track in gamePopIn.get_track_count():
+		if gamePopIn.track_get_type(track) == Animation.TYPE_METHOD:
+			continue
+		var quickTrack = quick.find_track(gamePopIn.track_get_path(track))
+		if quickTrack < 0 or quick.track_get_key_count(quickTrack) != gamePopIn.track_get_key_count(track):
+			keysAsExpected = false
+			break
+		for key in gamePopIn.track_get_key_count(track):
+			var at = gamePopIn.track_get_key_time(track, key)
+			if at > gridShown:
+				at -= cut
+				keysMoved += 1
+			keysAsExpected = keysAsExpected and is_equal_approx(quick.track_get_key_time(quickTrack, key), at) and str(quick.track_get_key_value(quickTrack, key)) == str(gamePopIn.track_get_key_value(track, key)) and quick.track_get_key_transition(quickTrack, key) == gamePopIn.track_get_key_transition(track, key)
+	check("every key up to the GridContainer's last where the game has it, every later one sooner by the time from identifyMinerals to identifyValue, the animation as much shorter", keysAsExpected and keysMoved > 0 and is_equal_approx(quick.length, gamePopIn.length - cut), [gridShown, cut, keysMoved, quick.length, gamePopIn.length])
+	var priceOn = -1.0
+	var priceVisible = quick.find_track(NodePath("PanelContainer/Price:visible"))
+	for key in (quick.track_get_key_count(priceVisible) if priceVisible >= 0 else 0):
+		if priceOn < 0 and quick.track_get_key_value(priceVisible, key) == true:
+			priceOn = quick.track_get_key_time(priceVisible, key)
+	check("the Price Label shown by the time the copy stores the masses and the value", priceOn >= 0 and priceOn <= mineralsAt, [priceOn, mineralsAt])
+	# The game's PopIn while the mod doesn't apply (Bypass mode on, the switch off) and for a box without a ship; and
+	# for a PopIn without either call or calling identifyValue first.
+	var gamePlays = []
+	for how in ["bypass", "off", "no ship"]:
+		if popPlayer.has_animation(quickName):
+			popPlayer.remove_animation(quickName)
+		mark.play = "PopIn"
+		if how == "bypass":
+			rst.setBypassMode(true)
+		elif how == "off":
+			rst.setEnabled(false)
+		else:
+			mark.ship = null
+		mark._ready()
+		gamePlays.append(mark.play == "PopIn" and not popPlayer.has_animation(quickName))
+		rst.setBypassMode(false)
+		rst.setEnabled(true)
+		mark.ship = rs
+	check("the game's PopIn while the mod doesn't apply (Bypass mode on, the switch off), and for a box without a ship", gamePlays == [true, true, true], gamePlays)
+	var oddPopIns = [movedCall(gamePopIn, "identifyValue"), movedCall(gamePopIn, "identifyMinerals"), movedCall(gamePopIn, "identifyValue", mineralsAt / 2)]
+	var noCopies = []
+	for odd in oddPopIns:
+		noCopies.append(mark._geologyByMassQuickened(odd) == null)
+	check("no copy of a PopIn without identifyValue, without identifyMinerals, or calling identifyValue first: the game's", noCopies == [true, true, true], noCopies)
 	mark.free()
-	for wideNode in [wHud, wArm, wCradle]:
+	for wideNode in [wHud] + wSlots:
 		wideNode.free()
 
 	# The full cargo alarm: the processed cargo list (the game's, with the mod its extension) on a stub ship whose W and

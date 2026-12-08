@@ -21,6 +21,11 @@ which mixes every mineral in it and changes with the market.
 The kg are the ones the info box shows, as your geologist estimates them: a better geologist gets them closer. A chunk
 your geologist hasn't identified yet is judged as in the normal game.
 
+With the switch on, a new info box shows the chunk's value along with its kg, instead of a few seconds later: the kg
+decide, so there's nothing to wait for. A box that doesn't pass shrinks sooner too. The *Geologist* tab's mineral map
+then gets each chunk once, where the game counts it twice, once for its kg and once for its value, so the map
+remembers more chunks before it forgets the oldest.
+
 **Refueling mode** brings back some of the chunks the masses hide: those worth taking for their water. Your MPU (the
 Mineral Processing Unit, which turns the chunks you take in into ore) first turns a chunk's water into remass, your
 ship's propellant: the tank takes what fits, and the rest is lost. It always leaves a little water in a chunk. Then it
@@ -173,7 +178,8 @@ Fe was switched off by hand, so it says *MANUAL*. The *Iron rule* is off, so its
 
 Compared to the normal game, while the mod's switch is on, which chunks keep a full info box, and which ones your arm and
 your drones go for, depends on how many kg they hold of the minerals you switch on in its tab, not on what they are
-worth or on the minerals switched on in each row. With Refueling mode on too, chunks also count as fuel to refill your
+worth or on the minerals switched on in each row, and an info box shows a chunk's value along with its kg, without the
+game's wait. With Refueling mode on too, chunks also count as fuel to refill your
 tank: every one keeps an info box, coloured by how much of it would be wasted, and your arm takes it, while your drones
 and your NT Mining Companion go for the best ones. With *Auto-disable ores when full* on, the mod also switches a
 mineral off in its tab when more of it comes into its full storage, and back on once it has room again, and with the

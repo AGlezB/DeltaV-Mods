@@ -265,14 +265,19 @@ func _geologyByMassRefresh():
 # passes as it is (Godot 3 compares dictionaries by reference): the HUD's (hud/Hud.gd isValidMineralTarget, which the
 # info boxes ask through hud/AutopilotOverlay.gd) and the AR-1500 arm's (ships/modules/DockingArm.gd with
 # pickupOnlyMineralTargets: ships/modules/SalvageArm.tscn). The NT Mining Companion's cradle is a DockingArm without it.
+# The HUD is a child of the ship; the arm is the piece mounted on a hardpoint, a child of the ship that holds it as its
+# `system` (ships/WeaponSlot.gd, weapons/WeaponSlot.tscn), as the Geologist tab reads its rows (hud/SystemMineralList.gd).
 func _geologyByMassRows() -> Array:
 	var rows = []
 	for child in get_children():
-		if not "mineralConfig" in child or child.is_queued_for_deletion():
+		var node = child
+		if "system" in child and is_instance_valid(child.system):
+			node = child.system
+		if not "mineralConfig" in node or node.is_queued_for_deletion():
 			continue
-		var arm = "pickupOnlyMineralTargets" in child and child.pickupOnlyMineralTargets
-		if arm or child.has_method("isValidMineralTarget"):
-			rows.append(child.mineralConfig)
+		var arm = "pickupOnlyMineralTargets" in node and node.pickupOnlyMineralTargets
+		if arm or node.has_method("isValidMineralTarget"):
+			rows.append(node.mineralConfig)
 	return rows
 
 # The MPU's efficiencies at its tuned speed, as it applies them (MineralProcessingUnit.gd _physics_process, and the

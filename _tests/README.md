@@ -66,8 +66,9 @@ without the sounds and theme), a bare stub of the projectile `massdriver.gd` pre
 growing across it, its blue down it and its green changing from pixel to pixel. Also bare stubs of the two scenes
 `ship-ctrl.gd` preloads (`sfx/WeldingSparks.tscn`, `ships/modules/EVAflight.tscn`) and of the three the story claim
 beacons preload (`ships/drone/ClaimBeacon.tscn`, `ClaimBeaconForeign.tscn`, `story/DummyBeacon.tscn`), the game's ship
-models (`harness/transponder_models.gd`, written from the keys of `ships` in `ships/Shipyard.gd`), and the station's
-fade-in (`Enceladus.tscn`'s `FadeInCRT`) as an Animation resource of its own (`harness/station_fadein.tres`). For
+models (`harness/transponder_models.gd`, written from the keys of `ships` in `ships/Shipyard.gd`), the station's
+fade-in (`Enceladus.tscn`'s `FadeInCRT`) as an Animation resource of its own (`harness/station_fadein.tres`), and the
+info box's `PopIn` (`hud/MineralMark.tscn`'s) likewise (`harness/geology_popin.tres`). For
 MarketAdvisor: stubs of the Mineral Market (`MineralMarket.tscn`, with the menu theme), its slider rows
 (`MineralSellSlider.tscn`), their price charts (`Minerals/MineralPriceChart.tscn`) and the charts' labels
 (`MarketChartPrice.tscn`), with the game's node paths, scripts, values and connections. For MarketAdvisor and
@@ -416,13 +417,15 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   `harness/geology_chunk.gd`; the chunks to be seen are static bodies in the tree, on or off the screen (no camera: the
   canvas is the screen); the Transit reserve comes from a ship whose script extends the game's with a `sensorGet` that
   gives it for `return.fuel`; the wide rows, from children of the ship: a HUD stub (a `mineralConfig` and an
-  `isValidMineralTarget`), and `harness/geology_system.gd` as the AR-1500 arm and, without `pickupOnlyMineralTargets`,
-  as the NT Mining Companion's cradle. The info box: the game's `MineralMark.gd` (with the mod, its extension), out of
-  the tree, with the parts of `hud/MineralMark.tscn` it reads (a `PanelContainer` with a style of the game's border, its
-  `GridContainer` of Labels and the `Price` Label). The Geologist tab: a list of the game's `SystemMineralList.gd` (with
-  the mod, its extension) added to that OMS's Geologist tab, where the game nests it, building its rows on the stub
-  ship's `systemsChanged` (`getSystems`): the HUD itself, and stubs (`harness/geology_system.gd`) of an arm and of a
-  cargo container's dock (`onlyMinerals`). The full cargo alarm: the game's `hud/trtl/ProcessedCargoManifest.gd` (with
+  `isValidMineralTarget`), and hardpoints (`harness/weapon_slot.gd`, holding its piece as `system`, as the game mounts
+  one) holding `harness/geology_system.gd` as the AR-1500 arm and, without `pickupOnlyMineralTargets`, as the NT Mining
+  Companion's cradle, a drone plant stub (a `mineralConfig` alone), and nothing. The info box: the game's
+  `MineralMark.gd` (with the mod, its extension), out of the tree, with the parts of `hud/MineralMark.tscn` it reads (a
+  `PanelContainer` with a style of the game's border, its `GridContainer` of Labels, the `Price` Label, and an
+  `AnimationPlayer` with the game's `PopIn`, `harness/geology_popin.tres`). The Geologist tab: a list of the game's
+  `SystemMineralList.gd` (with the mod, its extension) added to that OMS's Geologist tab, where the game nests it,
+  building its rows on the stub ship's `systemsChanged` (`getSystems`): the HUD itself, and stubs
+  (`harness/geology_system.gd`) of an arm and of a cargo container's dock (`onlyMinerals`). The full cargo alarm: the game's `hud/trtl/ProcessedCargoManifest.gd` (with
   the mod, its extension) added to the stub ship, which it takes for its reader, and which gives it the stored ore and
   counts its alarms (`soundAlert`); the `Settings` stub has the game's `reduceFlicker` it reads. The line on the
   geologist reads the crew from the `CurrentGame` stub's `state.crew`, with the game's `getCrewNumberWithRole`,
@@ -496,9 +499,11 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   key, none picked), and the MPU back; the switch at the top off, the game decides; the efficiencies at a tuned speed as
   the game's `getParameters`; the picks kept for `_GEOLOGY_BY_MASS_REFUEL_INTERVAL`. The Transit
   reserve (the target 50 %): above the target, not counted with its switch off, the target with it on, none once
-  reached; above the tank, up to the full tank; below the target, the target. The wide rows: the HUD's and the arm's
-  let every candidate through (beyond what is wanted, with a mineral switched off, off screen), the cradle's, a drone
-  plant's and a copy of the HUD's row only the pick; none on any row with the tank at the target. The shades
+  reached; above the tank, up to the full tank; below the target, the target. The wide rows: the HUD's and the arm's,
+  the arm on a hardpoint, let every candidate through (beyond what is wanted, with a mineral switched off, off screen),
+  the cradle's and a drone plant's, each on a hardpoint, and a copy of the HUD's row only the pick; none on any row with
+  the tank at the target (GeologyByMass 3.3.0, which looked for the arm among the ship's children, fails the arm's). The
+  shades
   (`_geologyByMassShade`), the waste share while the Iron rule doesn't act: none for a chunk with nothing wasted, a
   mineral switched off counting on screen or off, the ore the MPU would vent counting with its storage full; iron
   counting once the Iron rule has switched it off, that chunk's share shown above `_GEOLOGY_BY_MASS_IRON_SHADE`, while
@@ -508,7 +513,14 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   `_GEOLOGY_BY_MASS_SHADES` at `_GEOLOGY_BY_MASS_SHADE_BRIGHTNESS`, the border in a copy of the style at
   `_GEOLOGY_BY_MASS_BORDER` times the text, the last colour above 1, no text channel above the game's white and the
   game's style untouched; -1 giving the game's look back; asking its ship every `_GEOLOGY_BY_MASS_SHADE_INTERVAL` and
-  not before, painting a Label added later, and the game's look back once its chunk is no longer fuel. The full cargo
+  not before, painting a Label added later, and the game's look back once its chunk is no longer fuel. Its `PopIn`
+  (the mod's `_ready` called directly): while the mod applies, the box's own copy (`_GEOLOGY_BY_MASS_POP_IN`) in
+  `play`, the game's left as it was; the copy calling `identifyValue` alone, where the game calls `identifyMinerals`;
+  every key up to the `GridContainer`'s last where the game has it, every later one sooner by the time from
+  `identifyMinerals` to `identifyValue`, the animation as much shorter; the `Price` Label shown by the time the copy
+  stores the masses and the value; the game's `PopIn` with Bypass mode on, with the switch off and for a box without a
+  ship; no copy of a `PopIn` without `identifyValue`, without `identifyMinerals`, or calling `identifyValue` first
+  (GeologyByMass 3.3.0, without a copy, stops there). The full cargo
   alarm (W and Fe full, Fe switched off): with the alarm's switch on, the alarm for W and not for Fe, both rows shown;
   Fe switched back on, its alarm then; off again, below full and full again, none; the alarm's switch off, Fe's alarm
   then; the switch at the top off, and another ship's list, the alarm as in the game. Auto-disable ores when full, on a
@@ -1470,7 +1482,7 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 73 (74 with HideStarfield too, in both load orders; 4 control
   checks with `-Mods @()`), `hud` 13 (the same with
   LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 253 (257 with CrewPerfectSort too, in both load
-  orders; the same 253 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 278 (the same with
+  orders; the same 253 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 284 (the same with
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
   6 control checks with `-Mods @()`),
   `fleet` 98 (the same with ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too, and with ShipSaleAdvisor too, in

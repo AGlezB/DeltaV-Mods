@@ -29,7 +29,7 @@
 	station and Owned.tscn instance it, with a Dealer entry that has the game's tooltip node), the ring scene
 	(Game.tscn, with the game's root values and title cards, the asteroid field's masks and the cursor's fade), the two
 	scenes ship-ctrl.gd preloads, the three the story claim beacons preload, the station's fade-in
-	(harness\station_fadein.tres), and what CombatSimulator's arena builds and loads: the simulator's button
+	(harness\station_fadein.tres), the info box's PopIn (harness\geology_popin.tres), and what CombatSimulator's arena builds and loads: the simulator's button
 	(LaunchVRButton.tscn), the asteroid field, BulletTimer, the music and WESpace, a ship scene under ships\, the pirate
 	event (story\PirateCombat.gd), the scene massdriver.gd preloads and stand-ins of the ring maps TheRing.gd preloads.
 	For MarketAdvisor: the Mineral Market (MineralMarket.tscn, with its slider rows, their price charts and the charts'
@@ -1336,6 +1336,15 @@ $fadeId = [regex]::Match($stationPlayer.Groups[1].Value, '(?m)^anims/FadeInCRT =
 $fade = [regex]::Match($stationScene, '(?ms)^\[sub_resource type="Animation" id=' + $fadeId.Groups[1].Value + '\]\n(.*?)(?=^\[)')
 if (-not $stationPlayer.Success -or -not $fadeId.Success -or -not $fade.Success) { throw 'Cannot read the "FadeInCRT" animation from enceladus\Enceladus.tscn' }
 Write-Utf8Lf (Join-Path $project 'harness\station_fadein.tres') ("[gd_resource type=`"Animation`" format=2]`n`n[resource]`n" + $fade.Groups[1].Value.TrimEnd() + "`n")
+
+# The info box's PopIn (hud\MineralMark.tscn: its AnimationPlayer's "PopIn"), as an Animation resource of its own: the
+# geology suite gives it to the info box it builds.
+$markScene = (Get-Content -LiteralPath (Join-Path $GameSource 'hud\MineralMark.tscn') -Raw) -replace "`r`n", "`n"
+$markPlayer = [regex]::Match($markScene, '(?ms)^\[node name="AnimationPlayer" type="AnimationPlayer" parent="\."\]\n(.*?)(?=^\[|\z)')
+$popInId = [regex]::Match($markPlayer.Groups[1].Value, '(?m)^anims/PopIn = SubResource\( (\d+) \)$')
+$popIn = [regex]::Match($markScene, '(?ms)^\[sub_resource type="Animation" id=' + $popInId.Groups[1].Value + '\]\n(.*?)(?=^\[)')
+if (-not $markPlayer.Success -or -not $popInId.Success -or -not $popIn.Success) { throw 'Cannot read the "PopIn" animation from hud\MineralMark.tscn' }
+Write-Utf8Lf (Join-Path $project 'harness\geology_popin.tres') ("[gd_resource type=`"Animation`" format=2]`n`n[resource]`n" + $popIn.Groups[1].Value.TrimEnd() + "`n")
 
 # What CombatSimulator loads and builds (the combat suite). The simulator's button (enceladus\Simulator\LaunchVRButton.tscn,
 # which every screen with one instances, and by whose path the mod finds them): the game's root, with its theme, its

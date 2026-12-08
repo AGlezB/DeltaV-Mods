@@ -13,8 +13,17 @@ extends "res://hud/MineralMark.gd"
 # undiminish) set the panel's margins and the modulate of the box and its parts, never the style or a Label's own
 # colour, so a box paints its own copy of the style and its Labels' font_color, and gives the game's style back.
 #
-# Stacking: the parent's _physics_process is never called (Godot runs every level by itself); new members start with
-# `_`.
+# A box made while the mod applies (Settings.gd applies) shows its chunk's value as it shows its minerals: the mod judges
+# by the masses, so the value has nothing to wait for. The game's PopIn shows the GridContainer, then stores the masses in
+# the ship's identifiedObjects with a value of 0 (identifyMinerals), and only seconds later shows the Price Label and
+# stores the value (identifyValue). The box plays its own copy of PopIn instead (_geologyByMassQuickened), the name of
+# the animation the parent plays being its `play`: the Price Label shows with the GridContainer, the ship gets the masses
+# and the value in one record, so the Geologist tab's mineral map (ship-ctrl.gd addMineralHistory) gets one find of the
+# chunk instead of two, and the animation ends sooner, so a diminish or undiminish the parent queues behind it comes
+# sooner too. A box made while the mod doesn't apply keeps the game's PopIn.
+#
+# Stacking: the parent's _ready and _physics_process are never called (Godot runs every level by itself, _ready the
+# parent's first); new members start with `_`.
 
 # The colours of the shade, from 0 to 1, evenly spaced: green, yellow and red, the HUD's own among those with no channel
 # above 1 (hud/*.tscn), the yellow made to match. Code.gd's _GEOLOGY_BY_MASS_IRON_SHADE is the yellow.
@@ -31,6 +40,9 @@ const _GEOLOGY_BY_MASS_BORDER = 2.0
 # every half second (Code.gd _GEOLOGY_BY_MASS_REFUEL_INTERVAL).
 const _GEOLOGY_BY_MASS_SHADE_INTERVAL = 0.5
 
+# The name of the box's own copy of PopIn among its AnimationPlayer's animations.
+const _GEOLOGY_BY_MASS_POP_IN = "GeologyByMassPopIn"
+
 # The seconds until the box next asks.
 var _geologyByMassShadeIn = 0.0
 
@@ -41,6 +53,67 @@ var _geologyByMassLabels = 0
 # The game's style of the panel, and the box's own copy of it, made when it is first painted.
 var _geologyByMassGameStyle = null
 var _geologyByMassStyle = null
+
+# While the mod applies, the box's own copy of PopIn in place of the game's (see the header).
+func _ready():
+	var applies = false
+	if is_instance_valid(ship) and Tool.claim(ship):
+		if ship.has_method("_geologyByMass"):
+			applies = ship._geologyByMass().applies()
+		Tool.release(ship)
+	if not applies or not animation.has_animation(play):
+		return
+	var quick = _geologyByMassQuickened(animation.get_animation(play))
+	if quick != null:
+		animation.add_animation(_GEOLOGY_BY_MASS_POP_IN, quick)
+		play = _GEOLOGY_BY_MASS_POP_IN
+
+# A copy of `popIn` (the game's PopIn) without the wait for the value: every key after the GridContainer has shown (its
+# tracks' last key) comes earlier, and the animation ends earlier, by the time from identifyMinerals to identifyValue, so
+# the Price Label shows as the GridContainer does, and identifyValue, in identifyMinerals' place, stores the masses and
+# the value at once. null where `popIn` lacks either call or the moves would put a track's keys out of order, which
+# leaves the box the game's PopIn.
+func _geologyByMassQuickened(popIn: Animation):
+	var calls = -1
+	var minerals = -1
+	var valueCalls = -1
+	var value = -1
+	var shown = 0.0
+	var grid = str(get_path_to(gc)) + ":"
+	for track in popIn.get_track_count():
+		if popIn.track_get_type(track) == Animation.TYPE_METHOD:
+			for key in popIn.track_get_key_count(track):
+				var method = popIn.method_track_get_name(track, key)
+				if method == "identifyMinerals" and calls < 0:
+					calls = track
+					minerals = key
+				elif method == "identifyValue" and valueCalls < 0:
+					valueCalls = track
+					value = key
+		elif str(popIn.track_get_path(track)).begins_with(grid):
+			for key in popIn.track_get_key_count(track):
+				shown = max(shown, popIn.track_get_key_time(track, key))
+	if calls < 0 or valueCalls != calls:
+		return null
+	var cut = popIn.track_get_key_time(calls, value) - popIn.track_get_key_time(calls, minerals)
+	if cut <= 0:
+		return null
+	var quick = popIn.duplicate()
+	quick.track_remove_key(calls, minerals)
+	for track in quick.get_track_count():
+		var moved = []
+		var key = quick.track_get_key_count(track) - 1
+		while key >= 0 and quick.track_get_key_time(track, key) > shown:
+			moved.push_front([quick.track_get_key_time(track, key) - cut, quick.track_get_key_value(track, key), quick.track_get_key_transition(track, key)])
+			quick.track_remove_key(track, key)
+			key -= 1
+		var kept = quick.track_get_key_time(track, key) if key >= 0 else -1.0
+		for move in moved:
+			if move[0] < 0 or move[0] <= kept or is_equal_approx(move[0], kept):
+				return null
+			quick.track_insert_key(track, move[0], move[1], move[2])
+	quick.length -= cut
+	return quick
 
 func _physics_process(delta):
 	_geologyByMassShadeIn -= delta

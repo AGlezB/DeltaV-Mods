@@ -1,5 +1,19 @@
 # GeologyByMass - Changes
 
+## 3.4.0
+- With the switch on, an info box shows its chunk's value along with its kg, instead of seconds later: the mod judges
+  by the masses, so there is nothing to wait for. A box that the rows don't let through shrinks that much sooner, and
+  the *Geologist* tab's mineral map gets each chunk once instead of twice (once with its kg, once with its value), so
+  it keeps more chunks before it forgets the oldest. A box made while the switch is off, or *Bypass mode* on, shows the
+  game's wait.
+- Refueling mode: the arm now takes every fuel chunk within its reach, as 3.2.0 meant: the mod looked for the arm
+  among the ship's own children, but the arm is the piece on a hardpoint, so it got only the best chunks on screen,
+  those picked for the drones and the NT Mining Companion.
+- `InfoBox.gd`: new `_GEOLOGY_BY_MASS_POP_IN`, `_ready()` and `_geologyByMassQuickened()`, the box's own copy of the
+  game's `PopIn`.
+- `Code.gd`: `_geologyByMassRows()` reads the piece each hardpoint holds (its `system`), as the *Geologist* tab does.
+- README: the value with the kg, the info box's copy of `PopIn`, the wide rows, the members, the tests.
+
 ## 3.3.0
 - Refueling mode: while the *Iron rule* acts and has switched iron off, a fuel chunk's iron is worse to take than ore
   to vent, since the ship already holds the iron wanted. The drones and the NT Mining Companion take a chunk with that

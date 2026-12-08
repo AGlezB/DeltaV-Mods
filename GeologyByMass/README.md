@@ -8,7 +8,8 @@ This mod changes how the game plays. Compared to vanilla, while the switch on th
 geologist has identified passes every row of the Geologist tab (the HUD's, the arm's, the drones', the NT Mining
 Companion's) when it holds enough mass of a mineral switched on in the mod's tab, whatever the chunk is worth: the
 rows' own mineral switches and *Minimum value* no longer count. So the masses decide which chunks keep a full info box,
-and which ones the arm and the drones go for. With *Refueling mode* on too, the rows also let through chunks the masses
+and which ones the arm and the drones go for, and an info box shows its chunk's value along with its kg, without the
+game's wait. With *Refueling mode* on too, the rows also let through chunks the masses
 refuse, as fuel to refill the remass tank through the MPU up to a target: the info boxes and the arm every such chunk,
 each box coloured by how much of its chunk would be wasted, the drones and the NT Mining Companion the best ones. With
 *Auto-disable ores when full* on, the mod also switches a mineral off on its tab when that mineral's ore comes into its
@@ -45,6 +46,12 @@ Geologist tab to the game's developers, check that it also happens without the m
 - **The overridden controls disabled:** while the switch is on, the Geologist tab disables and dims the mineral
   switches and the *Minimum value* of the rows the mod judges, since they no longer count, as the game dims a switch a
   row can't use. They stay in place, with their values; switched off, they work again, as they were.
+- **The value with the kg:** the game's info box shows its chunk's kg first, and its value only seconds later. While
+  the mod applies, the masses decide, not the value, so a box shows its value along with its kg. The game records the
+  chunk twice, with its kg and then with its value, and the box now records it once, with both: the *Geologist* tab's
+  mineral map, which keeps the latest finds of each mineral, keeps more chunks before it forgets the oldest. A box the
+  HUD's row doesn't let through shrinks that much sooner, since the game shrinks a box only once it has shown in full.
+  A box keeps the way it was made: one made while the mod doesn't apply shows the game's wait.
 - **The mineral switches back to their defaults at each dive:** the switch *Start every dive with the mineral switches
   at their defaults* puts every mineral's switch back to its default when a dive starts: every mineral on, as the
   switches start. During a dive you may switch minerals off as the hold fills, to keep the arm and the drones on the
@@ -182,9 +189,9 @@ Geologist tab to the game's developers, check that it also happens without the m
 - Seven scripts: `Code.gd` (the rule, Refueling mode, the minerals switched off when their storage is full, the Iron
   rule and the start of a dive, a script extension of the ship), `OmsScreen.gd` (adding the tab, a script extension of
   the HUD), `GeologistTab.gd` (disabling the overridden controls, a script extension of the Geologist tab),
-  `CargoManifest.gd` (the full cargo alarm, a script extension of the processed cargo list), `InfoBox.gd` (the colours
-  of the fuel chunks' info boxes, a script extension of the info box), `SettingsUI.gd` (the tab) and `Settings.gd` (the
-  settings model they share).
+  `CargoManifest.gd` (the full cargo alarm, a script extension of the processed cargo list), `InfoBox.gd` (the value
+  shown with the kg, and the colours of the fuel chunks' info boxes, a script extension of the info box),
+  `SettingsUI.gd` (the tab) and `Settings.gd` (the settings model they share).
 - Script extensions (`installScriptExtension` in `ModMain.gd`, in that order) of `res://ships/ship-ctrl.gd`, the script
   of every ship (`Code.gd`), of `res://hud/Hud.gd`, the script of every ship's HUD (`hud/Hud.tscn`,
   `hud/HudBare.tscn`; `OmsScreen.gd`), of `res://hud/SystemMineralList.gd`, the Geologist tab's list of rows
@@ -213,10 +220,10 @@ Geologist tab to the game's developers, check that it also happens without the m
   off, or *Bypass mode* on), else the least mass of each mineral switched on, by mineral: the drone plants ask about
   every chunk in reach at each scan, and every read of the ship's config takes its lock. The row's own `minerals` and
   `minValue` aren't read. The masses come from the ship's `identifiedObjects[hash(object)][0]`, the kg per mineral the
-  box stores (`MineralMark.gd` `scanParent`, then `identifyMinerals` / `identifyValue` -> `ship-ctrl.gd`
-  `addIdentifiedObject`). Anything else (the mod not applying, another ship, a row without mineral targeting, a chunk
-  not in `identifiedObjects`) falls through to the game's: by the value against `minValue` and the LIDAR return against
-  `albedo`.
+  box stores (`MineralMark.gd` `scanParent`, then `identifyMinerals` / `identifyValue`, or `identifyValue` alone in a
+  box made while the mod applies, see the info box below -> `ship-ctrl.gd` `addIdentifiedObject`). Anything else (the
+  mod not applying, another ship, a row without mineral targeting, a chunk not in `identifiedObjects`) falls through to
+  the game's: by the value against `minValue` and the LIDAR return against `albedo`.
 - **Refueling mode** (`Code.gd`): `_geologyByMassRefuels(object, config)` answers from what was last worked out
   (`_geologyByMassRefresh()`), anew at most every `_GEOLOGY_BY_MASS_REFUEL_INTERVAL` seconds (`_geologyByMassChosenAt`),
   since each info box asks about once a second, up to 200 boxes (`hud/AutopilotOverlay.gd` `mineralMarkerMax`), and
@@ -255,12 +262,15 @@ Geologist tab to the game's developers, check that it also happens without the m
     without it is the share × `_GEOLOGY_BY_MASS_IRON_SHADE`, and of one with it `_GEOLOGY_BY_MASS_IRON_SHADE` + the
     share × (1 - `_GEOLOGY_BY_MASS_IRON_SHADE`), so every box with unneeded iron is redder than every box without.
     Otherwise the shade is the share.
-  - **The wide rows** (`_geologyByMassRows()`): the `mineralConfig` of the ship's children that are the HUD (with
-    `isValidMineralTarget`: `hud/Hud.gd`, which the info boxes ask through `hud/AutopilotOverlay.gd`) or the AR-1500
-    arm (`ships/modules/DockingArm.gd` with `pickupOnlyMineralTargets`: `ships/modules/SalvageArm.tscn`). Each system
-    passes its own dictionary as it is, and Godot 3 compares dictionaries by reference, so the row is told by the
-    dictionary itself. The NT Mining Companion's cradle is a `DockingArm` without `pickupOnlyMineralTargets`, and the
-    drone plants aren't children with a `mineralConfig` of that kind, so they get the pick.
+  - **The wide rows** (`_geologyByMassRows()`): the `mineralConfig` of the HUD (with `isValidMineralTarget`:
+    `hud/Hud.gd`, a child of the ship, which the info boxes ask through `hud/AutopilotOverlay.gd`) and of the AR-1500
+    arm (`ships/modules/DockingArm.gd` with `pickupOnlyMineralTargets`: `ships/modules/SalvageArm.tscn`). The arm is
+    mounted on a hardpoint, a child of the ship that holds it as its `system` (`ships/WeaponSlot.gd`,
+    `weapons/WeaponSlot.tscn`), through which the *Geologist* tab reads its row too (`hud/SystemMineralList.gd`), so
+    the mod looks at the piece each child holds, or at the child itself where it holds none. Each system passes its own
+    dictionary as it is, and Godot 3 compares dictionaries by reference, so the row is told by the dictionary itself.
+    The NT Mining Companion's cradle is a `DockingArm` without `pickupOnlyMineralTargets`, and a drone plant has
+    neither, so they get the pick.
   - **The pick:** those the ship holds (`temporaryCargo`: the arm adds its target once it locks on, `DockingArm.gd`
     `targetAsCargo`) or one of its systems targets (`systemTargets`: `DockingArm.gd`, `weapons/drone-plant.gd` with
     `sanbus`, the NT Mining Companion's AI through `aiHomeCradle`) are taken first, wherever they are
@@ -291,6 +301,20 @@ Geologist tab to the game's developers, check that it also happens without the m
   have no channel above the game's white text, so a fuel box is dimmer than the others. At -1 it gives the game's style
   back and clears the Labels' colour. The game's *Colorblind mode* recolours the whole screen afterwards, these colours
   included (`accessability/ColorblindCorrection.tscn`, a CanvasLayer above the HUD's), so the box doesn't read it.
+  The value with the kg: the game's `_process` plays the animation the box's `play` names (`PopIn`) once its random
+  delay (`cnt`) runs out. `PopIn` shows `gc`, then calls `identifyMinerals` (the masses stored in the ship's
+  `identifiedObjects` with a value of 0: `ship-ctrl.gd` `addIdentifiedObject`, which also adds a find of each mineral
+  to the mineral map's history, `addMineralHistory`), and only seconds later shows `priceLabel` and calls
+  `identifyValue` (the masses and the value, and another find). When the mod applies as a box is made (`_ready`, which
+  Godot runs after the game's; `Settings.gd` `applies()`, under the ship's claim), the box plays its own copy instead,
+  added to its AnimationPlayer as `_GEOLOGY_BY_MASS_POP_IN` and named in `play` (`_geologyByMassQuickened()`): without
+  the `identifyMinerals` key, and with every key after the last of `gc`'s tracks (found by the path to `gc`) earlier by
+  the time from `identifyMinerals` to `identifyValue`, and the `length` with them. So `priceLabel` shows with the list,
+  `identifyValue`, in `identifyMinerals`' place, stores the masses and the value in one record and one find, and the
+  animation ends sooner, so a `diminish` or `undiminish` that `_physics_process` queues behind it
+  (`AnimationPlayer.queue`) comes sooner too. Where the animation lacks either call, or a move would put a track's keys
+  out of order, there is no copy and the box plays the game's `PopIn`, as one made while the mod doesn't apply does:
+  the game plays it only once.
 - **The full cargo alarm** (`CargoManifest.gd`): the list rebuilds its rows every `readEvery` seconds while it shows;
   a mineral whose stored mass reaches `getProcessedCargoCapacity` blinks, and the first time, the list sounds the
   ship's alarm (`ship-ctrl.gd` `soundAlert`) and records the mineral in `alerted`, cleared once it is below again. The
@@ -493,8 +517,8 @@ Geologist tab to the game's developers, check that it also happens without the m
 - Overrides, ordinary functions that fall through to the parent with `.name()`: `isValidMineralTarget(object, config)`,
   and `addProcessedCargo(mineral, amount, capacity)` and `processEnteringCargoBay(body)`, which always call the
   parent's first, in `Code.gd`, `instance()` in `OmsScreen.gd`, `updateSystems(systems)` in `GeologistTab.gd`.
-  `Code.gd` also has a `_ready` and a `_physics_process`, `GeologistTab.gd` and `CargoManifest.gd` a `_process`, and
-  `InfoBox.gd` a `_physics_process`: Godot runs those at every level, so none calls the parent's.
+  `Code.gd` and `InfoBox.gd` also have a `_ready` and a `_physics_process`, `GeologistTab.gd` and `CargoManifest.gd` a
+  `_process`: Godot runs those at every level, so none calls the parent's.
 - Members of `Code.gd`: `GeologyByMass` (preload), `_GEOLOGY_BY_MASS_REFUEL_INTERVAL`, `_GEOLOGY_BY_MASS_WATER_LEFT`,
   `_GEOLOGY_BY_MASS_MASS_LEFT`, `_GEOLOGY_BY_MASS_IRON_SHADE`, `_GEOLOGY_BY_MASS_REENABLE_INTERVAL`,
   `_geologyByMassSettings`, `_geologyByMassReenableIn`, `_geologyByMassChosen`, `_geologyByMassFuel`,
@@ -510,31 +534,34 @@ Geologist tab to the game's developers, check that it also happens without the m
   `_geologyByMassOverridden`, `_geologyByMass()`, `_geologyByMassOverride()` and `_geologyByMassControls()`. Of
   `CargoManifest.gd`: `GeologyByMass` (preload), `_geologyByMassSettings`, `_geologyByMassMarked` and
   `_geologyByMass()`. Of `InfoBox.gd`: `_GEOLOGY_BY_MASS_SHADES`, `_GEOLOGY_BY_MASS_SHADE_BRIGHTNESS`,
-  `_GEOLOGY_BY_MASS_BORDER`, `_GEOLOGY_BY_MASS_SHADE_INTERVAL`, `_geologyByMassShadeIn`, `_geologyByMassShown`,
-  `_geologyByMassLabels`, `_geologyByMassGameStyle`, `_geologyByMassStyle`, `_geologyByMassPaint()`,
-  `_geologyByMassColour()` and `_geologyByMassScaled()`.
+  `_GEOLOGY_BY_MASS_BORDER`, `_GEOLOGY_BY_MASS_SHADE_INTERVAL`, `_GEOLOGY_BY_MASS_POP_IN`, `_geologyByMassShadeIn`,
+  `_geologyByMassShown`, `_geologyByMassLabels`, `_geologyByMassGameStyle`, `_geologyByMassStyle`,
+  `_geologyByMassQuickened()`, `_geologyByMassPaint()`, `_geologyByMassColour()` and `_geologyByMassScaled()`.
 - **Stacking.** Other mods may extend the same game scripts: the engine's callbacks (`_ready`, `_process`,
   `_physics_process`) never call the parent's, since Godot runs every level by itself; `isValidMineralTarget` falls
   through to the parent's wherever the mod's rule doesn't apply, `addProcessedCargo` and `processEnteringCargoBay`
   always call the parent's and only read the storage and the hold after it, and `instance()` and `updateSystems` call
   the parent's first; `CargoManifest.gd` only adds to the list's `alerted` what it clears again; `InfoBox.gd` paints
-  only its own box, on its own copy of the style, and gives the game's look back; the members listed above all carry
-  the mod's name. Whatever asks the ship's rule follows it.
+  only its own box, on its own copy of the style, and gives the game's look back, and copies the animation `play`
+  names as its `_ready` runs (the game's `PopIn`, or another that an extension below put there), under a name of its
+  own, leaving that one as it was; the members listed above all carry the mod's name. Whatever asks the ship's rule
+  follows it.
 - Tested only outside the game, in a headless Godot 3.6 (the `geology` suite of the repository's test harness): the
   rule on ships of the game's `ship-ctrl.gd`, out of the tree, with the HUD's row and an arm's or drone plant's row,
   compared with the game's own script where the game decides; Refueling mode on such ships, with chunks on and off
   screen, in the hold, held or targeted, a stub of the MPU and every storage case: the pick (unneeded iron last), the
-  water it strips, the restart gap, the Transit reserve, the wide rows (stubs of the HUD, the arm and the cradle as the
-  ship's children) and the shades, split while the Iron rule acts; the info box with the game's `MineralMark.gd` and the
-  parts of its scene it reads; the minerals switched off when their storage is full and back on with room, the hold
-  counted (chunks entering through the game's `processEnteringCargoBay`), the Iron rule and *Bypass mode*, on such
-  ships; the alarm with the game's `ProcessedCargoManifest.gd` on a stub ship; the start of a dive on such ships, built
-  as `Game.gd` builds the player's, the station's, the simulator's and a teleport's copy; the tab with the game's
-  `Hud.gd`, `OMS.gd`, `TabsWithGamepadControl.gd`, `PriceLabel.gd`, `RepeatingHSlider.gd`, `MineralLabel.gd`,
-  `MineralSystemToggle.gd` and `PlaySoundsOnTheseButtons.gd`, an OMS built as its scene nests the tabs, and stubs of the
-  ship and of `CurrentGame`, with the D-pad's way through the tab and the line on the geologist for every Education
-  level and with morale; the Geologist tab with the game's `SystemMineralList.gd` in that OMS, with rows for the HUD, an
-  arm and a cargo container's dock. The real check is playing the game.
+  water it strips, the restart gap, the Transit reserve, the wide rows (a stub of the HUD as a child of the ship, and
+  of the arm, the cradle and a drone plant, each on a stub of a hardpoint) and the shades, split while the Iron rule
+  acts; the info box with the game's `MineralMark.gd` and the parts of its scene it reads, its `PopIn` among them; the
+  minerals switched off when their storage is full and back on with room, the hold counted (chunks entering through
+  the game's `processEnteringCargoBay`), the Iron rule and *Bypass mode*, on such ships; the alarm with the game's
+  `ProcessedCargoManifest.gd` on a stub ship; the start of a dive on such ships, built as `Game.gd` builds the
+  player's, the station's, the simulator's and a teleport's copy; the tab with the game's `Hud.gd`, `OMS.gd`,
+  `TabsWithGamepadControl.gd`, `PriceLabel.gd`, `RepeatingHSlider.gd`, `MineralLabel.gd`, `MineralSystemToggle.gd` and
+  `PlaySoundsOnTheseButtons.gd`, an OMS built as its scene nests the tabs, and stubs of the ship and of `CurrentGame`,
+  with the D-pad's way through the tab and the line on the geologist for every Education level and with morale; the
+  Geologist tab with the game's `SystemMineralList.gd` in that OMS, with rows for the HUD, an arm and a cargo
+  container's dock. The real check is playing the game.
 
 ## Install
 1. In the game folder (next to `Delta-V.exe`), create a folder named `mods`.
