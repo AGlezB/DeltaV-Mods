@@ -12,22 +12,26 @@ want, and shows who: on the Hire screen, and on Your Crew.
   game's own.
 - **Full jobs:** each job (Pilot, Mechanic, Geologist, Astrogator: the jobs the game draws everyone for hire from) has
   a *Crew limit*, how many crew members with that job you want. Once you have that many or more, the job is full, and
-  a hire in it counts only while earning less than your best-paid crew member in that job: hiring them would mean
-  replacing someone, and only a cheaper hire saves money. The threshold and the tolerance don't apply to a full job.
-  With a limit of 0 and nobody in the job, nobody for hire in it counts. Each limit starts at the most it can be
-  (`CREW_LIMIT_MAX`), so no job is full until you lower its limit.
+  a hire in it counts only while earning less than your best-paid crew member in that job, leaving out those beyond
+  its limit (below), who are going: hiring them would mean replacing someone, and only a cheaper hire saves money. The
+  threshold and the tolerance don't apply to a full job. With a limit of 0, nobody for hire in the job counts: everyone
+  in it is beyond the limit. Each limit starts at the most it can be (`CREW_LIMIT_MAX`), so no job is full until you
+  lower its limit.
 - **Mentors** (with the *Mentor hiring* setting on; it starts off): a job's mentor is your crew member with the highest
   Education in it, of equals the best-paid. Every day the game raises everyone else's Education in the job towards
   the mentor's (`CurrentGame.gd` `giveXp`), so a better mentor raises the whole job. Then:
   - someone for hire with a higher Education than the job's mentor counts, whatever their salary: they would make a
     better mentor;
-  - while the mentor is also your best-paid in the job (equal counts), the job has a place for them beyond its crew
-    limit: its limit is one more (+1), and the mentor's salary is left out of the best-paid salary cheap hires are
-    judged by, so a mentor hired at a price, for their Education, takes no cheap place and doesn't let every hire count.
-    A hire then counts only if they earn no more than the mentor, whatever the threshold and the tolerance say: earning
-    more, they would become the best-paid, and the mentor would lose the place, taking the job over its limit. A cheap
-    hire never takes the place away;
-  - a mentor who isn't the best-paid is one of the cheap crew, and the job counts as it does with the setting off;
+  - while the mentor is also your best-paid in the job (equal counts), leaving out those beyond the limit, the job has
+    a place for them beyond its crew limit: its limit is one more (+1), and the mentor's salary is left out of the
+    best-paid salary cheap hires are judged by, so a mentor hired at a price, for their Education, takes no cheap place
+    and doesn't let every hire count. A hire then counts only if they earn no more than the mentor, whatever the
+    threshold and the tolerance say: earning more, they would become the best-paid, and the mentor would lose the place,
+    taking the job over its limit. A cheap hire never takes the place away;
+  - those beyond the limit don't count against the mentor: they are beyond it whether the mentor has the place or not,
+    so a new mentor paid less than the old one keeps the place, and only the old one is beyond the limit;
+  - a mentor paid less than someone the crew limit keeps is one of the cheap crew, and the job counts as it does with
+    the setting off;
   - a job with a crew limit of 0, or nobody in it, has no mentor: nobody to teach.
 - **On the Hire screen:** everyone who qualifies gets a badge above the values of their details (their name,
   occupation, …), right-aligned with them: the capitals of the mod's name (CCHN), then how many crew members with
@@ -49,8 +53,8 @@ want, and shows who: on the Hire screen, and on Your Crew.
   salary, reading as the `CREWCHEAPHIRENOTIFIER_EXCESS` text says, in the same frame outlined and lettered in the light
   red the crew screens use for a worse stat. They are the best-paid in the job, and of equal salaries the one with the
   lower Education; while *Mentor hiring* applies to the job, never its mentor, who is there for their Education. You
-  then decide whether to dismiss them or raise the limit. A job with a limit of 0 has no mentor, so everyone in it is
-  beyond it.
+  then decide whether to dismiss them or raise the limit. Meanwhile they don't count as your best-paid for cheap hires
+  (above). A job with a limit of 0 has no mentor, so everyone in it is beyond it.
 - **The Crew screen's tabs** get the same mark as the menu entry, the `CREWCHEAPHIRENOTIFIER_ALERT` text with the tab's
   own title: Hire while someone there has a badge, Your Crew while a job has crew beyond its limit. The menu entry is
   marked in either case, so the tabs say which screen to look at.
@@ -132,14 +136,16 @@ want, and shows who: on the Hire screen, and on Your Crew.
   `CurrentGame.state.crew`: `crewCount(occupation)` (your crew with that job), `mentorOf(occupation)` (the one with the
   highest `talent`, shown as Education, of equals the best-paid; null with nobody), `hasMentorSlot(occupation)` (while
   mentor hiring applies to the job: the switch on, the occupation one of `jobs()`, since passengers are listed with the
-  crew, and its crew limit at least 1; only while the mentor's salary is at least everyone else's in the job),
-  `bestPaid(occupation)` (the highest salary among them, the mentor left out while the job has the slot; -1 with
-  nobody), `jobLimit(occupation)` (the crew limit, one more with the slot), `isJobFull(occupation)` (`crewCount` at
-  least `jobLimit`) and `limitFor(occupation)` (the higher of the threshold and `bestPaid` times one plus the
-  tolerance, the tolerance never applying to the threshold, then, with the slot, no more than the mentor's salary).
-  `isCheapHire(member)`: in a full job, `salary` below `bestPaid` (never with nobody in the job); otherwise `salary` at
-  most `limitFor`. `isBetterMentor(member)`: while mentor hiring applies to the job, a `talent` above the mentor's.
-  Both take a hire list member or a Hire screen entry alike, since both have `occupation`, `salary` and `talent`.
+  crew, and its crew limit at least 1; only while the mentor's salary is at least that of everyone else in the job the
+  crew limit keeps: the others sorted as `excessOf` sorts them (`_rankedBut()`), but the first ones, those `excessOf`
+  gives with the slot), `bestPaid(occupation)` (the highest salary among them, leaving out `excessOf`'s and, while the
+  job has the slot, the mentor; -1 with nobody left), `jobLimit(occupation)` (the crew limit, one more with the slot),
+  `isJobFull(occupation)` (`crewCount` at least `jobLimit`) and `limitFor(occupation)` (the higher of the threshold
+  and `bestPaid` times one plus the tolerance, the tolerance never applying to the threshold, then, with the slot, no
+  more than the mentor's salary). `isCheapHire(member)`: in a full job, `salary` below `bestPaid` (never with nobody
+  left, as with a crew limit of 0); otherwise `salary` at most `limitFor`. `isBetterMentor(member)`: while mentor
+  hiring applies to the job, a `talent` above the mentor's. Both take a hire list member or a Hire screen entry alike,
+  since both have `occupation`, `salary` and `talent`.
   `isMentor(member)` (a crew entry or a member of the crew, told apart by `fullName`) is the mentor while mentor hiring
   applies. `excessOf(occupation)`: your crew with that job beyond `jobLimit`, empty for anything but one of `jobs()`
   and for a job within its limit; everyone in the job but the mentor while mentor hiring applies, sorted by `salary`
@@ -148,13 +154,19 @@ want, and shows who: on the Hire screen, and on Your Crew.
   is enough. `isExcess(member)` (either kind `isMentor` takes) is one of them; `hasExcess()`, some job of `jobs()` with
   `crewCount` above `jobLimit`.
 - **Why the best-paid are excess:** a job beyond its limit costs more wages than you want to pay, and dismissing the
-  best-paid saves the most; in a full job, a cheaper hire can replace them later. The mentor is kept, since a mentor is
-  hired for their Education and raises everyone else's in the job.
+  best-paid saves the most. The mentor is kept, since a mentor is hired for their Education and raises everyone else's
+  in the job.
+- **Why `bestPaid` leaves the excess out:** they are going, and judged by their salaries, hires dearer than the crew
+  kept would count: a dear crew member beyond the limit would let almost anyone in the job count.
 - **Why the slot needs the mentor to be the best-paid:** a mentor is hired at a price, for their Education, and the
-  slot keeps that hire from taking a cheap place or raising the salary cheap hires are judged by. A mentor who isn't
-  the best-paid costs no more than the cheap crew, so the job counts as with the switch off. A cheap hire earning more
-  than the mentor would become the best-paid and end the slot, taking the job over its limit, hence the cap in
-  `limitFor`; in a full job, `bestPaid` without the mentor is never above the mentor's salary.
+  slot keeps that hire from taking a cheap place or raising the salary cheap hires are judged by. A mentor paid less
+  than someone the crew limit keeps costs no more than the cheap crew, so the job counts as with the switch off. Those
+  beyond the crew limit don't count: they are beyond it whether the mentor has the slot or not, and once they go the
+  mentor is the best-paid again; counting them would take the slot away and mark one more crew member as excess.
+  `hasMentorSlot` skips the same crew members `excessOf` then gives, so letting them go never takes it away. A cheap
+  hire earning more than the mentor would become the best-paid and end the slot, taking the job over its limit, hence
+  the cap in `limitFor`; in a full job, `bestPaid` without the mentor and the excess is never above the mentor's
+  salary.
 - It updates on `CurrentGame`'s `dayPassed` (`advanceTimeBySeconds` emits it once the clock has moved, so the new
   day's list is ready), `employmentChanged` (`hireCrewmember`, `fireCrewmember`, `setMemberActive`, among others) and
   `xpChanged` (`giveXp`, after `dayPassed`: the mentor is judged by Education), and on the settings'
@@ -391,7 +403,8 @@ want, and shows who: on the Hire screen, and on Your Crew.
   both load orders, with another mod that reorders the crew screens' entries. The mentor rules are checked at their
   edges (ties, the slot, its cap, a crew limit of 0, nobody hired, passengers), and so are the crew beyond a job's
   limit (their order, equal salaries and Educations, benched and on-leave crew, the mentor kept with and without the
-  slot, a limit of 0, a dismissed crew member, passengers). The badges' text is checked wherever it is shown, Your
+  slot, the slot kept with a dearer crew member beyond the limit, the best-paid without them, a limit of 0, a dismissed
+  crew member, passengers). The badges' text is checked wherever it is shown, Your
   Crew's mentor badge's place beside an Education of any width and its excess badge's beside the salary; the Hire
   screen badge's size when the text gets shorter, and its tooltip with a mouse moved through the scene tree's input,
   and with a gamepad on the Hire button's focus. The Crew screen's tabs are built as `enceladus/Crew.tscn` nests them,

@@ -39,7 +39,8 @@ msgstr "%s+1"
 msgid "CREWCHEAPHIRENOTIFIER_MENTOR"
 msgstr "Mentor"
 
-# The same while the mentor holds the place beyond the job's Crew limit (they are also its best-paid).
+# The same while the mentor holds the place beyond the job's Crew limit (they are also its best-paid, leaving out
+# those beyond the limit).
 msgid "CREWCHEAPHIRENOTIFIER_MENTOR_SLOT"
 msgstr "Mentor +1"
 
@@ -52,7 +53,7 @@ msgid "CREWCHEAPHIRENOTIFIER_LIMIT_TOOLTIP"
 msgstr "Your limit for %s: %s"
 
 # The badge's tooltip when the job's crew limit is reached; the first %s is the job, the second the salary of your
-# best-paid crew member in that job.
+# best-paid crew member in that job, leaving out those beyond the limit.
 msgid "CREWCHEAPHIRENOTIFIER_FULL_TOOLTIP"
 msgstr "Your %s crew is full: only hires earning less than %s"
 
@@ -89,7 +90,7 @@ msgstr ""
 "Marks Crew in the station menu while someone for hire earns this much or less.\n"
 "\n"
 "In a job whose crew is full (see Crew limit), only someone earning less than your best-paid crew member in that job "
-"counts, whatever this says."
+"(leaving out those beyond the limit) counts, whatever this says."
 
 msgid "CREWCHEAPHIRENOTIFIER_SALARY_TOLERANCE_DESC"
 msgstr ""
@@ -105,16 +106,17 @@ msgstr ""
 "make a better mentor than yours.\n"
 "\n"
 "Your mentor in a job is whoever has the highest Education in it: every day, everyone else's Education in that job "
-"grows towards theirs. While your mentor is also your best-paid in that job, the limit is one more (+1), the mentor's "
-"salary doesn't count for cheap hires, and a hire counts only if they earn no more than the mentor, whatever the "
-"Salary threshold says: earning more, they would become the best-paid and the mentor would lose the extra place. A "
-"better mentor has a higher Education, whatever their salary. No mentor in a job with a Crew limit of 0 or nobody "
-"hired. Your Crew marks each mentor, with +1 while they hold the extra place."
+"grows towards theirs. While your mentor is also your best-paid in that job (leaving out those beyond the limit, whom "
+"Your Crew marks as Excess), the limit is one more (+1), the mentor's salary doesn't count for cheap hires, and a hire "
+"counts only if they earn no more than the mentor, whatever the Salary threshold says: earning more, they would "
+"become the best-paid and the mentor would lose the extra place. A better mentor has a higher Education, whatever "
+"their salary. No mentor in a job with a Crew limit of 0 or nobody hired. Your Crew marks each mentor, with +1 while "
+"they hold the extra place."
 
 msgid "CREWCHEAPHIRENOTIFIER_CREW_LIMIT_DESC"
 msgstr ""
 "How many crew members with this job you want. Once you have that many, the job is full, and only someone earning "
-"less than your best-paid crew member in it counts.\n"
+"less than your best-paid crew member in it, leaving out those beyond the limit, counts.\n"
 "\n"
 "Each row shows how many of that job you have hired, then the limit, +1 for a mentor (see Mentor hiring): in green "
 "when they are the same, in red when you have hired more. Then Your Crew marks the best-paid beyond the limit as "

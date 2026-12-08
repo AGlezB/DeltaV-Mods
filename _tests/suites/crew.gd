@@ -785,7 +785,7 @@ func run():
 		# Someone in a job with a limit of 0 is beyond it, which marks the entry by itself: the rule is asked directly.
 		var underPaid = member("Pilot", PILOT, h - 100)
 		day([underPaid], hired)
-		check("and with someone in it, a hire earning less than them counts", menu._cheapHireModel.isCheapHire(underPaid) and not menu._cheapHireModel.isCheapHire(member("Pilot", PILOT, h)) and entry(menu) == marked, entry(menu))
+		check("and with someone in it, who is beyond it, not even a hire earning less than them counts", not menu._cheapHireModel.isCheapHire(underPaid) and entry(menu) == marked, entry(menu))
 		# Firing frees the job and hiring fills it, as CurrentGame.fireCrewmember and hireCrewmember announce it.
 		menu._cheapHireModel.setValue(CREW_LIMIT, 1, PILOT)
 		var atThreshold = member("Pilot", PILOT, t)
@@ -923,7 +923,8 @@ func run():
 	var same = member("Same Pilot", PILOT, 20000); same.talent = 0.6
 	setCrew([], [pupil1, pupil2, teacher])
 	settings.setValue(CREW_LIMIT, 2, PILOT)
-	check("mentor: off, no slot, the limit is the crew limit, everyone counts for the best-paid, nobody is a better mentor", not settings.hasMentorSlot(PILOT) and settings.jobLimit(PILOT) == 2 and settings.bestPaid(PILOT) == 9000 and settings.isJobFull(PILOT) and not settings.isBetterMentor(keen))
+	check("mentor: off, no slot, the limit is the crew limit, the one beyond it left out of the best-paid, nobody is a better mentor", not settings.hasMentorSlot(PILOT) and settings.jobLimit(PILOT) == 2 and settings.bestPaid(PILOT) == 1200 and settings.isJobFull(PILOT) and not settings.isBetterMentor(keen), settings.bestPaid(PILOT))
+	check("mentor: off, in that full job a hire counts only below the best-paid of the crew kept, not below the one beyond the limit", settings.isCheapHire(member("Low Hire", PILOT, 1100)) and not settings.isCheapHire(member("Mid Hire", PILOT, 5000)))
 	settings.setValue(mk, true)
 	check("mentor: the switch is stored as a bool", CurrentGame.state.ui.get(id, {}).get(mk) == true and settings.getValue(mk) == true, CurrentGame.state.ui.get(id))
 	check("mentor: the mentor is the highest Education", settings.mentorOf(PILOT) == teacher)
@@ -941,7 +942,7 @@ func run():
 	settings.setValue(mk, true)
 	var richPupil = member("Rich Pupil", PILOT, 15000); richPupil.talent = 0.3
 	setCrew([], [pupil1, richPupil, teacher])
-	check("mentor: a mentor who isn't the best-paid gets no slot, and counts for the best-paid", settings.mentorOf(PILOT) == teacher and not settings.hasMentorSlot(PILOT) and settings.jobLimit(PILOT) == 2 and settings.bestPaid(PILOT) == 15000)
+	check("mentor: a mentor paid less than someone the crew limit keeps gets no slot, and counts for the best-paid, the one beyond the limit left out", settings.mentorOf(PILOT) == teacher and not settings.hasMentorSlot(PILOT) and settings.jobLimit(PILOT) == 2 and settings.bestPaid(PILOT) == 9000, settings.bestPaid(PILOT))
 	check("mentor: without the slot, no cap at the mentor's salary", settings.limitFor(PILOT) > teacher.salary, settings.limitFor(PILOT))
 	settings.setValue("salaryThreshold", th.default)
 	check("mentor: a better mentor still counts there", settings.isBetterMentor(keen))
@@ -983,7 +984,9 @@ func run():
 	setCrew([], [pupil1, pupil2, teacher])
 	check("excess: with mentor hiring on, a best-paid mentor's slot raises the limit, and the mentor is kept: the best-paid but them is beyond it", settings.hasMentorSlot(PILOT) and fullNames(settings.excessOf(PILOT)) == [pupil2.fullName] and not settings.isExcess(teacher), fullNames(settings.excessOf(PILOT)))
 	setCrew([], [pupil1, richPupil, teacher])
-	check("excess: a mentor who isn't the best-paid has no slot, and is still kept", not settings.hasMentorSlot(PILOT) and fullNames(settings.excessOf(PILOT)) == [richPupil.fullName, pupil1.fullName] and not settings.isExcess(teacher), fullNames(settings.excessOf(PILOT)))
+	check("excess: a mentor paid less only than someone beyond the limit still gets the slot, and only that one is beyond it, left out of the best-paid with the mentor", settings.hasMentorSlot(PILOT) and settings.jobLimit(PILOT) == 2 and fullNames(settings.excessOf(PILOT)) == [richPupil.fullName] and not settings.isExcess(teacher) and settings.bestPaid(PILOT) == pupil1.salary, [fullNames(settings.excessOf(PILOT)), settings.bestPaid(PILOT)])
+	settings.setValue(CREW_LIMIT, 2, PILOT)
+	check("excess: a mentor paid less than someone the crew limit keeps has no slot, and is still kept", not settings.hasMentorSlot(PILOT) and fullNames(settings.excessOf(PILOT)) == [richPupil.fullName] and not settings.isExcess(teacher), fullNames(settings.excessOf(PILOT)))
 	settings.setValue(CREW_LIMIT, 0, PILOT)
 	check("excess: a crew limit of 0 has no mentor: everyone is beyond it, best-paid first", fullNames(settings.excessOf(PILOT)) == [richPupil.fullName, teacher.fullName, pupil1.fullName], fullNames(settings.excessOf(PILOT)))
 	setCrew([], [pupil1, teacher])

@@ -32,8 +32,9 @@ numbers:
   10 %, if your best-paid pilot earns 2,000 E$, a pilot for hire counts up to 2,200 E$.
 
 Each job also has a **Crew limit**: how many people with that job you want. Once you have that many, the job is full,
-and someone for hire with that job only counts if they earn less than your best-paid crew member in it: hiring them
-would mean replacing someone, and only a cheaper hire saves you money.
+and someone for hire with that job only counts if they earn less than your best-paid crew member in it, not counting
+those over the limit (see [Too many in a job](#too-many-in-a-job)): hiring them would mean replacing someone, and
+only a cheaper hire saves you money. With a Crew limit of 0, nobody for hire with that job counts.
 
 Your crew means everyone you have hired, also those benched or on leave, because they all draw wages.
 
@@ -42,7 +43,8 @@ Your crew means everyone you have hired, also those benched or on leave, because
 When you have more people in a job than its Crew limit, Your Crew marks the ones over the limit as **Excess**: your
 best-paid in that job, since letting them go saves the most (of two with the same salary, the one with the lower
 Education). With **Mentor hiring** on, the job's mentor is never one of them. You then decide: dismiss them, or raise
-the Crew limit. The badges go as soon as the job is back within its limit.
+the Crew limit. The badges go as soon as the job is back within its limit. Until then, they don't count as your
+best-paid when the mod judges someone for hire: they are going.
 
 ### Mentors
 
@@ -52,9 +54,10 @@ Education, the better-paid), and helps you find a better one:
 
 - Someone for hire with a higher Education than your mentor gets a badge too, whatever their salary: **CCHN**, the two
   numbers, then **Mentor**. Point at it to compare their Education with your mentor's, in percent.
-- A good mentor costs more, so while your mentor is also your best-paid in that job (or paid the same), they get a
-  place of their own: the job takes one more person than its Crew limit, shown as **+1** after the limit, and the
-  mentor's salary doesn't raise the limit for cheap hires.
+- A good mentor costs more, so while your mentor is also your best-paid in that job (or paid the same), not counting
+  those over the limit, they get a place of their own: the job takes one more person than its Crew limit, shown as
+  **+1** after the limit, and the mentor's salary doesn't raise the limit for cheap hires. So when you hire a better
+  mentor who earns less than the old one, the new mentor keeps the place, and only the old one is **Excess**.
 - While your mentor has that place, someone for hire counts as cheap only if they earn no more than the mentor,
   whatever the Salary threshold says. Earning more, they would be your new best-paid, and the mentor would lose the
   place.
@@ -111,7 +114,7 @@ CrewCheapHireNotifier/i18n/en.po CREWCHEAPHIRENOTIFIER_EXCESS = "Excess" -> Exce
 CrewCheapHireNotifier/Badge.gd PAD_MODIFIER_NAME = "LT" -> LT
 CrewCheapHireNotifier/Badge.gd PAD_BUTTON_NAME = "X" -> X
 CrewCheapHireNotifier/i18n/en.po CREWCHEAPHIRENOTIFIER_GROUP = "Cheap hire alert" | images/CrewCheapHireNotifier-settings.png
-CrewCheapHireNotifier/i18n/en.po CREWCHEAPHIRENOTIFIER_SALARY_THRESHOLD_DESC = "Marks Crew in the station menu while someone for hire earns this much or less.\n\nIn a job whose crew is full (see Crew limit), only someone earning less than your best-paid crew member in that job counts, whatever this says." | images/CrewCheapHireNotifier-settings.png
+CrewCheapHireNotifier/i18n/en.po CREWCHEAPHIRENOTIFIER_SALARY_THRESHOLD_DESC = "Marks Crew in the station menu while someone for hire earns this much or less.\n\nIn a job whose crew is full (see Crew limit), only someone earning less than your best-paid crew member in that job (leaving out those beyond the limit) counts, whatever this says." | images/CrewCheapHireNotifier-settings.png
 CrewCheapHireNotifier/Settings.gd SETTINGS.salaryThreshold.default = 1000 -> 1,000 E$ | images/CrewCheapHireNotifier-settings.png
 CrewCheapHireNotifier/Settings.gd SETTINGS.salaryThreshold.min = 0 -> 0 E$
 CrewCheapHireNotifier/Settings.gd SETTINGS.salaryThreshold.max = 10000 -> 10,000 E$

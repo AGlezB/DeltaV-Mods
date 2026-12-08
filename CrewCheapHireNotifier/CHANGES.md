@@ -1,5 +1,19 @@
 # CrewCheapHireNotifier - Changes
 
+## 1.12.1
+- Fix: with *Mentor hiring* on, hiring a better mentor paid less than the old one marked one more crew member *Excess*
+  on *Your Crew* besides the old mentor. The mentor now keeps the place beyond the crew limit while earning at least as
+  much as everyone the crew limit keeps: those beyond it don't count, since they are beyond it whether the mentor has
+  the place or not (`hasMentorSlot()`).
+- Fix: in a full job, hires were judged by the salaries of crew beyond the job's limit too, so a dear crew member
+  marked *Excess* let almost anyone with that job count. The best-paid salary hires are judged by now leaves them out
+  (`bestPaid()`), in every job, with *Mentor hiring* on or off. With a *Crew limit* of 0, everyone in the job is beyond
+  it, so nobody for hire in it counts any more.
+- `CREWCHEAPHIRENOTIFIER_SALARY_THRESHOLD_DESC`, `CREWCHEAPHIRENOTIFIER_MENTOR_HIRING_DESC` and
+  `CREWCHEAPHIRENOTIFIER_CREW_LIMIT_DESC` say so.
+- `Settings.gd`: `_rankedBut()` replaces `_bestPaidBut()`.
+- README: the full jobs, the mentor's place and the crew beyond a job's limit; for modders, the rules and why.
+
 ## 1.12.0
 - Crew beyond a job's limit: while a job has more crew members than its limit (its *Crew limit*, one more for a mentor
   holding the extra place), the best-paid beyond it get a badge on *Your Crew*, left of their salary, in the red of a

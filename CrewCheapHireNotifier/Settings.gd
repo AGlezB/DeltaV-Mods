@@ -136,11 +136,23 @@ func crewCount(occupation) -> int:
 			count += 1
 	return count
 
-# The salary of your best-paid crew member with `occupation`, or -1 with nobody in that job. While the job has a mentor
-# slot (hasMentorSlot), its mentor is left out: their salary is what the slot takes, and judging cheap hires by it
-# would let every hire count.
+# The salary of your best-paid crew member with `occupation` that the job keeps, or -1 with nobody kept. The crew
+# beyond the job's limit (excessOf) are left out: they are going, and judging cheap hires by their salaries would let
+# hires count that cost more than the crew kept. While the job has a mentor slot (hasMentorSlot), its mentor is left
+# out too: their salary is what the slot takes, and judging cheap hires by it would let every hire count. Then the crew
+# left earn no more than the mentor (hasMentorSlot compares the mentor with the same crew), so a hire that counts never
+# takes the slot away. The members left out are told apart by reference: excessOf gives the members of
+# CurrentGame.state.crew themselves, and Godot 3 compares dictionaries by reference, even ones with the same values.
 func bestPaid(occupation) -> float:
-	return _bestPaidBut(occupation, mentorOf(occupation) if hasMentorSlot(occupation) else null)
+	var leftOut = excessOf(occupation)
+	if hasMentorSlot(occupation):
+		leftOut.append(mentorOf(occupation))
+	var best = -1.0
+	for memberName in CurrentGame.state.crew:
+		var member = CurrentGame.state.crew[memberName]
+		if member.occupation == occupation and not leftOut.has(member):
+			best = max(best, member.salary)
+	return best
 
 # Whether you have as many crew members with `occupation` as its limit (jobLimit), or more.
 func isJobFull(occupation) -> bool:
@@ -165,16 +177,23 @@ func mentorOf(occupation):
 	return mentor
 
 # Whether the job's mentor has a place beyond its crew limit and is left out of the salary rules (bestPaid): while
-# mentor hiring applies to the job (_mentorHiringFor), only while the mentor is also the job's best-paid (equal counts).
-# The place is there for a hire made, at a price, for their Education, so that it takes no cheap place and doesn't
-# raise the salary cheap hires are judged by. A cheap hire never earns more than the mentor (limitFor, isCheapHire), so
-# it never takes the slot away. A mentor who isn't the best-paid is one of the cheap crew, and the job counts as it
-# does with the switch off.
+# mentor hiring applies to the job (_mentorHiringFor), only while the mentor earns at least as much as every other crew
+# member in the job that its crew limit keeps (equal counts). The others beyond the crew limit, the first of them as
+# excessOf ranks them (_rankedBut), don't count: they are beyond it whether the mentor has the place or not, and once
+# they go the mentor is the best-paid again. Counting them would take the place away and mark one more crew member
+# beyond the limit. The place is there for a hire made, at a price, for their Education, so that it takes no cheap
+# place and doesn't raise the salary cheap hires are judged by. A cheap hire never earns more than the mentor (limitFor,
+# bestPaid), so it never takes the slot away. A mentor paid less than someone the crew limit keeps is one of the cheap
+# crew, and the job counts as it does with the switch off.
 func hasMentorSlot(occupation) -> bool:
 	if not _mentorHiringFor(occupation):
 		return false
 	var mentor = mentorOf(occupation)
-	return mentor != null and mentor.salary >= _bestPaidBut(occupation, mentor)
+	if mentor == null:
+		return false
+	var others = _rankedBut(occupation, mentor)
+	var beyond = int(max(0, others.size() - getValue("crewLimit", occupation)))
+	return beyond >= others.size() or mentor.salary >= others[beyond].salary
 
 # Whether someone for hire would make a better mentor than the job's own (mentorOf): a higher Education, whatever their
 # salary, while mentor hiring applies to the job. A job with nobody in it has nobody to teach, and no one counts as
@@ -197,21 +216,16 @@ func isMentor(member) -> bool:
 # Your crew members with `occupation` beyond its limit (jobLimit), members of CurrentGame.state.crew: the best-paid
 # first, of equal salaries the lower Education, then by full name, so the same people are picked every time. While
 # mentor hiring applies to the job, its mentor is never one of them: a mentor is there for their Education. Then the
-# crew limit is at least 1, so everyone else is enough. Empty for anything but a job (passengers are listed with the
-# crew) and for a job within its limit.
+# crew limit is at least 1, so everyone else is enough, and jobLimit counts the mentor's slot as hasMentorSlot judges
+# it, without the first of these, so letting them go never takes the slot away. Empty for anything but a job
+# (passengers are listed with the crew) and for a job within its limit.
 func excessOf(occupation) -> Array:
 	if not jobs().has(occupation):
 		return []
 	var extra = crewCount(occupation) - jobLimit(occupation)
 	if extra <= 0:
 		return []
-	var kept = mentorOf(occupation) if _mentorHiringFor(occupation) else null
-	var members = []
-	for memberName in CurrentGame.state.crew:
-		var member = CurrentGame.state.crew[memberName]
-		if member.occupation == occupation and member != kept:
-			members.append(member)
-	members.sort_custom(self, "_excessBefore")
+	var members = _rankedBut(occupation, mentorOf(occupation) if _mentorHiringFor(occupation) else null)
 	members.resize(int(min(extra, members.size())))
 	return members
 
@@ -236,16 +250,17 @@ func hasExcess() -> bool:
 func _mentorHiringFor(occupation) -> bool:
 	return getValue("mentorHiring") and jobs().has(occupation) and getValue("crewLimit", occupation) >= 1
 
-# The salary of your best-paid crew member with `occupation` other than `except` (a member of CurrentGame.state.crew,
-# or null), or -1 with nobody else. Godot 3 compares dictionaries by reference, so this tells `except` apart even from
-# someone with the same values.
-func _bestPaidBut(occupation, except) -> float:
-	var best = -1.0
+# Your crew members with `occupation` other than `except` (a member of CurrentGame.state.crew, or null), in the order
+# excessOf picks them (_excessBefore): the best-paid first. Godot 3 compares dictionaries by reference, so this tells
+# `except` apart even from someone with the same values.
+func _rankedBut(occupation, except) -> Array:
+	var members = []
 	for memberName in CurrentGame.state.crew:
 		var member = CurrentGame.state.crew[memberName]
 		if member.occupation == occupation and member != except:
-			best = max(best, member.salary)
-	return best
+			members.append(member)
+	members.sort_custom(self, "_excessBefore")
+	return members
 
 # The order excessOf picks crew members in (sort_custom): the higher salary first, of equals the lower Education, then
 # the full name.
@@ -273,10 +288,10 @@ func limitFor(occupation) -> float:
 
 # Whether a hire counts: a member of CurrentGame.getAvailableCrew() or a Hire screen entry (enceladus/CrewBio.gd);
 # both have `occupation` and `salary`. In a job that isn't full, a salary at most limitFor (equal counts), which a
-# mentor holding the job's slot caps at their own salary. In a full job, only a salary below your best-paid's in it,
-# whatever the threshold and the tolerance say: a hire there would replace someone, and only a cheaper one saves money;
-# with a mentor slot, the best-paid but the mentor, who earns at least as much, so the slot stays. A full job with
-# nobody in it (a limit of 0) never counts.
+# mentor holding the job's slot caps at their own salary. In a full job, only a salary below the best-paid's of the
+# crew the job keeps (bestPaid: those beyond its limit left out, and a mentor holding the slot), whatever the threshold
+# and the tolerance say: a hire there would replace someone, and only a cheaper one saves money. A full job with nobody
+# kept in it (a limit of 0, where everyone is beyond it) never counts.
 func isCheapHire(member) -> bool:
 	if isJobFull(member.occupation):
 		var best = bestPaid(member.occupation)

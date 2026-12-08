@@ -293,7 +293,8 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   the crew limit (a job below it judged as usual; a limit lowered to the crew hired fills the job at once; in a full
   job a hire at the best-paid salary not marked and one below it marked, the threshold and the tolerance at its
   minimum ignored; another job judged as usual; benched and on-leave crew counted; a limit of 0 with nobody in the job
-  and with someone; firing frees the job and hiring fills it); more crew in a job than its limit marking the entry
+  and with someone, who is beyond it, no hire counting, not even one earning less; firing frees the job and hiring fills
+  it); more crew in a job than its limit marking the entry
   with nobody for hire, raising the limit or dismissing the one too many clearing it, lowering it again marking it
   at once, and passengers counting toward no job's limit;
   that `dayPassed` and `employmentChanged` refresh it both ways and an unmarked entry gets its key back; that a marked entry follows a language change; and
@@ -304,18 +305,21 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   and a job missing or not a number in a saved dictionary, or a crew limit that is not one; saving into
   `CurrentGame.state.ui` under the manifest's id, with the format and mod versions and every job, a job's change
   stored for that job only and as a copy, and a signal only on a change; the % conversion. Mentor hiring: the switch
-  off at first, shown as stored, saved as a bool (also through JSON; anything else saved gives the default); the
-  mentor is the highest Education, of equals the best-paid; a mentor paid at least as much as everyone else in the job
-  gets the slot (the limit +1, left out of the best-paid, the job full at the limit +1, where a hire counts only below
-  the best-paid but the mentor); in a job that isn't full, the salary limit capped at the mentor's salary whatever the
-  threshold, a hire at it counting and one above it not, with no cap switched off or without the slot; a mentor who
-  isn't the best-paid gets no slot and counts for the best-paid; a higher Education is a better mentor, an equal one
-  not; nobody hired, or a crew limit of 0, no mentor, slot or better mentor; another job untouched. Crew beyond a job's
-  limit: nobody at the limit; one over, the best-paid; two over, the two best-paid, best-paid first; another job
-  untouched; of equal salaries the lower Education first, of equal Educations too by full name; benched and on-leave
-  crew counted and picked; with Mentor hiring on, the mentor kept, with the slot (the limit +1, the best-paid but the
-  mentor picked) and without it; a crew limit of 0, everyone, the former mentor too; a dismissed crew member never;
-  passengers never, nor counted. The texts of
+  off at first, shown as stored, saved as a bool (also through JSON; anything else saved gives the default); switched
+  off, no slot, the crew beyond the limit left out of the best-paid, and in that full job a hire counting only below
+  the best-paid of the crew kept, not below the one beyond the limit; the mentor is the highest Education, of equals
+  the best-paid; a mentor paid at least as much as everyone else in the job gets the slot (the limit +1, left out of
+  the best-paid, the job full at the limit +1, where a hire counts only below the best-paid but the mentor); in a job
+  that isn't full, the salary limit capped at the mentor's salary whatever the threshold, a hire at it counting and one
+  above it not, with no cap switched off or without the slot; a mentor paid less than someone the crew limit keeps gets
+  no slot and counts for the best-paid, the one beyond the limit left out; a higher Education is a better mentor, an
+  equal one not; nobody hired, or a crew limit of 0, no mentor, slot or better mentor; another job untouched. Crew
+  beyond a job's limit: nobody at the limit; one over, the best-paid; two over, the two best-paid, best-paid first;
+  another job untouched; of equal salaries the lower Education first, of equal Educations too by full name; benched
+  and on-leave crew counted and picked; with Mentor hiring on, the mentor kept, with the slot (the limit +1, the
+  best-paid but the mentor picked), with the slot while paid less only than someone beyond the limit (only that one
+  picked, left out of the best-paid with the mentor), and without it; a crew limit of 0, everyone, the former mentor
+  too; a dismissed crew member never; passengers never, nor counted. The texts of
   `i18n/en.po`, also in a language without them. The Hire screen: the Hire tab built as `enceladus/Crew.tscn` nests it, around the game's
   `HireableCrew.gd` and `CrewBio.gd`, with a theme holding a Button font color and a flat frame with an overbright
   border, and the menu beside it. Each qualifying person's entry, at and below the limit, has a visible badge:
@@ -1460,8 +1464,8 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   WeaponMaxPowerSwitch too, in both load orders; 1 control check with `-Mods @()`),
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 73 (74 with HideStarfield too, in both load orders; 4 control
   checks with `-Mods @()`), `hud` 13 (the same with
-  LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 251 (255 with CrewPerfectSort too, in both load
-  orders; the same 251 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 274 (the same with
+  LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 253 (257 with CrewPerfectSort too, in both load
+  orders; the same 253 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 274 (the same with
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
   6 control checks with `-Mods @()`),
   `fleet` 98 (the same with ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too, and with ShipSaleAdvisor too, in
