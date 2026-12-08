@@ -11,7 +11,7 @@ Godot project in `TempDir\tests\project` from `_tests\`; the game's own `Docking
 `SystemMineralList.gd`, `HireableCrew.gd`, `CrewBio.gd`, `CurrentCrewManagement.gd`, `PlaySoundsOnTheseButtons.gd`,
 `SystemBuyUI.gd`, `SystemShipUpgradeUI.gd`, `Dealer.gd`, `Game.gd`, `Enceladus.gd`, `TransponderOnIntro.gd`,
 `ship-ctrl.gd`, `Reactor.gd`, `FusionReactor.gd`, `CurrentGame.gd`, `body.gd`, `ClaimOwner.gd`, `ClaimBeacon-1.gd`,
-`ClaimBeaconForeign.gd`, `NewGamePlus.gd`, `WeaponSlot.gd`, `PauseLayer.gd`, `PDT.gd`, `Video.gd`,
+`ClaimBeaconForeign.gd`, `NewGamePlus.gd`, `WeaponSlot.gd`, `PauseLayer.gd`, `PDT.gd`, `Video.gd`, `Flicker.gd`,
 `GravimetricReadout.gd`, `massdriver.gd`, `TheRing.gd`, `MarginViewportUpscale.gd`, `ViewportWithProxy.gd`,
 `NoBulletTime.gd`, `CanvasHidding.gd`, `MouseLayer.gd`, `drone-plant.gd`, `MineralMarket.gd`, `MineralSellSlider.gd`,
 `MineralPriceChart.gd`, `MarketChartPrice.gd`, `InGameMoney.gd`, `ServiceUI.gd`, `ServiceUIInsurance.gd`,
@@ -67,8 +67,9 @@ growing across it, its blue down it and its green changing from pixel to pixel. 
 `ship-ctrl.gd` preloads (`sfx/WeldingSparks.tscn`, `ships/modules/EVAflight.tscn`) and of the three the story claim
 beacons preload (`ships/drone/ClaimBeacon.tscn`, `ClaimBeaconForeign.tscn`, `story/DummyBeacon.tscn`), the game's ship
 models (`harness/transponder_models.gd`, written from the keys of `ships` in `ships/Shipyard.gd`), the station's
-fade-in (`Enceladus.tscn`'s `FadeInCRT`) as an Animation resource of its own (`harness/station_fadein.tres`), and the
-info box's `PopIn` (`hud/MineralMark.tscn`'s) likewise (`harness/geology_popin.tres`). For
+fade-in (`Enceladus.tscn`'s `FadeInCRT`) as an Animation resource of its own (`harness/station_fadein.tres`), the
+info box's `PopIn` (`hud/MineralMark.tscn`'s) likewise (`harness/geology_popin.tres`), and a Fleet entry's fade-in
+(`enceladus/Flicker.tscn`'s `show`) likewise (`harness/fleet_fadein.tres`). For
 MarketAdvisor: stubs of the Mineral Market (`MineralMarket.tscn`, with the menu theme), its slider rows
 (`MineralSellSlider.tscn`), their price charts (`Minerals/MineralPriceChart.tscn`) and the charts' labels
 (`MarketChartPrice.tscn`), with the game's node paths, scripts, values and connections. For MarketAdvisor and
@@ -1138,7 +1139,8 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   money; a click adding less than its price dropped even when the insurance pays, one adding more taken; an undamaged
   hardpoint piece, a damaged piece worth less than the cheapest item. Then Fleet entries built from the stub
   `SystemBuyUI.tscn` as `fleet` builds them, under a Fleet screen stub (`harness/sale_fleet.gd`: `fleet_screen.gd`'s,
-  its list in a column and hidden on `hidefoka` as `Dealer.gd`) among the station's screens (the game's
+  its list in a column, in the game's scroll container (`ScrollWithAnalog.gd`, with the game's scroll actions) as
+  `Dealer.gd`'s `items`, and hidden on `hidefoka` as `Dealer.gd`) among the station's screens (the game's
   `HidingMarginContainer.gd`), beside the Equipment screen stub with that derelict's items; the ships are
   `harness/sale_ship.gd` (a fleet ship whose systems come from its config, with the Repairs screen's figures, damage
   entries and the game's price formulas, set up a frame after entering the tree as the game's ships are, so what waits
@@ -1158,11 +1160,20 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   highlighted; `PAD_BUTTON` alone doing nothing, the twin on the highlighted Sell opening the settings, nothing sold or
   offered; a disabled Sell opening nothing. Prepare: the slots taken down and those kept, a click halving the damage,
   a slot taken down clearing its pieces', the maintenance, the refunds paid and the clicks paid by the insurance, the
-  logs and the mechanics' XP, the old instance dropped and the Fleet screen listing its ships again; the prepared ship
-  in maintenance with Sell disabled, and after it the game's confirmation. The dialog's Sell selling the ship as it is;
-  too little cash; below the minimum gain, the game's confirmation; an offer with no maintenance and no warning; the
-  entries' script keeping the game's path. The control checks (Sell shows the game's confirmation; no note) run on
-  the game's own script.
+  logs and the mechanics' XP, the old instance dropped and the Fleet screen listing its ships again. Then the refresh,
+  as `Dealer.gd` `doAddShips` makes it: the old entry (painted as another mod may: a label's colour, the picture
+  behind the row hidden) taken out and a new entry for the prepared ship made in its place, with the game's fade-in
+  (its `Flicker.gd` and `show`, `harness/fleet_fadein.tres`): at once, the old entry's look (tint, pictures, texts, the
+  name enabled, the overrides), and another ship's new entry, made meanwhile, not; once its ship is ready, the fade-in
+  skipped (as it leaves the entry, the old picture kept), the picture not taken before the fade-in would have ended and
+  then taken from its ship, behind the row too; the prepared ship in maintenance with Sell disabled, and after it the
+  game's confirmation; with the list scrolled down, the refresh's focus on the first entry, which the suite answers as
+  the game's entries do (`gameScrolls`: the glide of `ScrollWithAnalog.gd` `scrollTo`, the jump of
+  `MoveScrollerToMatchThese.gd`), keeping the list where it was, its glide stopped, and a later refresh's (a sale's)
+  scrolling it up to that entry. The dialog's Sell selling the ship as it is; too little cash; below the minimum gain,
+  the game's confirmation; an offer with no maintenance and no warning; the entries' script keeping the game's path.
+  The control checks (Sell shows the game's confirmation; no note) run on the game's own script. ShipSaleAdvisor 1.0.4
+  fails 4 checks (the look, the fade-in, the picture's time, the list).
 - `repairs` (`suites/repairs.gd`): first the settings screen's estimates (`Settings.gd` `failureRate`,
   `performanceLoss`) at every condition the target can take, against the suite's own working of their formulas from the
   constants (the worst damage's square; the middle of the average loss and the worst case, each rounded half up), the
@@ -1496,7 +1507,7 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   MassDriverLeadAim too, in both load orders; 8 control checks with `-Mods @()`),
   `drones` 79 (the same in both load orders, with DroneAltPriorities alone and with LidarContactCallout too; 3 control
   checks with `-Mods @()`), `market` 125 (4 control checks with `-Mods @()`), `services` 53 (3 control checks with
-  `-Mods @()`), `sale` 75 with ShipCopyPaste (in both load orders; 2 control checks with `-Mods ShipCopyPaste` and with
+  `-Mods @()`), `sale` 82 with ShipCopyPaste (in both load orders; 2 control checks with `-Mods ShipCopyPaste` and with
   `-Mods @()`), `repairs` 156 (2 control checks with `-Mods @()`), `callout` 89 (the same with DroneAltPriorities and
   GeologyByMass too, in every load order; 3 control checks with `-Mods @()`), `turret` 101 (the same with
   CombatSimulator too, with WeaponMaxPowerSwitch too, and with MassDriverLeadAim too, in both load orders; 2 control

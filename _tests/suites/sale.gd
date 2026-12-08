@@ -12,10 +12,14 @@ extends "res://harness/suite.gd"
 # its price; an undamaged hardpoint piece; a damaged piece worth less than the cheapest item.
 #
 # Then the station: the game's SystemBuyUI.gd entries in the harness's stub of their scene, in a stub of the Fleet
-# screen (harness/sale_fleet.gd) among the station's screens (the game's HidingMarginContainer.gd), next to a stub of the
-# Equipment screen (harness/fleet_equipment.gd) holding the game's SystemShipUpgradeUI.gd items. The ships are that
-# derelict (harness/sale_ship.gd, also the trial ship's scene in the Shipyard stub), stored in the CurrentGame stub's
-# state. The mod's node names and texts are read from the mod, the gamepad twin's buttons from its Badge.gd.
+# screen (harness/sale_fleet.gd, its list in the game's scroll container, ScrollWithAnalog.gd) among the station's
+# screens (the game's HidingMarginContainer.gd), next to a stub of the Equipment screen (harness/fleet_equipment.gd)
+# holding the game's SystemShipUpgradeUI.gd items. The ships are that derelict (harness/sale_ship.gd, also the trial
+# ship's scene in the Shipyard stub), stored in the CurrentGame stub's state. After Prepare, the suite makes the game's
+# refresh (Dealer.gd doAddShips) itself: the prepared ship's new entry in the old one's place, with the game's fade-in
+# (Flicker.gd and its `show`, harness/fleet_fadein.tres), then the focus on the first entry, which the game's entries
+# answer by scrolling the list up to it (gameScrolls). The mod's node names and texts are read from the mod, the
+# gamepad twin's buttons from its Badge.gd.
 
 const MOD = "ShipSaleAdvisor"
 const ENTRY = "res://enceladus/SystemBuyUI.tscn"
@@ -26,6 +30,20 @@ const H = 3600.0
 const NOW = 5000 # the in-game time
 const SCREEN_SIZE = Vector2(1920, 1080) # the window, which the dialog's width follows
 const OLD_WIDTH_SHARE = 0.4 # the share of the screen the dialog's contents took before they followed their texts
+const SCROLL = "res://enceladus/ScrollWithAnalog.gd" # the Fleet screen's list's scroll container (Dealer.tscn)
+const LIST_HEIGHT = 120 # the list's height: taller than an entry, shorter than two
+const FADE_IN = "res://harness/fleet_fadein.tres" # the game's fade-in of an entry (Flicker.tscn's `show`)
+
+# The old entry's look before Prepare's refresh: its tint, and what another mod may set (a label's colour, the picture
+# behind the row hidden).
+const LOOK_MODULATE = Color(0.9, 0.8, 0.7, 1)
+const LOOK_COLOR = Color(1.0, 0.75, 0.35)
+const LOOK_HIDDEN = Color(1, 1, 1, 0)
+
+# The frames from the new entry's making by which its picture isn't taken yet (the fade-in it skips ends 1 to 2 s after
+# its start, at a random point of its first second), and by which it is.
+const PICTURE_NOT_YET = 55
+const PICTURE_TAKEN = 135
 
 # The Equipment screen's items: slot, system, price, and numVal where given.
 const ITEMS = [
@@ -57,6 +75,7 @@ var screens
 var fleet
 var equipment
 var list # the Fleet screen's entries
+var scroller # their scroll container
 var sold = [] # the ships the entries' `sell` signal gave
 
 # --- The advice ---
@@ -171,9 +190,17 @@ func makeStation():
 	var vb = VBoxContainer.new()
 	vb.name = "VB"
 	fleet.add_child(vb)
+	scroller = ScrollContainer.new()
+	scroller.name = "ScrollContainer"
+	scroller.set_script(load(SCROLL))
+	scroller.follow_focus = true
+	scroller.rect_min_size.y = LIST_HEIGHT
+	vb.add_child(scroller)
 	list = VBoxContainer.new()
 	list.name = "Items"
-	vb.add_child(list)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroller.add_child(list)
+	fleet.items = list
 	screens.add_child(fleet)
 	equipment = load("res://harness/fleet_equipment.gd").new()
 	equipment.name = "Upgrades"
@@ -286,6 +313,8 @@ func run():
 	yield(prepare(entry), "completed")
 	yield(others(), "completed")
 	check("the entries' script keeps the game's path", entry.get_script().resource_path == "res://enceladus/SystemBuyUI.gd")
+	# The prepared ship's old entry, out of the list since Prepare's refresh, as the game frees it.
+	entry.free()
 
 # Without the mod: Sell shows the game's confirmation, and the Fleet screen has no note.
 func control():
@@ -486,15 +515,99 @@ func prepare(entry):
 	check("prepare: the refunds paid, the clicks paid by the insurance", near(CurrentGame.money - before, 187155) and near(CurrentGame.state.insurance, 17000), [CurrentGame.money - before, CurrentGame.state.insurance])
 	check("prepare: logged as the Repairs and Equipment screens log, the mechanics' XP for each click", repairsAndUpgrades() == [8, 6] and CurrentGame.xp.size() == 4, [repairsAndUpgrades(), CurrentGame.xp])
 	check("prepare: the old instance dropped, the Fleet screen lists its ships again", not CurrentGame.ownedShipInstances.has("hash-K37-DER") and fleet.added >= 1)
-	# The prepared ship's entry: in maintenance, Sell disabled; once it is over, nothing left to offer.
+	# The game's refresh: the old entry as the game leaves it (its fade-in over, its picture taken) and as another mod
+	# may paint it, taken out of the list, and a new entry for the prepared ship made in its place, in one step.
+	var picture = pictureTexture()
+	entry.modulate = LOOK_MODULATE
+	entry.sprite.texture = picture
+	entry.background.texture = picture
+	entry.background.self_modulate = LOOK_HIDDEN
+	entry.shipLabel.add_color_override("font_color", LOOK_COLOR)
+	var index = entry.get_index()
+	list.remove_child(entry)
+	var start = Engine.get_physics_frames()
 	var prepared = makeEntry(full)
+	list.move_child(prepared, index)
+	var fadeIn = gameFadeIn(prepared)
+	var texts = []
+	for label in ["shipLabel", "transponder", "makeYearLabel", "shipName"]:
+		texts.append(prepared.get(label).text == entry.get(label).text)
+	var looks = prepared.modulate == LOOK_MODULATE and prepared.sprite.texture == picture and prepared.background.texture == picture
+	var overrides = prepared.background.self_modulate == LOOK_HIDDEN and prepared.shipLabel.get_color("font_color") == LOOK_COLOR
+	check("prepare: the prepared ship's new entry shows the old one's look at once (tint, pictures, texts, the name enabled, other mods' overrides)", looks and overrides and not texts.has(false) and prepared.transponder.text == "K37-DER" and prepared.shipName.disabled == entry.shipName.disabled, [prepared.modulate, texts, prepared.transponder.text])
+	var stranger = makeEntry(derelict("K37-ODD"))
+	check("prepare: another ship's new entry, made meanwhile, doesn't", stranger.modulate != LOOK_MODULATE and stranger.sprite.texture != picture and stranger.transponder.text != entry.transponder.text)
+	var strangerShip = stranger.ship
+	list.remove_child(stranger)
+	stranger.free()
+	strangerShip.free()
+	CurrentGame.ownedShipInstances.erase("hash-K37-ODD")
+	# Its ship ready, the new entry skips the fade-in the game starts, and takes its picture when the fade-in would end.
 	yield(frames(10), "completed")
+	var fadeAnim = fadeIn.get_animation("show")
+	var shown = fadeAnim.track_get_key_value(0, fadeAnim.track_get_key_count(0) - 1)
+	check("prepare: once its ship is ready, the new entry skips the game's fade-in: as the fade-in leaves it at once, the old picture kept meanwhile", prepared.flickered and not fadeIn.is_playing() and prepared.modulate == shown and prepared.sprite.texture == picture and is_instance_valid(prepared.viewport), [prepared.flickered, fadeIn.is_playing(), prepared.modulate])
+	# The harness runs without the render loop: the entry's viewport drawn once, so the picture can be read from it.
+	VisualServer.force_draw(false)
+	# The prepared ship's entry: in maintenance, Sell disabled; once it is over, nothing left to offer.
 	check("prepare: in maintenance, Sell disabled", prepared.get_node("HBox/Sell").disabled)
 	CurrentGame.time = NOW + 80 * H
 	prepared.checkCurrentAndOwned()
 	yield(pressSell(prepared), "completed")
 	check("prepare: once maintenance is over, Sell shows the game's confirmation", not shows(prepared) and gameConfirms(prepared))
 	CurrentGame.time = NOW
+	yield(frames(start + PICTURE_NOT_YET - Engine.get_physics_frames()), "completed")
+	check("prepare: the new entry's picture not taken before the fade-in would have ended", prepared.sprite.texture == picture and is_instance_valid(prepared.viewport))
+	yield(frames(start + PICTURE_TAKEN - Engine.get_physics_frames()), "completed")
+	var taken = prepared.sprite.texture
+	check("prepare: then taken from its ship, as the game takes it, behind the row too", taken is ImageTexture and taken != picture and prepared.background.texture == taken, taken)
+	# Then the refresh's focus on the first entry (SystemBuyUI.gd focus, from Dealer.gd doAddShips): the list, scrolled
+	# down, stays where it was. A later refresh's (a sale's) scrolls it up to that entry, as the game does.
+	var first = list.get_child(0)
+	var nameButton = first.get_node("HBox/ShipName")
+	nameButton.connect("focus_entered", self, "gameScrolls", [first])
+	scroller.scroll_vertical = LIST_HEIGHT * 100
+	yield(frames(2), "completed")
+	var bottom = scroller.scroll_vertical
+	Tool.deferCallWhenIdle(first, "focus")
+	yield(frames(10), "completed")
+	check("prepare: the refresh's focus goes to the first entry, as the game gives it, and the list stays where it was, its glide stopped", nameButton.has_focus() and bottom > 0 and scroller.scroll_vertical == bottom and not scroller.is_processing(), [nameButton.has_focus(), bottom, scroller.scroll_vertical])
+	list.get_child(1).get_node("HBox/Use").grab_focus()
+	yield(frames(2), "completed")
+	Tool.deferCallWhenIdle(first, "focus")
+	yield(frames(10), "completed")
+	check("prepare: a later refresh's focus scrolls the list up to the first entry, as in the game", nameButton.has_focus() and scroller.scroll_vertical == 0, scroller.scroll_vertical)
+	nameButton.disconnect("focus_entered", self, "gameScrolls")
+
+# A picture of its own (a small ImageTexture), to tell one entry's from another's.
+func pictureTexture():
+	var image = Image.new()
+	image.create(4, 4, false, Image.FORMAT_RGBA8)
+	var texture = ImageTexture.new()
+	texture.create_from_image(image)
+	return texture
+
+# The entry stub's flicker, which never ends, replaced by the game's: Flicker.gd with its `show`, held until the entry's
+# first checkPrice plays it (supress, as SystemBuyUI.tscn sets it).
+func gameFadeIn(entry):
+	var stub = entry.get_node("Flicker")
+	entry.remove_child(stub)
+	stub.free()
+	var player = AnimationPlayer.new()
+	player.set_script(load("res://enceladus/Flicker.gd"))
+	player.supress = true
+	player.add_animation("show", load(FADE_IN))
+	player.name = "Flicker"
+	entry.add_child(player)
+	return player
+
+# The game's entries when their name gets the focus: SmoothScrollTo.gd asks the list to glide to the entry
+# (ScrollWithAnalog.gd scrollTo), and MoveScrollerToMatchThese.gd jumps there where it is above the view.
+func gameScrolls(entry):
+	scroller.scrollTo(entry)
+	var top = entry.get_node("HBox/ShipName").rect_global_position.y - scroller.rect_global_position.y + scroller.scroll_vertical
+	if top < scroller.scroll_vertical:
+		scroller.scroll_vertical = int(top)
 
 # The dialog's Sell, too little cash, a high minimum gain, and an offer with no maintenance.
 func others():
@@ -542,6 +655,10 @@ func bindGameKeys():
 	for binding in [["ui_cancel", escKey()], ["pause", escKey()]]:
 		if not InputMap.action_has_event(binding[0], binding[1]):
 			InputMap.action_add_event(binding[0], binding[1])
+	# The game's scroll actions, which the list's ScrollWithAnalog.gd reads with a gamepad; none of them pressed here.
+	for action in ["ui_scroll_up", "ui_scroll_down", "ui_scroll_up2", "ui_scroll_down2"]:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
 
 func idle(count = 2):
 	for i in count:

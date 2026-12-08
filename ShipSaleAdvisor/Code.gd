@@ -30,7 +30,8 @@ extends "res://enceladus/SystemBuyUI.gd"
 #   mechanics' XP, the log, the achievement), each slot as Upgrades.gd buy does it (its pieces' damage cleared as
 #   clearDamageInSlot does, the value set, the refund, the log), the maintenance as addShipMaintanenceTime adds it, then
 #   the copy replaces the stored config and the Fleet screen lists its ships again (Dealer.gd addShips), which makes a
-#   new entry for the prepared ship.
+#   new entry for the prepared ship: it shows the old entry's look until it can show its own, without the game's fade-in
+#   (_ssaTakeLookFrom, checkPrice), and the list stays where it was (focus).
 # - Settings: Shift+Click on an enabled Sell button, or its gamepad twin (Badge.gd isPadShortcut), opens the mod's
 #   settings screen (SettingsUI.gd). A note at the bottom of the Fleet screen says so (FleetNote.gd), in place of a
 #   Shift badge.
@@ -106,6 +107,28 @@ const _SSA_COLUMN_GAP = 2.0
 const _SSA_DIALOG_NODE = "ShipSaleAdvisorDialog"
 const _SSA_SELL_ACTION = "ShipSaleAdvisorSell"
 
+# The meta Prepare leaves on the Fleet screen for the refresh it asks for: the prepared ship's transponder and the entry
+# it had, whose look its new entry takes (_ssaTakeLookFrom); the focus that ends the refresh takes it away and keeps the
+# list where it is (focus).
+const _SSA_PREPARED = "ShipSaleAdvisorPrepared"
+
+# The entry's parts that show its ship (SystemBuyUI.gd's members, enceladus/SystemBuyUI.tscn): its pictures, its texts
+# and its markers.
+const _SSA_LOOK = [
+	"sprite", "background", "shipLabel", "stickerPriceLabel", "transponder", "makeYearLabel", "shipName", "sellPrice",
+	"newMarker", "damagedMarker", "maintainenceMarker", "maintainenceTimeLabel",
+]
+
+# What a part's look is made of, where the part has it, and the overrides of its look (the game sets none: they are
+# other mods').
+const _SSA_LOOK_PROPERTIES = ["text", "texture", "visible", "self_modulate", "disabled"]
+const _SSA_LOOK_COLORS = ["font_color"]
+const _SSA_LOOK_FONTS = ["font"]
+
+# The entry's fade-in (enceladus/Flicker.tscn, its `show`), which SystemBuyUI.gd checkPrice plays once its ship is
+# ready.
+const _SSA_FLICKER = "Flicker"
+
 # The texts (i18n/en.po).
 const _SSA_TEXT_INTRO = "SHIPSALEADVISOR_INTRO"
 const _SSA_TEXT_SALE_NOW = "SHIPSALEADVISOR_SALE_NOW"
@@ -131,6 +154,7 @@ var _ssaShown = "" # what it shows: Prepare applies only an offer that still rea
 var _ssaBusy = false # while an offer is worked out
 var _ssaSold = false # once its Sell has sold the ship
 var _ssaClosedFrame = -1 # the frame in which Esc closed it
+var _ssaTookLook = false # the prepared ship's new entry, showing the old entry's look until its ship is ready
 
 func _ready():
 	if not owned:
@@ -143,6 +167,7 @@ func _ready():
 	if fleet != null:
 		fleet.connect("visibility_changed", self, "_ssaFleetVisibility")
 		_ssaAddNote(fleet)
+		_ssaTakeLookFrom(fleet)
 
 # Esc (or the pause button) while the dialog shows closes the dialog only: children get _input
 # before their parents, so the Fleet screen (Dealer.gd _input, which closes on these) doesn't see it, and every later
@@ -781,11 +806,104 @@ func _ssaPreparePressed():
 	if JSON.print(_ssaDescribe(offer)) != _ssaShown:
 		_ssaShow(offer)
 		return
+	var transponder = ship.transponder if is_instance_valid(ship) else ""
 	var applied = _ssaApply(offer)
 	_ssaClose()
 	var fleet = _ssaFleet()
 	if applied and fleet != null:
+		fleet.set_meta(_SSA_PREPARED, {"transponder": transponder, "entry": self})
 		fleet.addShips()
+
+# The Fleet screen's refresh gives the focus to its first entry, the ship flown (Dealer.gd doAddShips), and that focus
+# scrolls the list up to it: the entry's ShipName asks the list to glide there (SmoothScrollTo.gd, ScrollWithAnalog.gd
+# scrollTo), and where the entry was already listed when the screen opened, MoveScrollerToMatchThese.gd jumps there.
+# The glide stops on its first frame if the scroll has moved since the last one (ScrollWithAnalog.gd _process takes that
+# for the player's hand): after a sale near the bottom of the list, the list loses a row and the ScrollContainer pulls
+# the scroll back, so it stays; after Prepare, the new entry takes the old one's place, nothing moves the scroll, and
+# the list would glide to the top. So after Prepare's refresh the focus is the game's, and right after it, in the same
+# physics step and before anything is drawn (Tool.gd runs its physics calls in order), the list is put back and the
+# glide stopped.
+func focus():
+	.focus()
+	var fleet = _ssaFleet() if owned else null
+	if fleet == null or not fleet.has_meta(_SSA_PREPARED):
+		return
+	fleet.remove_meta(_SSA_PREPARED)
+	var items = fleet.get("items")
+	var list = items.get_parent() if items is Node else null
+	if list is ScrollContainer:
+		Tool.deferCallInPhysics(self, "_ssaKeepList", [list, list.scroll_vertical])
+
+# The list back at `at`, and its glide stopped: ScrollWithAnalog.gd's _process is the glide, and what needs it again
+# (the right stick, the next scrollTo) turns it back on.
+func _ssaKeepList(list, at: int):
+	if is_instance_valid(list):
+		list.scroll_vertical = at
+		list.set_process(false)
+
+# The prepared ship's new entry, made while the Fleet screen lists its ships again after Prepare, takes on the look of
+# the entry it replaces, which is out of the list but still there until the listing is done. A new entry starts
+# transparent and fades in once its ship is ready (checkPrice); this one shows at once as the row was, in the same step
+# the old entry leaves, so the row never goes empty: for the player it is the same ship.
+func _ssaTakeLookFrom(fleet: Node):
+	if not fleet.has_meta(_SSA_PREPARED) or not is_instance_valid(ship):
+		return
+	var prepared = fleet.get_meta(_SSA_PREPARED)
+	var old = prepared.get("entry") if prepared is Dictionary else null
+	if not is_instance_valid(old) or old == self or prepared.get("transponder") != ship.transponder:
+		return
+	modulate = old.modulate
+	for member in _SSA_LOOK:
+		var mine = get(member)
+		var theirs = old.get(member)
+		if mine is CanvasItem and theirs is CanvasItem:
+			_ssaCopyLook(mine, theirs)
+	_ssaTookLook = true
+
+# One part's look onto another's: what it shows and its overrides. A picture the old entry still draws live (a
+# ViewportTexture, before its fade-in has ended) is left out: it belongs to the old entry's viewport, which goes with
+# it.
+func _ssaCopyLook(mine: CanvasItem, theirs: CanvasItem):
+	for property in _SSA_LOOK_PROPERTIES:
+		if property in theirs and property in mine:
+			var value = theirs.get(property)
+			if not value is ViewportTexture:
+				mine.set(property, value)
+	if mine is Control and theirs is Control:
+		for name in _SSA_LOOK_COLORS:
+			if theirs.has_color_override(name):
+				mine.add_color_override(name, theirs.get_color(name))
+		for name in _SSA_LOOK_FONTS:
+			if theirs.has_font_override(name):
+				mine.add_font_override(name, theirs.get_font(name))
+
+# The game's first run with the ship ready fills the entry in and starts its fade-in (SystemBuyUI.gd checkPrice: the
+# Flicker's `show` from a random point, then stopUpdating takes the picture once it ends). The prepared ship's entry,
+# already showing the row, skips the fade-in; its texts and markers are the prepared ship's from here on.
+func checkPrice():
+	var fresh = not flickered
+	.checkPrice()
+	if fresh and flickered and _ssaTookLook:
+		_ssaTookLook = false
+		_ssaSkipFadeIn()
+
+# The entry as the fade-in leaves it, at once, and its picture taken when the fade-in would have ended, as the game
+# takes it: the ship drawn in the entry's viewport until then, the old entry's picture shown meanwhile.
+func _ssaSkipFadeIn():
+	var flicker = get_node_or_null(_SSA_FLICKER)
+	if not is_inside_tree() or not flicker is AnimationPlayer or not flicker.is_playing():
+		return
+	var length = flicker.current_animation_length
+	var left = max(0.0, length - flicker.current_animation_position)
+	if flicker.is_connected("animation_finished", self, "stopUpdating"):
+		flicker.disconnect("animation_finished", self, "stopUpdating")
+	flicker.seek(length, true)
+	flicker.stop()
+	get_tree().create_timer(left).connect("timeout", self, "_ssaTakePicture")
+
+func _ssaTakePicture():
+	if is_instance_valid(viewport):
+		stopUpdating(null)
 
 # Applies the offer: the prepared config in place of the stored one (the instance built from it dropped, as
 # CurrentGame.gd switchShipTo drops one), then the clicks paid and logged as doFixSystem does, the slots' refunds as

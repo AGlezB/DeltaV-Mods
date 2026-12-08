@@ -678,6 +678,19 @@ while that ship is flown (hiring, firing, who dives) and puts aboard when the pl
   (thrusters and weapons queue it in their `_ready`, ahead of the ship's `setupShip`; the reactor and the HUD read it
   on demand), so the price is right: in game 1.93.1, measured on used ships made and aged as the *Dealer* makes them
   (ShotRenderer's `used` and `appraise` steps, `_shots/README.md`).
+- **The list** is made again (`Dealer.gd` `addShips`, in `Tool.gd`'s physics queue) when the screen opens, after a sale
+  or a switch, and every in-game hour. It matches entries to ships by a hash of their config (`CurrentGame.gd`
+  `shipHashFromConfig`): an entry whose ship's config is unchanged is put back in its place, and a ship whose config
+  changed gets a new entry, made in the same step the old one is dropped. A new entry (`enceladus/SystemBuyUI.tscn`)
+  starts transparent (its `modulate`) and appears once its ship is set up (`SystemBuyUI.gd` `checkPrice`): it plays
+  `enceladus/Flicker.tscn`'s `show` from a random point of its first second (transparent until 1 s, a flash at 1.3 s,
+  normal at 2 s), and at its end `stopUpdating` takes the entry's picture from its ship's viewport. Last, the first
+  entry, the current ship, gets the focus (`focus`), which scrolls the list up to it: each button's
+  `SmoothScrollTo.gd` asks the list to glide to its entry (`enceladus/ScrollWithAnalog.gd` `scrollTo`), and
+  `menu/MoveScrollerToMatchThese.gd` jumps there, for the entries listed when the list last showed or hid (it hooks
+  their buttons on its `visibility_changed`). The glide stops at its first frame when the scroll has moved since the
+  previous glide, which it takes for the player's hand (`_process`): a sale near the bottom of the list moves it, as
+  the list loses a row, so the list stays there; from higher up, the list goes to the top.
 
 ## Frozen bodies
 

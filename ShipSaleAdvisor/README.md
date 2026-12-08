@@ -48,8 +48,9 @@ it costs. Shift+Click on the sell button opens its settings.
   - **Prepare** works the plan out again. If anything changed (money, insurance, the crew, the setting), it shows the
     new figures first, and prepares on the next press. Otherwise it prepares the ship as the two screens would: the
     clicks paid and logged, with the mechanics' XP and the achievement, the slots refunded and logged, the maintenance
-    added. The Fleet screen then lists its ships again. It never sells: Sell, once the maintenance is over, finds
-    nothing more to do and shows the game's confirmation, at the higher price.
+    added. The Fleet screen then lists its ships again, with the list where it was and the ship's row in its place,
+    unchanged until it shows the ship prepared. It never sells: Sell, once the maintenance is over, finds nothing more
+    to do and shows the game's confirmation, at the higher price.
   - **Sell** sells the ship as it is, as the game's confirmation does.
   - **Cancel**, Esc or the pause button close the dialog, and only it: the Fleet screen stays open. Closing the Fleet
     screen closes it too.
@@ -126,7 +127,23 @@ it costs. Shift+Click on the sell button opens its settings.
   `buy` does (its pieces' damage cleared as `clearDamageInSlot` does, the item's value set, the refund, a
   `LOG_EVENT_UPGRADE` entry); `maintaineceUntil` moved on as `addShipMaintanenceTime` moves it. Under
   `CurrentGame.shipMutex`, the copy replaces the stored config, and the instance built from it is dropped
-  (`removeOwnedShipByHash`, as `switchShipTo` drops one); then the Fleet screen's `addShips()` makes a new entry.
+  (`removeOwnedShipByHash`, as `switchShipTo` drops one); then the Fleet screen's `addShips()` makes a new entry,
+  with `_SSA_PREPARED` left on the Fleet screen for that refresh (the ship's transponder and its old entry). How the
+  refresh makes a new entry appear, gives the focus to the first one and scrolls the list is in GAME.md
+  [Fleet](../GAME.md#fleet).
+- **The prepared ship's new entry** (`_ssaTakeLookFrom`, from `_ready`), made in the same step the old one leaves,
+  takes the old one's look at once: its `modulate`, and for each part in `_SSA_LOOK` (the pictures, texts and markers)
+  what `_SSA_LOOK_PROPERTIES` lists and the overrides in `_SSA_LOOK_COLORS` and `_SSA_LOOK_FONTS` (the game sets none;
+  another mod may). A picture still drawn live (a `ViewportTexture`) is left out: it belongs to the old entry's
+  viewport. At `checkPrice`'s first run with the ship set up, the entry skips the fade-in the game starts
+  (`_ssaSkipFadeIn`): the Flicker (`_SSA_FLICKER`) seeked to its end and stopped, so the entry is as the fade-in leaves
+  it, and its `animation_finished` no longer calls `stopUpdating`, which a timer calls when the fade-in would have
+  ended (`_ssaTakePicture`), so the picture is taken as the game takes it.
+- **The list** (`focus`): the refresh's focus on the first entry would glide the list to the top, since nothing moved
+  it (a sale near the bottom does, taking a row out, which stops the glide). With `_SSA_PREPARED` set, `focus` calls
+  the parent's, takes the meta away, and queues `_ssaKeepList` behind the `grab_focus` it deferred: `Tool.gd` runs its
+  physics calls in order, so right after the focus, before any `_process` or drawing, the list's `scroll_vertical` is
+  set back and its processing, the glide, stopped (the right stick and the next `scrollTo` start it again).
 - **The settings screen** (`SettingsUI.gd`), made on first use among the station's screens (`_SSA_SETTINGS_NODE`),
   copies the Fleet screen's frame and title and the Tuning screen's description window, and behaves as the game's
   screens: `hidefoka`, the Shower, Esc, B and Start bringing the Fleet screen back with the focus on the sell button
@@ -136,20 +153,23 @@ it costs. Shift+Click on the sell button opens its settings.
   `Badge.gd`'s `SMALL_FONT_THEME`, its text by the control scheme (`controlSchemeChaged`), loads the save's setting with
   it: the station is built anew after every load and new game.
 - `_ready` (only for Fleet entries, the Dealer's turning `_input` off; the parent's runs by itself), `_input` (the
-  game's script has none) and `_on_Sell_pressed()`, an ordinary function that falls through to the parent's with
-  `._on_Sell_pressed()` on the current ship and where there is nothing to offer.
+  game's script has none), `_on_Sell_pressed()`, an ordinary function that falls through to the parent's with
+  `._on_Sell_pressed()` on the current ship and where there is nothing to offer, and `checkPrice()` and `focus()`,
+  which call the parent's first.
 - Members of the extension: the preload constant `ShipSaleAdvisor` (`Settings.gd`), the constants `_SSA_*`, the
   variables `_ssaDialog`, `_ssaIntro`, `_ssaGrid`, `_ssaWarning`, `_ssaSellButton`, `_ssaProseFont`, `_ssaOffer`,
-  `_ssaShown`, `_ssaBusy`, `_ssaSold` and `_ssaClosedFrame`, and the functions `_ssa*` (the offer, the plan's data,
-  the trial ship, the dialog, the settings and Prepare).
+  `_ssaShown`, `_ssaBusy`, `_ssaSold`, `_ssaClosedFrame` and `_ssaTookLook`, and the functions `_ssa*` (the offer, the
+  plan's data, the trial ship, the dialog, the settings, Prepare, and the refresh after it).
 - Other mods may extend the same script, or find the entries by their script's path, which the extension keeps
-  (`take_over_path`): `_on_Sell_pressed` falls through to the parent's where there is no offer to make, and Sell calls
-  `checkCurrentAndOwned` once an offer is worked out, through the whole chain (tested with both kinds).
+  (`take_over_path`): `_on_Sell_pressed` falls through to the parent's where there is no offer to make, `checkPrice`
+  and `focus` call the parent's first, and Sell calls `checkCurrentAndOwned` once an offer is worked out, through the
+  whole chain (tested with both kinds).
 - Tested outside the game, in a headless Godot 3.6 with the game's `SystemBuyUI.gd` in a stub of its scene, stubs of
-  the Fleet and Equipment screens among the game's `HidingMarginContainer.gd`, ships whose systems follow the game's
-  price formulas, and a `CurrentGame` stub (the `sale` suite of the repository's test harness, and `fleet` with it
-  loaded); in an isolated copy of the game, on a used ship made and aged as the Dealer makes them (the wiki's
-  screenshot tool); and in the game.
+  the Fleet and Equipment screens among the game's `HidingMarginContainer.gd`, the Fleet screen's list in the game's
+  `ScrollWithAnalog.gd`, ships whose systems follow the game's price formulas, and a `CurrentGame` stub (the `sale`
+  suite of the repository's test harness, which also makes the refresh after Prepare, with the game's fade-in, and
+  `fleet` with it loaded); in an isolated copy of the game, on a used ship made and aged as the Dealer makes them (the
+  wiki's screenshot tool); and in the game.
 
 ## Install
 1. In the game folder (next to `Delta-V.exe`), create a folder named `mods`.

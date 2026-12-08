@@ -6,5 +6,8 @@ extends "res://harness/fleet_screen.gd"
 
 var lastFocus = null
 
+# The box of its entries, as Dealer.gd's `items`: the suite puts it in the game's scroll container.
+var items = null
+
 func _ready():
 	get_parent().connect("hidefoka", self, "hide")

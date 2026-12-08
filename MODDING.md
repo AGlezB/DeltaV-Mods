@@ -296,7 +296,8 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   *Fleet* screen's entries (`owned`): by path the chain is game ← ShipCopyPaste ← ShipSaleAdvisor. Both override
   `_ready` and `_input` (the game's script has no `_input`) without calling the parent's; ShipCopyPaste overrides
   `checkCurrentAndOwned`, calling the parent's first, which ShipSaleAdvisor calls once *Sell*'s offer is worked out;
-  ShipSaleAdvisor overrides `_on_Sell_pressed`, falling through to the parent's, which ShipCopyPaste leaves alone.
+  ShipSaleAdvisor overrides `_on_Sell_pressed`, falling through to the parent's, and `checkPrice` and `focus`, calling
+  the parent's first, which ShipCopyPaste leaves alone.
   ShipCopyPaste gives `Use` and `Sell`, with its Copy, copies of their button styles with narrower side margins
   (`add_stylebox_override`), which ShipSaleAdvisor doesn't touch. Their member names must stay distinct. Loaded together
   in `fleet` and `sale` (both orders).
