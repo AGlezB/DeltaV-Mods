@@ -3,7 +3,9 @@ extends "res://harness/suite.gd"
 # LidarContactCallout: in a dive or a simulator, a crew member calls out each new row of the OMS Pilot tab (the ship's
 # identifiedShips), and each object with no transponder and no row the LIDAR has seen, on the HUD's comms line and in
 # the OMS's Comms log, once no new one has come for CALLOUT_SETTLE (or the first has waited CALLOUT_MAX_WAIT), with its
-# bearing and distance: the Pilot tab's for a marked row, approximate ones otherwise, then Updated once marked. HUDs
+# bearing and distance: the Pilot tab's for a marked row, approximate ones otherwise, then Updated once marked; and at
+# once, a marked hostile contact (the ship's disposition towards it, as the astrogator's mark shows it) at each ring it
+# crosses coming closer, CALLOUT_HOSTILE_STEP apart from CALLOUT_HOSTILE_RANGE in. HUDs
 # from harness/callout_hud.tscn (the game's Hud.gd, with a display of the game's Display-K37.gd, whose Dialog is the
 # HUD's comms line, and the geology suite's OMS, whose Comms is the log; its dialogLineNode the game's
 # comms/MessageLine.tscn) on harness/callout_ship.gd, among objects of the field (harness/callout_object.gd,
@@ -23,6 +25,7 @@ const CONVERSATION = "res://comms/ConversationPlayer.gd"
 const PILOT_FIGURES = "res://hud/components/ShipOnOMSBearingDistance.tscn"
 const UIO_LABEL = "res://hud/components/ShipOnOMSLabel.tscn"
 const UIO_SCRIPT = "res://hud/components/ShipOnOMSLabel.gd"
+const SHIP_MARK = "res://hud/ShipMark.gd"
 
 # The game's crew occupations (CurrentGame.gd occupations, and the passengers listed with the crew).
 const ASTROGATOR = "CREW_OCCUPATION_ASTROGATOR"
@@ -353,6 +356,7 @@ func run():
 	yield(speakers(), "completed")
 	yield(figures(), "completed")
 	yield(holds(), "completed")
+	yield(hostiles(), "completed")
 	yield(theLine(), "completed")
 
 # The game's Hud.gd alone.
@@ -377,7 +381,7 @@ func control():
 
 # The texts (i18n/en.po), also in a language without them (Godot's fallback, en).
 func texts():
-	var keys = [C._CALLOUT_CONTACT, C._CALLOUT_IDENTIFIED, C._CALLOUT_APPROXIMATE, C._CALLOUT_LIST, C._CALLOUT_LIST_ITEM, C._CALLOUT_NEW, C._CALLOUT_UPDATED, C._CALLOUT_ANOMALOUS]
+	var keys = [C._CALLOUT_CONTACT, C._CALLOUT_IDENTIFIED, C._CALLOUT_APPROXIMATE, C._CALLOUT_LIST, C._CALLOUT_LIST_ITEM, C._CALLOUT_NEW, C._CALLOUT_UPDATED, C._CALLOUT_ANOMALOUS, C._CALLOUT_HOSTILE]
 	var translated = true
 	for key in keys:
 		translated = translated and tr(key) != key
@@ -392,6 +396,8 @@ func texts():
 	var parts = true
 	for p in ["{status}", "{identity}", "{precision}", "{bearing}", "{distance}"]:
 		parts = parts and p in tr(C._CALLOUT_CONTACT)
+	for p in ["{identity}", "{bearing}", "{distance}"]:
+		parts = parts and p in tr(C._CALLOUT_HOSTILE)
 	parts = parts and "{transponder}" in tr(C._CALLOUT_IDENTIFIED) and "{items}" in tr(C._CALLOUT_LIST) and "{number}" in tr(C._CALLOUT_LIST_ITEM) and "{line}" in tr(C._CALLOUT_LIST_ITEM)
 	check("each text holds the parts the mod fills in", parts)
 
@@ -442,6 +448,28 @@ func setUp():
 	original.take_over_path(C._CALLOUT_UIO_SCENE)
 	check("another label's placeholder is read as it is; a label without one, or with an empty one, gives CALLOUT_UIO_FALLBACK", reads == ["TEST-UIO", C.CALLOUT_UIO_FALLBACK, C.CALLOUT_UIO_FALLBACK], reads)
 	check("the game's label scene is back", load(C._CALLOUT_UIO_SCENE) == original and hud._calloutReadUio() == _gameUio, [load(C._CALLOUT_UIO_SCENE), original, hud._calloutReadUio()])
+	# How hostile a contact must be: the iffMin of the astrogator's mark (the game's hud/ShipMark.gd, read from an
+	# instance never added to the tree). Stand-in scripts at that path, as above: another value is read as it is; none,
+	# or one that isn't a number, gives _CALLOUT_HOSTILE_MIN_FALLBACK.
+	var mark = load(SHIP_MARK).new()
+	var gameMin = mark.iffMin
+	mark.free()
+	check("how hostile a contact must be is the iffMin of the astrogator's mark (the game's hud/ShipMark.gd)", is_equal_approx(hud._calloutHostileMin, gameMin), [hud._calloutHostileMin, gameMin])
+	var originalMark = load(C._CALLOUT_SHIP_MARK)
+	var markStandIns = []
+	var markReads = []
+	for source in ["extends Node2D\nexport var iffMin = 0.875\n", "extends Node2D\n", "extends Node2D\nvar iffMin = \"high\"\n"]:
+		markStandIns.append(GDScript.new())
+		markStandIns.back().source_code = source
+		markStandIns.back().reload()
+		markStandIns.back().take_over_path(C._CALLOUT_SHIP_MARK)
+		markReads.append(hud._calloutReadHostileMin())
+	markStandIns.clear()
+	originalMark.take_over_path("")
+	originalMark.take_over_path(C._CALLOUT_SHIP_MARK)
+	var fallback = C._CALLOUT_HOSTILE_MIN_FALLBACK
+	check("another mark's iffMin is read as it is; a mark without one, or with one that isn't a number, gives _CALLOUT_HOSTILE_MIN_FALLBACK", markReads.size() == 3 and is_equal_approx(markReads[0], 0.875) and is_equal_approx(markReads[1], fallback) and is_equal_approx(markReads[2], fallback), markReads)
+	check("the game's mark script is back", load(C._CALLOUT_SHIP_MARK) == originalMark and is_equal_approx(hud._calloutReadHostileMin(), gameMin))
 
 	# In game time: the timer says a new row once it has waited CALLOUT_SETTLE.
 	row(ship, object(ship, Vector2(1200, -5000), "RT-1"), "RT-1")
@@ -883,6 +911,188 @@ func holds():
 	yield(frames(2), "completed")
 	var lines = said(hud, settle - 1)
 	check("not held by a comms line to another ship, nor by a broadcast to the ship with no message (the game clearing its line)", lines.size() == 1, lines.size())
+	yield(endDive(), "completed")
+
+# The ship's disposition towards `o` (harness/callout_ship.gd aiGetDispositionTowards).
+func dispose(ship, o, hostility, fear = 0.0, support = 0.0):
+	ship.dispositions[hash(o)] = {"support": support, "hostility": hostility, "fear": fear}
+
+# `o` moved `metres` from `ship` along `direction` (a unit vector), in world units.
+func put(ship, o, metres, direction = Vector2(1, 0)):
+	o.position = ship.position + direction * metres * 10.0
+
+# A hostile callout for `o` at the ring of `ring` metres: the Pilot tab's bearing, the ring as the distance.
+func hostileText(ship, o, identity, ring) -> String:
+	return tr(C._CALLOUT_HOSTILE).format({"identity": identity, "bearing": pilotFigures(ship, o).bearing, "distance": CurrentGame.formatThousands(int(ring))})
+
+# Marked hostile contacts: said at once at each ring they cross coming closer, if nearer than any they have been inside;
+# a new approach once beyond the outermost ring by a step. The ship sits at the origin, so the edges are exact.
+func hostiles():
+	var ann = member("Ann Bell", ASTROGATOR, 0.5)
+	hire([ann])
+	var d = yield(dive(), "completed")
+	var ship = d[0]
+	var hud = d[1]
+	var R = float(C.CALLOUT_HOSTILE_RANGE)
+	var S = float(C.CALLOUT_HOSTILE_STEP)
+	var rings = int(floor(R / S))
+	var hostile = hud._calloutHostileMin + 0.5
+	var maxWait = ticksFor(hud, C.CALLOUT_MAX_WAIT)
+	if rings < 3:
+		note("CALLOUT_HOSTILE_RANGE and CALLOUT_HOSTILE_STEP give fewer than 3 rings: the hostile callouts aren't checked")
+		yield(endDive(), "completed")
+		return
+	var pirate = object(ship, Vector2((R + S / 2) * 10, 0), "", 0, ["ships"])
+	dispose(ship, pirate, hostile)
+	row(ship, pirate, "", true)
+	var lines = said(hud, maxWait)
+	check("a marked hostile contact first seen beyond the outermost ring: only its New callout", lines.size() == 1 and lines[0].dialog == C._CALLOUT_CONTACT, lines.size())
+	put(ship, pirate, R)
+	check("at the outermost ring (CALLOUT_HOSTILE_RANGE) itself: nothing", said(hud, 1).empty())
+	put(ship, pirate, R - 1)
+	var line = one(said(hud, 1))
+	check("a metre inside it: said at once (the same tick), one line of _CALLOUT_HOSTILE: the game's UIO, the Pilot tab's bearing, the ring as the distance", line != null and line.dialog == C._CALLOUT_HOSTILE and text(line) == hostileText(ship, pirate, uio(), R), text(line) if line != null else "")
+	check("on the HUD too, by the astrogator", line != null and hudLines(hud).size() == 1 and text(hudLines(hud)[0]) == text(line) and from(line) == fromOf(ann))
+	var each = true
+	for k in range(1, rings):
+		var ring = R - k * S
+		put(ship, pirate, ring + S / 2)
+		each = each and said(hud, 1).empty()
+		put(ship, pirate, ring - 1)
+		line = one(said(hud, 1))
+		each = each and line != null and text(line) == hostileText(ship, pirate, uio(), ring)
+	check("each ring inward, CALLOUT_HOSTILE_STEP apart: nothing between two, said at once a metre inside each, with that ring", each)
+	put(ship, pirate, 10)
+	check("nearer than the innermost ring: nothing more", said(hud, maxWait).empty())
+	put(ship, pirate, R + S - 1)
+	tick(hud)
+	each = true
+	for k in range(rings):
+		put(ship, pirate, R - k * S - 1)
+		each = each and said(hud, 1).empty()
+	check("backed off to a metre short of CALLOUT_HOSTILE_STEP beyond the outermost ring, then in again through every ring: nothing", each)
+	put(ship, pirate, R + S)
+	tick(hud)
+	put(ship, pirate, R + S / 2)
+	tick(hud)
+	put(ship, pirate, R - 1)
+	line = one(said(hud, 1))
+	check("backed off to CALLOUT_HOSTILE_STEP beyond the outermost ring, then in again: a new approach, said from the outermost ring", line != null and text(line) == hostileText(ship, pirate, uio(), R), text(line) if line != null else "")
+	yield(endDive(), "completed")
+
+	# Who counts as hostile: fear or hostility, less support, above the mark's iffMin; a row first marked, or turning
+	# hostile, inside a ring, from its next ring on; an unmarked row never.
+	d = yield(dive(), "completed")
+	ship = d[0]
+	hud = d[1]
+	var down = Vector2(0, 1)
+	var cases = []
+	var n = 0
+	for disp in [[hostile, 0.0, 0.0], [0.0, hostile, 0.0], [hud._calloutHostileMin, 0.0, 0.0], [hostile, 0.0, 0.75], [0.0, 0.0, 0.0]]:
+		n += 1
+		var o = object(ship, Vector2.ZERO, "HST-%d" % n, 0, ["ships"])
+		put(ship, o, R + S / 2, Vector2(0, -1).rotated(n))
+		dispose(ship, o, disp[0], disp[1], disp[2])
+		row(ship, o, "HST-%d" % n, true)
+		cases.append(o)
+	var unmarked = object(ship, Vector2.ZERO, "UNM-1", 0, ["ships"])
+	put(ship, unmarked, R + S / 2, down)
+	dispose(ship, unmarked, hostile)
+	row(ship, unmarked, "UNM-1")
+	said(hud, maxWait)
+	for i in cases.size():
+		put(ship, cases[i], R - 1, Vector2(0, -1).rotated(i + 1))
+	put(ship, unmarked, R - 1, down)
+	line = one(said(hud, 1))
+	var items = callouts(line)
+	check("several crossing together: one list (_CALLOUT_LIST), in the Pilot tab's order: hostility above iffMin, fear above it; not hostility at it, nor above it less a support that brings it below, nor none, nor an unmarked row", line != null and line.dialog == C._CALLOUT_LIST and items.size() == 2 and items[0] == hostileText(ship, cases[0], identified("HST-1"), R) and items[1] == hostileText(ship, cases[1], identified("HST-2"), R), items)
+	var calm = cases[4]
+	dispose(ship, calm, hostile)
+	check("a contact turning hostile inside a ring: nothing at once", said(hud, maxWait).empty())
+	for i in [2, 3, 4]:
+		put(ship, cases[i], R - S - 1, Vector2(0, -1).rotated(i + 1))
+	line = one(said(hud, 1))
+	check("said at its next ring; the others, not hostile, crossing it with it: nothing", line != null and line.dialog == C._CALLOUT_HOSTILE and text(line) == hostileText(ship, calm, identified("HST-5"), R - S), text(line) if line != null else "")
+	put(ship, unmarked, R - S - S / 2, down)
+	tick(hud)
+	row(ship, unmarked, "UNM-1", true)
+	lines = said(hud, maxWait)
+	var hostileLines = 0
+	for l in lines:
+		if l.dialog == C._CALLOUT_HOSTILE:
+			hostileLines += 1
+	check("a row first marked inside a ring: nothing hostile then (only its Updated callout)", hostileLines == 0 and lines.size() == 1, lines.size())
+	put(ship, unmarked, R - 2 * S - 1, down)
+	line = one(said(hud, 1))
+	check("said at its next ring", line != null and text(line) == hostileText(ship, unmarked, identified("UNM-1"), R - 2 * S), text(line) if line != null else "")
+	yield(endDive(), "completed")
+
+	# Never said: the ship's own drones, what the arm holds, the dead; not during a cutscene or with nobody to speak,
+	# and not later either, only from the next ring on. Said at once, though: over a conversation, right after the
+	# game's comms line to the ship, and ahead of the callouts waiting, which wait CALLOUT_AFTER_COMMS behind it.
+	d = yield(dive(), "completed")
+	ship = d[0]
+	hud = d[1]
+	var drone = object(ship, Vector2.ZERO, ship.transponder + "-D1", 0, ["ships"])
+	var held = object(ship, Vector2.ZERO, "HLD-9", 0, ["ships"])
+	var dead = object(ship, Vector2.ZERO, "DED-9", 0, ["ships"])
+	var quiet = []
+	for i in 5:
+		var o = object(ship, Vector2.ZERO, "QT-%d" % i, 0, ["ships"])
+		quiet.append(o)
+	var all = [drone, held, dead] + quiet
+	for i in all.size():
+		put(ship, all[i], R + S / 2, Vector2(0, -1).rotated(i))
+		dispose(ship, all[i], hostile)
+		row(ship, all[i], all[i].transponder, true)
+	said(hud, maxWait)
+	ship.temporaryCargo.append(held)
+	dead.dead = true
+	for i in 3:
+		put(ship, all[i], R - 1, Vector2(0, -1).rotated(i))
+	check("never said: the ship's own drones, what the arm holds, the dead", said(hud, maxWait).empty())
+	var cut = quiet[0]
+	ship.cutscene = true
+	put(ship, cut, R - 1, Vector2(0, -1).rotated(3))
+	var during = said(hud, maxWait)
+	ship.cutscene = false
+	var afterwards = said(hud, maxWait)
+	put(ship, cut, R - S - 1, Vector2(0, -1).rotated(3))
+	line = one(said(hud, 1))
+	check("crossing during a cutscene: nothing, then or after it; said at the next ring", during.empty() and afterwards.empty() and line != null and text(line) == hostileText(ship, cut, identified("QT-0"), R - S), [during.size(), afterwards.size()])
+	var alone = quiet[1]
+	hire([])
+	put(ship, alone, R - 1, Vector2(0, -1).rotated(4))
+	var nobody = said(hud, maxWait)
+	hire([ann])
+	var back = said(hud, maxWait)
+	put(ship, alone, R - S - 1, Vector2(0, -1).rotated(4))
+	line = one(said(hud, 1))
+	check("crossing with nobody aboard to speak: nothing, then or once someone is; said at the next ring", nobody.empty() and back.empty() and line != null and text(line) == hostileText(ship, alone, identified("QT-1"), R - S), [nobody.size(), back.size()])
+	var sender = object(ship, Vector2(0, 4000), "SND-9")
+	var talker = quiet[2]
+	ship.talkingWith = sender
+	put(ship, talker, R - 1, Vector2(0, -1).rotated(5))
+	line = one(said(hud, 1))
+	ship.talkingWith = null
+	check("over a conversation (talkingWith): said at once", line != null and text(line) == hostileText(ship, talker, identified("QT-2"), R), text(line) if line != null else "")
+	CurrentGame.emit_signal("broadcast", sender, ship, conversation("DIALOG_TEST"), [])
+	yield(frames(2), "completed") # the game adds its line in physics (Hud.gd gotMessage, Tool.deferCallInPhysics)
+	var gameLine = hudLines(hud)[0] if hudLines(hud).size() == 1 else null
+	put(ship, talker, R - S - 1, Vector2(0, -1).rotated(5))
+	line = one(said(hud, 1))
+	check("right after the game's comms line to the ship: said at once, the game's line on the HUD replaced", line != null and text(line) == hostileText(ship, talker, identified("QT-2"), R - S) and gameLine != null and gameLine.is_queued_for_deletion() and hudLines(hud).size() == 1, text(line) if line != null else "")
+	said(hud, ticksFor(hud, C.CALLOUT_AFTER_COMMS))
+	var waiting = row(ship, object(ship, Vector2(-4000, -4000), "WAI-1"), "WAI-1")
+	tick(hud)
+	var first = quiet[3]
+	put(ship, first, R - 1, Vector2(0, -1).rotated(6))
+	line = one(said(hud, 1))
+	var after = ticksFor(hud, C.CALLOUT_AFTER_COMMS)
+	var heldBack = said(hud, max(1, after) - 1)
+	var released = said(hud, 1)
+	check("ahead of a callout waiting: said at once, alone", line != null and line.dialog == C._CALLOUT_HOSTILE and text(line) == hostileText(ship, first, identified("QT-3"), R), text(line) if line != null else "")
+	check("the callout waiting then waits CALLOUT_AFTER_COMMS behind it, and is said at the tick it has passed", heldBack.empty() and released.size() == 1 and released[0].dialog == C._CALLOUT_CONTACT and isCallout(text(released[0]), ship, waiting, C._CALLOUT_NEW, identified("WAI-1"), false, ann.experience), [heldBack.size(), released.size()])
 	yield(endDive(), "completed")
 
 # The line itself: as hud/Hud.gd gotMessage adds the game's, on the HUD and in the Comms log.

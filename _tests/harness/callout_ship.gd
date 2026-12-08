@@ -5,8 +5,9 @@ extends Node2D
 # are loaded too), and what LidarContactCallout reads: the zone (Game.gd _respawn_ship sets "rings"), the Pilot tab's
 # rows (identifiedShips: [transponder, shipName, object, marked, flags] by the object's hash, added and removed with
 # the game's addIdentifiedShip and removeIdentifiedShip, which emit identifiedShipsChanged on a change), the ship's
-# transponder, what the arm holds (temporaryCargo), the cutscene flag, who it is talking with and its LIDAR (`lidar`,
-# harness/callout_lidar.gd). And what the game's comms line reads of the ship a line is from and to (Tool.gd
+# transponder, what the arm holds (temporaryCargo), the cutscene flag, who it is talking with, its LIDAR (`lidar`,
+# harness/callout_lidar.gd) and its disposition towards each object (aiGetDispositionTowards, as a suite sets it in
+# `dispositions`). And what the game's comms line reads of the ship a line is from and to (Tool.gd
 # getTranslationDictionary): its transponder, name and captain, as ship-ctrl.gd gives them.
 
 signal damageImpact(power, point, delta)
@@ -34,6 +35,7 @@ var temporaryCargo = []
 var cutscene = false
 var talkingWith = null
 var lidar = null
+var dispositions = {} # by the object's hash: {support, hostility, fear}, as ship-ctrl.gd aiGetDispositionTowards gives
 
 func isPlayerControlled():
 	return playerControlled
@@ -70,6 +72,10 @@ func getShipName():
 
 func getCrewMember(agenda = ""):
 	return Namer.makeDetail("crew", hash(transponder + agenda))
+
+# The disposition a suite set for `target`, a copy (ship-ctrl.gd gives one the caller may change); neutral by default.
+func aiGetDispositionTowards(target):
+	return dispositions.get(hash(target), {"support": 0.0, "hostility": 0.0, "fear": 0.0}).duplicate()
 
 # As ship-ctrl.gd's (without the IFF data): a new row, or a row's transponder, name or mark changed, emits
 # identifiedShipsChanged; a mark is never taken back.

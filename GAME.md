@@ -819,6 +819,13 @@ identified (`removeIdentifiedShip`). The ship's AI adds it, times `iffWeight` (3
 takes it from its hostility and fear (`aiGetDispositionTowards`); a turret fires only at ships whose hostility reaches
 its `iffRequired` (`ships/modules/PDT.gd`). *Auto* changes nothing.
 
+What the ship makes of an object shows on the astrogator's mark (`hud/ShipMark.gd` `handleIff`, every frame), from h =
+max(fear, hostility) − support of `aiGetDispositionTowards`: its hostile marker (`IFF`, filled by the object's combat
+capacity) while h is above `iffMin` (0.5), its friendly one (`IFFF`) while h is below −`iffMin`, neither in between.
+The slider's label on the *Pilot* tab is tinted from red to green by −h (`hud/components/IffSliderLabel.gd`
+`showIff`). The slider at *Hostile* raises h by 6 (its weight taken from support and added to hostility and fear), and
+at *Friendly* lowers it by 6: enough for the marker either way, unless the factions' disposition outweighs it.
+
 ## Info box
 
 `hud/AutopilotOverlay.gd` `geologistMineralMarkers` makes them, one pass per geologist every half second, for the chunks

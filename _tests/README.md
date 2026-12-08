@@ -20,7 +20,7 @@ Godot project in `TempDir\tests\project` from `_tests\`; the game's own `Docking
 `ShipOnOMSBearingDistance.gd`, `SystemList.gd`, `DamageLabel.gd`, `laser.gd`, `emp.gd`, `ProcessedCargoManifest.gd`,
 `MineralMark.gd`, `Settings.gd`, `GalaxyBackground.gd`, `SettingsLayer.gd`, `SteamingMode.gd`, `Details.gd`,
 `AstrogatorPanel.gd` (with the destinations' icons it preloads, `hud/astrogation/*.png`: their `.png.import` and
-imported `.stex`), `Shower.tscn`, the
+imported `.stex`), `ShipMark.gd`, `Shower.tscn`, the
 derelicts' conversation (`comms/conversation/DerelictConversation.tscn`, whose subtrees, placeholders of scenes it
 doesn't copy, are never loaded), audio buses (`default_bus_layout.tres`), the skill icons `CrewBio.gd` preloads and a Fleet entry's Use icon
 (`enceladus/Upgrades/switch.png`; their `.png.import` and imported `.stex`, so they load without an import step), copied
@@ -1257,7 +1257,9 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   whose `Dialog` is the HUD's comms line; the geology suite's OMS, whose `Comms` is the Comms log) on
   `harness/callout_ship.gd`, a ship stub with the zone, the Pilot tab's rows (`identifiedShips`, added and removed with
   the game's `addIdentifiedShip` and `removeIdentifiedShip`), its transponder, `temporaryCargo`, `cutscene`,
-  `talkingWith` and a LIDAR whose `hasSeen` gives the objects the suite marks seen (`harness/callout_lidar.gd`), alone
+  `talkingWith`, its disposition towards each object (`aiGetDispositionTowards`, as the suite sets it in
+  `dispositions`, neutral by default) and a LIDAR whose `hasSeen` gives the objects the suite marks seen
+  (`harness/callout_lidar.gd`), alone
   in a field with objects (`harness/callout_object.gd`: a reward of its own, `inCargoHold`, `dead`, no transponder;
   `callout_contact.gd`, the same with one, which a pirate's leaves empty); the crew is the `CurrentGame` stub's
   `state.crew`. The OMS is built on the ship's `instance` signal; once the set-up is checked, the mod's timer is stopped
@@ -1269,7 +1271,10 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   `_CALLOUT_TICK`, running; the rows and the game's comms lines followed; the game's `ConversationPlayer.gd`,
   crew-spoken (`agendaNPC`), for its lines; all of it once, however often the OMS is built; the UIO text the placeholder
   of the game's `ShipOnOMSLabel.tscn` (with a stand-in scene at that path, another label's placeholder read as it is,
-  none or an empty one giving `CALLOUT_UIO_FALLBACK`; the game's scene put back after); with the timer running, a new
+  none or an empty one giving `CALLOUT_UIO_FALLBACK`; the game's scene put back after); how hostile a contact must be
+  the `iffMin` of the game's `hud/ShipMark.gd` (with stand-in scripts at that path, another value read as it is, none
+  or one that isn't a number giving `_CALLOUT_HOSTILE_MIN_FALLBACK`; the game's script put back after); with the timer
+  running, a new
   row said in game time by `CALLOUT_SETTLE` (nothing two ticks before, said two ticks after); in the simulator (zone
   `sim`) set up and saying a new row; nothing set up, followed or said for the zones "", null and "enceladus", or for a
   ship that isn't the player's (a preview's). When: a new row said after `CALLOUT_SETTLE` and not a tick before, once,
@@ -1310,15 +1315,29 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   another (`talkingWith`), said at the next tick after; after the game's comms line to the ship (a broadcast of a
   `ConversationPlayer.gd`, which the game's `Hud.gd` shows), held for `CALLOUT_AFTER_COMMS` and said at the tick it has
   passed, the game's line on the HUD freed and kept in the Comms log; not held by a comms line to another ship, nor by a
-  broadcast to the ship with no message (the game clearing its line). The line: one on the HUD and one more in the Comms
-  log, both the HUD's `dialogLineNode` with the same text; the HUD's fading (playing the game's `incoming-fade` a frame
-  later, once the engine tells it it is visible), the Comms log's not, and stale until the OMS shows; both from the ship
-  to itself through the mod's conversation, whose member is the speaker; the speaker's "[Name, Occupation]" and face
-  (`MessageLine.gd` `_ready`: name, gender, `crewTalkingColor`); with the OMS open, the Comms log's line playing the
-  game's `incoming` and the HUD's stale, hiding itself once the HUD shows again. With DroneAltPriorities and
-  GeologyByMass too (both extend `Hud.gd`), in every load order, the same checks pass. The control checks (with `-Mods
-  @()`): the HUD gets nothing of its own; the game says nothing of a new row or of an object the LIDAR has seen; the
-  game's own comms line to the ship shows on the HUD and in the Comms log.
+  broadcast to the ship with no message (the game clearing its line). Hostile approaches (the ship at the origin, so
+  the edges are exact): a marked hostile contact first seen beyond the outermost ring, only its New callout; at
+  `CALLOUT_HOSTILE_RANGE` itself, nothing; a metre inside it, said the same tick, one line of `_CALLOUT_HOSTILE`
+  with the game's UIO, the Pilot tab's bearing and the ring as the distance, on the HUD too, by the astrogator; each
+  ring inward, `CALLOUT_HOSTILE_STEP` apart, nothing between two and said a metre inside each with that ring; nothing
+  nearer than the innermost; backed off to a metre short of a step beyond the outermost ring and in again through
+  every ring, nothing; backed off to a step beyond it and in again, said from the outermost ring. Several crossing
+  together, one list in the Pilot tab's order: hostility above `iffMin` and fear above it said; hostility at it,
+  hostility above it less a support that brings it below, a neutral one and an unmarked row not; that neutral one
+  turning hostile inside the ring, nothing then, said at the next ring, the others crossing it with it not; the
+  unmarked row first marked inside a ring, nothing hostile (only its Updated callout), said at its next ring. Never
+  said: the ship's own drones, what the arm holds, the dead; crossing during a cutscene, or with nobody aboard to
+  speak, nothing then or after, said at the next ring; said at once over a conversation, and right after the game's
+  comms line to the ship, whose line on the HUD it replaces; ahead of a callout waiting, said at once alone, the
+  callout then held `CALLOUT_AFTER_COMMS` and said at the tick it has passed. The line: one on the HUD and one more in
+  the Comms log, both the HUD's `dialogLineNode` with the same text; the HUD's fading (playing the game's
+  `incoming-fade` a frame later, once the engine tells it it is visible), the Comms log's not, and stale until the OMS
+  shows; both from the ship to itself through the mod's conversation, whose member is the speaker; the speaker's
+  "[Name, Occupation]" and face (`MessageLine.gd` `_ready`: name, gender, `crewTalkingColor`); with the OMS open, the
+  Comms log's line playing the game's `incoming` and the HUD's stale, hiding itself once the HUD shows again. With
+  DroneAltPriorities and GeologyByMass too (both extend `Hud.gd`), in every load order, the same checks pass. The
+  control checks (with `-Mods @()`): the HUD gets nothing of its own; the game says nothing of a new row or of an
+  object the LIDAR has seen; the game's own comms line to the ship shows on the HUD and in the Comms log.
 - `turret` (`suites/turret.gd`): turrets of the game's `PDT.gd` (with the mod, its extension), each with a scene's
   values (the ONMWG-650's, the NDPT-4205's, the AEMD-14's) on a stub hardpoint (`harness/turret_slot.gd`) of a stub ship
   (`harness/turret_ship.gd`: it gives the energy asked for and adds it up, and keeps a config with its tuning), firing a
@@ -1512,7 +1531,7 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   `drones` 79 (the same in both load orders, with DroneAltPriorities alone and with LidarContactCallout too; 3 control
   checks with `-Mods @()`), `market` 125 (4 control checks with `-Mods @()`), `services` 53 (3 control checks with
   `-Mods @()`), `sale` 82 with ShipCopyPaste (in both load orders; 2 control checks with `-Mods ShipCopyPaste` and with
-  `-Mods @()`), `repairs` 156 (2 control checks with `-Mods @()`), `callout` 89 (the same with DroneAltPriorities and
+  `-Mods @()`), `repairs` 156 (2 control checks with `-Mods @()`), `callout` 112 (the same with DroneAltPriorities and
   GeologyByMass too, in every load order; 3 control checks with `-Mods @()`), `turret` 101 (the same with
   CombatSimulator too, with WeaponMaxPowerSwitch too, and with MassDriverLeadAim too, in both load orders; 2 control
   checks with `-Mods @()`),

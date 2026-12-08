@@ -24,6 +24,10 @@ extends "res://hud/Hud.gd"
 #   several as a numbered list. The line is the game's (comms/MessageLine.tscn), added as hud/Hud.gd gotMessage adds
 #   one, with the speaker's face and "[Name, Occupation]" from a crew-spoken Conversation (comms/MessageLine.gd
 #   _ready, agendaNPC).
+# - A marked contact that is hostile (the red bar of the astrogator's mark, hud/ShipMark.gd handleIff) is called out
+#   at once at each ring it crosses coming closer, CALLOUT_HOSTILE_STEP apart from CALLOUT_HOSTILE_RANGE in: only a
+#   ring nearer than any it has reached, until it goes back beyond the outermost ring by one step. The regular callouts
+#   wait behind it as behind a game comms line.
 #
 # Stacking: instance falls through to the parent with `.instance()`; new members start with `_callout` or `CALLOUT_`.
 
@@ -59,6 +63,13 @@ const CALLOUT_DISTANCE_STEP = 100
 # the hold), aren't called out: the crew can see them.
 const CALLOUT_MIN_RANGE = 200
 
+# The outermost ring, in metres from the ship's centre, at which a marked hostile contact coming closer is called out.
+const CALLOUT_HOSTILE_RANGE = 3000
+
+# Metres between two rings, inward from CALLOUT_HOSTILE_RANGE. A contact called out at a ring is called out again only
+# at a nearer one, until it goes back beyond the outermost ring by this much: its next approach starts anew.
+const CALLOUT_HOSTILE_STEP = 500
+
 # What the Pilot tab shows for a contact with no transponder, if its label can't be read.
 const CALLOUT_UIO_FALLBACK = "UIO"
 
@@ -79,6 +90,13 @@ const _CALLOUT_IDENTIFIED = "LIDARCONTACTCALLOUT_IDENTIFIED"
 const _CALLOUT_APPROXIMATE = "LIDARCONTACTCALLOUT_APPROXIMATE"
 const _CALLOUT_LIST = "LIDARCONTACTCALLOUT_LIST"
 const _CALLOUT_LIST_ITEM = "LIDARCONTACTCALLOUT_LIST_ITEM"
+const _CALLOUT_HOSTILE = "LIDARCONTACTCALLOUT_HOSTILE"
+
+# The astrogator's mark, whose iffMin is how hostile a contact must be for the mark to show its red bar (hud/ShipMark.gd
+# handleIff), and the value used if it can't be read.
+const _CALLOUT_SHIP_MARK = "res://hud/ShipMark.gd"
+const _CALLOUT_SHIP_MARK_PROPERTY = "iffMin"
+const _CALLOUT_HOSTILE_MIN_FALLBACK = 0.5
 
 # Each status's text.
 const _CALLOUT_NEW = "LIDARCONTACTCALLOUT_NEW"
@@ -96,6 +114,8 @@ var _calloutWaitingKeys = {} # the same, by key
 var _calloutRows = {} # the keys of the Pilot tab's rows, as last seen
 var _calloutApprox = {} # keys said with approximate figures, waiting for their row to be marked
 var _calloutSighted = {} # keys of the objects with no transponder and no row already added this dive
+var _calloutHostileMin = _CALLOUT_HOSTILE_MIN_FALLBACK # the mark's iffMin
+var _calloutNearest = {} # by key, each marked row's nearest ring so far: how many rings it has been inside (0: none)
 
 # The game builds the OMS here (the HUD's `Inventory` placeholder of hud/OMS.tscn), for the player's ship and for the
 # Tuning and Upgrades previews. Set up once the frame is idle: the HUD's _ready can call this.
@@ -112,6 +132,7 @@ func _calloutSetup():
 		return
 	_calloutOn = true
 	_calloutUio = _calloutReadUio()
+	_calloutHostileMin = _calloutReadHostileMin()
 	_calloutConversation = load("res://comms/ConversationPlayer.gd").new()
 	_calloutConversation.name = "LidarContactCallout"
 	_calloutConversation.agendaNPC = true
@@ -141,6 +162,20 @@ func _calloutReadUio() -> String:
 				if value is String and value != "":
 					return value
 	return CALLOUT_UIO_FALLBACK
+
+# The mark's iffMin, read from a fresh instance of its script, never added to the tree (so its _ready never runs) and
+# freed at once.
+func _calloutReadHostileMin() -> float:
+	if ResourceLoader.exists(_CALLOUT_SHIP_MARK):
+		var script = load(_CALLOUT_SHIP_MARK)
+		if script is Script and script.can_instance():
+			var mark = script.new()
+			var value = mark.get(_CALLOUT_SHIP_MARK_PROPERTY)
+			if mark is Node:
+				mark.free()
+			if value is float or value is int:
+				return float(value)
+	return _CALLOUT_HOSTILE_MIN_FALLBACK
 
 # The game's comms lines to the ship (hud/Hud.gd gotMessage shows those with a message), emitted with four arguments.
 func _calloutHeard(from = null, to = null, msg = null, replies = null):
@@ -240,11 +275,70 @@ func _calloutScan():
 			continue
 		_calloutAdd(key, object, _CALLOUT_ANOMALOUS if anomalous else _CALLOUT_NEW, false)
 
+# How many rings a distance in metres is inside: 0 at the outermost ring or beyond.
+func _calloutRing(distance) -> int:
+	if distance >= CALLOUT_HOSTILE_RANGE:
+		return 0
+	var rings = floor(CALLOUT_HOSTILE_RANGE / float(CALLOUT_HOSTILE_STEP))
+	return int(min(ceil((CALLOUT_HOSTILE_RANGE - distance) / float(CALLOUT_HOSTILE_STEP)), rings))
+
+# As the astrogator's mark shows its red bar (hud/ShipMark.gd handleIff): the ship's fear or hostility towards the
+# contact, less its support, above the mark's iffMin. The disposition (ships/ship-ctrl.gd aiGetDispositionTowards)
+# holds the IFF slider of the contact's Pilot tab row: Auto leaves it as the factions have it.
+func _calloutIsHostile(object) -> bool:
+	if not ship.has_method("aiGetDispositionTowards"):
+		return false
+	var disp = ship.aiGetDispositionTowards(object)
+	return max(disp.fear, disp.hostility) - disp.support > _calloutHostileMin
+
+# The marked rows' rings: a hostile contact is said at once at each ring it crosses coming closer, if nearer than any
+# it has been inside. A row first seen marked, or back within the outermost ring plus one step after going beyond,
+# starts at the ring it is inside, unsaid. The rings are kept whether the contact is hostile or not, so one that turns
+# hostile is said from its next ring on, and a disposition that wavers never says a ring twice. During a cutscene the
+# rings are kept and nothing is said.
+func _calloutHostiles():
+	var rows = ship.identifiedShips
+	for key in _calloutNearest.keys():
+		if not rows.has(key):
+			_calloutNearest.erase(key)
+	var crossed = [] # [object, row, the ring's distance in metres]
+	for key in rows:
+		var row = rows[key]
+		var object = row[2]
+		if not row[3] or _calloutIsGone(object) or _calloutIsOwn(row[0]):
+			_calloutNearest.erase(key)
+			continue
+		var distance = object.global_position.distance_to(ship.global_position) / _CALLOUT_UNITS_PER_METRE
+		if distance >= CALLOUT_HOSTILE_RANGE + CALLOUT_HOSTILE_STEP:
+			_calloutNearest.erase(key)
+			continue
+		var ring = _calloutRing(distance)
+		if not _calloutNearest.has(key):
+			_calloutNearest[key] = ring
+		elif ring > _calloutNearest[key]:
+			_calloutNearest[key] = ring
+			if _calloutIsHostile(object):
+				crossed.append([object, row, CALLOUT_HOSTILE_RANGE - (ring - 1) * CALLOUT_HOSTILE_STEP])
+	if crossed.empty() or ship.cutscene or not _calloutCanSay():
+		return
+	var member = _calloutSpeaker()
+	if member == null:
+		return
+	var values = []
+	for c in crossed:
+		var v = _calloutValues({"object": c[0]}, _CALLOUT_NEW, c[1], 0.0)
+		v["distance"] = CurrentGame.formatThousands(int(c[2]))
+		values.append(v)
+	_calloutSay(_CALLOUT_HOSTILE, values, member)
+	# The regular callouts wait behind it, as behind a game comms line, so as not to replace it.
+	_calloutLastComms = _calloutClock
+
 func _calloutTick():
 	_calloutClock += _CALLOUT_TICK
 	if not is_instance_valid(ship) or not ship.isPlayerControlled() or not _calloutInZone():
 		return
 	_calloutScan()
+	_calloutHostiles()
 	if _calloutWaiting.empty():
 		return
 	var newest = _calloutClock - _calloutWaiting.back().added
@@ -253,9 +347,13 @@ func _calloutTick():
 		return
 	if ship.cutscene or ship.talkingWith != null or _calloutClock - _calloutLastComms < CALLOUT_AFTER_COMMS:
 		return
-	if dialogDisplay == null or not is_instance_valid(inventory) or not ("dialogNode" in inventory):
+	if not _calloutCanSay():
 		return
 	_calloutSpeak()
+
+# The HUD's comms line and the OMS's Comms log, where a callout goes.
+func _calloutCanSay() -> bool:
+	return dialogDisplay != null and is_instance_valid(inventory) and ("dialogNode" in inventory)
 
 # Who watches the LIDAR when a report is due: the ship goes on alert and a stand-by crew member answers, one of the
 # astrogators aboard at random, or with none, anyone aboard with a job at random (CurrentGame.isCrewMemberActive:
@@ -307,7 +405,7 @@ func _calloutSpeak():
 			# Said with approximate figures: updated once its row is marked (_calloutContactsChanged).
 			_calloutApprox[entry.key] = true
 		values.append(_calloutValues(entry, status, row, experience))
-	_calloutSay(values, member)
+	_calloutSay(_CALLOUT_CONTACT, values, member)
 
 # What fills the callout's text for one entry. A marked row gives the Pilot tab's figures
 # (hud/components/ShipOnOMSBearingDistance.gd compute: metres rounded up; bearing from the screen's up, clockwise);
@@ -337,16 +435,15 @@ func _calloutValues(entry, status, row, experience) -> Dictionary:
 
 # One comms line, as hud/Hud.gd gotMessage adds the game's: on the HUD, replacing the line there, and in the OMS's
 # Comms log. Not through the game's broadcast signal, which would cancel the reply buttons of a conversation
-# (comms/PlayerReply.gd _heardBroadcast).
-func _calloutSay(values, member):
-	var dialog = _CALLOUT_CONTACT
+# (comms/PlayerReply.gd _heardBroadcast). `dialog` is the text of one callout, filled from each of `values`.
+func _calloutSay(dialog, values, member):
 	var dict = values[0]
 	if values.size() > 1:
 		var items = []
-		var contact = tr(_CALLOUT_CONTACT)
+		var line = tr(dialog)
 		var item = tr(_CALLOUT_LIST_ITEM)
 		for i in range(values.size()):
-			items.append(item.format({"number": i + 1, "line": contact.format(values[i])}))
+			items.append(item.format({"number": i + 1, "line": line.format(values[i])}))
 		dialog = _CALLOUT_LIST
 		dict = {"items": PoolStringArray(items).join("\n")}
 	_calloutConversation.cachedAgendaMember = member

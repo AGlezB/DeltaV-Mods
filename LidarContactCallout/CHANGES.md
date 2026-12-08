@@ -1,5 +1,22 @@
 # LidarContactCallout - Changes
 
+## 1.1.0
+- A marked contact the ship is hostile to, as the astrogator's mark shows it, is called out at once each time it
+  crosses a ring coming closer: rings `CALLOUT_HOSTILE_STEP` apart, from `CALLOUT_HOSTILE_RANGE` in. The line is
+  "Hostile approaching, {identified <transponder>|UIO}, bearing <bearing>, distance <ring>", with the Pilot tab's
+  bearing and the ring crossed as the distance. Hostile is the mark's test (`hud/ShipMark.gd` `handleIff`): the ship's
+  fear or hostility towards the contact, less its support, above the mark's `iffMin`, so the IFF slider counts. Only a
+  ring nearer than any the contact has been inside is called out, until it goes back beyond the outermost ring by one
+  step; a contact first marked, or turning hostile, inside a ring is called out from the next ring on. The line waits
+  for no settle time, conversation or comms line, and the regular callouts wait `CALLOUT_AFTER_COMMS` behind it;
+  during a cutscene it is left unsaid.
+- New constants `CALLOUT_HOSTILE_RANGE` and `CALLOUT_HOSTILE_STEP`, which may be edited inside the zip, and
+  `_CALLOUT_HOSTILE`, `_CALLOUT_SHIP_MARK`, `_CALLOUT_SHIP_MARK_PROPERTY` and `_CALLOUT_HOSTILE_MIN_FALLBACK`; new
+  variables `_calloutHostileMin` and `_calloutNearest`; new functions `_calloutReadHostileMin()`, `_calloutRing()`,
+  `_calloutIsHostile()`, `_calloutHostiles()` and `_calloutCanSay()`; `_calloutSay()` takes the callout's text key. New
+  text `LIDARCONTACTCALLOUT_HOSTILE` in `i18n/en.po`.
+- The README describes the hostile callouts.
+
 ## 1.0.4
 - The code has a blank line above every comment on a declaration, so that none reads as part of the line before it;
   no behaviour changed.

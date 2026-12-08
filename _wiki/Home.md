@@ -56,7 +56,7 @@ These pages explain what each mod does, for players. The code, and the notes for
 
 - [HudHideLabels](HudHideLabels): hides the titles on the screens of your ship's HUD.
 - [LidarContactCallout](LidarContactCallout): a crew member calls out each new LIDAR contact on the comms line, with
-  where it is.
+  where it is, and warns you as a hostile ship closes in.
 - [LidarLouderPing](LidarLouderPing): makes the LIDAR's ping louder, by as much as you choose.
 
 ### Money

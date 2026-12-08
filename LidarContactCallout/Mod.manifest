@@ -2,14 +2,14 @@
 
 name="LidarContactCallout"
 id="AGlezB.LidarContactCallout"
-description="The crew calls out each new LIDAR contact on the comms line, with its bearing and distance."
+description="The crew calls out each new LIDAR contact on the comms line, with its bearing and distance, and each marked hostile one as it closes in."
 author="AGlezB"
 
 [version]
 
 version_major=1
-version_minor=0
-version_bugfix=4
+version_minor=1
+version_bugfix=0
 
 [tags]
 

@@ -1,5 +1,5 @@
 When your LIDAR finds something new, a crew member tells you on the comms line where it is, like a sonar operator on a
-submarine.
+submarine, and warns you as a hostile ship closes in.
 
 ## What changes
 
@@ -22,6 +22,19 @@ Each call says:
 
 Contacts found together come in one call, as a numbered list under *Lidar contact updates:*.
 
+**Hostile approaching.** Once your astrogator has marked a contact your ship treats as hostile, the crew also calls it
+out each time it comes 500 m closer, from 3,000 m in:
+
+> Hostile approaching, UIO, bearing 251, distance 3,000
+
+The distance is the one it just passed, so each call says 500 m less than the one before, down to 500. Hostile is
+what your astrogator's mark shows for it, so the slider beside it in the Pilot tab counts: set to *Hostile*, it is
+hostile; set to *Friendly*, it isn't. Each distance is called once: if the contact backs off and comes in again, you
+hear only the distances it hadn't reached yet, unless it went back out past 3,000 m by another 500 m first, which
+starts over. A contact marked, or turning hostile, when it is already within one of those distances is first called at
+the next one in. These calls come at once, even over a conversation or another comms line, and the other calls wait 8
+seconds behind them, so you can read them. During a cutscene they are left out.
+
 **Who calls.** Watching the LIDAR is your astrogator's job. If you have one aboard, they make every call, even off
 duty (one at random if you have several). Only with no astrogator aboard does someone else in your crew call, at
 random; never a passenger. With nobody aboard, there are no calls.
@@ -30,9 +43,9 @@ random; never a passenger. With nobody aboard, there are no calls.
 the chunks of ore around it. Without an astrogator, the anomalous ones with no transponder are never called out, and
 the one with a transponder is called out as a plain New contact.
 
-**When.** The crew waits until no new contact has come for 3 seconds (the first one waits 10 seconds at most), then
-calls them all at once. They don't talk over a conversation or a cutscene, and wait 8 seconds after any other comms
-line, so you have time to read it.
+**When.** Apart from hostile approaches, the crew waits until no new contact has come for 3 seconds (the first one
+waits 10 seconds at most), then calls them all at once. They don't talk over a conversation or a cutscene, and wait 8
+seconds after any other comms line, so you have time to read it.
 
 **Where.** In a dive, in the station's simulator, and in [CombatSimulator](CombatSimulator)'s fights. Your own drones
 are never called out, and neither is anything first found within 200 m of your ship, such as a ship your arm lets go
@@ -69,6 +82,8 @@ LidarContactCallout/Code.gd CALLOUT_SETTLE = 3.0 -> 3 seconds
 LidarContactCallout/Code.gd CALLOUT_MAX_WAIT = 10.0 -> 10 seconds
 LidarContactCallout/Code.gd CALLOUT_AFTER_COMMS = 8.0 -> 8 seconds
 LidarContactCallout/Code.gd CALLOUT_MIN_RANGE = 200 -> 200 m
+LidarContactCallout/Code.gd CALLOUT_HOSTILE_RANGE = 3000 -> 3,000 m
+LidarContactCallout/Code.gd CALLOUT_HOSTILE_STEP = 500 -> 500 m
 LidarContactCallout/i18n/en.po LIDARCONTACTCALLOUT_CONTACT = "{status} contact, {identity}, {precision}bearing {bearing}, distance {distance}" -> New contact, identified SE1-1234, approximate bearing 251, distance 4,000
 LidarContactCallout/i18n/en.po LIDARCONTACTCALLOUT_NEW = "New"
 LidarContactCallout/i18n/en.po LIDARCONTACTCALLOUT_UPDATED = "Updated"
@@ -76,6 +91,7 @@ LidarContactCallout/i18n/en.po LIDARCONTACTCALLOUT_ANOMALOUS = "Anomalous"
 LidarContactCallout/i18n/en.po LIDARCONTACTCALLOUT_IDENTIFIED = "identified {transponder}" -> identified
 LidarContactCallout/i18n/en.po LIDARCONTACTCALLOUT_APPROXIMATE = "approximate " -> approximate
 LidarContactCallout/i18n/en.po LIDARCONTACTCALLOUT_LIST = "Lidar contact updates:\n{items}" -> Lidar contact updates:
+LidarContactCallout/i18n/en.po LIDARCONTACTCALLOUT_HOSTILE = "Hostile approaching, {identity}, bearing {bearing}, distance {distance}" -> Hostile approaching, UIO, bearing 251, distance 3,000
 note: SE1-1234, 251 and 4,000: an example call's transponder, bearing and distance
 game: UIO, what the Pilot tab shows for a contact with no transponder (hud/components/ShipOnOMSLabel.tscn placeholder)
 -->

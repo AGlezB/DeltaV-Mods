@@ -1,7 +1,7 @@
 # LidarContactCallout - ΔV: Rings of Saturn
 
 In a dive or a simulator, a crew member calls out each new LIDAR contact on the comms line, with its bearing and
-distance, the way a sonar operator calls out what they hear.
+distance, the way a sonar operator calls out what they hear, and each marked hostile contact as it closes in.
 
 ## Warning
 This mod changes how the game plays, a little. Compared to vanilla:
@@ -18,9 +18,9 @@ happens without the mod.
 ## What it does and why
 - **What:** when the LIDAR finds something new, a crew member says so on the comms line, as the game's crew lines
   show: on the HUD, replacing the line there, and in the OMS's Comms log, with their face and "[Name, Occupation]".
-  One line covers every case: `{New|Updated|Anomalous} contact, {identified <transponder>|UIO}, {approximate }bearing
-  <bearing>, distance <distance>`, for example "New contact, identified SE1-1234, approximate bearing 251, distance
-  4,000".
+  One line covers every contact found: `{New|Updated|Anomalous} contact, {identified <transponder>|UIO},
+  {approximate }bearing <bearing>, distance <distance>`, for example "New contact, identified SE1-1234, approximate
+  bearing 251, distance 4,000".
 - **What is called out:** every new row of the OMS Pilot tab, except the ship's own drones; and every object with no
   transponder that the LIDAR has seen and the Pilot tab doesn't list: pirate ships before they are marked, pirate
   lifepods and drones, and the oddities (objects worth a reward of their own) the astrogator can't mark. A row is
@@ -43,6 +43,15 @@ happens without the mod.
   contact's distance times `CALLOUT_ERROR_RADIUS` times (1 − the speaking astrogator's experience), the largest when
   no astrogator speaks. An approximate distance is rounded to `CALLOUT_DISTANCE_STEP`. Bearings show as three digits
   (`045`), distances in metres with the game's thousands separator.
+- **Hostile approaching:** a contact the astrogator has marked, and that the ship is hostile to, is called out each
+  time it comes a ring closer: rings `CALLOUT_HOSTILE_STEP` apart, from `CALLOUT_HOSTILE_RANGE` in to the ship. The
+  line is `Hostile approaching, {identified <transponder>|UIO}, bearing <bearing>, distance <ring>`: the Pilot tab's
+  bearing, and the ring crossed as the distance. Hostile is what the astrogator's mark shows: the ship's fear or
+  hostility towards the contact, less its support, above the mark's threshold. The contact's IFF slider counts:
+  *Auto* leaves it to the factions, *Hostile* makes the contact hostile and *Friendly* not. Each ring is called out
+  once per approach: only a ring nearer than any the contact has been inside, until it goes back beyond the outermost
+  ring by one step, which makes its next approach a new one. A contact first marked inside a ring, or turning hostile
+  there, is called out from the next ring in. Never the ship's own drones, what the arm holds, or the dead.
 - **Who speaks:** watching the LIDAR is the astrogator's job. With one aboard, an astrogator makes every callout (one
   at random among several), even one off duty, called to the bridge. Only with no astrogator aboard does anyone else
   with a job speak, at random; never a passenger. With nobody, nothing is said. Each report picks its speaker anew, as
@@ -53,16 +62,23 @@ happens without the mod.
 - **When:** the callouts wait until no new one has come for `CALLOUT_SETTLE` seconds (but the first waits no longer
   than `CALLOUT_MAX_WAIT`), then go in one report: one callout alone, or several as a numbered list under "Lidar
   contact updates:". They hold during a cutscene or a conversation, and for `CALLOUT_AFTER_COMMS` seconds after the
-  game's last comms line to the ship, so a callout doesn't replace a line still being read.
+  game's last comms line to the ship or a *Hostile approaching* line, so a callout doesn't replace a line still being
+  read. A *Hostile approaching* line waits for none of this: it is said at the check its contact crosses a ring, over a
+  conversation or a comms line, ahead of the callouts waiting; several crossing together go in one numbered list.
+  During a cutscene it is left unsaid, and not said later.
 - **Where:** in a dive and in a simulator, on the player's ship only.
 - **Why:** in a dive a new contact shows up in the Pilot tab with no notice at all, and objects with no transponder
   never do, so they are easy to miss. Figures for what the astrogator hasn't marked are approximate because exact
   ones would be a cheat: the game shows them only for marked rows. An approximate spot still tells you where to look,
   and a more experienced astrogator gives a closer one. What is right beside the ship is left out because the crew
-  can see it, and the player usually knows already: the arm just let it go, or it just got out of the hold.
+  can see it, and the player usually knows already: the arm just let it go, or it just got out of the hold. A hostile
+  contact closing in is the one to hear about as it happens, so its line doesn't wait; the rings tell how close it is
+  and how fast it comes, and calling each ring once per approach keeps a contact circling the ship from repeating it.
+  Its figures are exact, as the Pilot tab shows them for a marked row, and hostile is what the mark already shows.
 - The constants at the top of `LidarContactCallout/Code.gd` (`CALLOUT_SETTLE`, `CALLOUT_MAX_WAIT`,
   `CALLOUT_AFTER_COMMS`, `CALLOUT_IGNORED_ODDITIES`, `CALLOUT_MARKABLE_GROUPS`, `CALLOUT_ERROR_RADIUS`,
-  `CALLOUT_DISTANCE_STEP`, `CALLOUT_MIN_RANGE` and `CALLOUT_UIO_FALLBACK`) may be edited inside the zip. The
+  `CALLOUT_DISTANCE_STEP`, `CALLOUT_MIN_RANGE`, `CALLOUT_HOSTILE_RANGE`, `CALLOUT_HOSTILE_STEP` and
+  `CALLOUT_UIO_FALLBACK`) may be edited inside the zip. The
   callouts' texts are in `LidarContactCallout/i18n/en.po`.
 
 ## For modders
@@ -73,8 +89,9 @@ happens without the mod.
   zone is in `_CALLOUT_ZONES`: `"rings"`, which `Game.gd` `_respawn_ship` sets before the ship's HUD is built, and
   `"sim"`, which the station's simulator (`enceladus/Simulator/SimulationLayer.gd` `startSimulation`) sets the same way.
   The previews' ships aren't player-controlled, and NPC ships' HUDs get nothing: no Timer, no connections. The set-up
-  adds a physics-mode Timer (`_CALLOUT_TICK`) and a crew-spoken Conversation, and connects the ship's
-  `identifiedShipsChanged` and `CurrentGame`'s `broadcast`.
+  adds a physics-mode Timer (`_CALLOUT_TICK`) and a crew-spoken Conversation, connects the ship's
+  `identifiedShipsChanged` and `CurrentGame`'s `broadcast`, and reads the mark's threshold for a hostile contact
+  (below).
 - **The Pilot tab's rows** are the ship's `identifiedShips`, `[transponder, shipName, object, marked, flags]` by the
   object's hash (`ships/ship-ctrl.gd` `addIdentifiedShip`, `removeIdentifiedShip`, which emit `identifiedShipsChanged`
   when a row comes, goes or changes). The LIDAR adds a row for each object with a transponder it hits (`hud/LIDAR.gd`
@@ -110,6 +127,23 @@ happens without the mod.
   of crowding its centre); as a share of the distance, the bearing's error is the same angle at any distance and the
   circle never reaches the ship. The speaker's experience is the member's `experience`, 0 to 1, 0 for anyone but an
   astrogator. A New callout said with approximate figures is kept in `_calloutApprox` until its row is marked.
+- **Hostile approaches.** Every tick, after `_calloutScan` and before the waiting callouts, `_calloutHostiles` walks the
+  Pilot tab's rows. A row unmarked, whose object is gone or that is the ship's own drones is forgotten, as is one at or
+  beyond `CALLOUT_HOSTILE_RANGE` plus `CALLOUT_HOSTILE_STEP`, by the exact distance (the next approach starts anew).
+  `_calloutNearest` keeps, for each other row, the most rings it has been inside (`_calloutRing`: 0 at or beyond the
+  outermost ring). A row seen for the first time is recorded as it stands, unsaid; one inside more rings than recorded
+  is recorded again and, if hostile, makes a callout whose distance is the ring crossed. The rings are kept whether the
+  contact is hostile or not, so one turning hostile is said from its next ring on, and a disposition that wavers never
+  says a ring twice. Hostile (`_calloutIsHostile`) is the test of the astrogator's mark (`hud/ShipMark.gd`
+  `handleIff`, which shows the mark's hostile marker): `max(fear, hostility) - support` of the ship's
+  `aiGetDispositionTowards` above `_calloutHostileMin`; the disposition holds the row's IFF slider (`ship-ctrl.gd`,
+  times `iffWeight`). `_calloutHostileMin` is the mark's `iffMin`, read once at the set-up by `_calloutReadHostileMin`
+  from a fresh instance of the mark's script, never added to the tree (so its `_ready` never runs) and freed at once;
+  `_CALLOUT_HOSTILE_MIN_FALLBACK` if it can't be read. The callouts are said at once, unless the ship is in a cutscene
+  or the HUD has no comms line yet (`_calloutCanSay`), by `_calloutSpeaker`'s pick: one alone or a numbered list,
+  through `_calloutSay` with `_CALLOUT_HOSTILE`, each filled by `_calloutValues` (the identity and the Pilot tab's
+  bearing of a marked row) with the ring as its distance. `_calloutLastComms` is then set, so the waiting callouts hold
+  `CALLOUT_AFTER_COMMS` behind it, as behind a game comms line.
 - **The UIO text** is the `placeholder` of the root of `hud/components/ShipOnOMSLabel.tscn`, what the Pilot tab shows
   for an empty transponder (`ShipOnOMSLabel.gd` `set_text`), read once from the scene's `SceneState` without
   instancing it, and passed through `tr()` as a Label would; `CALLOUT_UIO_FALLBACK` if it can't be read.
@@ -121,27 +155,32 @@ happens without the mod.
   The callout's values go into the line's `dict` after it is added (its `_ready` fills `dict` from the game), then
   `translate()` formats the text. The mod doesn't emit the game's `broadcast`: that would cancel the reply buttons of
   an open conversation (`comms/PlayerReply.gd` `_heardBroadcast`).
-- **The texts.** `i18n/en.po` holds `LIDARCONTACTCALLOUT_CONTACT` (the one line) and the parts it is filled from, and
-  the list's heading and items. `ModMain.gd` loads it with `load()` and `TranslationServer.add_translation`, as the
-  game loads its own `.po` files. English is Godot's fallback language, so every language shows it until it gets its
-  own file. The mod loader's `addTranslationsFromCSV` is not used: it reads nothing from a mod's zip.
+- **The texts.** `i18n/en.po` holds `LIDARCONTACTCALLOUT_CONTACT` (the one line) and the parts it is filled from,
+  `LIDARCONTACTCALLOUT_HOSTILE` (a hostile approach), and the list's heading and items. `ModMain.gd` loads it with
+  `load()` and `TranslationServer.add_translation`, as the game loads its own `.po` files. English is Godot's fallback
+  language, so every language shows it until it gets its own file. The mod loader's `addTranslationsFromCSV` is not
+  used: it reads nothing from a mod's zip.
 - **Stacking.** Other mods may extend `hud/Hud.gd` too and override `instance()` as well: this one calls the parent's
   first and adds no tab, so its place in the chain changes nothing.
 - Overrides `instance()` (calls the parent's). Members: the constants `CALLOUT_SETTLE`, `CALLOUT_MAX_WAIT`,
   `CALLOUT_AFTER_COMMS`, `CALLOUT_IGNORED_ODDITIES`, `CALLOUT_MARKABLE_GROUPS`, `CALLOUT_ERROR_RADIUS`,
-  `CALLOUT_DISTANCE_STEP`, `CALLOUT_MIN_RANGE` and `CALLOUT_UIO_FALLBACK` (which a user may edit), `_CALLOUT_TICK`,
-  `_CALLOUT_UNITS_PER_METRE`, `_CALLOUT_ZONES`, `_CALLOUT_ASTROGATOR`, `_CALLOUT_PASSENGER`, `_CALLOUT_UIO_SCENE`,
-  `_CALLOUT_UIO_PROPERTY` and the text keys `_CALLOUT_CONTACT`, `_CALLOUT_IDENTIFIED`, `_CALLOUT_APPROXIMATE`,
-  `_CALLOUT_LIST`, `_CALLOUT_LIST_ITEM`, `_CALLOUT_NEW`, `_CALLOUT_UPDATED` and `_CALLOUT_ANOMALOUS`; the variables
-  `_calloutOn`, `_calloutTimer`, `_calloutConversation`, `_calloutUio`, `_calloutClock`, `_calloutLastComms`,
-  `_calloutWaiting`, `_calloutWaitingKeys`, `_calloutRows`, `_calloutApprox` and `_calloutSighted`; the functions
-  `_calloutSetup()`, `_calloutInZone()`, `_calloutReadUio()`, `_calloutHeard()`, `_calloutContactsChanged()`,
-  `_calloutAdd()`, `_calloutRemove()`, `_calloutIsOwn()`, `_calloutIsOddity()`, `_calloutIsAnomalous()`,
-  `_calloutTooClose()`, `_calloutHasNoTransponder()`, `_calloutIsGone()`, `_calloutScan()`, `_calloutTick()`,
+  `CALLOUT_DISTANCE_STEP`, `CALLOUT_MIN_RANGE`, `CALLOUT_HOSTILE_RANGE`, `CALLOUT_HOSTILE_STEP` and
+  `CALLOUT_UIO_FALLBACK` (which a user may edit), `_CALLOUT_TICK`, `_CALLOUT_UNITS_PER_METRE`, `_CALLOUT_ZONES`,
+  `_CALLOUT_ASTROGATOR`, `_CALLOUT_PASSENGER`, `_CALLOUT_UIO_SCENE`, `_CALLOUT_UIO_PROPERTY`, `_CALLOUT_SHIP_MARK`,
+  `_CALLOUT_SHIP_MARK_PROPERTY`, `_CALLOUT_HOSTILE_MIN_FALLBACK` and the text keys `_CALLOUT_CONTACT`,
+  `_CALLOUT_IDENTIFIED`, `_CALLOUT_APPROXIMATE`, `_CALLOUT_LIST`, `_CALLOUT_LIST_ITEM`, `_CALLOUT_HOSTILE`,
+  `_CALLOUT_NEW`, `_CALLOUT_UPDATED` and `_CALLOUT_ANOMALOUS`; the variables `_calloutOn`, `_calloutTimer`,
+  `_calloutConversation`, `_calloutUio`, `_calloutClock`, `_calloutLastComms`, `_calloutWaiting`, `_calloutWaitingKeys`,
+  `_calloutRows`, `_calloutApprox`, `_calloutSighted`, `_calloutHostileMin` and `_calloutNearest`; the functions
+  `_calloutSetup()`, `_calloutInZone()`, `_calloutReadUio()`, `_calloutReadHostileMin()`, `_calloutHeard()`,
+  `_calloutContactsChanged()`, `_calloutAdd()`, `_calloutRemove()`, `_calloutIsOwn()`, `_calloutIsOddity()`,
+  `_calloutIsAnomalous()`, `_calloutTooClose()`, `_calloutHasNoTransponder()`, `_calloutIsGone()`, `_calloutScan()`,
+  `_calloutRing()`, `_calloutIsHostile()`, `_calloutHostiles()`, `_calloutTick()`, `_calloutCanSay()`,
   `_calloutSpeaker()`, `_calloutSpeak()`, `_calloutValues()`, `_calloutSay()` and `_calloutAddLine()`.
 - Tested in the game's dives, and outside the game in a headless Godot 3.6 with the game's `Hud.gd`, comms line
-  (`MessageLine.tscn`, `MessageLine.gd`), `ConversationPlayer.gd` and the Pilot tab's label and figures
-  (`ShipOnOMSLabel.tscn`, `ShipOnOMSBearingDistance.gd`), and stubs of the ship, its LIDAR and the objects around it
+  (`MessageLine.tscn`, `MessageLine.gd`), `ConversationPlayer.gd`, the Pilot tab's label and figures
+  (`ShipOnOMSLabel.tscn`, `ShipOnOMSBearingDistance.gd`) and the astrogator's mark (`ShipMark.gd`), and stubs of the
+  ship (with its disposition towards each object), its LIDAR and the objects around it
   (the `callout` suite of the repository's test harness, also with other mods that extend `hud/Hud.gd` loaded). The real
   check is playing the game.
 
