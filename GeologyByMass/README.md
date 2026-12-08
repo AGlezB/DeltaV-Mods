@@ -95,19 +95,22 @@ Geologist tab to the game's developers, check that it also happens without the m
   which the tank takes what fits and the rest is vented, but leaves the last of it (it stops once the chunk is almost
   all ore, or very light); then it stores the chunk's mineral at its mineral efficiency, as much as that mineral's
   storage takes, and vents the rest (both efficiencies follow its speed, as the *Tuning* screen shows them).
-  - **What counts as fuel:** only while the tank, with the remass the chunks already in the hold and those the arm
-    holds will give, is below the target. Once the target is reached, nothing counts until more than one step of the
-    target's slider is wanted again: every chunk taken in brings the remass wanted down and every burn takes it back
-    up, so without that gap the info boxes would shrink and grow back over and over at the target. The candidates are
-    the identified chunks the masses refuse, with water the MPU will strip, not in the hold.
+  - **What counts as fuel:** only while the tank, with the remass the chunks already in the hold will give, is below
+    the target. The chunks the arm holds don't count, since it can still lose them. Once the target is reached, nothing
+    counts until more than one step of the target's slider is wanted again: every chunk taken in brings the remass
+    wanted down and every burn takes it back up, so without that gap the info boxes would shrink and grow back over and
+    over at the target. The candidates are the identified chunks the masses refuse, with water the MPU will strip, not
+    in the hold.
   - **The info boxes and the arm take every candidate,** wherever it is: reaching a chunk costs remass, which the mod
     can't weigh, so a chunk right ahead may be a better pick than a better one behind, and you choose among them by
     flying. Each candidate's info box shows how much of the chunk would be wasted against its water, on its border and
     its text: green for nothing, through yellow, to red for nearly all of it. Wasted is the ore the MPU would vent, its
-    storage full once the hold has given its ore, and every mineral switched off in the tab, which you want no more of
-    (iron too, once the Iron rule has switched it off). The colours are dimmer than the game's boxes, so the boxes of
-    the chunks that pass on mass stand out among them. The arm reaches only what is close, so it takes what you fly
-    it to.
+    storage full once the hold has given its ore, and every mineral switched off in the tab, which you want no more of.
+    Iron the Iron rule has switched off is worse to take than ore to vent: the ship already holds the iron you want. So
+    while the rule acts, the boxes of the chunks without that iron go from green to yellow, and those with it from
+    yellow to red, each by how much of it would be wasted: every box with unneeded iron is redder than every box
+    without. The colours are dimmer than the game's boxes, so the boxes of the chunks that pass on mass stand out among
+    them. The arm reaches only what is close, so it takes what you fly it to.
   - **The drones and the NT Mining Companion take the best,** since they fly out for their chunks: only as many as it
     takes to reach the target, among those on screen, which you can see, and those the arm holds or the arm or the
     drones are already going for, which stay picked wherever they are, so that they aren't dropped halfway. Chunks
@@ -115,8 +118,9 @@ Geologist tab to the game's developers, check that it also happens without the m
     per kg of water first (with their storage full, the MPU vents their ore), then the most water, for the fewest
     trips, then the most mineral. Each one picked uses up the storage its ore takes, per mineral or, on a ship whose
     hold is one store for every mineral, from that store, so the ones after it may vent more. Chunks with a mineral
-    switched off come only after all of those, while what is wanted isn't covered yet: the least of that mineral per kg
-    of water first, then the most water.
+    switched off come only after all of those, while what is wanted isn't covered yet, and chunks with iron the Iron
+    rule has switched off only after all of those: the least of that mineral, or of that iron, per kg of water first,
+    then the most water.
   - **At least the Transit reserve:** the HUD's *Transit reserve* is the remass the trip back burns on the main drives,
     at the ship's mass, cargo included; without it, the xenon drive flies the rest, slower. With *At least the Transit
     reserve* on, the target is the *Transit reserve* where that is more than *Target remass %*, never more than the
@@ -171,7 +175,8 @@ Geologist tab to the game's developers, check that it also happens without the m
     again), the iron to keep's `IRON_TARGET`, and the free space's `REENABLE_FREE` (its values are powers of ten: the
     slider shows 10 to its value, in kg), all at the top of `GeologyByMass/Settings.gd`, inside the zip. The info boxes'
     colours are `_GEOLOGY_BY_MASS_SHADES`, dimmed by `_GEOLOGY_BY_MASS_SHADE_BRIGHTNESS`, at the top of
-    `GeologyByMass/InfoBox.gd`.
+    `GeologyByMass/InfoBox.gd`; where the boxes of the chunks with iron the Iron rule has switched off start on their
+    scale is `_GEOLOGY_BY_MASS_IRON_SHADE`, at the top of `GeologyByMass/Code.gd`.
 
 ## For modders
 - Seven scripts: `Code.gd` (the rule, Refueling mode, the minerals switched off when their storage is full, the Iron
@@ -232,20 +237,24 @@ Geologist tab to the game's developers, check that it also happens without the m
     larger of the mass left with `_GEOLOGY_BY_MASS_WATER_LEFT` of water and `_GEOLOGY_BY_MASS_MASS_LEFT`.
     `_geologyByMassEfficiencies()` gives both efficiencies, as the *Tuning* screen shows them (`getParameters`), the
     ore's 0 without `removeChunks` (the *Antonoff Ore Purifier*).
-  - What is wanted: the target, less `reactiveMass`, less the remass the chunks in the hold (`cargo`) and those the arm
-    holds that pass the rows (`_geologyByMassHeld()`: in `temporaryCargo`, not in `cargo`, passing the masses or not
-    identified) will still give (`_geologyByMassHold()`, which also gives the ore they will still store; only the
-    chunks it can still claim, since the MPU queues a finished chunk for removal before it leaves `cargo`). The target
-    is `reactiveMassMax` × `getRefuelTarget()` / 100, or with `isRefuelTransit()` the HUD's *Transit reserve* where
-    that is more (`sensorGet("return.fuel")`: `ship-ctrl.gd` `getRemassRequiredForDv` for `CurrentGame.dvToEnceladus`
-    at the ship's mass, cargo included), never more than `reactiveMassMax`. The restart gap (`_geologyByMassFueling`):
-    once nothing is wanted, nothing is let through until more than `reactiveMassMax` × `REFUEL_TARGET`'s `step` / 100
-    is wanted, then down to none again.
+  - What is wanted: the target, less `reactiveMass`, less the remass the chunks in the hold (`cargo`) will still give
+    (`_geologyByMassHold()`, which also gives the ore they will still store; only the chunks it can still claim, since
+    the MPU queues a finished chunk for removal before it leaves `cargo`). The chunks the arm holds (`temporaryCargo`,
+    not in `cargo` yet) don't count, since it can still lose them. The target is `reactiveMassMax` ×
+    `getRefuelTarget()` / 100, or with `isRefuelTransit()` the HUD's *Transit reserve* where that is more
+    (`sensorGet("return.fuel")`: `ship-ctrl.gd` `getRemassRequiredForDv` for `CurrentGame.dvToEnceladus` at the ship's
+    mass, cargo included), never more than `reactiveMassMax`. The restart gap (`_geologyByMassFueling`): once nothing
+    is wanted, nothing is let through until more than `reactiveMassMax` × `REFUEL_TARGET`'s `step` / 100 is wanted,
+    then down to none again.
   - The candidates, from `identifiedObjects` (the masses the boxes show, the water under the game's key for it,
-    `WATER`): the chunks the masses refuse, with water the MPU will strip, not in `cargo`. Each one's waste share goes
-    in `_geologyByMassFuel` before any is taken: the kg wasted, the ore the MPU would vent (`_geologyByMassVented()`,
-    from what its ore switched on takes of each store, `_geologyByMassUse()`) and its minerals switched off, over those
-    and its water stripped.
+    `WATER`): the chunks the masses refuse, with water the MPU will strip, not in `cargo`. Each one's shade goes in
+    `_geologyByMassFuel` before any is taken, from its waste share: the kg wasted, the ore the MPU would vent
+    (`_geologyByMassVented()`, from what its ore switched on takes of each store, `_geologyByMassUse()`) and its
+    minerals switched off, over those and its water stripped. While the Iron rule acts (`Settings.gd` `ironRuling()`)
+    and has switched iron off (no `IRON` in `massRule()`), a candidate's iron (`iron`) is unneeded: the shade of one
+    without it is the share × `_GEOLOGY_BY_MASS_IRON_SHADE`, and of one with it `_GEOLOGY_BY_MASS_IRON_SHADE` + the
+    share × (1 - `_GEOLOGY_BY_MASS_IRON_SHADE`), so every box with unneeded iron is redder than every box without.
+    Otherwise the shade is the share.
   - **The wide rows** (`_geologyByMassRows()`): the `mineralConfig` of the ship's children that are the HUD (with
     `isValidMineralTarget`: `hud/Hud.gd`, which the info boxes ask through `hud/AutopilotOverlay.gd`) or the AR-1500
     arm (`ships/modules/DockingArm.gd` with `pickupOnlyMineralTargets`: `ships/modules/SalvageArm.tscn`). Each system
@@ -264,22 +273,24 @@ Geologist tab to the game's developers, check that it also happens without the m
     `""`, when `processedCargoStorageType` isn't `divided`; the room from `_geologyByMassFree()`: the capacity plus
     `internalStorage`, less what is stored and the hold's ore to come), so a candidate's vented ore is worked out
     again when its turn comes, and one that now ranks below the next goes back in at its place (`bsearch_custom`).
-    Then, while the want isn't covered, the candidates with a mineral switched off, in the order of
-    `_geologyByMassWetter()` (the switched-off mineral per kg of water, then the most water).
-  - `_geologyByMassShade(body)` gives a chunk's waste share for its info box, or -1 for a chunk that is no candidate,
-    and always on another ship.
+    Then, while the want isn't covered, the candidates with a mineral switched off, and after all of them those with
+    unneeded iron, each group in the order of `_geologyByMassWetter()` (the kg switched off per kg of water, for those
+    with unneeded iron its iron, then the most water).
+  - `_geologyByMassShade(body)` gives a chunk's shade for its info box, or -1 for a chunk that is no candidate, and
+    always on another ship.
 - **The info box** (`InfoBox.gd`): the game's box (`hud/MineralMark.tscn`) draws its border with a `StyleBoxFlat` every
   box shares, dimmed by the panel's `self_modulate`, and its text with the HUD theme's white Labels
   (`hud/TNTRL-theme.tres`): the mineral, kg and unit Labels `scanParent` adds to `gc`, deferred, and `priceLabel`. Its
   animations (`PopIn`, `diminish`, `undiminish`) set margins and `modulate` only. Every
-  `_GEOLOGY_BY_MASS_SHADE_INTERVAL` (`_geologyByMassShadeIn`), the box asks its ship for its chunk's share
+  `_GEOLOGY_BY_MASS_SHADE_INTERVAL` (`_geologyByMassShadeIn`), the box asks its ship for its chunk's shade
   (`_geologyByMassShade`, under the ship's claim) and, when it or the count of `gc`'s Labels changed
   (`_geologyByMassShown`, `_geologyByMassLabels`), paints it (`_geologyByMassPaint()`): the colour between the two of
-  `_GEOLOGY_BY_MASS_SHADES` around the share (`_geologyByMassColour()`), times `_GEOLOGY_BY_MASS_SHADE_BRIGHTNESS`
+  `_GEOLOGY_BY_MASS_SHADES` around the shade (`_geologyByMassColour()`), times `_GEOLOGY_BY_MASS_SHADE_BRIGHTNESS`
   (`_geologyByMassScaled()`) as every Label's `custom_colors/font_color`, and times `_GEOLOGY_BY_MASS_BORDER` more as
-  the border of the box's own copy of the style (`_geologyByMassStyle`, from `_geologyByMassGameStyle`). The shades
+  the border of the box's own copy of the style (`_geologyByMassStyle`, from `_geologyByMassGameStyle`). The colours
   have no channel above the game's white text, so a fuel box is dimmer than the others. At -1 it gives the game's style
-  back and clears the Labels' colour.
+  back and clears the Labels' colour. The game's *Colorblind mode* recolours the whole screen afterwards, these colours
+  included (`accessability/ColorblindCorrection.tscn`, a CanvasLayer above the HUD's), so the box doesn't read it.
 - **The full cargo alarm** (`CargoManifest.gd`): the list rebuilds its rows every `readEvery` seconds while it shows;
   a mineral whose stored mass reaches `getProcessedCargoCapacity` blinks, and the first time, the list sounds the
   ship's alarm (`ship-ctrl.gd` `soundAlert`) and records the mineral in `alerted`, cleared once it is below again. The
@@ -485,12 +496,12 @@ Geologist tab to the game's developers, check that it also happens without the m
   `Code.gd` also has a `_ready` and a `_physics_process`, `GeologistTab.gd` and `CargoManifest.gd` a `_process`, and
   `InfoBox.gd` a `_physics_process`: Godot runs those at every level, so none calls the parent's.
 - Members of `Code.gd`: `GeologyByMass` (preload), `_GEOLOGY_BY_MASS_REFUEL_INTERVAL`, `_GEOLOGY_BY_MASS_WATER_LEFT`,
-  `_GEOLOGY_BY_MASS_MASS_LEFT`, `_GEOLOGY_BY_MASS_REENABLE_INTERVAL`, `_geologyByMassSettings`,
-  `_geologyByMassReenableIn`, `_geologyByMassChosen`, `_geologyByMassFuel`, `_geologyByMassWideRows`,
-  `_geologyByMassChosenAt`, `_geologyByMassFueling`, `_geologyByMassHoldOre()`, `_geologyByMassIronRule()`,
-  `_geologyByMass()`, `_geologyByMassPasses()`, `_geologyByMassRefuels()`, `_geologyByMassShade()`,
-  `_geologyByMassRefresh()`, `_geologyByMassRows()`, `_geologyByMassEfficiencies()`, `_geologyByMassHold()`,
-  `_geologyByMassStripped()`, `_geologyByMassHeld()`, `_geologyByMassChoose()`, `_geologyByMassTake()`,
+  `_GEOLOGY_BY_MASS_MASS_LEFT`, `_GEOLOGY_BY_MASS_IRON_SHADE`, `_GEOLOGY_BY_MASS_REENABLE_INTERVAL`,
+  `_geologyByMassSettings`, `_geologyByMassReenableIn`, `_geologyByMassChosen`, `_geologyByMassFuel`,
+  `_geologyByMassWideRows`, `_geologyByMassChosenAt`, `_geologyByMassFueling`, `_geologyByMassHoldOre()`,
+  `_geologyByMassIronRule()`, `_geologyByMass()`, `_geologyByMassPasses()`, `_geologyByMassRefuels()`,
+  `_geologyByMassShade()`, `_geologyByMassRefresh()`, `_geologyByMassRows()`, `_geologyByMassEfficiencies()`,
+  `_geologyByMassHold()`, `_geologyByMassStripped()`, `_geologyByMassChoose()`, `_geologyByMassTake()`,
   `_geologyByMassTakeOn()`, `_geologyByMassLessWaste()`, `_geologyByMassWetter()`, `_geologyByMassOnScreen()`,
   `_geologyByMassUse()`, `_geologyByMassVented()` and `_geologyByMassFree()`. Of `OmsScreen.gd`: `GeologyByMass` and
   `_GEOLOGY_BY_MASS_UI` (preloads), `_GEOLOGY_BY_MASS_TAB`, `_GEOLOGY_BY_MASS_AFTER`, `_geologyByMassSettings`,
@@ -512,18 +523,18 @@ Geologist tab to the game's developers, check that it also happens without the m
 - Tested only outside the game, in a headless Godot 3.6 (the `geology` suite of the repository's test harness): the
   rule on ships of the game's `ship-ctrl.gd`, out of the tree, with the HUD's row and an arm's or drone plant's row,
   compared with the game's own script where the game decides; Refueling mode on such ships, with chunks on and off
-  screen, in the hold, held or targeted, a stub of the MPU and every storage case: the pick, the water it strips, the
-  restart gap, the Transit reserve, the wide rows (stubs of the HUD, the arm and the cradle as the ship's children) and
-  the waste shares; the info box with the game's `MineralMark.gd` and the parts of its scene it reads; the minerals
-  switched off when their storage is full and back on with room, the hold counted (chunks entering through the game's
-  `processEnteringCargoBay`), the Iron rule and *Bypass mode*, on such ships; the alarm with the game's
-  `ProcessedCargoManifest.gd` on a stub ship; the start of a dive on such ships, built as `Game.gd` builds the
-  player's, the station's, the simulator's and a teleport's copy; the tab with the game's `Hud.gd`, `OMS.gd`,
-  `TabsWithGamepadControl.gd`, `PriceLabel.gd`, `RepeatingHSlider.gd`, `MineralLabel.gd`, `MineralSystemToggle.gd` and
-  `PlaySoundsOnTheseButtons.gd`, an OMS built as its scene nests the tabs, and stubs of the ship and of `CurrentGame`,
-  with the D-pad's way through the tab and the line on the geologist for every Education level and with morale; the
-  Geologist tab with the game's `SystemMineralList.gd` in that OMS, with rows for the HUD, an arm and a cargo
-  container's dock. The real check is playing the game.
+  screen, in the hold, held or targeted, a stub of the MPU and every storage case: the pick (unneeded iron last), the
+  water it strips, the restart gap, the Transit reserve, the wide rows (stubs of the HUD, the arm and the cradle as the
+  ship's children) and the shades, split while the Iron rule acts; the info box with the game's `MineralMark.gd` and the
+  parts of its scene it reads; the minerals switched off when their storage is full and back on with room, the hold
+  counted (chunks entering through the game's `processEnteringCargoBay`), the Iron rule and *Bypass mode*, on such
+  ships; the alarm with the game's `ProcessedCargoManifest.gd` on a stub ship; the start of a dive on such ships, built
+  as `Game.gd` builds the player's, the station's, the simulator's and a teleport's copy; the tab with the game's
+  `Hud.gd`, `OMS.gd`, `TabsWithGamepadControl.gd`, `PriceLabel.gd`, `RepeatingHSlider.gd`, `MineralLabel.gd`,
+  `MineralSystemToggle.gd` and `PlaySoundsOnTheseButtons.gd`, an OMS built as its scene nests the tabs, and stubs of the
+  ship and of `CurrentGame`, with the D-pad's way through the tab and the line on the geologist for every Education
+  level and with morale; the Geologist tab with the game's `SystemMineralList.gd` in that OMS, with rows for the HUD, an
+  arm and a cargo container's dock. The real check is playing the game.
 
 ## Install
 1. In the game folder (next to `Delta-V.exe`), create a folder named `mods`.

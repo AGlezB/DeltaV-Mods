@@ -5,8 +5,9 @@ extends "res://harness/suite.gd"
 # the mod's tab, against that mineral's least mass, instead of by its value and the row's own mineral switches
 # (ships/ship-ctrl.gd isValidMineralTarget, which every system asks with its own row); with Refueling mode, the rows
 # also let through chunks the masses refuse, as fuel to refill the remass tank through the ship's MPU up to the target:
-# the HUD's and the AR-1500 arm's every one, each info box coloured by how much of its chunk would be wasted
-# (InfoBox.gd, an extension of the game's hud/MineralMark.gd), the other rows the best. The settings live in the HUD's
+# the HUD's and the AR-1500 arm's every one, each info box coloured by how much of its chunk would be wasted and, while
+# the Iron rule acts, by the iron it switched off (InfoBox.gd, an extension of the game's hud/MineralMark.gd), the other
+# rows the best. The settings live in the HUD's
 # mineralConfig (the ship's "hud.config"), next to the Geologist tab's own, and the entries of the earlier formats still
 # load. The tab comes right after the Geologist tab: the switch at the top, a row for every mineral of the market but
 # H2O (its switch, its name, its least mass, what that is worth at the day's price and the tag of a mineral switched off
@@ -921,15 +922,19 @@ func run():
 	holdChunk(rs, "W", 26.0, 0.2)
 	check("the water of the chunks in the hold covers the tank: none", chosenAre(rs, rHud, [rich, thin], []))
 	rs.cargo.clear()
-	# A chunk the arm holds that the masses pass gives its water too: it is no candidate, and keeps passing.
+	# A chunk the arm holds that the masses pass doesn't give its water, since the arm can still lose it: it is no
+	# candidate, and keeps passing. In the hold, the same chunk's water counts.
 	var passing = holdChunk(rs, "W", 24.0, 1.0 / 12)
 	rs.cargo.clear()
 	rs.temporaryCargo.append(passing)
 	rs.identifiedObjects[hash(passing)] = [{"W": 2000, "H2O": 22000}, 0.0, Vector2.ZERO, passing]
-	check("the water of a chunk the arm holds that passes the masses covers the tank: none", chosenAre(rs, rHud, [rich, thin], []) and rs.isValidMineralTarget(passing, rHud))
+	check("the water of a chunk the arm holds that passes the masses doesn't count: both", chosenAre(rs, rHud, [rich, thin], [rich, thin]) and rs.isValidMineralTarget(passing, rHud))
 	rs.temporaryCargo.clear()
+	rs.cargo.append(passing)
+	check("the same chunk in the hold: its water covers the tank, none", chosenAre(rs, rHud, [rich, thin], []))
+	rs.cargo.clear()
 	rs.identifiedObjects.erase(hash(passing))
-	check("let go, the tank is wanted again: both", chosenAre(rs, rHud, [rich, thin], [rich, thin]))
+	check("out of the hold, the tank is wanted again: both", chosenAre(rs, rHud, [rich, thin], [rich, thin]))
 
 	# Vented ore: 400 kg of W at 0.8 is 320 kg once processed, 100 kg is 80.
 	rs.reactiveMass = rs.reactiveMassMax - 200
@@ -1000,6 +1005,26 @@ func run():
 	rs.cargo.append(onW)
 	check("in the hold: never a candidate", chosenAre(rs, rHud, [onW, offFe], [offFe]))
 	rs.cargo.clear()
+	# A chunk with the iron the Iron rule switched off comes only after every one with another mineral switched off:
+	# then the least of that iron per kg of water first. Each chunk gives about 495 kg of remass.
+	rs.identifiedObjects.clear()
+	var offPt = seen(rs, {"Pt": 200, "H2O": 1000})
+	var ironLean = seen(rs, {"Fe": 5, "H2O": 1000})
+	var ironFat = seen(rs, {"Fe": 50, "H2O": 1000})
+	var ironAll = [offPt, ironLean, ironFat]
+	rs.reactiveMass = rs.reactiveMassMax - 200
+	var byHand = chosenAre(rs, rHud, ironAll, [ironLean])
+	rst.setAutoDisable(true)
+	rst.setIronRule(true)
+	rs.shipConfig.processedCargo["Fe"] = rst.ironTargetKg()
+	rs._physics_process(rs._GEOLOGY_BY_MASS_REENABLE_INTERVAL)
+	check("Fe switched off by hand: the least switched-off mineral per kg of water first; by the Iron rule, the chunk with another mineral switched off first", byHand and rst.ironRuling() and not rst.isMineralOn("Fe") and chosenAre(rs, rHud, ironAll, [offPt]))
+	rs.reactiveMass = rs.reactiveMassMax - 700
+	check("by the Iron rule, two chunks wanted: then the least iron per kg of water", chosenAre(rs, rHud, ironAll, [offPt, ironLean]))
+	rst.setIronRule(false)
+	rst.setAutoDisable(false)
+	rs.shipConfig.processedCargo.erase("Fe")
+	rs.reactiveMass = 0
 
 	# The target: the tank, with the water of the chunks in the hold, against REFUEL_TARGET of it; once reached, chunks
 	# pass again only past the restart gap, one step of REFUEL_TARGET's slider.
@@ -1130,8 +1155,9 @@ func run():
 	rs.reactiveMass = rs.reactiveMassMax
 	check("the tank at the target: none, on the wide rows too", chosenAre(rs, rHud, wAll, []) and chosenAre(rs, rArm, wAll, []))
 
-	# The waste share of each candidate (_geologyByMassShade), for its info box: the kg the MPU would vent and those of
-	# the minerals switched off, over those and the water it strips; -1 for a chunk that is none.
+	# The shade of each candidate (_geologyByMassShade), for its info box, while the Iron rule doesn't act its waste
+	# share: the kg the MPU would vent and those of the minerals switched off, over those and the water it strips; -1 for
+	# a chunk that is none.
 	rs.reactiveMass = 0
 	rs.identifiedObjects.clear()
 	var sClean = seen(rs, {"W": 10, "H2O": 1000})
@@ -1160,8 +1186,15 @@ func run():
 	rst.setIronRule(true)
 	rs.shipConfig.processedCargo["Fe"] = rst.ironTargetKg()
 	rs._physics_process(rs._GEOLOGY_BY_MASS_REENABLE_INTERVAL)
+	# While the Iron rule acts, the shade of a chunk with the iron it switched off lies above _GEOLOGY_BY_MASS_IRON_SHADE,
+	# and that of a chunk without it below: 100 kg of Pt, switched off by hand, wastes as much as sFar's 100 kg of Fe.
+	var ironShade = rs._GEOLOGY_BY_MASS_IRON_SHADE
+	var sPt = seen(rs, {"Pt": 100, "H2O": 1000})
 	rs._geologyByMassChosenAt = -1
-	check("iron switched on, nothing wasted; switched off by the Iron rule, it counts", feBefore == 0.0 and not rst.isMineralOn("Fe") and abs(rs._geologyByMassShade(sFar) - farShare) < 1e-6, [feBefore, rs._geologyByMassShade(sFar)])
+	var ironShades = [rs._geologyByMassShade(sFar), rs._geologyByMassShade(sPt), rs._geologyByMassShade(sClean)]
+	check("iron switched on, nothing wasted; switched off by the Iron rule, it counts, its share shown above _GEOLOGY_BY_MASS_IRON_SHADE", feBefore == 0.0 and not rst.isMineralOn("Fe") and abs(ironShades[0] - (ironShade + farShare * (1 - ironShade))) < 1e-6, [feBefore, ironShades])
+	check("while the Iron rule acts, a chunk without that iron: its share shown below _GEOLOGY_BY_MASS_IRON_SHADE, none wasted at 0", abs(ironShades[1] - farShare * ironShade) < 1e-6 and ironShades[2] == 0.0, ironShades)
+	rs.identifiedObjects.erase(hash(sPt))
 	rst.setIronRule(false)
 	rst.setAutoDisable(false)
 	rst.setMineralOn("Fe", false)

@@ -143,7 +143,7 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
      off); `CargoManifest.gd` → `hud/trtl/ProcessedCargoManifest.gd` (the processed cargo list on the HUD's displays
      and in the OMS, whose full cargo alarm it skips for the minerals switched off in its tab); `InfoBox.gd` →
      `hud/MineralMark.gd` (the info box by each identified chunk, which it colours by how much of the chunk would be
-     wasted while its Refueling mode counts the chunk as fuel).
+     wasted, and by the iron its Iron rule has switched off, while its Refueling mode counts the chunk as fuel).
    - HideStarfield: `Code.gd` → `sfx/GalaxyBackground.gd` (the starry sky, which it hides while its switch is on);
      `GameSettings.gd` → `Settings.gd` (the autoload, whose `cfg` gets the mod's entry before the game loads it from
      the file); `SettingsScreen.gd` → `menu/SettingsLayer.gd` (the game's Settings screen, whose *Accessibility* tab

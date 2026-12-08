@@ -25,15 +25,16 @@ your geologist hasn't identified yet is judged as in the normal game.
 Mineral Processing Unit, which turns the chunks you take in into ore) first turns a chunk's water into remass, your
 ship's propellant: the tank takes what fits, and the rest is lost. It always leaves a little water in a chunk. Then it
 keeps the chunk's ore, as much as there is room for, and loses the rest. With Refueling mode on, the masses still
-decide, but chunks with water also count as fuel while your tank, with the water of the chunks in your hold and of the
-one your arm holds, is below the target you set. The chunks rich in the ore you want are left for later, to bring back
-to the station.
+decide, but chunks with water also count as fuel while your tank, with the water of the chunks in your hold, is below
+the target you set. A chunk your arm holds counts only once it is in your hold, since your arm can still lose it. The
+chunks rich in the ore you want are left for later, to bring back to the station.
 
 Every fuel chunk keeps a full info box, coloured by how much of it would be wasted for the water it gives: green when
 nothing would, through yellow, to red when nearly all of it would. Wasted is the ore your MPU would lose, its storage
 full, and every mineral you switched off in the **GBM** tab. Getting to a chunk costs remass too, so a yellow chunk
 right ahead of you can be a better pick than a green one behind you: fly to the one you want, and your arm takes it.
-The colours are dimmer than the normal info boxes, so the chunks with the masses you want still stand out.
+The colours are dimmer than the normal info boxes, so the chunks with the masses you want still stand out. With the
+game's *Colorblind mode* on, they change along with the rest of the screen, just like the game's own colours.
 
 Your drones and your NT Mining Companion fly out on their own, so they go only for the best fuel chunks, as many as it
 takes to reach the target:
@@ -44,7 +45,8 @@ takes to reach the target:
   loses the ore it has no room for), then those with the most water, for the fewest trips, then those with the most
   ore;
 - then, if those aren't enough, chunks with a mineral you switched off: those with the least of it for each kg of water
-  first, then those with the most water.
+  first, then those with the most water;
+- last, if those still aren't enough, chunks with iron the **Iron rule** has switched off (see below), the same way.
 
 Once your tank reaches the target, Refueling mode waits until it is more than 5 % of the tank below it (one step of the
 target's slider) before it looks for fuel again, so that the info boxes don't flicker on and off at the target.
@@ -69,8 +71,10 @@ counts as stored: a mineral goes off as soon as the chunks of it in your hold wi
 
 Iron weighs your ship down for little money, but the *Voyager RSLS Fabrication Plant* prints nanodrone parts and mass
 driver slugs from it. The **Iron rule** keeps a little iron aboard, and no more: with it on, Fe's switch is the mod's,
-on while your ship holds less iron than you set, and off once it holds that much. Once it has switched Fe off, a fuel
-chunk's iron counts as wasted.
+on while your ship holds less iron than you set, and off once it holds that much. Once it has switched Fe off, iron is
+the worst thing a fuel chunk can bring, worse than ore your MPU would lose: you already have the iron you want. Then the
+info boxes of the fuel chunks without iron go from green to yellow, and those with iron from yellow to red, so every
+chunk with iron shows redder than every chunk without, and your drones go for one only when the others aren't enough.
 
 **Bypass mode** lets the game judge the chunks again for the rest of the dive, as if the mod were switched off, without
 touching your settings. Every dive starts with it off, so you can't forget it on.
@@ -231,6 +235,8 @@ GeologyByMass/InfoBox.gd _GEOLOGY_BY_MASS_SHADES[0] = Color(0.2, 1, 0.2) -> gree
 GeologyByMass/InfoBox.gd _GEOLOGY_BY_MASS_SHADES[1] = Color(1, 1, 0.2) -> yellow
 GeologyByMass/InfoBox.gd _GEOLOGY_BY_MASS_SHADES[2] = Color(1, 0.184314, 0.160784) -> red
 GeologyByMass/InfoBox.gd _GEOLOGY_BY_MASS_SHADE_BRIGHTNESS = 0.7 -> dimmer
+GeologyByMass/Code.gd _GEOLOGY_BY_MASS_IRON_SHADE = 0.5 -> yellow
+game: Colorblind mode, the setting's name on the Accessibility tab of the game's Settings (i18n/en.po SETTINGS_COLORBLIND_MODE), which recolours the whole screen, the HUD included (accessability/ColorblindCorrection.tscn, a CanvasLayer at layer 30 above the HUD's 6)
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_REFUELING_NO_MPU = "Refueling mode (ERROR: No MPU)"
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_REFUELING_NO_REMASS = "Refueling mode (ERROR: MPU makes no remass)"
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_REFUELING_MPU_OFF = "Refueling mode (ERROR: MPU not active)"

@@ -219,6 +219,19 @@ rest water: a Pt chunk holds about 17 % to 91 % ore. Chaos also makes the roids 
 little faster (chaos²; the chunks a roid breaks into get none of it), and over 0.65 (`westernThreshold`) the music
 drifts to its western mood (`handleMood`).
 
+## Colorblind mode
+
+`accessability/ColorblindCorrection.tscn` (the game's spelling) applies it: a CanvasLayer at layer 30, above the HUD's
+layer 6 (`hud/Hud.tscn`), holding a full-screen ColorRect (`accessability/ColorBlindCorrect.gd`) whose shader swaps the
+colour channels of everything drawn under it (`SCREEN_TEXTURE`). As out = (r, g, b) from the pixel's: mode 1 gives
+(g, b, r), 2 (b, r, g), 3 (b, g, r) (red and blue swapped), 4 (r, b, g) (green and blue swapped). The same shader
+applies the *Gamma Correction* slider (`SETTINGS_GAMMA`, `Settings.cfg.display.gamma`, as 1 / gamma); the ColorRect is
+hidden at mode 0 with gamma 1. It reads both again at every `settingsChanged`. `Game.tscn`, `enceladus/Enceladus.tscn`,
+`TitleScreen.tscn`, `Credits.tscn`, `Screensaver.tscn` and `demo/DemoEnds.tscn` instance it. So a colour a mod draws on
+the HUD or a screen is recoloured with the game's own: a mod reads no setting for it, or the swap would be applied twice
+(GeologyByMass's info boxes: green, yellow and red become, by mode, red, magenta and blue; blue, cyan and green; green,
+cyan and blue; blue, magenta and red).
+
 ## Combat capacity
 
 `getCombatCapacity` is the lowest status of the ship's systems, doubled and capped at 100 % (so 1 while every system

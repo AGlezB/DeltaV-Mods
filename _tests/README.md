@@ -478,26 +478,31 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   switched off, added with the tank empty; the Fe chunk alone once the W chunk is off screen or in the hold);
   switched-off chunks by the least of their mineral per kg of water, both with the tank empty; switched-on chunks with
   nothing vented by the most W for the same water stripped, by the most water otherwise, both with the tank empty, none
-  once the water in the hold covers the tank, nor once that of a chunk the arm holds that the masses pass does, which
-  keeps passing; the hold's W filling W's storage, the chunk that vents less per kg of water first; taken in turn, a
-  chunk whose vented ore grows going back behind one that vents nothing, in a divided hold and in one store for every
-  mineral; a held chunk's ore using up the room first; W's storage full, the chunk that vents less per kg of water
+  once the water in the hold covers the tank; the water of a chunk the arm holds that the masses pass not counting (the
+  arm can still lose it), the chunk passing still, and the same chunk's water covering the tank once in the hold, both
+  again once out of it; the hold's W filling W's storage, the chunk that vents less per kg of water first; taken in
+  turn, a chunk whose vented ore grows going back behind one that vents nothing, in a divided hold and in one store for
+  every mineral; a held chunk's ore using up the room first; W's storage full, the chunk that vents less per kg of water
   first, an MPU that keeps the chunks whole venting nothing, so the most water; a chunk the arm holds staying picked and
   covering the need, the better one added when it doesn't; a system's target staying picked off screen, let go with the
   tank at the target; the switched-off chunk left out while a switched-on one covers what is wanted, added when it
-  doesn't, also with the switched-on one held; a chunk in the hold never a candidate; the target (90 %: none at 90 %,
-  picked past the restart gap below it, none with the hold's remass covering the rest; at its default, picked two
-  steps below it); the restart gap (once the target is reached, none with one step of `REFUEL_TARGET`'s slider wanted,
-  picked with more; then picked down to 1 kg wanted, none at the target and none again with 1 kg; Refueling mode
-  switched off and on starting from the gap); the MPU switched off, making no remass or another piece in its slot (each
-  problem's key, none picked), and the MPU back; the switch at the top off, the game decides; the efficiencies at a
-  tuned speed as the game's `getParameters`; the picks kept for `_GEOLOGY_BY_MASS_REFUEL_INTERVAL`. The Transit
+  doesn't, also with the switched-on one held; a chunk in the hold never a candidate; with Fe switched off by hand, the
+  chunk with the least switched-off mineral per kg of water first (the leanest in iron), but with Fe switched off by the
+  Iron rule, the chunk with Pt switched off first, then the least iron per kg of water; the target (90 %: none at 90 %,
+  picked past the restart gap below it, none with the hold's remass covering the rest; at its default, picked two steps
+  below it); the restart gap (once the target is reached, none with one step of `REFUEL_TARGET`'s slider wanted, picked
+  with more; then picked down to 1 kg wanted, none at the target and none again with 1 kg; Refueling mode switched off
+  and on starting from the gap); the MPU switched off, making no remass or another piece in its slot (each problem's
+  key, none picked), and the MPU back; the switch at the top off, the game decides; the efficiencies at a tuned speed as
+  the game's `getParameters`; the picks kept for `_GEOLOGY_BY_MASS_REFUEL_INTERVAL`. The Transit
   reserve (the target 50 %): above the target, not counted with its switch off, the target with it on, none once
   reached; above the tank, up to the full tank; below the target, the target. The wide rows: the HUD's and the arm's
   let every candidate through (beyond what is wanted, with a mineral switched off, off screen), the cradle's, a drone
-  plant's and a copy of the HUD's row only the pick; none on any row with the tank at the target. The waste shares
-  (`_geologyByMassShade`): none for a chunk with nothing wasted, a mineral switched off counting on screen or off, the
-  ore the MPU would vent counting with its storage full, iron counting once the Iron rule has switched it off; -1 for
+  plant's and a copy of the HUD's row only the pick; none on any row with the tank at the target. The shades
+  (`_geologyByMassShade`), the waste share while the Iron rule doesn't act: none for a chunk with nothing wasted, a
+  mineral switched off counting on screen or off, the ore the MPU would vent counting with its storage full; iron
+  counting once the Iron rule has switched it off, that chunk's share shown above `_GEOLOGY_BY_MASS_IRON_SHADE`, while
+  a chunk with as much Pt switched off by hand shows its share below it, and one with nothing wasted 0; -1 for
   a chunk the masses pass, one without water, one in the hold, one not identified, with the tank at the target and on
   another ship. The info box: the mod's extension; painted, every Label in the share's colour between
   `_GEOLOGY_BY_MASS_SHADES` at `_GEOLOGY_BY_MASS_SHADE_BRIGHTNESS`, the border in a copy of the style at
@@ -1465,7 +1470,7 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 73 (74 with HideStarfield too, in both load orders; 4 control
   checks with `-Mods @()`), `hud` 13 (the same with
   LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 253 (257 with CrewPerfectSort too, in both load
-  orders; the same 253 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 274 (the same with
+  orders; the same 253 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 278 (the same with
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
   6 control checks with `-Mods @()`),
   `fleet` 98 (the same with ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too, and with ShipSaleAdvisor too, in

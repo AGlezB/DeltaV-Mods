@@ -1,5 +1,21 @@
 # GeologyByMass - Changes
 
+## 3.3.0
+- Refueling mode: while the *Iron rule* acts and has switched iron off, a fuel chunk's iron is worse to take than ore
+  to vent, since the ship already holds the iron wanted. The drones and the NT Mining Companion take a chunk with that
+  iron only after every chunk without it, those with a mineral switched off by hand included: the least of that iron
+  per kg of water first, then the most water. The info boxes split their scale: those of the chunks without that iron
+  go from green to yellow, and those with it from yellow to red, each by how much of it would be wasted, so every box
+  with unneeded iron is redder than every box without. With the rule off, or iron switched on, nothing changes.
+- Refueling mode no longer counts the remass of the chunks the arm holds that pass the masses: the arm can still lose
+  them. Only the tank and the chunks in the hold count against the target.
+- `Code.gd`: new `_GEOLOGY_BY_MASS_IRON_SHADE`; `_geologyByMassHeld()` removed; `_geologyByMassFuel` and
+  `_geologyByMassShade()` hold and give each candidate's shade, its place on the info box's scale, which is the waste
+  share while the Iron rule doesn't act.
+- `InfoBox.gd`: paints the shade the ship gives (`_geologyByMassPaint()` and `_geologyByMassColour()` take `shade`).
+- README: what counts as fuel, the colours and the order with the Iron rule, the new constant, *Colorblind mode*, the
+  members.
+
 ## 3.2.0
 - Refueling mode: the info boxes and the arm now let through every chunk Refueling mode counts as fuel, wherever it is,
   and each such info box shows, on its border and its text, how much of its chunk would be wasted against its water:

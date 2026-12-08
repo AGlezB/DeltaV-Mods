@@ -32,31 +32,35 @@ extends "res://ships/ship-ctrl.gd"
 # speed. The target is REFUEL_TARGET of the tank or, with REFUEL_TRANSIT, the Transit reserve where that is more (the
 # HUD's figure, sensor return.fuel: the remass the trip back burns on the main drives at the ship's mass, ship-ctrl.gd
 # getRemassRequiredForDv), never more than the tank; the remass still wanted is the target less the tank and the
-# remass the chunks already in the hold, and those the arm holds that pass the rows (_geologyByMassHeld), will give,
-# so nothing is let through at or above the target. Once it is reached, nothing is let through until the remass wanted
+# remass the chunks already in the hold will give, so nothing is let through at or above the target. The chunks the arm
+# holds don't count, since it can still lose them. Once it is reached, nothing is let through until the remass wanted
 # is more than one step of REFUEL_TARGET's slider (_geologyByMassFueling): every chunk taken in brings the wanted remass
 # down and every burn takes it back up, so without that gap Refueling mode would stop and start over and over at the
 # target, its info boxes shrinking and growing back one by one as each asks. The candidates are the identified chunks
 # the masses refuse, with water the MPU will strip, not in the hold (_geologyByMassChoose).
 #
 # Two rows let every candidate through, wherever it is (_geologyByMassRows): the HUD's, so each keeps a full info box,
-# coloured by its waste share (InfoBox.gd, _geologyByMassShade), and the AR-1500 arm's, which reaches only what is
-# close. Reaching a chunk costs remass, which the mod can't weigh, so the player picks among them by flying. The waste
-# share is the kg of the chunk wasted over those and its water: the ore the MPU would vent, its storage full once the
-# hold has given its ore, and all of its minerals switched off in the mod's tab, which the player wants no more of
-# (iron too, once the Iron rule has switched it off). The other rows (the drone plants, the NT Mining Companion's
-# cradle), whose systems fly out for their chunks, let through only the pick, the best candidates until their remass
-# covers what is wanted. Those the ship is already working on, held (temporaryCargo: by the arm once it locks on,
-# DockingArm.gd targetAsCargo) or targeted by one of its systems (systemTargets: the arm, the drone plants and the NT
-# Mining Companion register theirs, DockingArm.gd, weapons/drone-plant.gd sanbus, ship-ctrl.gd aiHomeCradle), are
-# taken first, wherever they are, so that a system doesn't let go of its chunk when the pick changes or the chunk
-# leaves the screen; the others count only on screen (_geologyByMassOnScreen): only what the player can see. A
-# candidate whose minerals are all switched on in the mod's tab (it is under their least masses) is judged by the ore
-# the MPU would vent, its storage full: the least of it per kg of water first, then the most water, then the most
-# mineral; each one taken uses up its storage (per mineral, or shared by every mineral on a ship whose hold is one
-# store), which can make the ones after it vent more (_geologyByMassTakeOn). A candidate with a mineral switched off is
-# taken only after every candidate of the first kind, while what is wanted isn't covered yet: the least of that
-# mineral per kg of water first, then the most water.
+# coloured by its shade (InfoBox.gd, _geologyByMassShade), and the AR-1500 arm's, which reaches only what is close.
+# Reaching a chunk costs remass, which the mod can't weigh, so the player picks among them by flying. The shade comes
+# from the chunk's waste share, the kg of it wasted over those and its water: the ore the MPU would vent, its storage
+# full once the hold has given its ore, and all of its minerals switched off in the mod's tab, which the player wants
+# no more of (iron too, once the Iron rule has switched it off). Iron the Iron rule has switched off, of which the
+# player already has enough, is worse to take than ore to vent: while the rule acts (Settings.gd ironRuling), the share
+# of a chunk without that iron is shown below _GEOLOGY_BY_MASS_IRON_SHADE on the box's scale and that of a chunk with it
+# above, so every box with unneeded iron is redder than every box without; otherwise the shade is the share. The other
+# rows (the drone plants, the NT Mining Companion's cradle), whose systems fly out for their chunks, let through only
+# the pick, the best candidates until their remass covers what is wanted. Those the ship is already working on, held
+# (temporaryCargo: by the arm once it locks on, DockingArm.gd targetAsCargo) or targeted by one of its systems
+# (systemTargets: the arm, the drone plants and the NT Mining Companion register theirs, DockingArm.gd,
+# weapons/drone-plant.gd sanbus, ship-ctrl.gd aiHomeCradle), are taken first, wherever they are, so that a system
+# doesn't let go of its chunk when the pick changes or the chunk leaves the screen; the others count only on screen
+# (_geologyByMassOnScreen): only what the player can see. A candidate whose minerals are all switched on in the mod's
+# tab (it is under their least masses) is judged by the ore the MPU would vent, its storage full: the least of it per
+# kg of water first, then the most water, then the most mineral; each one taken uses up its storage (per mineral, or
+# shared by every mineral on a ship whose hold is one store), which can make the ones after it vent more
+# (_geologyByMassTakeOn). A candidate with a mineral switched off is taken only after every candidate of the first
+# kind, while what is wanted isn't covered yet, and one with iron the Iron rule has switched off only after all of
+# those: the least of that mineral, or of that iron, per kg of water first, then the most water.
 #
 # With the mod's switch for it on (Settings.gd AUTO_DISABLE), on a ship whose minerals each have a storage of their own,
 # a mineral switched on is switched off in the mod's tab (Settings.gd cargoFilled) whenever its ore comes into its
@@ -112,6 +116,11 @@ const _GEOLOGY_BY_MASS_WATER_LEFT = 0.05
 # _physics_process: mass > 0.02, in tonnes).
 const _GEOLOGY_BY_MASS_MASS_LEFT = 20.0
 
+# Where, while the Iron rule acts, the shades of the chunks with iron it has switched off start on the info box's
+# scale, from 0 to 1: those of the chunks without it lie below, those of the chunks with it above. The middle of the
+# box's evenly spaced colours, its yellow (InfoBox.gd _GEOLOGY_BY_MASS_SHADES).
+const _GEOLOGY_BY_MASS_IRON_SHADE = 0.5
+
 # How often, in seconds, the minerals the mod switched off when their storage filled are checked for room to go back on,
 # and the Iron rule applied.
 const _GEOLOGY_BY_MASS_REENABLE_INTERVAL = 1.0
@@ -121,7 +130,7 @@ var _geologyByMassSettings = null
 # The seconds until the next check for room (_GEOLOGY_BY_MASS_REENABLE_INTERVAL).
 var _geologyByMassReenableIn = 0.0
 
-# Refueling mode's pick, by hash; every candidate's waste share, by hash (_geologyByMassShade); the rows that let every
+# Refueling mode's pick, by hash; every candidate's shade, by hash (_geologyByMassShade); the rows that let every
 # candidate through (_geologyByMassRows); and when they were worked out (OS.get_ticks_msec; -1: never).
 var _geologyByMassChosen = {}
 var _geologyByMassFuel = {}
@@ -235,8 +244,8 @@ func _geologyByMassRefuels(object, config: Dictionary) -> bool:
 		return hash(object) in _geologyByMassFuel
 	return hash(object) in _geologyByMassChosen
 
-# The waste share of `body` as Refueling mode's candidate, from 0 to 1, for its info box (InfoBox.gd), or -1 for a
-# chunk that is none (see the header).
+# The shade of `body` as Refueling mode's candidate, from 0 to 1, for its info box (InfoBox.gd), or -1 for a chunk that
+# is none (see the header).
 func _geologyByMassShade(body) -> float:
 	if not playerControlled:
 		return -1.0
@@ -276,12 +285,12 @@ func _geologyByMassEfficiencies(unit) -> Array:
 	var ore = pow(unit.mineralEfficiency, ratio) if unit.removeChunks else 0.0
 	return [pow(unit.remassEfficiency, 2.0 - ratio), ore]
 
-# What the chunks `bodies` will still give the MPU `unit`: those in the hold (cargo) for the switch for the hold
-# (_geologyByMassHoldOre), and with them those the arm holds that pass the rows (_geologyByMassHeld) for Refueling mode.
-# "remass" in kg, from the water it will still strip (_geologyByMassStripped, from fillerContent and mineralContent ×
-# mass, as it measures them), and "ore", kg by mineral, from their minerals (mass × mineralContent, which stripping
-# leaves as it is). Only the chunks the game can still claim: one the MPU has finished is queued for removal
-# (MineralProcessingUnit.gd, Tool.remove) before it leaves the hold's list.
+# What the chunks `bodies` will still give the MPU `unit`: those in the hold (cargo), for the switch for the hold
+# (_geologyByMassHoldOre) and for Refueling mode. "remass" in kg, from the water it will still strip
+# (_geologyByMassStripped, from fillerContent and mineralContent × mass, as it measures them), and "ore", kg by mineral,
+# from their minerals (mass × mineralContent, which stripping leaves as it is). Only the chunks the game can still
+# claim: one the MPU has finished is queued for removal (MineralProcessingUnit.gd, Tool.remove) before it leaves the
+# hold's list.
 func _geologyByMassHold(unit, bodies: Array) -> Dictionary:
 	var efficiency = _geologyByMassEfficiencies(unit)
 	var remass = 0.0
@@ -304,21 +313,8 @@ func _geologyByMassStripped(water: float, mineral: float) -> float:
 	var left = max(mineral / (1.0 - _GEOLOGY_BY_MASS_WATER_LEFT), _GEOLOGY_BY_MASS_MASS_LEFT)
 	return max(0.0, water + mineral - left)
 
-# The chunks the arm holds (temporaryCargo: once it locks on, DockingArm.gd targetAsCargo), not in the hold yet, that it
-# keeps: those the masses (`rule`) pass, and those not identified, which the game's rule judges. Those the masses refuse
-# are Refueling mode's own candidates, or let go. Only their hashes are read, so none is claimed.
-func _geologyByMassHeld(rule: Dictionary) -> Array:
-	var held = []
-	for body in temporaryCargo:
-		if cargo.has(body):
-			continue
-		var known = identifiedObjects.get(hash(body))
-		if known == null or not known[0] is Dictionary or _geologyByMassPasses(known[0], rule):
-			held.append(body)
-	return held
-
-# Refueling mode's pick, by hash, with every candidate's waste share put in _geologyByMassFuel (see the header): none
-# unless it applies and the tank still wants remass, past the restart gap when it had stopped.
+# Refueling mode's pick, by hash, with every candidate's shade put in _geologyByMassFuel (see the header): none unless
+# it applies and the tank still wants remass, past the restart gap when it had stopped.
 func _geologyByMassChoose() -> Dictionary:
 	var chosen = {}
 	_geologyByMassFuel = {}
@@ -329,7 +325,7 @@ func _geologyByMassChoose() -> Dictionary:
 		return chosen
 	var unit = settings.mpu()
 	var efficiency = _geologyByMassEfficiencies(unit)
-	var hold = _geologyByMassHold(unit, cargo + _geologyByMassHeld(rule))
+	var hold = _geologyByMassHold(unit, cargo)
 	var target = reactiveMassMax * settings.getRefuelTarget() / 100.0
 	if settings.isRefuelTransit():
 		target = min(reactiveMassMax, max(target, sensorGet("return.fuel")))
@@ -339,10 +335,12 @@ func _geologyByMassChoose() -> Dictionary:
 	if not _geologyByMassFueling:
 		return chosen
 
-	# The candidates, each {"hash", "water", "remass", "ore", "unwanted", "mineral", "worked", "seen"} (kg; "water" the
-	# water the MPU will strip, "remass" from it, "ore" the minerals switched on by mineral, "unwanted" the kg of those
-	# switched off, "mineral" that if any, else the kg of every mineral; "worked": the ship is working on it; "seen": it
-	# counts for the pick, worked or on screen).
+	# The candidates, each {"hash", "water", "remass", "ore", "unwanted", "iron", "mineral", "worked", "seen"} (kg;
+	# "water" the water the MPU will strip, "remass" from it, "ore" the minerals switched on by mineral, "unwanted" the kg
+	# of those switched off, "iron" the kg of iron among them while the Iron rule acts (`ironRuled`: it switched iron
+	# off), "mineral" that iron if any, else the unwanted kg if any, else the kg of every mineral; "worked": the ship is
+	# working on it; "seen": it counts for the pick, worked or on screen).
+	var ironRuled = settings.ironRuling() and not GeologyByMass.IRON in rule
 	var candidates = []
 	var bodies = []
 	for known in identifiedObjects.values():
@@ -358,6 +356,7 @@ func _geologyByMassChoose() -> Dictionary:
 		var ore = {}
 		var mineralMass = 0.0
 		var unwanted = 0.0
+		var iron = 0.0
 		for mineral in masses:
 			if mineral == GeologyByMass.WATER or masses[mineral] <= 0:
 				continue
@@ -366,17 +365,25 @@ func _geologyByMassChoose() -> Dictionary:
 				ore[mineral] = masses[mineral]
 			else:
 				unwanted += masses[mineral]
+				if ironRuled and mineral == GeologyByMass.IRON:
+					iron = masses[mineral]
 		var water = _geologyByMassStripped(masses[GeologyByMass.WATER], mineralMass)
 		if water <= 0:
 			continue
 		var worked = temporaryCargo.has(body) or systemTargets.has(h)
+		var ranked = mineralMass
+		if iron > 0:
+			ranked = iron
+		elif unwanted > 0:
+			ranked = unwanted
 		candidates.append({
 			"hash": h,
 			"water": water,
 			"remass": water * efficiency[0],
 			"ore": ore,
 			"unwanted": unwanted,
-			"mineral": unwanted if unwanted > 0 else mineralMass,
+			"iron": iron,
+			"mineral": ranked,
 			"worked": worked,
 			"seen": worked or _geologyByMassOnScreen(body),
 		})
@@ -384,9 +391,11 @@ func _geologyByMassChoose() -> Dictionary:
 
 	# What each candidate's ore switched on takes of the storage left in `free` (_geologyByMassUse), and from it, before
 	# any is taken, its waste share: what the MPU would vent of that ore and its minerals switched off, over those and
-	# its water. Of those that count for the pick, the chunks being worked on are taken first, using up their storage,
-	# then those with every mineral switched on, and those with a mineral switched off only after all of them, while the
-	# want isn't covered.
+	# its water; while the Iron rule acts, its shade is that share below _GEOLOGY_BY_MASS_IRON_SHADE for a chunk without
+	# the iron it switched off and above it for one with it. Of those that count for the pick, the chunks being worked
+	# on are taken first, using up their storage, then those with every mineral switched on, those with a mineral
+	# switched off only after all of them, and those with the iron the Iron rule switched off only after all of those,
+	# while the want isn't covered.
 	var shared = settings.hasSharedStorage()
 	var free = {}
 	for candidate in candidates:
@@ -394,13 +403,21 @@ func _geologyByMassChoose() -> Dictionary:
 	var working = []
 	var switchedOn = []
 	var switchedOff = []
+	var ironed = []
 	for candidate in candidates:
 		var waste = _geologyByMassVented(candidate.use, free, efficiency[1]) + candidate.unwanted
-		_geologyByMassFuel[candidate.hash] = waste / (waste + candidate.water)
+		var shade = waste / (waste + candidate.water)
+		if candidate.iron > 0:
+			shade = _GEOLOGY_BY_MASS_IRON_SHADE + shade * (1.0 - _GEOLOGY_BY_MASS_IRON_SHADE)
+		elif ironRuled:
+			shade *= _GEOLOGY_BY_MASS_IRON_SHADE
+		_geologyByMassFuel[candidate.hash] = shade
 		if candidate.worked:
 			working.append(candidate)
 		elif not candidate.seen:
 			continue
+		elif candidate.iron > 0:
+			ironed.append(candidate)
 		elif candidate.unwanted > 0:
 			switchedOff.append(candidate)
 		else:
@@ -410,7 +427,8 @@ func _geologyByMassChoose() -> Dictionary:
 		covered += _geologyByMassTake(candidate, chosen, free)
 	covered = _geologyByMassTakeOn(switchedOn, covered, wanted, chosen, free, efficiency[1])
 	switchedOff.sort_custom(self, "_geologyByMassWetter")
-	for candidate in switchedOff:
+	ironed.sort_custom(self, "_geologyByMassWetter")
+	for candidate in switchedOff + ironed:
 		if covered >= wanted:
 			break
 		covered += _geologyByMassTake(candidate, chosen, free)
@@ -456,7 +474,8 @@ func _geologyByMassLessWaste(a, b) -> bool:
 		return a.water > b.water
 	return a.mineral > b.mineral
 
-# The order of switched-off candidates: the least switched-off mineral per kg of water first, then the most water.
+# The order of switched-off candidates, and of those with the iron the Iron rule switched off: the least switched-off
+# mineral, or of that iron ("mineral"), per kg of water first, then the most water.
 func _geologyByMassWetter(a, b) -> bool:
 	var shareA = a.mineral / a.water
 	var shareB = b.mineral / b.water

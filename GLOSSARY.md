@@ -122,6 +122,14 @@ A `RigidBody2D` with `asteroids/mineral.gd`, one scene per mineral and size (`as
 `mineral` names its mineral, `composition` its content. Weight: see MODDING.md [Salvage arm
 facts](MODDING.md#salvage-arm-facts-for-the-armalt-mods).
 
+## Colorblind mode
+
+`SETTINGS_COLORBLIND_MODE`, *Colorblind mode*: *OFF* (`SETTINGS_MODE_OFF`), then *1* to *4*; `menu/Colorblind.gd`.
+
+A game setting on the *Accessibility* tab of [Settings](#settings), an OptionButton whose entries read *Colorblind
+mode: OFF* and *Colorblind mode: 1* to *4*, kept in `Settings.cfg.display.colorblindMode` (0 to 4, off by default). It
+recolours the whole screen, the HUD and the mods' colours included. Details: [GAME.md](GAME.md#colorblind-mode).
+
 ## Combat capacity
 
 No text of its own in `en.po`.
