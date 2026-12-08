@@ -62,19 +62,20 @@ const REENABLE_FREE = {
 # The Iron rule: iron's switch here (IRON) set by the mod, on while the ship holds less iron than IRON_TARGET and off
 # from it on, counting the iron the hold's chunks will still give while COUNT_HOLD counts them (Code.gd). Iron weighs
 # the ship down for little value, but the Fabrication Plant prints nanodrone parts and mass driver slugs from it
-# (ships/modules/MineralProcessingUnit.gd tryToDraw), so the ship keeps a little. A change to iron's switch by hand is
-# set back at the next check. Only while AUTO_DISABLE applies (ironRuling). The default is declared here only.
+# (ships/modules/MineralProcessingUnit.gd tryToDraw), so the ship may keep a little. A change to iron's switch by hand
+# is set back at the next check. Only while AUTO_DISABLE applies (ironRuling). The default is declared here only.
 const IRON_RULE = {
 	"label": "GEOLOGYBYMASS_IRON_RULE",
 	"default": false,
 }
 
 # The iron the Iron rule keeps, in kg, on the slider beside its switch, whose label names it (no label of its own); at
-# most the ship's iron storage (ironTargetMax). Each value is declared here only.
+# most the ship's iron storage (ironTargetMax). At 0 it keeps none: iron's switch stays off. Each value is declared here
+# only.
 const IRON_TARGET = {
 	"label": "",
 	"default": 2000,
-	"min": 1000,
+	"min": 0,
 	"max": 5000,
 	"step": 1000,
 	"unit": "kg",

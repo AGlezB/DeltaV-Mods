@@ -75,11 +75,12 @@ drones may have brought in many more. With **Count chunks in the cargo hold** on
 counts as stored: a mineral goes off as soon as the chunks of it in your hold will fill its storage.
 
 Iron weighs your ship down for little money, but the *Voyager RSLS Fabrication Plant* prints nanodrone parts and mass
-driver slugs from it. The **Iron rule** keeps a little iron aboard, and no more: with it on, Fe's switch is the mod's,
-on while your ship holds less iron than you set, and off once it holds that much. Once it has switched Fe off, iron is
-the worst thing a fuel chunk can bring, worse than ore your MPU would lose: you already have the iron you want. Then the
-info boxes of the fuel chunks without iron go from green to yellow, and those with iron from yellow to red, so every
-chunk with iron shows redder than every chunk without, and your drones go for one only when the others aren't enough.
+driver slugs from it. The **Iron rule** keeps the iron you set aboard, and no more: with it on, Fe's switch is the
+mod's, on while your ship holds less iron than you set, and off once it holds that much. Set it to 0 kg, and Fe stays
+off, for a ship that wants no iron at all. Once it has switched Fe off, iron is the worst thing a fuel chunk can bring,
+worse than ore your MPU would lose: you already have the iron you want. Then the info boxes of the fuel chunks without
+iron go from green to yellow, and those with iron from yellow to red, so every chunk with iron shows redder than every
+chunk without, and your drones go for one only when the others aren't enough.
 
 **Bypass mode** lets the game judge the chunks again for the rest of the dive, as if the mod were switched off, without
 touching your settings. Every dive starts with it off, so you can't forget it on.
@@ -132,9 +133,9 @@ In the **GBM** tab:
 - *Iron rule*, with the iron to keep on its right: on, Fe's switch is the mod's, on while your ship holds less iron
   than that amount (with the iron of the chunks in your hold, while *Count chunks in the cargo hold* is on), and off
   from that amount on. If you switch Fe yourself, the mod sets it back within a second. Switched off, it leaves Fe's
-  switch as it is, yours again. Off at first. The iron to keep goes from 1,000 kg to 5,000 kg, in steps of 1,000 kg,
-  starting at 2,000 kg, and no higher than your ship's iron storage holds. You can switch it only while *Auto-disable
-  ores when full* is on, and change the amount only while the rule is on too.
+  switch as it is, yours again. Off at first. The iron to keep goes from 0 kg to 5,000 kg, in steps of 1,000 kg,
+  starting at 2,000 kg, and no higher than your ship's iron storage holds; at 0 kg, Fe stays off. You can switch it
+  only while *Auto-disable ores when full* is on, and change the amount only while the rule is on too.
 - *Skip full cargo alarm for disabled ores*: on, your ship's alarm stays quiet when the storage of a mineral you
   switched off fills up. Switch the mineral back on, or this off, and the alarm sounds then if its storage is still
   full. Off at first.
@@ -183,8 +184,8 @@ game's wait. With Refueling mode on too, chunks also count as fuel to refill you
 tank: every one keeps an info box, coloured by how much of it would be wasted, and your arm takes it, while your drones
 and your NT Mining Companion go for the best ones. With *Auto-disable ores when full* on, the mod also switches a
 mineral off in its tab when more of it comes into its full storage, and back on once it has room again, and with the
-*Iron rule* on too, it sets Fe's switch to keep a little iron aboard. With the switch off, or *Bypass mode* on, nothing
-changes.
+*Iron rule* on too, it sets Fe's switch to keep the iron you set aboard, and no more. With the switch off, or
+*Bypass mode* on, nothing changes.
 
 If the info boxes, the arm, the drones, the full cargo alarm or the *Geologist* tab do something wrong, try again
 without the mod before you report a bug to the game's developers.
@@ -218,7 +219,7 @@ GeologyByMass/i18n/en.po GEOLOGYBYMASS_REENABLE_FREE = "Free space to re-enable"
 GeologyByMass/Settings.gd IRON_RULE.default = false -> Off at first
 GeologyByMass/i18n/en.po GEOLOGYBYMASS_IRON_RULE = "Iron rule" | images/GeologyByMass-settings.png
 GeologyByMass/Settings.gd IRON_TARGET.default = 2000 -> 2,000 kg | images/GeologyByMass-settings.png
-GeologyByMass/Settings.gd IRON_TARGET.min = 1000 -> 1,000 kg
+GeologyByMass/Settings.gd IRON_TARGET.min = 0 -> 0 kg
 GeologyByMass/Settings.gd IRON_TARGET.max = 5000 -> 5,000 kg
 GeologyByMass/Settings.gd IRON_TARGET.step = 1000 -> 1,000 kg
 GeologyByMass/Code.gd _GEOLOGY_BY_MASS_REENABLE_INTERVAL = 1.0 -> within a second

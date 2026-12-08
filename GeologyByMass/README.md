@@ -13,9 +13,9 @@ game's wait. With *Refueling mode* on too, the rows also let through chunks the 
 refuse, as fuel to refill the remass tank through the MPU up to a target: the info boxes and the arm every such chunk,
 each box coloured by how much of its chunk would be wasted, the drones and the NT Mining Companion the best ones. With
 *Auto-disable ores when full* on, the mod also switches a mineral off on its tab when that mineral's ore comes into its
-full storage, and back on once it has room again, and with the *Iron rule* on too, it sets iron's switch to keep a
-little iron aboard. With the switch off, or *Bypass mode* on, the game plays as vanilla; the mod's OMS tab is there
-either way.
+full storage, and back on once it has room again, and with the *Iron rule* on too, it sets iron's switch to keep the
+iron set aboard, and no more. With the switch off, or *Bypass mode* on, the game plays as vanilla; the mod's OMS tab
+is there either way.
 
 Before reporting a bug with the info boxes, the arm's or the drones' choice of chunks, the full cargo alarm or the
 Geologist tab to the game's developers, check that it also happens without the mod.
@@ -81,12 +81,12 @@ Geologist tab to the game's developers, check that it also happens without the m
   stored: a mineral goes off as soon as a chunk of it comes into the hold and, with the others there, fills its
   storage, and back on only once the storage has the free space set beyond that ore. Each chunk counts by what the MPU
   will store of it: its real mineral content, not the info box's estimate, at the MPU's ore efficiency.
-- **The Iron rule:** iron weighs the ship down for little value, so you may want none of it, but the Fabrication Plant
-  prints nanodrone parts and mass driver slugs from it. With the *Iron rule* on too, iron's switch is the mod's: on
-  while the ship holds less iron than the amount set beside it (with the hold's iron, while *Count chunks in the cargo
-  hold* counts it), off from that amount on, so the ship keeps a little iron and takes no more. A change to iron's
-  switch by hand is set back at the next check; switched off, the rule leaves iron's switch as it is, yours again. The
-  amount goes no higher than the ship's iron storage holds.
+- **The Iron rule:** iron weighs the ship down for little value, so you may want none of it, or only a little for the
+  Fabrication Plant, which prints nanodrone parts and mass driver slugs from it. With the *Iron rule* on too, iron's
+  switch is the mod's: on while the ship holds less iron than the amount set beside it (with the hold's iron, while
+  *Count chunks in the cargo hold* counts it), off from that amount on, so the ship keeps that much iron and takes no
+  more; at 0, iron's switch stays off. A change to iron's switch by hand is set back at the next check; switched off,
+  the rule leaves iron's switch as it is, yours again. The amount goes no higher than the ship's iron storage holds.
 - **Which minerals you switched off:** while *Auto-disable ores when full* is on, a mineral you switched off by hand
   says *MANUAL* after its worth, so you can tell it from those the mod switched off, which it switches back on.
 - **Bypass mode:** the switch at the top is kept with the ship, so switching it off for a while in a dive, to let the
@@ -353,9 +353,10 @@ Geologist tab to the game's developers, check that it also happens without the m
   while it counts, is below `ironTargetKg()` (the iron to keep, `getIronTarget()`, at most `ironTargetMax()`: the
   ship's iron storage, `getProcessedCargoCapacity(IRON)`, down to a step of `IRON_TARGET`, within its range), and off
   from it on, marked as the mod's (`autoOff`, so the tab shows no `MANUAL_OFF` on it), writing only a change; so a
-  change by hand is set back at the next check. `autoReenabling()` leaves iron out while the rule acts, and
-  `setIronRule(false)` forgets iron's mark, so that iron's switch is the player's again, as it is. The Fabrication
-  Plant prints nanodrone parts and mass driver slugs from iron (`ships/modules/MineralProcessingUnit.gd` `tryToDraw`).
+  change by hand is set back at the next check, and with the iron to keep at 0 (no stored iron is below it), iron's
+  switch stays off. `autoReenabling()` leaves iron out while the rule acts, and `setIronRule(false)` forgets iron's
+  mark, so that iron's switch is the player's again, as it is. The Fabrication Plant prints nanodrone parts and mass
+  driver slugs from iron (`ships/modules/MineralProcessingUnit.gd` `tryToDraw`).
 - ***Bypass mode*** (`Settings.gd` `isBypassMode()` / `setBypassMode()`): kept as a meta of the ship node
   (`BYPASS_META`), never in the entry, so it is never saved. The game builds the player's ship anew for every dive
   (`Game.gd` `_respawn_ship` -> `CurrentGame.recreatePlayerShip`, which removes the old one) and every simulator run,

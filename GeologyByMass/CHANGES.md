@@ -1,5 +1,10 @@
 # GeologyByMass - Changes
 
+## 3.5.0
+- The *Iron rule*'s iron to keep can now be set to none (`IRON_TARGET`'s min lowered): the rule then keeps iron's
+  switch off, for a ship that wants no iron at all.
+- README: the *Iron rule* at none.
+
 ## 3.4.0
 - With the switch on, an info box shows its chunk's value along with its kg, instead of seconds later: the mod judges
   by the masses, so there is nothing to wait for. A box that the rows don't let through shrinks that much sooner, and

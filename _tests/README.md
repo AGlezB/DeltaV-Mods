@@ -541,7 +541,8 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   hand, off once it is reached, marked; a change by hand set back at the next check; never switched back on as a full
   storage's mineral; back on once iron is used below it; an iron chunk coming into the hold counting at once with the
   hold's switch, back on once it is gone; the rule switched off leaving iron's switch as it was, unmarked, and nothing
-  switching it back on; nothing without the switch that switches minerals off or on a shared storage. The tag:
+  switching it back on; with the iron to keep at its least and no iron stored, iron off exactly when that is 0, even
+  switched on by hand, marked; nothing without the switch that switches minerals off or on a shared storage. The tag:
   `MANUAL_OFF` on a mineral switched off by hand only, none on one the mod switched off or one on, the tab's switches
   following the stored state without storing anything; no tags with the switch off. Bypass mode, on such ships: off at
   first, the mod applying; on, seen by every settings instance of the ship, the switch at the top still on, the ship's
@@ -1493,7 +1494,7 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 73 (74 with HideStarfield too, in both load orders; 4 control
   checks with `-Mods @()`), `hud` 13 (the same with
   LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 253 (257 with CrewPerfectSort too, in both load
-  orders; the same 253 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 284 (the same with
+  orders; the same 253 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 285 (the same with
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
   6 control checks with `-Mods @()`),
   `fleet` 98 (the same with ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too, and with ShipSaleAdvisor too, in
