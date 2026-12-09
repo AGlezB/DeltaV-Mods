@@ -23,6 +23,11 @@ home), a lifepod or a container.
   alongside your ship still comes before any chunk.
 - **Switching the arm off.** When you switch the arm off, it lets go of what it holds and forgets the rest at once.
   When you switch it back on, it picks a fresh target.
+- **A ship your repair drones are fixing.** Your OME Maintenance drones, the nanodrones that repair ships, also repair
+  a derelict you set to *Friendly* in the *Pilot* tab of the Onboard Maintenance System (press **J**). Without the mod,
+  the arm ignores a ship while the drones repair it, even right in front of it, until the repair is done: it looks as
+  if the arm has stopped working. With the mod, the arm takes it at once, and the drones keep repairing it while the
+  arm holds it. This works around a bug in the game, and will go once the game fixes it.
 
 ![The Eagle-Prospector-VP from above, facing right: the arm's search box without the mod, and its half circle with the mod](images/ArmAltTargetSelection-area.png)
 
@@ -41,7 +46,9 @@ Compared to the normal game, your arm:
 - also takes what is right in front of it, but only when nothing else of the same kind is in reach;
 - goes for derelicts first, then other ships, then everything else, then chunks, then roids, and among each kind for
   the one best lined up with your Grinder or Excavator, not the one that came into range first;
-- lets go and forgets its targets as soon as you switch it off.
+- lets go and forgets its targets as soon as you switch it off;
+- takes a ship your OME Maintenance drones are repairing, which the game keeps from it until the repair is done (a
+  workaround for a bug in the game, until the game fixes it).
 
 If the arm does something wrong, try again without the mod before you report a bug to the game's developers.
 

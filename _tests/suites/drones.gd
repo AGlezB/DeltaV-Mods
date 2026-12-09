@@ -12,9 +12,13 @@ extends "res://harness/suite.gd"
 # with stub children) on harness/drones_ship.gd, in harness/weapon_slot.gd hardpoints; the HUDs are the geology suite's
 # (harness/geology_hud.tscn, the game's Hud.gd and OMS). The mod's settings descriptions and constants are read from the
 # mod, so any value of them passes. The control checks run on the game's own drone-plant.gd and Hud.gd.
+# ArmAltTargetSelection extends drone-plant.gd too (DronePlant.gd, its workaround for the game's repair hold): with it,
+# the maintenance drones hold nothing in the ship's target list (sanbus off) and the tug and haul drones keep the game's
+# hold; without it, all keep the game's (repairHold).
 
 const MOD = "DroneAltPriorities"
 const OTHER_TAB_MOD = "GeologyByMass"
+const HOLD_MOD = "ArmAltTargetSelection"
 const SETTINGS = "res://DroneAltPriorities/Settings.gd"
 const UI = "res://DroneAltPriorities/SettingsUI.gd"
 const MANIFEST = "res://DroneAltPriorities/Mod.manifest"
@@ -186,6 +190,7 @@ func setWeights(settings, value, mass, intake):
 	settings.setWeight("intake", intake)
 
 func run():
+	repairHold()
 	var mod = hasMod(MOD)
 	if not mod:
 		yield(control(), "completed")
@@ -197,6 +202,20 @@ func run():
 	settingsCases()
 	texts()
 	_free()
+
+# --- the maintenance drones' hold in the ship's target list (drone-plant.gd _physics_process: addSystemTarget while
+# sanbus is on), which kept the arm off a ship they repair (DockingArm.gd isValidTarget: isValidSystemTarget) ---
+
+func repairHold():
+	var ship = makeShip()
+	var fix = makePlant(ship, "repair")
+	var haul = makePlant(ship, "haul")
+	var tug = makePlant(ship, "tug")
+	if hasMod(HOLD_MOD):
+		check("repair hold: the maintenance drones hold nothing in the ship's target list (sanbus off)", not fix.sanbus)
+		check("repair hold: the tug and haul drones keep the game's hold (sanbus on)", haul.sanbus and tug.sanbus)
+	else:
+		check("repair hold, control: every plant keeps the game's hold (sanbus on)", fix.sanbus and haul.sanbus and tug.sanbus)
 
 # --- without the mod: the game's own rule ---
 

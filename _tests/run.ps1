@@ -67,8 +67,9 @@
 	- transponder: TransponderAltCodes. Instances the game's CurrentGame.gd (the CurrentGame autoload stays the stub).
 	- combat: CombatSimulator. Builds a station around the game's Enceladus.gd, with the game's PauseLayer.gd and
 	  TheRing.gd, and runs the arena on stub ships and a stub asteroid field.
-	- drones: DroneAltPriorities + GeologyByMass (both add an OMS tab). Builds drone plants from
-	  harness\drones_plant.tscn, which holds the game's drone-plant.gd, and HUDs as geology does.
+	- drones: DroneAltPriorities + GeologyByMass (both add an OMS tab) + ArmAltTargetSelection (its workaround for the
+	  game's repair hold extends drone-plant.gd). Builds drone plants from harness\drones_plant.tscn, which holds the
+	  game's drone-plant.gd, and HUDs as geology does.
 	- market: MarketAdvisor. Instances the Mineral Market stub (MineralMarket.tscn), whose root has the game's
 	  MineralMarket.gd, and rows of the game's ServiceUI.gd.
 	- services: ServiceNotifier. Builds the station as market does, without the market, with rows of the game's
@@ -1789,7 +1790,7 @@ $suiteMods = @{
 	dealer = @('DealerNotifier')
 	transponder = @('TransponderAltCodes')
 	combat = @('CombatSimulator')
-	drones = @('DroneAltPriorities', 'GeologyByMass')
+	drones = @('DroneAltPriorities', 'GeologyByMass', 'ArmAltTargetSelection')
 	market = @('MarketAdvisor')
 	services = @('ServiceNotifier')
 	sale = @('ShipCopyPaste', 'ShipSaleAdvisor')

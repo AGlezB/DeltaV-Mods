@@ -154,11 +154,11 @@ The suites are ported from the claude.ai harness (DVModTestHarness 1.0.0; the or
 the two arm mods by default, `dive` loads DiveDisableAdrenalineBooster, `boot` loads BootSkipLogos, `lidar` loads
 LidarLouderPing, `hud` loads HudHideLabels, `crew` loads CrewCheapHireNotifier, `geology` loads GeologyByMass, `fleet`
 loads ShipCopyPaste, `skip` loads DiveSkipTransit, `dealer` loads DealerNotifier, `transponder` loads
-TransponderAltCodes, `combat` loads CombatSimulator, `drones` loads DroneAltPriorities and GeologyByMass, `market`
-loads MarketAdvisor, `services` loads ServiceNotifier, `sale` loads ShipCopyPaste and ShipSaleAdvisor, `repairs` loads
-ShipRepairAdvisor, `callout` loads LidarContactCallout, `turret` loads TurretLockableFacing, `power` loads
-WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads DerelictPatientCrew, `astrogation` loads
-AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
+TransponderAltCodes, `combat` loads CombatSimulator, `drones` loads DroneAltPriorities, GeologyByMass and
+ArmAltTargetSelection, `market` loads MarketAdvisor, `services` loads ServiceNotifier, `sale` loads ShipCopyPaste and
+ShipSaleAdvisor, `repairs` loads ShipRepairAdvisor, `callout` loads LidarContactCallout, `turret` loads
+TurretLockableFacing, `power` loads WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads
+DerelictPatientCrew, `astrogation` loads AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
 
 - `units` (`suites/units.gd`): the claude.ai unit tests (its `arm/main.gd`) nearly verbatim, on synthetic arms around
   the game's `DockingArm.gd`. TargetSelection: area geometry on turned, scaled and offset arms, reach, the strip, the
@@ -1013,7 +1013,10 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   intake alone picks the chunk nearest the gathering spot, and tug plants ignore it; the current target kept up to
   `KEEP_TARGET_MARGIN` and given up past it; the USV-GOT's queue first; a chunk the filter or the target bus refuses,
   beyond reach, in the hold or outside the space never picked, nor a still one by tug plants; the target kept between
-  scans and dropped there once in the hold; the maintenance drones and a ship without `hud.config` as the game. The
+  scans and dropped there once in the hold; the maintenance drones and a ship without `hud.config` as the game. With
+  ArmAltTargetSelection (its `DronePlant.gd`, a workaround for the game's repair hold), the maintenance drones hold
+  nothing in the ship's target list (`sanbus` off) and the tug and haul drones keep the game's hold; without it, every
+  plant keeps the game's (`repairHold`, a control check). The
   tab, on a ship whose systems list a haul plant (the ship's `systems`): right after the Geologist tab (with
   GeologyByMass, its tab first, in either load order), titled by its key, added once, opening it storing nothing; the
   switch; one row per weight in `WEIGHTS` order with the Geologist tab's parts, the range, step, unit, tooltip and bar
@@ -1540,9 +1543,9 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   alone; 2 control checks with `-Mods @()`), `transponder` 63 (3 control checks with `-Mods @()`; the same 63 with
   CombatSimulator too), `combat` 157 (the same with TransponderAltCodes too, and with TurretLockableFacing too, and with
   MassDriverLeadAim too, in both load orders; 8 control checks with `-Mods @()`),
-  `drones` 79 (the same in both load orders, with DroneAltPriorities alone and with LidarContactCallout too; 3 control
-  checks with `-Mods @()`), `market` 125 (4 control checks with `-Mods @()`), `services` 53 (3 control checks with
-  `-Mods @()`), `sale` 82 with ShipCopyPaste (in both load orders; 2 control checks with `-Mods ShipCopyPaste` and with
+  `drones` 81 (the same in every load order, and with LidarContactCallout too; 80 without ArmAltTargetSelection and
+  with DroneAltPriorities alone; 4 control checks with `-Mods @()`), `market` 125 (4 control checks with `-Mods @()`),
+  `services` 53 (3 control checks with `-Mods @()`), `sale` 82 with ShipCopyPaste (in both load orders; 2 control checks with `-Mods ShipCopyPaste` and with
   `-Mods @()`), `repairs` 156 (2 control checks with `-Mods @()`), `callout` 119 (the same with DroneAltPriorities and
   GeologyByMass too, in every load order; 3 control checks with `-Mods @()`), `turret` 101 (the same with
   CombatSimulator too, with WeaponMaxPowerSwitch too, and with MassDriverLeadAim too, in both load orders; 2 control
@@ -1573,7 +1576,8 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   in the corridor, and those 3), and `-Matrix` gave 16, 15, 16, 16 (feeding while turning with a 5 t
   chunk touched a rotor: the game's pull measures speed against the swinging dock slot); 1.3.1, which broke in the
   game, gives 0, 0, 12, 4 of 16. This ship also takes the arm's torque reaction, as the game's does (the claude.ai
-  stub dropped it), which shifts some numbers in the third decimal.
+  stub dropped it), which shifts some numbers in the third decimal. TargetSelection 1.4.0 fails 1 `drones` check: the
+  repair hold, which it leaves on.
 
 The harness doesn't replace the game. CrewHighlightJobAndSalary has no tests at all, and CrewPerfectSort runs only
 beside CrewCheapHireNotifier in `crew` (its Hire screen sort and its EVA choice; its Your Crew screen is built there,

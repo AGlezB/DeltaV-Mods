@@ -97,7 +97,9 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
    file → the game script it extends:
    - ArmAltPullBehavior: `Code.gd` → `ships/modules/DockingArm.gd`; `Ship.gd` → `ships/ship-ctrl.gd` (every ship's
      script, whose flight computer turns the player's ship no faster than its arms can hold their targets through).
-   - ArmAltTargetSelection: `Code.gd` → `ships/modules/DockingArm.gd`.
+   - ArmAltTargetSelection: `Code.gd` → `ships/modules/DockingArm.gd`; `DronePlant.gd` → `weapons/drone-plant.gd`. The
+     second is a workaround for a game bug: it stops the maintenance drones holding the ship they repair, which kept the
+     arm off it (GAME.md [Nanodrones](GAME.md#nanodrones)). It goes once the game fixes the bug.
    - AstrogationConditionalAutopilot: `Code.gd` → `hud/AstrogatorPanel.gd` (the OMS *Astrogator* tab, whose
      *Use autopilot* switch it sets at every destination the tab picks).
    - BootSkipLogos: `Code.gd` → `Boot.gd`.
@@ -220,6 +222,14 @@ version (`CHECKED_AGAINST`): then re-check the values it cites and update that c
   ArmAltTargetSelection. Their member names must stay distinct, and both find the intake the same way (grinder
   rotors / excavator claws via `ship.hasSystem`, the claws kept per excavator: `_clawsOf`, `_targetingClawsOf`): change
   `_entry` and `_intakePosition` together.
+- ArmAltTargetSelection (`DronePlant.gd`, its workaround) and DroneAltPriorities (`Code.gd`) both extend
+  `weapons/drone-plant.gd`. By path the chain is game ← ArmAltTargetSelection ← DroneAltPriorities.
+  - ArmAltTargetSelection overrides only `_ready`, without calling the parent's, and turns `sanbus` off on repair
+    plants.
+  - DroneAltPriorities overrides `scanForTarget`, which reads `sanbus` only for tug and haul plants, and has no
+    `_ready`.
+  - So neither touches what the other changes. Their member and constant names must stay distinct. They are loaded
+    together in `drones`, in every order.
 - CrewCheapHireNotifier (`HireScreen.gd`) and CrewPerfectSort (`HireableCrewSorted.gd`) both extend `HireableCrew.gd`
   and both override `fillCrew`, each calling the parent's first: by path the chain is game ← CrewCheapHireNotifier ←
   CrewPerfectSort, and CrewPerfectSort only reorders the entries, so the marks stay (both orders tested in `crew`).

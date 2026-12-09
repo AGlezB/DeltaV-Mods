@@ -34,9 +34,11 @@ of it is `DockingArm.gd`, `_physics_process` but where named.
   1500 t), and drops one that leaves the area. With no target, or one no longer valid, the arm takes the first valid
   body in that order (`switchTarget`), and keeps it while it stays valid (`isValidTarget`: still in the area, not in a
   cargo hold, not moving more than `maxVelocityConsidered` relative to the arm unless it is the target already, a target
-  the ship allows, `isValidSystemTarget`, and, as `pickupOnlyMineralTargets` is on, let through by the arm's row of the
-  *Geologist* tab, `isValidMineralTarget`). Nothing ranks the targets by kind or place: a derelict, never taken in, gets
-  to the front as the bodies ahead of it are taken in or leave the area, and is then the arm's next target.
+  the ship allows, `isValidSystemTarget`: nothing else of the ship holds it on its target bus, such as the maintenance
+  drones a ship they repair, see [Nanodrones](#nanodrones); and, as `pickupOnlyMineralTargets` is on, let through by
+  the arm's row of the *Geologist* tab, `isValidMineralTarget`). Nothing ranks the targets by kind or place: a
+  derelict, never taken in, gets to the front as the bodies ahead of it are taken in or leave the area, and is then the
+  arm's next target.
 
 - The pull: the arm wants its target moving, relative to the dock slot (`areaDockSlot`, 33.75 m ahead of the arm base),
   towards the dock slot at `maxVelocity` (20 m/s), slowing down over the last `easeDistance` (10 m), plus, while the
@@ -818,7 +820,9 @@ negated), one per identified object (`hud/ShipList.gd`). It calls `ship.setIff(t
 the player's ship's `iffData`, by the object's hash, in memory only: it is forgotten when the object stops being
 identified (`removeIdentifiedShip`). The ship's AI adds it, times `iffWeight` (3), to its support for the object and
 takes it from its hostility and fear (`aiGetDispositionTowards`); a turret fires only at ships whose hostility reaches
-its `iffRequired` (`ships/modules/PDT.gd`). *Auto* changes nothing.
+its `iffRequired` (`ships/modules/PDT.gd`), and the maintenance drones repair only ships whose support is above 0.75,
+so *Friendly* makes a damaged ship within their range one of theirs (see [Nanodrones](#nanodrones)). *Auto* changes
+nothing.
 
 What the ship makes of an object shows on the astrogator's mark (`hud/ShipMark.gd` `handleIff`, every frame), from h =
 max(fear, hostility) − support of `aiGetDispositionTowards`: its hostile marker (`IFF`, filled by the object's combat
@@ -1002,8 +1006,20 @@ the MPU is `enabled` (the OMS *Mechanic* tab's switch), it works on each chunk i
 - Flight (`weapons/drones/DroneLaunchManager.gd`): the drones reach the target about 2 × √(distance /
   `acceleration`) after launch, 1.4 s at 100 m and 2.8 s at 400 m, and a plant that changes target throws away the
   drones in flight (`_setTargetNode`).
-- Maintenance drones fix the most damaged system of the ship, or of a friendly ship within reach, up to
-  `repairLimit`.
+- **Maintenance drones** (`weapons/drone-fix-plant.tscn`, `repairLimit` 0.65):
+  - **Which ship** (`scanForTarget`, every `scanEvery`). They look at the player's ship and every ship within the
+    *Tuning* range whose support from the ship's AI is above `suppportFixLimit`, 0.75 (`aiGetDispositionTowards`). IFF
+    *Friendly* adds 3, so a damaged ship the player marks *Friendly* becomes one of theirs, a derelict too (see
+    [IFF](#iff)). They take the ship whose least-damaged entry above 1 − `repairLimit` (35 %) of its maximum is the
+    lowest, measured as damage, not as a share. Their drones then repair every entry of that ship that is above that
+    level, down to it.
+  - **They hold the ship** on the ship's target bus in every frame they work on it (`_physics_process`:
+    `addSystemTarget` while `sanbus` is on, the default, which their scene keeps). Their search never reads the bus, and
+    the drones repair whether the hold took or not, so the hold only keeps other systems off that ship. That includes
+    the arm ([Arm](#arm)): it ignores the ship, even well inside its reach, until the repair is done, and switching it
+    off and on doesn't clear the hold. This is a game bug, reported to its developers. ArmAltTargetSelection works
+    around it by turning `sanbus` off on repair plants (MODDING.md [The two ways these mods hook
+    in](MODDING.md#the-two-ways-these-mods-hook-in)).
 
 ## Notification panel
 

@@ -488,7 +488,8 @@ Drones a plant on a hardpoint assembles as it launches them (`weapons/drone-plan
 parts in the ship's nanodrone storage (`SYSTEM_DND_1000` and up; `droneWeightKg` each): the *MPI Tug drones*
 (`SYSTEM_DND_TS`, `droneFunction` "tug"), the *MLF Haul Drones* (`SYSTEM_DND_HAUL`, "haul") and the
 *OME Maintenance drones* (`SYSTEM_DND_FIX`, "repair"). Each plant works on one target at a time, picked by
-`scanForTarget`; DroneAltPriorities changes the choice among the eligible objects for the player's tug and haul plants.
+`scanForTarget`; DroneAltPriorities changes the choice among the eligible objects for the player's tug and haul plants,
+and ArmAltTargetSelection stops the maintenance drones holding the ship they repair, which kept the arm off it.
 Details: [GAME.md](GAME.md#nanodrones).
 
 ## New Game Options

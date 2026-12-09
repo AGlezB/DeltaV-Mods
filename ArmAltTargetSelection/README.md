@@ -16,7 +16,9 @@ This mod changes how the game plays. Compared to vanilla, the AR-1500 arm on you
 - takes derelicts first, then other ships, then every other object, then chunks, then roids, and among targets of
   one kind the one best lined up with the intake, not the one that came into range first;
 - drops its target and empties its queue as soon as the arm is switched off, and picks a fresh target when the arm is
-  switched on again.
+  switched on again;
+- takes a ship your *OME Maintenance drones* are repairing, which the game keeps from it until the repair is done: a
+  workaround for a bug in the game, to be removed once the game fixes it.
 
 Before reporting a bug with the arm to the game's developers, check that it also happens without the mod.
 
@@ -84,9 +86,28 @@ Before reporting a bug with the arm to the game's developers, check that it also
   when the arm is switched on, so the arm can hold on to something it was told to let go, or pick up a target
   that is long gone.
 
+### 5. A ship the repair drones are working on (a workaround)
+- **What:** the *OME Maintenance drones* no longer hold the ship they repair in the ship's target list, so the arm
+  takes it as it takes any other ship. The drones go on repairing it while the arm holds it.
+- **Why:** this works around a bug in the game, and goes once the game fixes it.
+  - The game gives each target to one system of the ship only (`ship-ctrl.gd` `isValidSystemTarget`). The repair
+    drones hold the ship they repair there in every frame (`drone-plant.gd` `_physics_process`, `addSystemTarget` while
+    `sanbus` is on). So the arm ignored that ship, even well inside its reach, until the repair was done
+    (`DockingArm.gd` `isValidTarget`). The ship can be a derelict set to *Friendly* in the OMS *Pilot* tab, which the
+    drones repair as they repair any ship the player's ship supports.
+  - The drones never need that hold. Their search (`scanForTarget`, unlike the haul and tug drones' search) never asks
+    whether a ship is held, and they repair a ship whether they hold it or not.
+  - So repair plants get `sanbus` off. Switching the arm off and on never cleared that hold.
+
 ## For modders
 - Script extension of `res://ships/modules/DockingArm.gd` (`installScriptExtension` in `ModMain.gd`).
   The tag `group = DockingArm` in `Mod.manifest` names that game script.
+- **A second script extension, a workaround:** `DronePlant.gd` extends `res://weapons/drone-plant.gd`. It's the
+  workaround in section 5: delete it, and its line in `ModMain.gd`, once the game fixes the bug.
+  - It overrides `_ready` only, without calling the parent's (Godot runs every level, the base first), and turns
+    `sanbus` off on a plant whose `droneFunction` is `REPAIR_FUNCTION` (its constant).
+  - Other mods may extend `drone-plant.gd` too: this one adds no member besides that constant, and changes no other
+    kind of plant.
 - Overrides: `_ready` (builds the area), `_physics_process` (switch off/on handling) and
   `switchTarget` (the target choice). `_ready` and `_physics_process` never call the parent's: Godot runs them at
   every level of the script chain, the base first for `_ready`, and the child first for `_physics_process`.
@@ -103,8 +124,8 @@ Before reporting a bug with the arm to the game's developers, check that it also
 - Constants at the top of `ArmAltTargetSelection/Code.gd` inside the zip: `BALANCE`, `AREA_SEGMENTS`, `INTAKES`.
   Below them, the game's marks of each kind of target (`SHIP_GROUP`, `DRONE_MODEL`, `DERELICT_FACTION`,
   `CHUNK_SCRIPT`, `ROID_SCRIPT`) follow the game, not a choice of the mod's.
-- Tested in the harness (`_tests\`, suite `units`): a headless Godot 3.6 with the game's scripts (`DockingArm.gd`,
-  `Tool.gd` ...) and stub scenes. The real check is playing the game.
+- Tested in the harness (`_tests\`, suite `units`; the workaround in suite `drones`): a headless Godot 3.6 with the
+  game's scripts (`DockingArm.gd`, `drone-plant.gd`, `Tool.gd` ...) and stub scenes. The real check is playing the game.
 
 ## Install
 1. In the game folder (next to `Delta-V.exe`), create a folder named `mods`.

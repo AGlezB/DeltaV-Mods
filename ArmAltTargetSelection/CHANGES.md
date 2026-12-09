@@ -1,5 +1,15 @@
 # ArmAltTargetSelection - Changes
 
+## 1.5.0
+- The arm takes a ship the *OME Maintenance drones* are repairing, such as a derelict set to *Friendly*. Until now it
+  ignored that ship, even well inside its reach, until the repair was done. The drones go on repairing it while the arm
+  holds it.
+- It's a workaround for a bug in the game, to be removed once the game fixes it: the repair drones held the ship they
+  repaired in the ship's target list, which keeps every other system off it, though they never need that hold. New
+  `DronePlant.gd`, a second script extension (of `weapons/drone-plant.gd`), turns `sanbus` off on repair plants
+  (`REPAIR_FUNCTION`).
+- README: the Warning, a new section 5 and For modders say so.
+
 ## 1.4.0
 - The buffer area is gone: the arm's area is the half of its reach circle around the arm base, in the direction the
   arm faces, so the arm no longer takes a target beyond its reach straight ahead, which it couldn't bring in while the
