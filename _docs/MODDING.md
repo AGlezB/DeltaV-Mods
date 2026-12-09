@@ -34,7 +34,7 @@ Never write their values into a committed file.
 | `GameDir` | The game (`Delta-V.exe`, `mods\`) |
 | `TempDir\gdre\Delta-V-<version>\` | The decompiled game, one folder per game version (1.91.61, 1.92.5 and 1.93.1 so far) |
 | `GodotDir` | Godot 3.6 (the game's engine) and GDRE Tools 2.7.4 |
-| `TempDir` | Generated and temporary files: zips being packaged, test runs, the wiki's screenshot runs (`shots\`), scratch scripts; never the repo |
+| `TempDir` | Generated and temporary files: zips being packaged, test runs, the wiki's screenshot runs (`shots\`); never the repo |
 
 The decompiled game is where the `res://` paths the mods extend resolve (`res://ModLoader.gd`,
 `res://ships/modules/DockingArm.gd`, …). **Always read and test against the newest version there.** After a game
@@ -383,7 +383,7 @@ every section of `CHANGES.md` above that version, each under its version's headi
 versions committed but held back from a push are released together and only the newest gets a release ("First release."
 for a mod with no release yet). On GitHub the zip is named `<ModName>.zip`, without the version, so that a player's
 newer zip overwrites the older one in the game's `mods` folder instead of loading next to it; the zips built locally
-(test builds, the ones installed, the backups) keep the version in their names, to tell them apart. The older mod
+(test builds, the ones installed) keep the version in their names, to tell them apart. The older mod
 releases, published before this naming, hold `<ModName>-<version>.zip`, which `release.ps1` takes too. Then the All mods
 release, the only one marked Latest (so `…/releases/latest`, which Home and the README link, leads to it), holds the
 newest published zip of every mod in the repo, downloaded from the mod's release and never rebuilt, as `<ModName>.zip`,

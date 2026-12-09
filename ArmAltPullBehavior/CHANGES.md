@@ -1,5 +1,9 @@
 # ArmAltPullBehavior - Changes
 
+## 1.8.4
+- README: For modders says where the shares were tuned (the real game, on a Vulture Prospector), without how the game
+  was run for it.
+
 ## 1.8.3
 - README: its links to the repository's docs point to `_docs\`, where the docs moved.
 

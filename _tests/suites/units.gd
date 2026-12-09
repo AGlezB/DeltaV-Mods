@@ -1,8 +1,7 @@
 extends "res://harness/suite.gd"
 
-# Unit checks of the two arm mods, ported from the claude.ai harness (DVModTestHarness 1.0.0, arm/main.gd) with as
-# few changes as possible: the mods come from the harness loader instead of --mods=, the stubs are the harness's
-# (its synthetic ships keep the claude.ai stub's cutscene = true), and the game's real Tool.gd is used. The checks
+# Unit checks of the two arm mods: the mods come from the harness loader, the stubs are the harness's (its synthetic
+# ships have cutscene = true), and the game's real Tool.gd is used. The checks
 # build synthetic arms around the game's DockingArm.gd (make_arm). A group whose mod is not loaded runs "control"
 # checks of the game alone instead. A last section (vp) checks the real Eagle-Prospector-VP rig of harness/rig.gd.
 
@@ -585,7 +584,7 @@ func run():
 	if hasP:
 		turnCap()
 
-# Not in the claude.ai unit tests: PullBehavior's cap on the ship's turn (Ship.gd), on ships of the game's ship-ctrl.gd
+# PullBehavior's cap on the ship's turn (Ship.gd), on ships of the game's ship-ctrl.gd
 # with its extension (and any other mod's on top), out of the tree, as the game's flight computer reads it. Its arms are
 # of the mod's own script (Code.gd), out of the tree, given their ship and set up by its _ready alone, with their limits
 # (_turnLimit, which the hold suite checks on the real rig) set by hand. The game's autopilotControl returns at once
@@ -653,7 +652,7 @@ func turnCap():
 	arms[2].free()
 	ship.free()
 
-# Not in the claude.ai unit tests: the real Eagle-Prospector-VP rig (harness/rig.gd), and the inertia moving.gd uses.
+# The real Eagle-Prospector-VP rig (harness/rig.gd), and the inertia moving.gd uses.
 func vp():
 	var rig = Rig.build(self, {"shipMass": shipMass})
 	yield(frames(2), "completed")

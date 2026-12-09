@@ -1,8 +1,8 @@
 extends "res://harness/suite.gd"
 
 # DiveDisableAdrenalineBooster: the player's Adrenaline booster (the game's ships/CabinLight.gd) starts every dive
-# switched off. Ported from the claude.ai harness (DVModTestHarness 1.0.0, dive/main.gd). The control check (the game
-# alone starts it enabled) runs on the game's own script: with the mod loaded, that is the base of the extension.
+# switched off. The control check (the game alone starts it enabled) runs on the game's own script: with the mod
+# loaded, that is the base of the extension.
 
 func make(player, sysName = "SYSTEM_ADRENALINE_BOOSTER", underShip = true, script = null):
 	var parent = Node2D.new()

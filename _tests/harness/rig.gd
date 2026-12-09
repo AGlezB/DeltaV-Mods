@@ -4,7 +4,7 @@ extends Reference
 # targets that are the ship's siblings) holding the Eagle-Prospector-VP stub, its weapon slot with the AR-1500
 # arm (the game's DockingArm.gd, extended by whatever mods were loaded), and its grinder.
 # The grinder's rotors are plain nodes with their collision shapes: the mods read the shapes, nothing collides
-# with them (as in the claude.ai tests). The hull does collide (the ship is a StaticBody2D).
+# with them. The hull does collide (the ship is a StaticBody2D).
 
 const VP = preload("res://harness/vp_data.gd")
 

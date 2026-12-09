@@ -144,27 +144,21 @@ repo](../_docs/MODDING.md#folders-outside-the-repo)), or from the parameters `-G
 Call it from a pwsh prompt or `pwsh -Command`: under `pwsh -File`, list arguments such as `-Suite still,moving` are
 not parsed as arrays. Exit code 0 = every run passed; a script error fails its run even if every check passed.
 
-The suites are ported from the claude.ai harness (DVModTestHarness 1.0.0; the original was deleted once ported), except
-`hold`, `boot`, `lidar`, `hud`, `crew`, `geology`, `fleet`, `skip`, `dealer`, `transponder`, `combat`, `drones`,
-`market`, `services`, `sale`, `repairs`, `callout`, `turret`, `power`, `starfield`, `derelict`, `astrogation` and
-`lead`.
-`units`, `still`,
-`moving` and
-`hold` load
-the two arm mods by default, `dive` loads DiveDisableAdrenalineBooster, `boot` loads BootSkipLogos, `lidar` loads
-LidarLouderPing, `hud` loads HudHideLabels, `crew` loads CrewCheapHireNotifier, `geology` loads GeologyByMass, `fleet`
-loads ShipCopyPaste, `skip` loads DiveSkipTransit, `dealer` loads DealerNotifier, `transponder` loads
-TransponderAltCodes, `combat` loads CombatSimulator, `drones` loads DroneAltPriorities, GeologyByMass and
-ArmAltTargetSelection, `market` loads MarketAdvisor, `services` loads ServiceNotifier, `sale` loads ShipCopyPaste and
-ShipSaleAdvisor, `repairs` loads ShipRepairAdvisor, `callout` loads LidarContactCallout, `turret` loads
-TurretLockableFacing, `power` loads WeaponMaxPowerSwitch, `starfield` loads HideStarfield, `derelict` loads
-DerelictPatientCrew, `astrogation` loads AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
+`units`, `still`, `moving` and `hold` load the two arm mods by default, `dive` loads DiveDisableAdrenalineBooster,
+`boot` loads BootSkipLogos, `lidar` loads LidarLouderPing, `hud` loads HudHideLabels, `crew` loads
+CrewCheapHireNotifier, `geology` loads GeologyByMass, `fleet` loads ShipCopyPaste, `skip` loads DiveSkipTransit,
+`dealer` loads DealerNotifier, `transponder` loads TransponderAltCodes, `combat` loads CombatSimulator, `drones` loads
+DroneAltPriorities, GeologyByMass and ArmAltTargetSelection, `market` loads MarketAdvisor, `services` loads
+ServiceNotifier, `sale` loads ShipCopyPaste and ShipSaleAdvisor, `repairs` loads ShipRepairAdvisor, `callout` loads
+LidarContactCallout, `turret` loads TurretLockableFacing, `power` loads WeaponMaxPowerSwitch, `starfield` loads
+HideStarfield, `derelict` loads DerelictPatientCrew, `astrogation` loads AstrogationConditionalAutopilot, `lead` loads
+MassDriverLeadAim.
 
-- `units` (`suites/units.gd`): the claude.ai unit tests (its `arm/main.gd`) nearly verbatim, on synthetic arms around
-  the game's `DockingArm.gd`. TargetSelection: area geometry on turned, scaled and offset arms, reach, the strip, the
-  weighted pick, keeping the current target, switch off/on, intake and entry point; and the kinds of target, on bodies
-  marked as the mod's constants say the game marks them (ships in its group with a model and a faction getter, chunks
-  and roids carrying scripts put at its paths with `take_over_path`, which the harness's project doesn't hold): each
+- `units` (`suites/units.gd`): unit checks on synthetic arms around the game's `DockingArm.gd`. TargetSelection:
+  area geometry on turned, scaled and offset arms, reach, the strip, the weighted pick, keeping the current target,
+  switch off/on, intake and entry point; and the kinds of target, on bodies marked as the mod's constants say the game
+  marks them (ships in its group with a model and a faction getter, chunks and roids carrying scripts put at its
+  paths with `take_over_path`, which the harness's project doesn't hold): each
   body's kind (a ship out of remass or power counts as a derelict, a drone as another object, a body with no script
   too), and, in both queue orders, a derelict before a live ship, a live ship before a drone, any other object before
   a chunk, a chunk before a roid, each from the strip against one lined up with the intake, and within a kind the
@@ -195,8 +189,8 @@ DerelictPatientCrew, `astrogation` loads AstrogationConditionalAutopilot, `lead`
   lowest arm's limit caps it, and a limit above the Tuning's leaves the Tuning's; the fly-by-wire turn keys' turn and
   the turn rate the autopilot asks for are capped both ways, a slower one kept; an arm that is gone is skipped; no cap
   in a cutscene or on a ship the player doesn't fly. A group whose mod is not loaded runs "control" checks of the game alone.
-- `still` (9 cases, `suites/still.gd`, the claude.ai `arm/real.gd`) and `moving` (16 cases, `suites/moving.gd`, its
-  `arm/real_move.gd`): ArmAltPullBehavior bringing a chunk in on a simulated Eagle-Prospector-VP, standing still, held
+- `still` (9 cases, `suites/still.gd`) and `moving` (16 cases, `suites/moving.gd`): ArmAltPullBehavior bringing a
+  chunk in on a simulated Eagle-Prospector-VP, standing still, held
   in place, cruising at 10–40 m/s or turning, feeding or not; two start points are where the author's in-game logs
   started. Each case expects the chunk in between the rotors, its first touch of one on the inner side (facing the gap)
   and never on a rotor's outer half (the harness's rotors don't collide, so the case ends at that touch), held at the
@@ -231,7 +225,7 @@ DerelictPatientCrew, `astrogation` loads AstrogationConditionalAutopilot, `lead`
   no faster than `_turnLimit` (as a flight computer flies a rate, without chasing a heading): in all six, the arm keeps
   its lock and the chunk gets in. Each case is also run with the turn not limited, as a note: the game lets go of the
   chunk in all six, and four are lost.
-- `dive` (`suites/dive.gd`, the claude.ai `dive/main.gd`): the player's Adrenaline booster (the game's `CabinLight.gd`)
+- `dive` (`suites/dive.gd`): the player's Adrenaline booster (the game's `CabinLight.gd`)
   starts disabled; another ship's booster, other cabin-light systems and a light with no ship are untouched; switching
   it on sticks; it gives adrenaline only when enabled. The control check (the game alone starts it enabled) runs on the
   game's own script, the base of the extension, so it needs no separate run.
@@ -1571,13 +1565,12 @@ DerelictPatientCrew, `astrogation` loads AstrogationConditionalAutopilot, `lead`
   while turning stays below its 26.7 m/s) and 5 of the 6 turns from the lock (its limit starts once the arm reaches
   the target). PullBehavior 1.5.4 (the same pull
   as 1.5.0) takes 4.2–4.8 s there, and fails the 3 cases that move a chunk straight forward and then expect it held at
-  the dock slot (it hands the chunk back to the game's pull); 1.4.0 (the claude.ai results, case for case)
+  the dock slot (it hands the chunk back to the game's pull); 1.4.0
   took 5.9–6.3 s there, now fails 17 of the 25 cases (every feeding case, since it hands the chunk to the game's feed
   in the corridor, and those 3), and `-Matrix` gave 16, 15, 16, 16 (feeding while turning with a 5 t
   chunk touched a rotor: the game's pull measures speed against the swinging dock slot); 1.3.1, which broke in the
-  game, gives 0, 0, 12, 4 of 16. This ship also takes the arm's torque reaction, as the game's does (the claude.ai
-  stub dropped it), which shifts some numbers in the third decimal. TargetSelection 1.4.0 fails 1 `drones` check: the
-  repair hold, which it leaves on.
+  game, gives 0, 0, 12, 4 of 16. This ship also takes the arm's torque reaction, as the game's does.
+  TargetSelection 1.4.0 fails 1 `drones` check: the repair hold, which it leaves on.
 
 The harness doesn't replace the game. CrewHighlightJobAndSalary has no tests at all, and CrewPerfectSort runs only
 beside CrewCheapHireNotifier in `crew` (its Hire screen sort and its EVA choice; its Your Crew screen is built there,

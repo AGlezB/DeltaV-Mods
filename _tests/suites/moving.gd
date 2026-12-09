@@ -1,7 +1,7 @@
 extends "res://harness/suite.gd"
 
-# ArmAltPullBehavior bringing a chunk in on the Eagle-Prospector-VP while the ship moves: the 16 cases of the
-# claude.ai tests (real_move.gd). The ship is held in place by an autopilot, cruises at 10, 20 or 40 m/s, or turns
+# ArmAltPullBehavior bringing a chunk in on the Eagle-Prospector-VP while the ship moves, in 16 cases.
+# The ship is held in place by an autopilot, cruises at 10, 20 or 40 m/s, or turns
 # at 20 deg/s for 2 s; the player feeds (holds the excavator key) or not; two start points are where the user's
 # in-game logs started. The ship is moved by hand: every frame it takes the arm's impulses (with shipMass and the
 # hull's turning inertia), then a PD autopilot (acceleration limited) holds its course.

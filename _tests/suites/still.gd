@@ -1,7 +1,7 @@
 extends "res://suites/moving.gd"
 
-# ArmAltPullBehavior with the Eagle-Prospector-VP standing still and not moved by the arm: the 9 cases of the
-# claude.ai tests (DVModTestHarness 1.0.0, arm/real.gd), with a 5 t chunk, 720 frames each, a tighter dock check
+# ArmAltPullBehavior with the Eagle-Prospector-VP standing still and not moved by the arm, in 9 cases,
+# with a 5 t chunk, 720 frames each, a tighter dock check
 # (40) and "straight forward" within 0.01.
 
 const STILL_CHUNK_MASS = 5.0

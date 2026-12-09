@@ -316,8 +316,8 @@ check that it also happens without the mod.
   cargo. Behind open claws, a hold barely wider than a chunk cuts the opening to less than a chunk's radius, and a fed
   chunk still goes in. The turn limit is checked there on that rig, before the arm reaches its target against the
   game's lock rule, with turns started at the lock, and the cap on ships of the game's `ship-ctrl.gd`. `TURN_SHARE`,
-  `LOCK_TURN_SHARE` and `HIT_ENERGY_SHARE` were tuned in the real game, in hidden copies of it running a Vulture
-  Prospector from a save, with the mod (see 1 and 5).
+  `LOCK_TURN_SHARE` and `HIT_ENERGY_SHARE` were tuned in the real game, on a Vulture Prospector, with the mod
+  (see 1 and 5).
 
 ## Install
 1. In the game folder (next to `Delta-V.exe`), create a folder named `mods`.

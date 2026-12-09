@@ -9,7 +9,7 @@ extends Reference
 const CHECKED_AGAINST = "1.93.1"
 
 # ships/Eagle-Prospector-VP.tscn:28, the hull (`Collider`). The MineralProcessingUnit polygons depend on the cargo
-# configuration and are left out, as in the claude.ai tests.
+# configuration and are left out.
 const HULL = [
 	Vector2(-33, -171), Vector2(-33, 6), Vector2(-41, 6), Vector2(-49, 14), Vector2(-49, 39), Vector2(-73, 64),
 	Vector2(-73, 108), Vector2(-61, 120), Vector2(-33, 120), Vector2(-37, 148), Vector2(-37, 202), Vector2(-31, 230),
@@ -86,8 +86,8 @@ const ROTOR_POSITION = Vector2(0, -28)
 const ROTOR_RADIUS = 12.0
 
 # The grinder's arms while feeding: ships/modules/Grinder.gd swings them out from restAngle by open x openFactor, and
-# the chunks push them farther; in the game the opening ran 2.8 to 2.9 m on each side of the middle (measured in hidden
-# copies of the game, from a save), as with the arms at 0.
+# the chunks push them farther; in the game the opening ran 2.8 to 2.9 m on each side of the middle (measured in the
+# game, from a save), as with the arms at 0.
 const GRINDER_OPEN_ARM_ANGLE = 0.0
 
 # asteroids/mineral-fe-1.tscn, the chunk's collision circle (all mineral scenes share it).
@@ -98,6 +98,5 @@ const CHUNK_RADIUS = 10.4048
 const SHIP_MASS = 109.29
 const CHUNK_MASS = 2.8
 
-# Turning inertia Godot works out for a 109.29 t body with the hull polygon (claude.ai measurement), scaled with
-# the mass.
+# Turning inertia Godot works out for a 109.29 t body with the hull polygon, scaled with the mass.
 const SHIP_INERTIA_PER_TONNE = 168887.14 / 109.29

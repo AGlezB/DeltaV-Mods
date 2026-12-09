@@ -103,7 +103,7 @@
 
 .EXAMPLE
 	pwsh _tests\run.ps1 -Matrix
-	The claude.ai comparison: moving with ships of 109.29 and 330 t and chunks of 2.8 and 5 t, every load order.
+	Moving with ships of 109.29 and 330 t and chunks of 2.8 and 5 t, every load order.
 
 .EXAMPLE
 	pwsh _tests\run.ps1 -Suite moving -ModZip ArmAltPullBehavior-1.3.1.zip
