@@ -36,9 +36,11 @@ fills the spot with roids when it gets nothing. It returns, in this order:
 
 - **The spot.** The spot asked about lies 2.4 to 3.8 km from the ship, mostly ahead along its velocity, and farther, up
   to 8 km, after spots where an event couldn't be placed (`AsteroidSpawner.gd` `odditySpawnRadiusMin`,
-  `odditySpawnRadiusMax`, `odditySpawnRadiusSafemax`). An event made of several objects has them scattered around it
-  (`spawnOdditites`, `multiOdditySpawnRadius`). What an event asks for later (`requestOdditySpawn`) appears at the next
-  such spot, not where the event is.
+  `odditySpawnRadiusMax`, `odditySpawnRadiusSafemax`). An event made of several objects (its `makeAt` returns a list)
+  has them scattered at random over a square centred on the spot, each up to 60 m times the square root of their
+  number (8 at most) from it along each axis (`spawnOdditites`, `multiOdditySpawnRadius`, `multiOddityMax`,
+  `spawnByBlueprint`): about one object to every 120 m by 120 m, so 9 objects over a square 360 m across. What an event
+  asks for later (`requestOdditySpawn`) appears at the next such spot, not where the event is.
 - **The count.** `oddityCounter` counts in-game seconds while the tutorial's basics are done (`tutorial.basic` at 10 or
   more) and the ship isn't in a cutscene or astrogating away, and starts again at a time jump and whenever an event or
   a digger enters the scene (`_gameTimeProcess`, `oddityConfirmed`, `diggerConfirmed`): it runs for the whole ring, not
@@ -1161,7 +1163,8 @@ A big moonlet that hides a hive of berserk AI drones; a variant of [`Humongus`](
 - **Spawns**: `story/BigMoonletLocust.tscn`, a big moonlet with a hive: 10 to 29 drones (`ships/drone/DroneMikeAI.tscn`)
   instead of crystals, less those already taken from its cell (story `AI-hive-mines-<cell>`), each of the `ai.berserk`
   faction, hostile to everyone (`Factions.gd`), with an *MWG*, playing dead until a ship comes within about 100 m; no
-  pirate.
+  pirate. The drones start within 75 m of a point inside the moonlet, more of them near it than farther out (its
+  `spawnRadius`, `story/HugeRock.gd` `_ready`).
 - **Conditions**:
   - Chaos: above 0.35.
   - Destinations: no usable destination of this event (`lockOutMyEvent`).
@@ -1634,7 +1637,8 @@ This group contains every event that brings a swarm of small drones or creatures
 
 A swarm of locusts that eat roids.
 
-- **Spawns**: through `story/LocustSwarm.gd` `makeAt`: three locusts (`story/Locust.tscn`), which collide with nothing.
+- **Spawns**: through `story/LocustSwarm.gd` `makeAt`: three locusts (`story/Locust.tscn`), which collide with nothing,
+  scattered over a square about 210 m across ([How events are picked](#how-events-are-picked), the spot).
 - **Conditions**:
   - Chaos: above 0.45.
   - Nearby: no other event within 10 km.
@@ -1650,7 +1654,8 @@ A swarm of locusts that eat roids.
 Pirate mines: drones that play dead, then flee and blow up.
 
 - **Spawns**: through `story/Minefield.gd` `makeAt`: 8 to 11 mine drones (`ships/drone/DroneMine.tscn`; `minesMax`
-  never reached), of the `pirate` faction, with no weapon.
+  never reached), of the `pirate` faction, with no weapon, scattered over a square about 340 to 400 m across
+  ([How events are picked](#how-events-are-picked), the spot).
 - **Conditions**:
   - Chaos: above 0.4.
   - Difficulty: never on *Peaceful* (`hostile`); on *Balanced*, no minimum (both set to 0).
@@ -1671,7 +1676,8 @@ Pirate mines: drones that play dead, then flee and blow up.
 
 Pirate drones with microwave emitters, playing dead until a ship comes close; a variant of [`Minefield`](#minefield).
 
-- **Spawns**: 4 to 7 drones (`ships/drone/DroneMike.tscn`), with an ordinary reactor and an *MWG*, instead of the mines.
+- **Spawns**: 4 to 7 drones (`ships/drone/DroneMike.tscn`), with an ordinary reactor and an *MWG*, instead of the mines,
+  over a square about 240 to 320 m across.
 - **What happens**: once woken, they close in and fire their *MWG* within about 444 m instead of fleeing, and they
   don't blow up; a drone whose *MWG* is broken flees instead.
 
@@ -1680,7 +1686,7 @@ Pirate drones with microwave emitters, playing dead until a ship comes close; a 
 Rogue NT Mining Companions, harmless and chatty; a variant of [`Minefield`](#minefield).
 
 - **Spawns**: 3 or 4 rogue mining drones (`ships/drone/CargoScoopFree.tscn`), of the `ai` faction, instead of the
-  mines.
+  mines, over a square about 210 to 240 m across.
 - **Conditions**:
   - Difficulty: not a combat event (`hostile` false): any difficulty, with no minimum.
 - **What happens**: they wander, curious about the player.
