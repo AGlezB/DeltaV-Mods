@@ -3,8 +3,8 @@
 `shots.ps1` (PowerShell 7) takes the users' wiki's "without the mod / with the mod" pictures of the station screens, and
 of the OMS and the HUD in a dive it starts (for TransponderAltCodes, with objects of its own around the ship: see [The
 transponder scenario](#the-transponder-scenario)), by running the real game, in an isolated copy, and saves them in
-`_wiki\images\` (see MODDING.md [The users' wiki](../MODDING.md#the-users-wiki)). It also draws the game's ships and
-weapons alone, with what a combat page needs over them (see [Ship and weapon pictures](#ship-and-weapon-pictures)).
+`_wiki\images\` (see MODDING.md [The users' wiki](../_docs/MODDING.md#the-users-wiki)). It also draws the game's ships
+and weapons alone, with what a combat page needs over them (see [Ship and weapon pictures](#ship-and-weapon-pictures)).
 Pictures that depend on what is around the ship (the info boxes by the chunks) are taken by hand, with bloom off as in
 the runs.
 
@@ -78,9 +78,9 @@ ShipSortByTypeAndPrice); the arm mods have their diagrams.
   adds to the fleet a used ship made and aged as the Dealer makes its used ships, from a seed, so both runs get the same
   damaged ship, stored as a salvaged ship joins the fleet, then builds the station again from that state without saving
   (ShipSaleAdvisor's pictures); with the Fleet screen open, `appraise` prints, for each stored ship, what Sell pays and
-  what the ship is worth, system by system (GAME.md [Fleet](../GAME.md#fleet)). `buy` buys a piece for a slot through
-  the Equipment screen's own Buy, only if the screen offers it (TurretLockableFacing's picture needs a ship with a
-  turret, which the fixture's ship hasn't). Make a state with the game's own ways, as `used` and `buy` do, rather than
+  what the ship is worth, system by system (GAME.md [Fleet](../_docs/GAME.md#fleet)). `buy` buys a piece for a slot
+  through the Equipment screen's own Buy, only if the screen offers it (TurretLockableFacing's picture needs a ship with
+  a turret, which the fixture's ship hasn't). Make a state with the game's own ways, as `used` and `buy` do, rather than
   by writing values into it: a value written into a ship's config after the station has built that ship makes a state
   the game never has. For a dive: `dive` (from the station into the ring scene, without the Dive entry point screen,
   which saves, then until the arrival cutscene is over) and `transponders` (see [The transponder
@@ -165,8 +165,8 @@ the wiki to say what it measures.
   runs open their settings last.
 - After a game update, run it, with `-NewFixture`, only for a mod whose pictures the update makes wrong: where it
   changes what the mod acts on (a title HudHideLabels hides is gone, renamed or already hidden by the game itself), not
-  where it changes anything else on screen (MODDING.md [The users' wiki](../MODDING.md#the-users-wiki), its paragraph
-  Keeping it up to date). When `wiki.ps1` names a rendered picture to re-take, run the mod's shots again.
+  where it changes anything else on screen (MODDING.md [The users' wiki](../_docs/MODDING.md#the-users-wiki), its
+  paragraph Keeping it up to date). When `wiki.ps1` names a rendered picture to re-take, run the mod's shots again.
 - A new view: find its place with `-Steps`, full-window shots in `TempDir\shots\out`, then add the steps and the crop
   to `shots.psd1`. Ship and weapon pictures are tried the same way:
   `-Steps 'load', 'wait|5', 'weapon|SYSTEM_MWG|TRTL|main|mwg' -WithMods CombatSimulator`.

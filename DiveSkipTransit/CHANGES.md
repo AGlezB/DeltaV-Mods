@@ -1,5 +1,8 @@
 # DiveSkipTransit - Changes
 
+## NEXT
+- README: its links to the repository's docs point to `_docs\`, where the docs moved.
+
 ## 1.2.1
 - Fix: with *Keep arrival velocity* on, the start of a dive sounded as if the ship had been hit, and could damage it.
   The game gives the arriving ship its speed, but not the ship's own moving parts (an *Eagle Prospector*'s cargo

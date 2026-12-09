@@ -48,8 +48,8 @@ in normal play. Only the drone settings change from one run to another.
 ## Running it
 
 PowerShell 7, from the repo root; Godot, the decompiled game and the work folder come from `paths.local.psd1`
-(MODDING.md [Folders outside the repo](../MODDING.md#folders-outside-the-repo)), or from `-GodotPath`, `-GameSource`,
-`-DecompiledRoot`, `-WorkDir`.
+(MODDING.md [Folders outside the repo](../_docs/MODDING.md#folders-outside-the-repo)), or from `-GodotPath`,
+`-GameSource`, `-DecompiledRoot`, `-WorkDir`.
 
 ```powershell
 .\_bench\bench.ps1 -Mode Pdw                    # PDW tuning calibration, both types

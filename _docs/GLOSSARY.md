@@ -311,7 +311,7 @@ Hybrid), `ai` (ATLAS), `ai.berserk`, `obonto`, `racer`, `racerracing` and `raced
 `military`, `mineral` and `asteroid` appear only as what others feel something towards. What one faction feels towards
 another is its disposition, five values (`fear`, `curiosity`, `hostility`, `greed`, `support`): the faction's default,
 plus the save's adjustments, plus each AI ship's own. CombatSimulator freezes `pirate` for a run. Details:
-[GAME.md](GAME.md#faction).
+[GAME.md](GAME.md#faction); what wins and loses each faction's goodwill: [FACTIONS.md](FACTIONS.md).
 
 ## Fleet
 

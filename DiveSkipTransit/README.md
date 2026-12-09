@@ -268,8 +268,8 @@ the in-game time around them, to the game's developers, check that it also happe
   (`skipAstrogation` off: the parent's returns its function state at its first wait) is followed to its end (`yield` on
   its `completed`), where in the same frame the game has just set the autopilot to brake and `holdVelocity` sets it to
   hold the velocity instead. The override then returns a state of its own; the game's caller doesn't read it.
-- **The settings** follow the pattern MODDING.md [Conventions](../MODDING.md#conventions) describes, with the game-wide
-  storage of the game's own settings:
+- **The settings** follow the pattern MODDING.md [Conventions](../_docs/MODDING.md#conventions) describes, with the
+  game-wide storage of the game's own settings:
   - **Shift+Click:** `StationMenu.gd` extends `res://enceladus/EnceladusMenu.gd`, the station menu. Its `_ready` finds
     the dive entry (`RingDive`, a plain Button with the key `ENCELADUS_RETURN_TO_RING`) and the right-hand screens
     container (`../../CanvasLayer/MarginContainer`, `enceladus/HidingMarginContainer.gd`) with its Tuning screen
@@ -331,14 +331,14 @@ the in-game time around them, to the game's developers, check that it also happe
     `setValue(key, value)` takes only a bool for a switch and only a number for a slider, snapped to its step and range
     (anything else gives the default), and, on a change only, saves and emits `settingsChanged`. `toShown(key, value)` /
     `fromShown(key, shown)`, the settings API's conversion between a stored value and the one the screen shows (as
-    MODDING.md [Conventions](../MODDING.md#conventions) settles it), give the value back as it is: every setting here is
-    shown in the units it is stored in (a switch, and the transit speed as a multiple). `loadFromFile()` overlays the
-    defaults with the file's values (a key missing from an older file keeps its default, or what the file held under the
-    key's old names: format 2's `skipArrival` and `skipExit` give `skipTransit`, on only if both were); `saveToFile()`
-    writes them. The file, `filePath` (`user://<the mod's id>.cfg`), holds one section named by the mod's id, with
-    `formatVersion` (`FORMAT_VERSION`), `modVersion` and each setting. The skips read the model when their cutscene
-    starts, so a change applies to the next one. Scripts reach it through the preload constant `DiveSkipTransit`, never
-    `Settings`, which would hide the game's autoload.
+    MODDING.md [Conventions](../_docs/MODDING.md#conventions) settles it), give the value back as it is: every setting
+    here is shown in the units it is stored in (a switch, and the transit speed as a multiple). `loadFromFile()`
+    overlays the defaults with the file's values (a key missing from an older file keeps its default, or what the file
+    held under the key's old names: format 2's `skipArrival` and `skipExit` give `skipTransit`, on only if both were);
+    `saveToFile()` writes them. The file, `filePath` (`user://<the mod's id>.cfg`), holds one section named by the mod's
+    id, with `formatVersion` (`FORMAT_VERSION`), `modVersion` and each setting. The skips read the model when their
+    cutscene starts, so a change applies to the next one. Scripts reach it through the preload constant
+    `DiveSkipTransit`, never `Settings`, which would hide the game's autoload.
   - **The texts:** `i18n/en.po`, loaded in `ModMain.gd` with `load()` and `TranslationServer.add_translation`, as the
     game loads its own `.po` files. English is Godot's fallback language, so every language shows it until it gets its
     own file.

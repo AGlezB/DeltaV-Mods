@@ -1,5 +1,8 @@
 # ShipSaleAdvisor - Changes
 
+## NEXT
+- README: its links to the repository's docs point to `_docs\`, where the docs moved.
+
 ## 1.0.5
 - After *Prepare*, the Fleet screen's list no longer scrolls to the top. The game's refresh gives the focus to the ship
   you fly, at the top, and the list glides there unless it has moved since its last glide. A sale near the bottom moves

@@ -110,8 +110,9 @@ Mods are unofficial and can break after game updates. Keep a backup of your save
 ## For modders
 
 How the code is laid out, how the game loads a mod and how these mods hook in, and the conventions they follow are in
-[MODDING.md](MODDING.md); the game's terms, in [GLOSSARY.md](GLOSSARY.md); how the game works behind them, in
-[GAME.md](GAME.md); every random event of the rings, in [EVENTS.md](EVENTS.md) (spoilers); the test harness, in
+[MODDING.md](_docs/MODDING.md); the game's terms, in [GLOSSARY.md](_docs/GLOSSARY.md); how the game works behind them,
+in [GAME.md](_docs/GAME.md); every random event of the rings, in [EVENTS.md](_docs/EVENTS.md) (spoilers); what wins and
+loses each faction's goodwill, in [FACTIONS.md](_docs/FACTIONS.md) (spoilers); the test harness, in
 [`_tests/README.md`](_tests/README.md).
 
 ## About

@@ -1,5 +1,8 @@
 # CombatSimulator - Changes
 
+## NEXT
+- README: its links to the repository's docs point to `_docs\`, where the docs moved.
+
 ## 1.3.0
 - Esc during a fight, or Start on a gamepad, opens the station's pause menu over the fight, paused, as the dive's pause
   menu opens over a dive, instead of asking whether to end it: *Resume simulation*; the game's *Settings*, so its

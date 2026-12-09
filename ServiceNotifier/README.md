@@ -51,7 +51,7 @@ Services.
   `SettingsUI.gd` (the settings screen), `Settings.gd` (the settings model and the rule of which services are watched,
   which the other two share) and `Badge.gd` (the Shift badge beside the Services entry, and the gamepad's twin of
   Shift+Click). The texts are in `i18n/en.po`.
-- **The services** (GAME.md [Services](../GAME.md#services)): one row each on the Services screen
+- **The services** (GAME.md [Services](../_docs/GAME.md#services)): one row each on the Services screen
   (`enceladus/Services.tscn`), a `enceladus/ServiceUI.gd` named by its `serviceName`. A row's Buy button (`buyButton`)
   is enabled by its own `checkPrice`: the row costs something, isn't in its cooldown (`cooldownHours`, kept per save in
   the UI store as `cooldown.<serviceName>`), the money covers its price (or the row allows debt) and its story condition
@@ -103,7 +103,7 @@ Services.
   `"compensation"` for one with a `factionBased`, or `""` for a row the mod doesn't watch; a row with both counts as a
   cooldown's. `KINDS`, in the order the screen groups them, gives each kind its group's title and its description's
   translation key, and whether the description has a `%s` for the cooldown (`withCooldown`).
-- **The settings model** has the API MODDING.md [Conventions](../MODDING.md#conventions) describes (`shared()`,
+- **The settings model** has the API MODDING.md [Conventions](../_docs/MODDING.md#conventions) describes (`shared()`,
   `SETTINGS`, `cfg`, `getValue` / `setValue`, `loadFromState` / `saveToState`, `modId()`, `modName()`, `modVersion()`),
   with one switch, `alert`, that has `perService` (`isPerService()`): a value for each service, a dictionary by
   `serviceName` in `cfg`, all sharing its default. The services aren't listed in the model: one with no value stored

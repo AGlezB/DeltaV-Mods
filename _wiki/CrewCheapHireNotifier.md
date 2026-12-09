@@ -29,7 +29,7 @@ numbers:
 
 - the **Salary threshold**: anyone earning that much or less counts, whatever your crew earns;
 - the salary of your best-paid crew member with that job, plus the **Salary tolerance**. With the default tolerance of
-  10 %, if your best-paid pilot earns 2,000 E$, a pilot for hire counts up to 2,200 E$.
+  10 %, if your best-paid pilot earns 2,000 E\$, a pilot for hire counts up to 2,200 E$.
 
 Each job also has a **Crew limit**: how many people with that job you want. Once you have that many, the job is full,
 and someone for hire with that job only counts if they earn less than your best-paid crew member in it, not counting

@@ -440,7 +440,7 @@ it.
     ship.
 - **Conditions**:
   - Chaos: any (at least 0).
-  - Chance: 100 % × (1 − cash ÷ 10,000,000 E$), at least 10 % (`minimumChance`), cash being the E$ in hand, not
+  - Chance: 100 % × (1 − cash ÷ 10,000,000 E\$), at least 10 % (`minimumChance`), cash being the E$ in hand, not
     counting insurance.
 - **What happens**: same as [`Derelict`](#derelict), and the rescue ship goes for the derelict, docks with its clamps
   and leaves with it (GAME.md [Salvage claim](GAME.md#salvage-claim)). The rescue ship is often in sight when the
@@ -783,7 +783,9 @@ Two Vilcy patrol ships, and a pirate three minutes later.
   - Difficulty: never on *Peaceful*; on *Balanced*, a combat capacity of 0.25 (no money minimum).
   - Story: `g4a.destroyed` below 1.
 - **What happens**: Vilcy and the pirates are hostile to each other (`Factions.gd`), so they fight; Vilcy hails the
-  player. Bringing a Vilcy ship in eases Vilcy's hostility (`hostilityHitWhenEncelading`).
+  player. A Vilcy ship's `hostilityHitWhenEncelading` (-0.2) never counts: with a transponder, it can be taken to the
+  station only once abandoned, and then it doesn't count (FACTIONS.md
+  [Taking things to the station](FACTIONS.md#taking-things-to-the-station)).
 - **Conversation** (`comms/conversation/VilcyConversation.tscn`, every Vilcy ship's):
   - Openers: whether the player has seen anything suspicious, warnings of piracy, the player cleared against the bounty
     list, an offer of help.
@@ -797,12 +799,12 @@ Two Vilcy patrol ships, and a pirate three minutes later.
     `DIALOG_VILCY_I_HAVE_PRISONERS_DROP`), "I need coordinates for a drop point." (with a Vilcy licence:
     `DIALOG_VILCY_HAVE_DROP_POINT`), and, with strong support, the answer about the Ganymedean station once Vilcy has
     heard of it (`DIALOG_VILCY_ANARCHY_HQ`); none of them once the Big Bad Wolf is destroyed.
-  - A wingman: "I could use a wingman. What are your rates?" (needing 7,000 E$): free with strong support, else 1,000 to
-    20,000 E$; the Vilcy ship then flies with the player (faction `player`).
+  - A wingman: "I could use a wingman. What are your rates?" (needing 7,000 E\$): free with strong support, else 1,000
+    to 20,000 E$; the Vilcy ship then flies with the player (faction `player`).
   - A weregild (hostile opener, with the Big Bad Wolf standing): "You have an open bounty. Stand down and transfer a
-    weregild of 10,000E$, or be subject to consequences." (20,000 or 50,000 E$ with stronger hostility). Paying eases
-    the miners' hostility and fear towards the player, not Vilcy's (`adjustDifferentFaction`, read in the code);
-    refusing raises Vilcy's.
+    weregild of 10,000E\$, or be subject to consequences." (20,000 or 50,000 E$ with stronger hostility). Paying eases
+    Vilcy's hostility and fear towards the player, and the line that follows the miners' (`adjustDifferentFaction`);
+    refusing raises Vilcy's (FACTIONS.md [Vilcy](FACTIONS.md#vilcy-vilcy)).
   - An ex-pirate in the crew: Vilcy asks for them; the player pays a 50,000 E$ weregild out of their salary (halved), or
     hands them over (fired, with an EVA, GAME.md [EVA](GAME.md#eva)). Later Vilcy may return the 50,000 E$ ("a mixup in
     our bounty records"), and the crew member asks for their salary back, which can end doubled.
@@ -904,13 +906,15 @@ A miner in a *K37 TNTRL*, digging.
 - **Conditions**:
   - Chaos: above 0.
   - Nearby: no other event within 10 km.
-- **What happens**: it mines; it fears pirates and supports helpless ships (`Factions.gd`). Bringing it in eases the
-  miners' hostility.
+- **What happens**: it mines; it fears pirates and supports helpless ships (`Factions.gd`). Its
+  `hostilityHitWhenEncelading` (-0.2) never counts: with a transponder, it can be taken to the station only once
+  abandoned, and then it doesn't count (FACTIONS.md
+  [Taking things to the station](FACTIONS.md#taking-things-to-the-station)).
 - **Conversation** (`comms/conversation/MinerConversation.tscn`, every miner's):
   - Openers: who the player is, help offered, good veins, piracy warnings, "Stand clear of my excavation area."
-  - A wingman: "I could use a wingman. What are your rates?" (needing 7,000 E$): free with strong support, else 1,000 to
-    20,000 E$; the miner then flies with the player (faction `player`). In another branch the miner asks the player to
-    fly wing for it and pays 1,000 to 20,000 E$ ("We have a deal… Wiring the money to you."), with nothing asked in
+  - A wingman: "I could use a wingman. What are your rates?" (needing 7,000 E\$): free with strong support, else 1,000
+    to 20,000 E\$; the miner then flies with the player (faction `player`). In another branch the miner asks the player
+    to fly wing for it and pays 1,000 to 20,000 E$ ("We have a deal… Wiring the money to you."), with nothing asked in
     return (read in the code, not tried in the game).
   - A miner asking for ore money: a gift of 500 to 10,000 E$ raises its support, and a later miner may pay back 5,000 to
     20,000 E$ ("Hey, {target/shipname}, you remember me?").

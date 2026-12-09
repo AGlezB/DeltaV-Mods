@@ -2,18 +2,19 @@
 
 For those who read or change the code: how the repository is laid out, how the game loads a mod and how these mods
 hook in, packaging and releasing, the users' wiki and the conventions they follow. The mods themselves, and how to
-install them, are in the [README](README.md); the game's terms, in [GLOSSARY.md](GLOSSARY.md); how the game works
-behind them, in [GAME.md](GAME.md); every random event of the rings, in [EVENTS.md](EVENTS.md); the test harness, in
-[`_tests/README.md`](_tests/README.md).
+install them, are in the [README](../README.md); the game's terms, in [GLOSSARY.md](GLOSSARY.md); how the game works
+behind them, in [GAME.md](GAME.md); every random event of the rings, in [EVENTS.md](EVENTS.md); what wins and loses
+each faction's goodwill, in [FACTIONS.md](FACTIONS.md); the test harness, in [`_tests/README.md`](../_tests/README.md).
 
 ## The repository
 
 The mods are written in GDScript for the game's engine, Godot 3. Each top-level folder not starting with `_` or `.` is
 one independent mod and ships as one zip. There is no build system: `package.ps1` builds a mod's release zip, and
 `release.ps1`, run by `.github\workflows\release.yml` on every push to `main`, publishes the mods' new versions as
-GitHub Releases (see [Packaging and releasing](#packaging-and-releasing)), `_tests\` is a test harness for most mods
-(see [Testing](#testing)), `_bench\` simulates the nanodrones at work to tune DroneAltPriorities (see [The drone
-bench](#the-drone-bench)), and `_wiki\` is the users' wiki, checked by `wiki.ps1`, published by
+GitHub Releases (see [Packaging and releasing](#packaging-and-releasing)), `_docs\` holds the repository's docs (this
+file, `GLOSSARY.md`, `GAME.md`, `EVENTS.md` and `FACTIONS.md`; the README stays at the root), `_tests\` is a test
+harness for most mods (see [Testing](#testing)), `_bench\` simulates the nanodrones at work to tune DroneAltPriorities
+(see [The drone bench](#the-drone-bench)), and `_wiki\` is the users' wiki, checked by `wiki.ps1`, published by
 `.github\workflows\wiki.yml`, with its screenshots of the station, the OMS and the HUD taken by `_shots\shots.ps1` (see
 [The users' wiki](#the-users-wiki)). The source has been in git since 14 Nov 2026, and `.gitignore` keeps out every zip,
 so the versions released before that exist only as release zips. Later changes are in the git history and, from 1.0.0
@@ -367,7 +368,7 @@ page, the docs, the harness), and `package.ps1 <ModName> -CheckOnly` passes befo
 (and by hand: Actions, Release, Run workflow). Each mod at 1.0.0 or later whose manifest version has no tag
 `<ModName>-<version>` on GitHub gets a GitHub Release of that name, never marked Latest, with the tag at the push's
 commit, the zip `package.ps1` builds (so its checks stop a release there too) and, as notes, links to the mod's wiki
-page and Home's [Installing mods](_wiki/Home.md#installing-mods), then what changed since the mod's newest release:
+page and Home's [Installing mods](../_wiki/Home.md#installing-mods), then what changed since the mod's newest release:
 every section of `CHANGES.md` above that version, each under its version's heading when there are several, since
 versions committed but held back from a push are released together and only the newest gets a release ("First release."
 for a mod with no release yet). On GitHub the zip is named `<ModName>.zip`, without the version, so that a player's
@@ -397,7 +398,7 @@ load next to it.
 
 `_tests\run.ps1` (PowerShell 7) tests most of the mods in a headless Godot 3.6, in a few seconds, against the newest
 decompiled game; `.\_tests\run.ps1` runs every suite. What each suite checks, the options and the baseline results are
-in [`_tests/README.md`](_tests/README.md). The harness doesn't replace the game: the real check is playing the game
+in [`_tests/README.md`](../_tests/README.md). The harness doesn't replace the game: the real check is playing the game
 with the mods.
 
 ## The drone bench
@@ -406,7 +407,7 @@ with the mods.
 to choose from data how DroneAltPriorities ranks chunks: its control scenario is unattended mining in an
 *Antonoff-Titan K225*, with the game's own drone, PDW, excavator, chunk and roid scripts, and the game's scenes and maps
 read from the newest decompiled game at run time. It reuses the harness's autoload stubs and mod loader. The scenario,
-the modes, what a run measures and how it stays deterministic are in [`_bench/README.md`](_bench/README.md).
+the modes, what a run measures and how it stays deterministic are in [`_bench/README.md`](../_bench/README.md).
 
 ## The users' wiki
 
@@ -422,10 +423,10 @@ overwritten at the next publish, so edit `_wiki\` only. The wiki's settings rest
 
 - `Home.md`: the warning that a mod might break, or work in unexpected ways, alongside another mod or a DLC that touches
   the same parts of the game; what the mods are, every mod in groups with a plain one-line summary, [Mods that change
-  how the game plays](_wiki/Home.md#mods-that-change-how-the-game-plays), [Installing
-  mods](_wiki/Home.md#installing-mods) (where a zip comes from, the `mods` folder, `--enable-mods`, a backup of the
-  save), and [Disclaimer](_wiki/Home.md#disclaimer) (the game belongs to Kodera Software, the author has no tie to it or
-  to the company, and everything in the repository is given as is, for free, without warranty).
+  how the game plays](../_wiki/Home.md#mods-that-change-how-the-game-plays), [Installing
+  mods](../_wiki/Home.md#installing-mods) (where a zip comes from, the `mods` folder, `--enable-mods`, a backup of the
+  save), and [Disclaimer](../_wiki/Home.md#disclaimer) (the game belongs to Kodera Software, the author has no tie to it
+  or to the company, and everything in the repository is given as is, for free, without warranty).
 - `_Sidebar.md` (Home and every mod page, in Home's groups) and `_Footer.md` (on every page: the mods are unofficial,
   the short disclaimer with its link to Home's, the source code, the license, the AI credit).
 - `<ModName>.md`, one per mod: the page's name is the mod's, so its link is `…/wiki/<ModName>`.
@@ -438,13 +439,13 @@ overwritten at the next publish, so edit `_wiki\` only. The wiki's settings rest
 that only reorder a list or change how the game plays have none. Every screenshot is taken with bloom off (the game's
 *Bloom* setting at *No Bloom*). Screenshots of the station's screens, and of the OMS and the HUD (in a dive `shots.ps1`
 starts), are taken by `_shots\shots.ps1` in an isolated copy of the game, from a fixture save, each mod's in a run
-without it and a run with it ([`_shots/README.md`](_shots/README.md); its steps in `_shots\shots.psd1`); those that
+without it and a run with it ([`_shots/README.md`](../_shots/README.md); its steps in `_shots\shots.psd1`); those that
 depend on what is around the ship (the info boxes by the chunks), by hand, the pair from the same save, ship and view.
 `shots.ps1` also draws the game's ships and weapons alone, for a page that explains combat (CombatSimulator's): one
 ship per series (its base model; the variants' reactors sit the same) nose up with a heat map of where hits damage its
 reactors, and each weapon mounted on a ship with its cone, range and, for a turret, its pick-up areas. Every ship is
 drawn at one scale where it fits; each picture has a scale bar of a round length, which the run prints and the page
-states (see `_shots/README.md` [Ship and weapon pictures](_shots/README.md#ship-and-weapon-pictures)).
+states (see `_shots/README.md` [Ship and weapon pictures](../_shots/README.md#ship-and-weapon-pictures)).
 
 **A mod's page**, in this order (GitHub shows the file name as the title, so there is no `#` heading):
 
@@ -459,7 +460,7 @@ states (see `_shots/README.md` [Ship and weapon pictures](_shots/README.md#ship-
 4. `## Changes how the game plays`, exactly when the README has a Warning section: in short, what differs from the
    normal game, and to try without the mod before reporting a bug to the game's developers.
 5. `## Works with other mods`, where it matters (mods that stack, mods that must not be installed together).
-6. `## Install`: a link to Home's [Installing mods](_wiki/Home.md#installing-mods).
+6. `## Install`: a link to Home's [Installing mods](../_wiki/Home.md#installing-mods).
 7. The values block (below).
 
 A page that is also a reference to the game (CombatSimulator's `## Ships` and `## Weapons`) has those sections after
@@ -787,12 +788,12 @@ lines in Home and the sidebar; removing a mod removes them.
   provided as is, for free, without warranty; the same text in every README, ending with a pointer to the MIT License,
   which says so in full). When the behaviour changes, the release that ships it updates the README's text, Warning
   section and figures too, and the mod's page in the users' wiki.
-- The root `README.md`, this file, `GAME.md`, `EVENTS.md`, `GLOSSARY.md`, `_tests/README.md` and `_wiki\` are the
-  repository's own (they ship in no zip, and `CHANGES.md` doesn't list their changes). Update the README's
-  [Mods](README.md#mods) table when a mod reaches 1.0.0 or is removed or a mod's summary changes, and its [Mods that
-  change how the game plays](README.md#mods-that-change-how-the-game-plays) when a mod gains or loses its Warning
-  section, and the wiki's Home and sidebar with them; update `_tests/README.md` with every change to the harness or its
-  suites.
+- The root `README.md`, `_docs\` (this file, `GAME.md`, `EVENTS.md`, `FACTIONS.md`, `GLOSSARY.md`),
+  `_tests/README.md` and `_wiki\` are the repository's own (they ship in no zip, and `CHANGES.md` doesn't list their
+  changes). Update the README's [Mods](../README.md#mods) table when a mod reaches 1.0.0 or is removed or a mod's
+  summary changes, and its [Mods that change how the game plays](../README.md#mods-that-change-how-the-game-plays) when
+  a mod gains or loses its Warning section, and the wiki's Home and sidebar with them; update `_tests/README.md` with
+  every change to the harness or its suites.
 - In the repository's own docs, as in the mods' READMEs and the wiki, italics mark text the game or a mod shows,
   written as its `i18n/en.po` writes it: names, labels, ship models, destinations, achievements. A line the game says
   goes in double quotes. A reference to a section is a link to it, with the file named before the link when it is

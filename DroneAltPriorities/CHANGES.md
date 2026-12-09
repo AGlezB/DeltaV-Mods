@@ -1,5 +1,8 @@
 # DroneAltPriorities - Changes
 
+## NEXT
+- README: its links to the repository's docs point to `_docs\`, where the docs moved.
+
 ## 1.2.0
 - The mod's OMS tab shows only on a ship with MPI Tug drones or MLF Haul Drones, the plants its settings apply to; a
   ship with none of them, or with only OME Maintenance drones, has no tab. Where the HUD builds the OMS before the ship

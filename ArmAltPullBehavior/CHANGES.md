@@ -1,5 +1,8 @@
 # ArmAltPullBehavior - Changes
 
+## NEXT
+- README: its links to the repository's docs point to `_docs\`, where the docs moved.
+
 ## 1.8.2
 - A fed chunk goes into the excavator of the *K37 TNTRL*, the *Antonoff-Titan K225* and the *Cothon-212*, and of their
   variants, again: since 1.8.0 the arm held it a chunk's radius past the red line, as behind a closed beak, with the

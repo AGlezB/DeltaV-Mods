@@ -19,7 +19,7 @@ the mod.
   the Obonto USV-GOT recon drone's priority queue first; otherwise, among the chunks in the plant's reach that pass its
   filters (its row of the Geologist tab, the Tuning range, the ones no other system of the ship has taken), tug plants
   take the one with the most mass x speed², haul plants the most mass x |desired - velocity|² / distance (GAME.md
-  [Nanodrones](../GAME.md#nanodrones)). With the mod's switch on, the queue and which chunks are eligible stay the
+  [Nanodrones](../_docs/GAME.md#nanodrones)). With the mod's switch on, the queue and which chunks are eligible stay the
   game's; only the choice among them changes.
 - **The score:** each eligible chunk gets three figures, all from what the player can see:
   - *Ore value*: the base price per kg (`CurrentGame.mineralPrices`) of the best ore the geologist found in it;
@@ -122,11 +122,11 @@ the mod.
   and A doesn't turn it into its bar. The values are filled in when the tab enters the tree and whenever it shows, only
   where they differ, so opening it stores nothing.
 - **The settings model** (`Settings.gd`, a `Reference`) keeps its values in a game system's config, as MODDING.md
-  [Conventions](../MODDING.md#conventions) describes: one instance per ship, made from the ship by each script that
-  reads it (each plant, the HUD), with no shared instance and no signal, since they all read the same entry: a change
-  applies at each plant's next pick. `ENABLED` describes the switch (label, default) and `WEIGHTS` the sliders, in the
-  tab's order (key, label, default, min, max, step, unit, `shown`, the factor from the stored weight to the one shown,
-  and, for a weight only some plants count, `functions`, those plants). `DRONE_FUNCTIONS` names the plants the
+  [Conventions](../_docs/MODDING.md#conventions) describes: one instance per ship, made from the ship by each script
+  that reads it (each plant, the HUD), with no shared instance and no signal, since they all read the same entry: a
+  change applies at each plant's next pick. `ENABLED` describes the switch (label, default) and `WEIGHTS` the sliders,
+  in the tab's order (key, label, default, min, max, step, unit, `shown`, the factor from the stored weight to the one
+  shown, and, for a weight only some plants count, `functions`, those plants). `DRONE_FUNCTIONS` names the plants the
   settings apply to, by their `droneFunction`. `available()`: the ship's `hud.config` exists. `isEnabled()` /
   `setEnabled(how)`, `weight(key)` (a slider's description), `keys()`, `getWeight(key)` / `setWeight(key, value)`,
   `toShown(key, value)` / `fromShown(key, shown)`, and `reset()`, which erases the entry, so the ship reads as one that

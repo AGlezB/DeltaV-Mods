@@ -86,7 +86,7 @@ it costs. Shift+Click on the sell button opens its settings.
   (`CurrentGame.gd` `getOwnedShips`). Its systems are the list it made at its setup, which the Fleet screen's ships
   never refresh (`getSystems`), and Sell prices the ship by that very list (`Dealer.gd` `sell`: `getShipValue()` times
   `shipSellMarkdown`). A stored ship's damage doesn't change while it is stored, and its parts work out their condition
-  from the saved damage before that list is made, so the list is right (GAME.md [Fleet](../GAME.md#fleet)).
+  from the saved damage before that list is made, so the list is right (GAME.md [Fleet](../_docs/GAME.md#fleet)).
 - **The slots** (`_ssaSlots`), from the Equipment screen, the node `Upgrades` next to the Fleet screen
   (`enceladus/Enceladus.tscn`): `getItems()` by `slot`, as `Upgrades.gd` `updatePricesAndAvailability` reads the
   player's ship, but against the stored one: the item fitted (`_ssaInstalled`), the items available to that ship
@@ -130,7 +130,7 @@ it costs. Shift+Click on the sell button opens its settings.
   (`removeOwnedShipByHash`, as `switchShipTo` drops one); then the Fleet screen's `addShips()` makes a new entry,
   with `_SSA_PREPARED` left on the Fleet screen for that refresh (the ship's transponder and its old entry). How the
   refresh makes a new entry appear, gives the focus to the first one and scrolls the list is in GAME.md
-  [Fleet](../GAME.md#fleet).
+  [Fleet](../_docs/GAME.md#fleet).
 - **The prepared ship's new entry** (`_ssaTakeLookFrom`, from `_ready`), made in the same step the old one leaves,
   takes the old one's look at once: its `modulate`, and for each part in `_SSA_LOOK` (the pictures, texts and markers)
   what `_SSA_LOOK_PROPERTIES` lists and the overrides in `_SSA_LOOK_COLORS` and `_SSA_LOOK_FONTS` (the game sets none;

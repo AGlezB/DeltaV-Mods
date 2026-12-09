@@ -46,8 +46,8 @@ or brings. Shift+Click on Repair opens its settings.
   2. **Purchases** at the Equipment screen, from the cash: the cheapest piece the screen offers for each slot (nothing,
      where the screen offers to empty it; on a tie, the piece fitted stays), refunds first, then costs, cheapest first.
      A slot with no piece fitted is left alone. Where the cheapest piece is already fitted but worn at 99.5 % or more,
-     short of full condition, which neither Fix nor Replace touches (GAME.md [Repairs](../GAME.md#repairs)), the slot is
-     bought out and back: another piece, then the cheapest again, new.
+     short of full condition, which neither Fix nor Replace touches (GAME.md [Repairs](../_docs/GAME.md#repairs)), the
+     slot is bought out and back: another piece, then the cheapest again, new.
   3. **Repairs** to `_SRA_PARK_TARGET` (in `Code.gd`) of every piece on a hardpoint, a thruster or the LIDAR still
      below it, as Repair's plan with that target, keeping only ways that get there. The other systems keep their
      damage: the other slots (the reactor, the turbine, the MPU, …) trade in at the fitted piece's full price whatever
@@ -117,10 +117,11 @@ or brings. Shift+Click on Repair opens its settings.
   `reexamine` shows) and the piece fitted. A slot's members are the systems whose script names the slot as its `type`
   (`_sraMembers`: `WeaponSlot.gd`, `ThrusterSlot.gd`, `LIDAR.gd`): the Equipment screen prices them by condition
   (`ship-ctrl.gd` `getSlotValue`) and the purchase clears their damage (`clearDamageInSlot`); the other slots trade in
-  at the fitted item's price and keep their system's damage (GAME.md [Equipment](../GAME.md#equipment)). So Park repairs
-  only the members of the screen's slots (`_sraSlotMembers`), and leaves every other system as it is. Replace and Fix
-  stop at `_SRA_REPLACE_BELOW` (the game's 99.5 %: `isReplaceable`, and `CurrentGame.getRepairLimit`'s cap), so a member
-  worn above it makes its slot an out-and-back (`_sraWornPast`), or, with no other piece offered, is unreachable.
+  at the fitted item's price and keep their system's damage (GAME.md [Equipment](../_docs/GAME.md#equipment)). So Park
+  repairs only the members of the screen's slots (`_sraSlotMembers`), and leaves every other system as it is. Replace
+  and Fix stop at `_SRA_REPLACE_BELOW` (the game's 99.5 %: `isReplaceable`, and `CurrentGame.getRepairLimit`'s cap), so
+  a member worn above it makes its slot an out-and-back (`_sraWornPast`), or, with no other piece offered, is
+  unreachable.
 - **The purchases** (`_sraParkPurchases`): the item's own `_on_Buy_pressed`, only while its `buttonBuy` is enabled.
   `Upgrades.gd` `buy` fits the piece and builds the player's ship again; Park waits for `CurrentGame`'s
   `playerShipChanged` (counted in `_sraShipChanges`, up to `_SRA_SHIP_WAIT_FRAMES` physics frames), and the rows are

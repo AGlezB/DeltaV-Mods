@@ -303,8 +303,9 @@ check that it also happens without the mod.
   variable the mod could read. The game shows 10 units as 1 m.
 - The game unlocks the arm (`locked`, so neither its pull nor the mod's acts) while a target is more than `maxDist`
   (35 m on the AR-1500) from the dock slot, nearer to that the faster it moves relative to it, or more than two arm
-  lengths from the arm base (`DockingArm.gd` `_physics_process`; see GAME.md [Arm](../GAME.md#arm) in the repository).
-  How the game counts a hit on the hull, and when a body becomes cargo: GAME.md [Cargo hold](../GAME.md#cargo-hold).
+  lengths from the arm base (`DockingArm.gd` `_physics_process`; see GAME.md [Arm](../_docs/GAME.md#arm) in the
+  repository). How the game counts a hit on the hull, and when a body becomes cargo: GAME.md [Cargo
+  hold](../_docs/GAME.md#cargo-hold).
 - Tested outside the game, in a headless Godot 3.6 with the game's scripts (`DockingArm.gd`, `Tool.gd` ...) and stub
   scenes, including a simulated Eagle-Prospector-VP with the arm's real placement and values, the real rotor positions
   and hull (and the turning inertia Godot works out from it), a 109 t and a 330 t ship, 2.8 t, 3 t, 5 t and 7 t chunks,

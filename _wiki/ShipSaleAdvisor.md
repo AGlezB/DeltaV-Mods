@@ -63,7 +63,7 @@ Esc (B on a gamepad) closes them and brings the Fleet screen back; picking anoth
 A change applies at once. Each save game keeps its own settings.
 
 - **Minimum gain**: the least cash each Fix click and each swap must bring, and the whole preparation, for the sell
-  button to offer it. From 0 to 100,000 E$, in steps of 500 E$. It starts at 1,000 E$. At 0, any gain counts.
+  button to offer it. From 0 to 100,000 E\$, in steps of 500 E\$. It starts at 1,000 E$. At 0, any gain counts.
 
 ![The settings: the description at the top, then Minimum gain](images/ShipSaleAdvisor-settings.png)
 

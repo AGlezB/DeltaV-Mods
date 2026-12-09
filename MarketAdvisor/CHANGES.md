@@ -1,5 +1,8 @@
 # MarketAdvisor - Changes
 
+## NEXT
+- README: its links to the repository's docs point to `_docs\`, where the docs moved.
+
 ## 1.3.6
 - README: the sections of the repository's docs it points to are links instead of italics, which in those docs now mark
   only text the game shows.

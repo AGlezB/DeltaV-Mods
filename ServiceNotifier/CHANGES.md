@@ -1,5 +1,8 @@
 # ServiceNotifier - Changes
 
+## NEXT
+- README: its links to the repository's docs point to `_docs\`, where the docs moved.
+
 ## 1.1.6
 - The Services entry is marked while a service can be bought again, whether or not you have the money for it: the mark
   says the service is on offer again, and the Services screen still greys it out while you can't pay. A row's

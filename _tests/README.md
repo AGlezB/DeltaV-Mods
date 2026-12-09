@@ -1,7 +1,7 @@
 # Test harness - ΔV: Rings of Saturn mods
 
 The repository's own test harness (it ships in no zip). The folder names and conventions it uses are in
-[MODDING.md](../MODDING.md).
+[MODDING.md](../_docs/MODDING.md).
 
 `_tests\run.ps1` (PowerShell 7) tests the mods listed below in a headless Godot 3.6, in a few seconds. It assembles a
 Godot project in `TempDir\tests\project` from `_tests\`; the game's own `DockingArm.gd`, `Arm.gd`, `CabinLight.gd`,
@@ -126,11 +126,12 @@ arguments, since DiveSkipTransit connects each by its count of arguments. A scri
 its calls on them checked against the stubs' scripts, arguments included, so the stubs take the game's arguments
 (`Shipyard.createShipByName`); one compiled while they are being created, from a `ModMain`'s `_init`, isn't checked
 (found with the game's `CurrentGame.gd`). It packages each mod as a release zip is laid out (MODDING.md [Packaging and
-releasing](../MODDING.md#packaging-and-releasing), without the `LICENSE` copy) and loads the zips as `ModLoader.gd` does,
-at the same moment (`_tests\harness\loader.gd` is the `ModLoader` autoload, and loads in its `_init`; the autoloads keep
-the game's order), so the zip layout is tested too. Logs: `TempDir\tests\logs`. Godot and these folders come from
-`paths.local.psd1` (MODDING.md [Folders outside the repo](../MODDING.md#folders-outside-the-repo)), or from the parameters
-`-GodotPath`, `-DecompiledRoot`, `-GameSource` and `-WorkDir`.
+releasing](../_docs/MODDING.md#packaging-and-releasing), without the `LICENSE` copy) and loads the zips as
+`ModLoader.gd` does, at the same moment (`_tests\harness\loader.gd` is the `ModLoader` autoload, and loads in its
+`_init`; the autoloads keep the game's order), so the zip layout is tested too. Logs: `TempDir\tests\logs`. Godot and
+these folders come from `paths.local.psd1` (MODDING.md [Folders outside the
+repo](../_docs/MODDING.md#folders-outside-the-repo)), or from the parameters `-GodotPath`, `-DecompiledRoot`,
+`-GameSource` and `-WorkDir`.
 
 ```powershell
 .\_tests\run.ps1                                               # every suite, its own mods, the game's order
@@ -1049,7 +1050,7 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   trailing zeros, or scientific notation); the range, the reserve less and plus the tolerance's share in whole E$, shown
   as `RANGE` writes it, in both notations; none at a tolerance of 0 (the reserve as `formatFloor` writes it) or with a
   reserve of 0; the tolerance kept in its range and snapped to its step; `toShown` and `fromShown`. The advice alone
-  (`Advisor.gd` `plan`, around a reserve of 500,000 E$ with a 10 % range): nothing to trade inside the range, above or
+  (`Advisor.gd` `plan`, around a reserve of 500,000 E\$ with a 10 % range): nothing to trade inside the range, above or
   below the reserve; above it, buying down to the reserve; below it, selling up to it; short only when everything sold
   can't reach the range; with no tolerance, the rule as before (less than a tonne above the reserve is nothing, a tonne
   above is bought, a shortfall sold). The market: the row at the bottom inside the list's side margins, its Trade
@@ -1090,7 +1091,7 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   brings the market back with the Trade button focused, and Esc again closes the market, back to its entry; another
   entry closes it, and the market stays hidden; with cash above the reserve, Shift+Click on the enabled Trade button
   opens it and trades nothing, and a plain click still trades, leaving the button disabled. A year of stays from
-  100,000 E$, with Trade all ores off and on (ore brought back, 1 to 3 days of maintenance, Trade pressed every day of
+  100,000 E\$, with Trade all ores off and on (ore brought back, 1 to 3 days of maintenance, Trade pressed every day of
   the stay, money spent between stays): every stay ends inside the reserve's range with the ore sold. The control checks (the entry keeps its key and gets no tooltip; no row of the mod's in the
   market; Shift+Click opens the market; `PAD_BUTTON` on the highlighted entry while `PAD_MODIFIER` is held opens
   nothing) run on the game's own scripts. With a gamepad (the `Settings` stub's `controlScheme` set as the game sets

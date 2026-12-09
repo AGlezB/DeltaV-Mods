@@ -335,7 +335,7 @@ A crew entry shows each of the two as one of four levels, by quarters of its val
     cuts the *Xaser pathway burn fee* (`MAP_FEE_DEPTH`), and its geologist experience the *Environmental damages fee*
     (`MAP_FEE_ENVIRONMENT`), each by 99 % × the value.
 - Salary: the occupation's base (`CurrentGame.baseSalary`: *Pilot* 1700, *Mechanic* 1500, *Geologist* 2400, *Astrogator*
-  2100 E$) × (1 + bias + experience + 3 × talent)², the bias a random -0.5 to 0.5 per person (`getExpectedSalaryFrom`),
+  2100 E\$) × (1 + bias + experience + 3 × talent)², the bias a random -0.5 to 0.5 per person (`getExpectedSalaryFrom`),
   so talent counts three times as much as experience. It is fixed when the person is offered, rounded up to 100 E$, and
   doesn't follow their growth; a raise request compares it with this figure (see [Morale](#morale)). Each candidate on
   the *Hire* screen gets talent and experience as a uniform random number squared (`randomizeAvailableCrewMember`), so
@@ -633,7 +633,8 @@ A ship's `faction` reads `player` while the player flies it, `helpless` while it
   `comms/ConversationPlayer.gd`) and trading at the habitats (`story/habitat/TradingHub.gd`); and from the *Services*
   screen's *Local Vilcy Branch*, *The Miner's Guild* and *Obonto Habitats* (`enceladus/ServiceUIFactionChange.gd`),
   which clear `vilcy`'s, `civilian`'s or `obonto`'s hostility and fear towards the player, for a price that grows with
-  them. So the more pirates the player has hit, the more pirates fear them, and the sooner they flee.
+  them. So the more pirates the player has hit, the more pirates fear them, and the sooner they flee. Every way the
+  player moves a faction's adjustments, faction by faction and with the amounts: [FACTIONS.md](FACTIONS.md).
 - Frozen factions (`frozenFactions`: `player`, `helpless`, `ai.berserk`) ignore the adjustments: their dispositions
   are always the defaults, as is every faction's towards itself.
 - Each AI ship adds its own on top (`aiGetDispositionTowardsFaction`): a personal variation, kept in the save by
@@ -1206,18 +1207,18 @@ per save in the UI store as `cooldown.<serviceName>`). A row's *Buy* button is e
 money change and crew change) when the row costs something, isn't in its cooldown, the money covers its price (or the
 row allows debt, `allowDebt`: the capsule hotel) and its story condition holds (`storyLine` between `storyMin` and
 `storyMax`); a row whose condition fails is greyed out, or hidden with `storyHide`. Three cost a monthly fee (a 720-hour
-cooldown, an hour each): *Jameson's Insurance* (`SERVICE_JAMESON`, 50,000 E$; see [Insurance](#insurance)), Scrapwright
-Recovery Operations (`SERVICE_SALVAGE_LICENCE`, 300,000 E$: derelicts brought to the rings; see [Salvage](#salvage)) and
-the simulator's Premium subscription, *Minding Premium Virtual Flight Service* (`SERVICE_SIMULATOR`, 4,000 E$). The bar
-The Twins (`SERVICE_BAR_TWINS`, 300 E$ plus 300 E$ per crew member not on leave, 4 hours, morale +0.1) has a 24-hour
+cooldown, an hour each): *Jameson's Insurance* (`SERVICE_JAMESON`, 50,000 E\$; see [Insurance](#insurance)), Scrapwright
+Recovery Operations (`SERVICE_SALVAGE_LICENCE`, 300,000 E\$: derelicts brought to the rings; see [Salvage](#salvage))
+and the simulator's Premium subscription, *Minding Premium Virtual Flight Service* (`SERVICE_SIMULATOR`, 4,000 E\$). The
+bar The Twins (`SERVICE_BAR_TWINS`, 300 E$ plus 300 E$ per crew member not on leave, 4 hours, morale +0.1) has a 24-hour
 cooldown; the hotels have none, and can be bought again at once.
 
 Three rows are compensations (`enceladus/ServiceUIFactionChange.gd`, at the end of the list): *Local Vilcy Branch*
 (`SERVICE_VILCY`, faction `vilcy`), *The Miner's Guild* (`SERVICE_MINERS`, `civilian`) and *Obonto Habitats*
 (`SERVICE_OBONTO`, `obonto`), an hour each and no cooldown. Their price (`getPrice`) is the faction's hostility towards
 the player times `hostilityPrice` plus its fear times `fearPrice` (each counted only above 0; Vilcy 100,000 and 30,000
-E$, the miners 20,000 and 50,000 E$, Obonto 60,000 and 100,000 E$), on top of the row's own price, which is none. Buying
-one (`buy`) takes both back to 0 (`Factions.adjustFactionDisposition`, see [Faction](#faction)), so the row costs
+E\$, the miners 20,000 and 50,000 E\$, Obonto 60,000 and 100,000 E$), on top of the row's own price, which is none.
+Buying one (`buy`) takes both back to 0 (`Factions.adjustFactionDisposition`, see [Faction](#faction)), so the row costs
 nothing, and can't be bought, until the faction is hostile or afraid again. *Local Vilcy Branch* can be bought only
 until the Big Bad Wolf is destroyed (`storyLine` `vilcy.bbw.destroyed`, `storyMax` 0); then it is greyed out.
 
