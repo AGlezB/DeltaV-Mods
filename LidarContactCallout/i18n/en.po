@@ -4,9 +4,10 @@
 #
 # One callout is LIDARCONTACTCALLOUT_CONTACT, its parts filled from the others: {status} is NEW, UPDATED or ANOMALOUS;
 # {identity} is IDENTIFIED, or the game's own UIO (what the Pilot tab shows for a contact with no transponder);
-# {precision} is APPROXIMATE, or nothing when the figures are exact. A hostile contact coming closer is HOSTILE, with
-# the same {identity}, and the ring it crossed as its {distance}. Several callouts at once are LIST, each of its {items}
-# a LIST_ITEM.
+# {precision} is APPROXIMATE, or nothing when the figures are exact. A hostile contact whose distance crosses a ring
+# inward is HOSTILE, with the same {identity}, and the ring crossed as its {distance}; a group of hostile contacts close
+# together is HOSTILE_GROUP, with how many it holds as its {count}. Several callouts at once are LIST, each of its
+# {items} a LIST_ITEM.
 msgid ""
 msgstr ""
 "Language: en\n"
@@ -37,4 +38,7 @@ msgid "LIDARCONTACTCALLOUT_LIST_ITEM"
 msgstr "{number}. {line}"
 
 msgid "LIDARCONTACTCALLOUT_HOSTILE"
-msgstr "Hostile approaching, {identity}, bearing {bearing}, distance {distance}"
+msgstr "Approaching hostile, {identity}, bearing {bearing}, distance {distance}"
+
+msgid "LIDARCONTACTCALLOUT_HOSTILE_GROUP"
+msgstr "Approaching hostiles, {count} contacts, bearing {bearing}, distance {distance}"

@@ -1329,7 +1329,18 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   said: the ship's own drones, what the arm holds, the dead; crossing during a cutscene, or with nobody aboard to
   speak, nothing then or after, said at the next ring; said at once over a conversation, and right after the game's
   comms line to the ship, whose line on the HUD it replaces; ahead of a callout waiting, said at once alone, the
-  callout then held `CALLOUT_AFTER_COMMS` and said at the tick it has passed. The line: one on the HUD and one more in
+  callout then held `CALLOUT_AFTER_COMMS` and said at the tick it has passed. Groups (chains whose members are 0.8 of
+  `CALLOUT_HOSTILE_GROUP` apart, mostly across the line to the ship, each farther than the one before; not run, with a
+  note, when the constants leave no room for them): a chain of three hostile contacts, its ends farther apart than
+  `CALLOUT_HOSTILE_GROUP`, its nearest crossing a ring, said at once, one line of `_CALLOUT_HOSTILE_GROUP` from that
+  member (the Pilot tab's bearing) with 3 contacts, not the neutral one after them, and the ring; the other two
+  crossing that ring after it, nothing; a hostile contact linked to the group only through the neutral one, on its own
+  (`_CALLOUT_HOSTILE`); the group and a lone contact crossing a ring together, one list in the Pilot tab's order of the
+  groups' first members; a member breaking away, nothing at the group's ring, said alone at the next ring in; a member
+  first marked inside a ring its group hasn't reached, nothing then nor when the others cross that ring, said at the
+  next ring in from that member for the whole group; a lone contact said at a ring, then joining a group outside it,
+  nothing then nor when the group crosses that ring, said at the next ring in with it counted. The line: one on the
+  HUD and one more in
   the Comms log, both the HUD's `dialogLineNode` with the same text; the HUD's fading (playing the game's
   `incoming-fade` a frame later, once the engine tells it it is visible), the Comms log's not, and stale until the OMS
   shows; both from the ship to itself through the mod's conversation, whose member is the speaker; the speaker's
@@ -1531,7 +1542,7 @@ AstrogationConditionalAutopilot, `lead` loads MassDriverLeadAim.
   `drones` 79 (the same in both load orders, with DroneAltPriorities alone and with LidarContactCallout too; 3 control
   checks with `-Mods @()`), `market` 125 (4 control checks with `-Mods @()`), `services` 53 (3 control checks with
   `-Mods @()`), `sale` 82 with ShipCopyPaste (in both load orders; 2 control checks with `-Mods ShipCopyPaste` and with
-  `-Mods @()`), `repairs` 156 (2 control checks with `-Mods @()`), `callout` 112 (the same with DroneAltPriorities and
+  `-Mods @()`), `repairs` 156 (2 control checks with `-Mods @()`), `callout` 119 (the same with DroneAltPriorities and
   GeologyByMass too, in every load order; 3 control checks with `-Mods @()`), `turret` 101 (the same with
   CombatSimulator too, with WeaponMaxPowerSwitch too, and with MassDriverLeadAim too, in both load orders; 2 control
   checks with `-Mods @()`),

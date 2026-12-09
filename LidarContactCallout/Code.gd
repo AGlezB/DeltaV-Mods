@@ -26,8 +26,10 @@ extends "res://hud/Hud.gd"
 #   _ready, agendaNPC).
 # - A marked contact that is hostile (the red bar of the astrogator's mark, hud/ShipMark.gd handleIff) is called out
 #   at once at each ring it crosses coming closer, CALLOUT_HOSTILE_STEP apart from CALLOUT_HOSTILE_RANGE in: only a
-#   ring nearer than any it has reached, until it goes back beyond the outermost ring by one step. The regular callouts
-#   wait behind it as behind a game comms line.
+#   ring nearer than any it has reached, until it goes back beyond the outermost ring by one step. Hostile contacts at
+#   most CALLOUT_HOSTILE_GROUP apart, in a chain, are one group, called out as one contact: once at each ring nearer
+#   than any of its members has been inside, from its nearest member to cross it, with how many it holds. The regular
+#   callouts wait behind it as behind a game comms line.
 #
 # Stacking: instance falls through to the parent with `.instance()`; new members start with `_callout` or `CALLOUT_`.
 
@@ -70,6 +72,11 @@ const CALLOUT_HOSTILE_RANGE = 3000
 # at a nearer one, until it goes back beyond the outermost ring by this much: its next approach starts anew.
 const CALLOUT_HOSTILE_STEP = 500
 
+# Metres between two hostile contacts of one group: each member is at most this far from another (a minefield, a hive's
+# drones). A group's ring is called out once, when its first member crosses it, with how many the group holds, and only
+# if none of its members has been inside it yet; none of them calls out that ring, or one outside it, again.
+const CALLOUT_HOSTILE_GROUP = 250
+
 # What the Pilot tab shows for a contact with no transponder, if its label can't be read.
 const CALLOUT_UIO_FALLBACK = "UIO"
 
@@ -91,6 +98,7 @@ const _CALLOUT_APPROXIMATE = "LIDARCONTACTCALLOUT_APPROXIMATE"
 const _CALLOUT_LIST = "LIDARCONTACTCALLOUT_LIST"
 const _CALLOUT_LIST_ITEM = "LIDARCONTACTCALLOUT_LIST_ITEM"
 const _CALLOUT_HOSTILE = "LIDARCONTACTCALLOUT_HOSTILE"
+const _CALLOUT_HOSTILE_GROUP = "LIDARCONTACTCALLOUT_HOSTILE_GROUP"
 
 # The astrogator's mark, whose iffMin is how hostile a contact must be for the mark to show its red bar (hud/ShipMark.gd
 # handleIff), and the value used if it can't be read.
@@ -294,14 +302,18 @@ func _calloutIsHostile(object) -> bool:
 # The marked rows' rings: a hostile contact is said at once at each ring it crosses coming closer, if nearer than any
 # it has been inside. A row first seen marked, or back within the outermost ring plus one step after going beyond,
 # starts at the ring it is inside, unsaid. The rings are kept whether the contact is hostile or not, so one that turns
-# hostile is said from its next ring on, and a disposition that wavers never says a ring twice. During a cutscene the
+# hostile is said from its next ring on, and a disposition that wavers never says a ring twice. Hostile contacts close
+# together are one group (_calloutGroups), said as one contact: a ring crossed by any of them is said once, for the
+# group, from its nearest member to cross it, if nearer than any ring a member had been inside (one first marked there,
+# or that reached it before joining), and every member then counts as having reached that ring. During a cutscene the
 # rings are kept and nothing is said.
 func _calloutHostiles():
 	var rows = ship.identifiedShips
 	for key in _calloutNearest.keys():
 		if not rows.has(key):
 			_calloutNearest.erase(key)
-	var crossed = [] # [object, row, the ring's distance in metres]
+	var hostiles = [] # the hostile marked rows within reach: {key, object, row, distance, ring, before, crossed}
+	var anyCrossed = false
 	for key in rows:
 		var row = rows[key]
 		var object = row[2]
@@ -313,25 +325,63 @@ func _calloutHostiles():
 			_calloutNearest.erase(key)
 			continue
 		var ring = _calloutRing(distance)
-		if not _calloutNearest.has(key):
-			_calloutNearest[key] = ring
-		elif ring > _calloutNearest[key]:
-			_calloutNearest[key] = ring
-			if _calloutIsHostile(object):
-				crossed.append([object, row, CALLOUT_HOSTILE_RANGE - (ring - 1) * CALLOUT_HOSTILE_STEP])
-	if crossed.empty() or ship.cutscene or not _calloutCanSay():
+		var before = _calloutNearest.get(key, ring)
+		_calloutNearest[key] = int(max(before, ring))
+		var crossed = ring > before
+		if _calloutIsHostile(object):
+			hostiles.append({"key": key, "object": object, "row": row, "distance": distance, "ring": ring, "before": before, "crossed": crossed})
+			anyCrossed = anyCrossed or crossed
+	if not anyCrossed:
+		return
+	var lines = [] # [text key, values] for each group said
+	for group in _calloutGroups(hostiles):
+		var lead = null # the nearest member to cross a ring, so the deepest ring crossed
+		var reached = 0 # the most rings any member had been inside before
+		for h in group:
+			reached = max(reached, h.before)
+			if h.crossed and (lead == null or h.distance < lead.distance):
+				lead = h
+		if lead == null or lead.ring <= reached:
+			continue
+		for h in group:
+			_calloutNearest[h.key] = int(max(_calloutNearest[h.key], lead.ring))
+		var v = _calloutValues({"object": lead.object}, _CALLOUT_NEW, lead.row, 0.0)
+		v["distance"] = CurrentGame.formatThousands(int(CALLOUT_HOSTILE_RANGE - (lead.ring - 1) * CALLOUT_HOSTILE_STEP))
+		if group.size() > 1:
+			v["count"] = group.size()
+			lines.append([_CALLOUT_HOSTILE_GROUP, v])
+		else:
+			lines.append([_CALLOUT_HOSTILE, v])
+	if lines.empty() or ship.cutscene or not _calloutCanSay():
 		return
 	var member = _calloutSpeaker()
 	if member == null:
 		return
-	var values = []
-	for c in crossed:
-		var v = _calloutValues({"object": c[0]}, _CALLOUT_NEW, c[1], 0.0)
-		v["distance"] = CurrentGame.formatThousands(int(c[2]))
-		values.append(v)
-	_calloutSay(_CALLOUT_HOSTILE, values, member)
+	_calloutSay(lines, member)
 	# The regular callouts wait behind it, as behind a game comms line, so as not to replace it.
 	_calloutLastComms = _calloutClock
+
+# The hostile contacts in groups: each member at most CALLOUT_HOSTILE_GROUP from another member, so a chain counts as
+# one. The groups come in the order of their first member, each member in the order it was reached.
+func _calloutGroups(hostiles) -> Array:
+	var groups = []
+	var left = hostiles.duplicate()
+	var reach = CALLOUT_HOSTILE_GROUP * _CALLOUT_UNITS_PER_METRE
+	while not left.empty():
+		var group = [left.pop_front()]
+		var i = 0
+		while i < group.size():
+			var at = group[i].object.global_position
+			var j = 0
+			while j < left.size():
+				if left[j].object.global_position.distance_to(at) <= reach:
+					group.append(left[j])
+					left.remove(j)
+				else:
+					j += 1
+			i += 1
+		groups.append(group)
+	return groups
 
 func _calloutTick():
 	_calloutClock += _CALLOUT_TICK
@@ -396,7 +446,7 @@ func _calloutSpeak():
 	if member == null or said.empty():
 		return
 	var experience = clamp(float(member.get("experience", 0.0)), 0.0, 1.0) if astrogator else 0.0
-	var values = []
+	var lines = []
 	for pair in said:
 		var entry = pair[0]
 		var status = pair[1]
@@ -404,8 +454,8 @@ func _calloutSpeak():
 		if status == _CALLOUT_NEW and not (row != null and row[3]):
 			# Said with approximate figures: updated once its row is marked (_calloutContactsChanged).
 			_calloutApprox[entry.key] = true
-		values.append(_calloutValues(entry, status, row, experience))
-	_calloutSay(_CALLOUT_CONTACT, values, member)
+		lines.append([_CALLOUT_CONTACT, _calloutValues(entry, status, row, experience)])
+	_calloutSay(lines, member)
 
 # What fills the callout's text for one entry. A marked row gives the Pilot tab's figures
 # (hud/components/ShipOnOMSBearingDistance.gd compute: metres rounded up; bearing from the screen's up, clockwise);
@@ -435,15 +485,15 @@ func _calloutValues(entry, status, row, experience) -> Dictionary:
 
 # One comms line, as hud/Hud.gd gotMessage adds the game's: on the HUD, replacing the line there, and in the OMS's
 # Comms log. Not through the game's broadcast signal, which would cancel the reply buttons of a conversation
-# (comms/PlayerReply.gd _heardBroadcast). `dialog` is the text of one callout, filled from each of `values`.
-func _calloutSay(dialog, values, member):
-	var dict = values[0]
-	if values.size() > 1:
+# (comms/PlayerReply.gd _heardBroadcast). Each of `lines` is one callout: [its text's key, the values filling it].
+func _calloutSay(lines, member):
+	var dialog = lines[0][0]
+	var dict = lines[0][1]
+	if lines.size() > 1:
 		var items = []
-		var line = tr(dialog)
 		var item = tr(_CALLOUT_LIST_ITEM)
-		for i in range(values.size()):
-			items.append(item.format({"number": i + 1, "line": line.format(values[i])}))
+		for i in range(lines.size()):
+			items.append(item.format({"number": i + 1, "line": tr(lines[i][0]).format(lines[i][1])}))
 		dialog = _CALLOUT_LIST
 		dict = {"items": PoolStringArray(items).join("\n")}
 	_calloutConversation.cachedAgendaMember = member

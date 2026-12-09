@@ -1,5 +1,18 @@
 # LidarContactCallout - Changes
 
+## 1.2.0
+- The hostile callout reads "Approaching hostile, …" instead of "Hostile approaching, …": the ring is crossed whether
+  the contact or the ship moves.
+- Hostile contacts at most `CALLOUT_HOSTILE_GROUP` apart, in a chain, are one group, called out as one contact: a ring
+  is called out once for the group, from its nearest member to cross it, as "Approaching hostiles, <count> contacts,
+  bearing <bearing>, distance <ring>", and only a ring nearer than any of its members has been inside. A minefield or
+  a hive's drones no longer give one line per contact at each ring, each replacing the one before. A hostile contact
+  on its own is called out as before.
+- New constant `CALLOUT_HOSTILE_GROUP`, which may be edited inside the zip, and `_CALLOUT_HOSTILE_GROUP`; new function
+  `_calloutGroups()`; `_calloutSay()` takes the callouts as pairs of a text key and its values, so one list can mix
+  texts. New text `LIDARCONTACTCALLOUT_HOSTILE_GROUP` in `i18n/en.po`.
+- The README describes the groups.
+
 ## 1.1.0
 - A marked contact the ship is hostile to, as the astrogator's mark shows it, is called out at once each time it
   crosses a ring coming closer: rings `CALLOUT_HOSTILE_STEP` apart, from `CALLOUT_HOSTILE_RANGE` in. The line is

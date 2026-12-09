@@ -5,7 +5,8 @@ extends "res://harness/suite.gd"
 # the OMS's Comms log, once no new one has come for CALLOUT_SETTLE (or the first has waited CALLOUT_MAX_WAIT), with its
 # bearing and distance: the Pilot tab's for a marked row, approximate ones otherwise, then Updated once marked; and at
 # once, a marked hostile contact (the ship's disposition towards it, as the astrogator's mark shows it) at each ring it
-# crosses coming closer, CALLOUT_HOSTILE_STEP apart from CALLOUT_HOSTILE_RANGE in. HUDs
+# crosses coming closer, CALLOUT_HOSTILE_STEP apart from CALLOUT_HOSTILE_RANGE in, and hostile contacts at most
+# CALLOUT_HOSTILE_GROUP apart, in a chain, as one group. HUDs
 # from harness/callout_hud.tscn (the game's Hud.gd, with a display of the game's Display-K37.gd, whose Dialog is the
 # HUD's comms line, and the geology suite's OMS, whose Comms is the log; its dialogLineNode the game's
 # comms/MessageLine.tscn) on harness/callout_ship.gd, among objects of the field (harness/callout_object.gd,
@@ -357,6 +358,7 @@ func run():
 	yield(figures(), "completed")
 	yield(holds(), "completed")
 	yield(hostiles(), "completed")
+	yield(hostileGroups(), "completed")
 	yield(theLine(), "completed")
 
 # The game's Hud.gd alone.
@@ -381,7 +383,7 @@ func control():
 
 # The texts (i18n/en.po), also in a language without them (Godot's fallback, en).
 func texts():
-	var keys = [C._CALLOUT_CONTACT, C._CALLOUT_IDENTIFIED, C._CALLOUT_APPROXIMATE, C._CALLOUT_LIST, C._CALLOUT_LIST_ITEM, C._CALLOUT_NEW, C._CALLOUT_UPDATED, C._CALLOUT_ANOMALOUS, C._CALLOUT_HOSTILE]
+	var keys = [C._CALLOUT_CONTACT, C._CALLOUT_IDENTIFIED, C._CALLOUT_APPROXIMATE, C._CALLOUT_LIST, C._CALLOUT_LIST_ITEM, C._CALLOUT_NEW, C._CALLOUT_UPDATED, C._CALLOUT_ANOMALOUS, C._CALLOUT_HOSTILE, C._CALLOUT_HOSTILE_GROUP]
 	var translated = true
 	for key in keys:
 		translated = translated and tr(key) != key
@@ -398,6 +400,8 @@ func texts():
 		parts = parts and p in tr(C._CALLOUT_CONTACT)
 	for p in ["{identity}", "{bearing}", "{distance}"]:
 		parts = parts and p in tr(C._CALLOUT_HOSTILE)
+	for p in ["{count}", "{bearing}", "{distance}"]:
+		parts = parts and p in tr(C._CALLOUT_HOSTILE_GROUP)
 	parts = parts and "{transponder}" in tr(C._CALLOUT_IDENTIFIED) and "{items}" in tr(C._CALLOUT_LIST) and "{number}" in tr(C._CALLOUT_LIST_ITEM) and "{line}" in tr(C._CALLOUT_LIST_ITEM)
 	check("each text holds the parts the mod fills in", parts)
 
@@ -1094,6 +1098,145 @@ func hostiles():
 	check("ahead of a callout waiting: said at once, alone", line != null and line.dialog == C._CALLOUT_HOSTILE and text(line) == hostileText(ship, first, identified("QT-3"), R), text(line) if line != null else "")
 	check("the callout waiting then waits CALLOUT_AFTER_COMMS behind it, and is said at the tick it has passed", heldBack.empty() and released.size() == 1 and released[0].dialog == C._CALLOUT_CONTACT and isCallout(text(released[0]), ship, waiting, C._CALLOUT_NEW, identified("WAI-1"), false, ann.experience), [heldBack.size(), released.size()])
 	yield(endDive(), "completed")
+
+# A group's callout for `o`, its nearest member to cross the ring of `ring` metres, with `count` contacts.
+func groupText(ship, o, count, ring) -> String:
+	return tr(C._CALLOUT_HOSTILE_GROUP).format({"count": count, "bearing": pilotFigures(ship, o).bearing, "distance": CurrentGame.formatThousands(int(ring))})
+
+# The chain `objects` placed with its member `k` `metres` from `ship`: member i at i times `step` from the first, which
+# is on the ship's x axis, so each member is farther than the one before.
+func chainAt(ship, objects, step, k, metres):
+	var x = sqrt(metres * metres - pow(k * step.y, 2)) - k * step.x
+	for i in objects.size():
+		objects[i].position = ship.position + Vector2(x + i * step.x, i * step.y) * 10.0
+
+# Hostile contacts at most CALLOUT_HOSTILE_GROUP apart, in a chain, are one group: a ring is said once for the group,
+# from its nearest member to cross it, with how many it holds, and only a ring nearer than any of its members has been
+# inside.
+func hostileGroups():
+	var ann = member("Ann Bell", ASTROGATOR, 0.5)
+	hire([ann])
+	var R = float(C.CALLOUT_HOSTILE_RANGE)
+	var S = float(C.CALLOUT_HOSTILE_STEP)
+	var G = float(C.CALLOUT_HOSTILE_GROUP)
+	# Each member 0.8 of CALLOUT_HOSTILE_GROUP from the next, mostly across the line to the ship, so a chain spans
+	# little distance and each member has a bearing of its own.
+	var step = Vector2(0.8 * G, 0).rotated(deg2rad(75))
+	var x4 = sqrt(pow(R - 1, 2) - pow(4 * step.y, 2)) - 4 * step.x # the first of five, the fifth a metre inside R
+	if floor(R / S) < 3 or G <= 0 or x4 <= R - S:
+		note("CALLOUT_HOSTILE_RANGE, CALLOUT_HOSTILE_STEP and CALLOUT_HOSTILE_GROUP leave no room for the groups' checks: they aren't run")
+		return
+	var d = yield(dive(), "completed")
+	var ship = d[0]
+	var hud = d[1]
+	var maxWait = ticksFor(hud, C.CALLOUT_MAX_WAIT)
+	var hostile = hud._calloutHostileMin + 0.5
+	# A chain of three hostile contacts, a neutral one after them and a hostile one after it; a lone hostile contact far
+	# from them, already inside the outermost ring.
+	var chain = []
+	for i in 5:
+		var o = object(ship, Vector2.ZERO, "GRP-%d" % (i + 1), 0, ["ships"])
+		dispose(ship, o, 0.0 if i == 3 else hostile)
+		chain.append(o)
+	chainAt(ship, chain, step, 0, R + S / 2)
+	for o in chain:
+		row(ship, o, o.transponder, true)
+	var lone = object(ship, Vector2.ZERO, "LON-1", 0, ["ships"])
+	put(ship, lone, R - S / 2, Vector2(0, -1))
+	dispose(ship, lone, hostile)
+	row(ship, lone, "LON-1", true)
+	said(hud, maxWait)
+	chainAt(ship, chain, step, 0, R - 1)
+	var line = one(said(hud, 1))
+	check("a chain of three hostile contacts, its ends farther apart than CALLOUT_HOSTILE_GROUP, its nearest crossing a ring: said at once, one line of _CALLOUT_HOSTILE_GROUP from that member (the Pilot tab's bearing), with 3 contacts (not the neutral one after them) and the ring", line != null and line.dialog == C._CALLOUT_HOSTILE_GROUP and text(line) == groupText(ship, chain[0], 3, R), text(line) if line != null else "")
+	chainAt(ship, chain, step, 2, R - 1)
+	check("the other two crossing that ring after it: nothing", said(hud, 1).empty())
+	chainAt(ship, chain, step, 4, R - 1)
+	line = one(said(hud, 1))
+	check("a hostile contact linked to the group only through a neutral one: on its own, a line of _CALLOUT_HOSTILE", line != null and line.dialog == C._CALLOUT_HOSTILE and text(line) == hostileText(ship, chain[4], identified("GRP-5"), R), text(line) if line != null else "")
+	chainAt(ship, chain, step, 0, R - S - 1)
+	put(ship, lone, R - S - 1, Vector2(0, -1))
+	line = one(said(hud, 1))
+	var items = callouts(line)
+	check("the group and a lone contact crossing a ring together: one list (_CALLOUT_LIST), in the Pilot tab's order of the groups' first members, the group's line with its count, the lone contact's own", line != null and line.dialog == C._CALLOUT_LIST and items.size() == 2 and items[0] == groupText(ship, chain[0], 3, R - S) and items[1] == hostileText(ship, lone, identified("LON-1"), R - S), items)
+	var away = chain[2]
+	put(ship, away, R - S - 1, Vector2(-1, 0))
+	var gone = said(hud, 1)
+	put(ship, away, R - 2 * S - 1, Vector2(-1, 0))
+	line = one(said(hud, 1))
+	check("a member breaking away from its group: nothing at the group's ring, said alone at the next ring in", gone.empty() and line != null and line.dialog == C._CALLOUT_HOSTILE and text(line) == hostileText(ship, away, identified("GRP-3"), R - 2 * S), [gone.size(), text(line) if line != null else ""])
+	yield(endDive(), "completed")
+
+	# A member first marked inside a ring the rest of its group hasn't reached (the nearest of a chain, unmarked while the
+	# others cross the outermost ring), and a lone contact that reached one before joining a group: the group isn't said
+	# at that ring, and is from the next ring in.
+	d = yield(dive(), "completed")
+	ship = d[0]
+	hud = d[1]
+	chain = []
+	for i in 3:
+		var o = object(ship, Vector2.ZERO, "LAT-%d" % (i + 1), 0, ["ships"])
+		dispose(ship, o, hostile)
+		chain.append(o)
+	chainAt(ship, chain, step, 0, R + S / 2)
+	row(ship, chain[1], "LAT-2", true)
+	row(ship, chain[2], "LAT-3", true)
+	said(hud, maxWait)
+	chainAt(ship, chain, step, 1, R - 1)
+	said(hud, 1)
+	chainAt(ship, chain, step, 0, R - S - 1)
+	tick(hud)
+	row(ship, chain[0], "LAT-1", true)
+	var lines = said(hud, maxWait)
+	var hostileLines = 0
+	for l in lines:
+		if l.dialog != C._CALLOUT_CONTACT:
+			hostileLines += 1
+	chainAt(ship, chain, step, 2, R - S - 1)
+	var outside = said(hud, 1)
+	chainAt(ship, chain, step, 0, R - 2 * S - 1)
+	line = one(said(hud, 1))
+	check("a member first marked inside a ring its group hasn't reached: nothing then; the others crossing that ring after it: nothing; said at the next ring in, from that member, for the whole group", hostileLines == 0 and outside.empty() and line != null and text(line) == groupText(ship, chain[0], 3, R - 2 * S), [hostileLines, outside.size(), text(line) if line != null else ""])
+	yield(endDive(), "completed")
+
+	d = yield(dive(), "completed")
+	ship = d[0]
+	hud = d[1]
+	chain = []
+	for i in 3:
+		var o = object(ship, Vector2.ZERO, "MRG-%d" % (i + 1), 0, ["ships"])
+		dispose(ship, o, hostile)
+		chain.append(o)
+	chainAt(ship, chain, step, 0, R + S / 2)
+	for o in chain:
+		row(ship, o, o.transponder, true)
+	var joiner = object(ship, Vector2.ZERO, "JON-1", 0, ["ships"])
+	put(ship, joiner, R + S / 2, Vector2(0, -1))
+	dispose(ship, joiner, hostile)
+	row(ship, joiner, "JON-1", true)
+	said(hud, maxWait)
+	chainAt(ship, chain, step, 0, R - 1)
+	said(hud, 1)
+	put(ship, joiner, R - 1, Vector2(0, -1))
+	said(hud, 1)
+	put(ship, joiner, R - S - 1, Vector2(0, -1))
+	var alone = one(said(hud, 1))
+	beside(ship, joiner, chain[0], 0.5 * G, 2)
+	var joining = said(hud, 1)
+	chainAt(ship, chain, step, 0, R - S - 1)
+	beside(ship, joiner, chain[0], 0.5 * G, 2)
+	outside = said(hud, 1)
+	chainAt(ship, chain, step, 0, R - 2 * S - 1)
+	beside(ship, joiner, chain[0], 0.5 * G, 2)
+	line = one(said(hud, 1))
+	check("a lone contact said at a ring, then joining a group outside it: nothing then, nor when the group crosses that ring; said at the next ring in, with it counted", alone != null and alone.dialog == C._CALLOUT_HOSTILE and joining.empty() and outside.empty() and line != null and text(line) == groupText(ship, chain[0], 4, R - 2 * S), [joining.size(), outside.size(), text(line) if line != null else ""])
+	yield(endDive(), "completed")
+
+# `o` `metres` beside `ref`, on the side away from the rest of its chain, `extra` metres farther from `ship`.
+func beside(ship, o, ref, metres, extra):
+	var at = ref.position - ship.position
+	var r = at.length() / 10.0
+	o.position = ship.position + at.normalized().rotated(-metres / r) * (r + extra) * 10.0
 
 # The line itself: as hud/Hud.gd gotMessage adds the game's, on the HUD and in the Comms log.
 func theLine():
