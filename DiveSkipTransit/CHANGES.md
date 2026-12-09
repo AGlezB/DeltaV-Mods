@@ -1,6 +1,6 @@
 # DiveSkipTransit - Changes
 
-## NEXT
+## 1.2.2
 - README: its links to the repository's docs point to `_docs\`, where the docs moved.
 
 ## 1.2.1

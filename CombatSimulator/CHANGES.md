@@ -1,6 +1,6 @@
 # CombatSimulator - Changes
 
-## NEXT
+## 1.3.1
 - README: its links to the repository's docs point to `_docs\`, where the docs moved.
 
 ## 1.3.0

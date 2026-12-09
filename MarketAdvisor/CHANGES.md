@@ -1,6 +1,6 @@
 # MarketAdvisor - Changes
 
-## NEXT
+## 1.3.7
 - README: its links to the repository's docs point to `_docs\`, where the docs moved.
 
 ## 1.3.6

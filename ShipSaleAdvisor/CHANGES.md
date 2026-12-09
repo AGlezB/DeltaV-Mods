@@ -1,6 +1,6 @@
 # ShipSaleAdvisor - Changes
 
-## NEXT
+## 1.0.6
 - README: its links to the repository's docs point to `_docs\`, where the docs moved.
 
 ## 1.0.5
