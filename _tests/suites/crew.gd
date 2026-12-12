@@ -951,7 +951,38 @@ func run():
 	check("mentor: a mentor paid as much as the best-paid gets the slot", settings.hasMentorSlot(PILOT) and settings.bestPaid(PILOT) == 9000)
 	var tieCheap = member("Tie Cheap", PILOT, 1000); tieCheap.talent = 0.6
 	setCrew([], [tieCheap, teacher])
-	check("mentor: of equal Educations the best-paid is the mentor", settings.mentorOf(PILOT) == teacher and settings.hasMentorSlot(PILOT))
+	check("mentor: of equal Educations, the best-paid is the most educated, but neither leads, so no mentor and no slot", settings.mostEducatedOf(PILOT) == teacher and settings.mentorOf(PILOT) == null and not settings.isMentor(teacher) and not settings.isMentor(tieCheap) and not settings.hasMentorSlot(PILOT))
+	# The minimum mentor lead: how far the most educated must lead everyone else in the job to be its mentor. Just over
+	# and just under it, by a hundredth of a step: the Educations are floats.
+	var ml = "minMentorLead"
+	var lead = model.SETTINGS[ml]
+	var eps = lead.step / 100.0
+	check("lead: a slider shown as %, at its default, which applies only with mentor hiring on", lead.type == "float" and settings.getValue(ml) == lead.default and is_equal_approx(settings.toShown(ml, lead.default), lead.default * lead.shown) and lead.get("enabledWhen") == mk, settings.getValue(ml))
+	var close = member("Close Pilot", PILOT, 1000); close.talent = teacher.talent - lead.default - eps
+	setCrew([], [pupil1, close, teacher])
+	check("lead: leading everyone else by just over the minimum, the most educated is the mentor, with the slot", settings.mentorOf(PILOT) == teacher and settings.isMentor(teacher) and settings.hasMentorSlot(PILOT) and settings.jobLimit(PILOT) == 3, settings.jobLimit(PILOT))
+	close.talent = teacher.talent - lead.default + eps
+	check("lead: just under it, no mentor: no slot, the limit the crew limit, and the old mentor, the best-paid, the first beyond it", settings.mentorOf(PILOT) == null and not settings.isMentor(teacher) and not settings.hasMentorSlot(PILOT) and settings.jobLimit(PILOT) == 2 and fullNames(settings.excessOf(PILOT)) == [teacher.fullName] and settings.hasExcess(), fullNames(settings.excessOf(PILOT)))
+	var near = member("Near Keen", PILOT, 20000); near.talent = teacher.talent + lead.default - eps
+	var far = member("Far Keen", PILOT, 20000); far.talent = teacher.talent + lead.default + eps
+	check("lead: in a job without a mentor, a hire just under the minimum above the most educated isn't a better mentor, one just over it is", not settings.isBetterMentor(near) and settings.isBetterMentor(far))
+	if lead.default - lead.step >= lead.min:
+		settings.setValue(ml, lead.default - lead.step)
+		check("lead: a step lower, the same lead is enough: the mentor is back at once, with the slot", settings.mentorOf(PILOT) == teacher and settings.hasMentorSlot(PILOT) and fullNames(settings.excessOf(PILOT)).empty())
+		settings.setValue(ml, lead.default)
+	else:
+		note("the minimum mentor lead's default is its minimum: a lower setting isn't checked")
+	close.talent = pupil1.talent
+	check("lead: with a mentor, the same: just under the minimum above them isn't a better mentor, just over it is", settings.mentorOf(PILOT) == teacher and not settings.isBetterMentor(near) and settings.isBetterMentor(far))
+	setCrew([], [teacher])
+	check("lead: alone in the job, the crew member is its mentor, with the slot", settings.mentorOf(PILOT) == teacher and settings.hasMentorSlot(PILOT))
+	settings.setValue(ml, lead.max + lead.step)
+	var leadStored = CurrentGame.state.ui.get(id, {})
+	check("lead: set above its range, clamped, and stored with the format version", settings.getValue(ml) == lead.max and leadStored.get(ml) == lead.max and leadStored.get("formatVersion") == model.FORMAT_VERSION, leadStored)
+	CurrentGame.state.ui[id] = {"formatVersion": model.FORMAT_VERSION - 1, mk: true}
+	settings.loadFromState()
+	check("lead: a save from before it loads its default", settings.getValue(ml) == lead.default and settings.getValue(mk) == true, settings.getValue(ml))
+	settings.setValue(CREW_LIMIT, 2, PILOT)
 	setCrew([], [])
 	check("mentor: nobody hired, no mentor, no slot, nobody is a better mentor", settings.mentorOf(PILOT) == null and not settings.hasMentorSlot(PILOT) and not settings.isBetterMentor(keen) and settings.jobLimit(PILOT) == 2)
 	setCrew([], [pupil1, teacher])
@@ -1173,6 +1204,11 @@ func run():
 	var mentorTip = tr(tab._CHEAP_HIRE_MENTOR_TOOLTIP) % [PILOT_EN, 75, 40] + "\n" + tr(tab._CHEAP_HIRE_HIRED_TOOLTIP) % [2, mLimit]
 	check("mentor: its tooltip gives both Educations and the counts, without a salary line", shownTip(tab, e) == mentorTip, tip(tab, e))
 	check("mentor: the menu is marked", entry(beside) != KEY, entry(beside))
+	var mTwin = member("Mentor Twin", PILOT, 1000); mTwin.talent = mTeacher.talent
+	day([mKeen], [mPupil, mTwin, mTeacher])
+	yield(frames(1), "completed")
+	e = hireEntry(tab, mKeen)
+	check("mentor: in a job without a mentor (two tied at the top), a better mentor's tooltip compares them with the most educated", settings.mentorOf(PILOT) == null and shownTip(tab, e).begins_with(tr(tab._CHEAP_HIRE_MENTOR_TOOLTIP) % [PILOT_EN, 75, 40] + "\n"), tip(tab, e))
 	var mCheap = member("Mentor Cheap", PILOT, 1050); mCheap.talent = 0.05
 	day([mKeen, mCheap], [mPupil, mTeacher])
 	yield(frames(1), "completed")
@@ -1282,6 +1318,16 @@ func run():
 		check("your crew: the new entry's badge is placed once its Education is set", mentorPlaced(mentorBadge(yc, ke), ke), mentorPlacement(mentorBadge(yc, ke), ke))
 	var hiredNow = [yPupil, yTeacher, yKeen, yMentor, yDear, yPassenger]
 	check("your crew: the mentor's slot keeps three pilots within a crew limit of 2: no excess badge", excessShown(yc, hiredNow).empty(), excessShown(yc, hiredNow))
+	# The game raises the others' Education (giveXp), then signals xpChanged: the mentor's lead falls below the minimum.
+	var teacherTalent = yTeacher.talent
+	yTeacher.talent = yKeen.talent - model.SETTINGS.minMentorLead.default / 2.0
+	CurrentGame.emit_signal("xpChanged")
+	yield(frames(1), "completed")
+	check("your crew: once the Education grows (xpChanged) and the mentor's lead falls below the minimum, their badge goes, and the pilots are one over: the old mentor, their best-paid, gets the excess badge", mentorKey(yc, yKeen) == "" and excessShown(yc, hiredNow) == [yKeen.fullName], [mentorKey(yc, yKeen), excessShown(yc, hiredNow)])
+	yTeacher.talent = teacherTalent
+	CurrentGame.emit_signal("xpChanged")
+	yield(frames(1), "completed")
+	check("your crew: back, the mentor's badge is back, with no excess badge", mentorKey(yc, yKeen) == yc._CHEAP_HIRE_MENTOR_SLOT_TEXT and excessShown(yc, hiredNow).empty(), [mentorKey(yc, yKeen), excessShown(yc, hiredNow)])
 	settings.setValue(CREW_LIMIT, 1, PILOT)
 	check("your crew: lowered to 1, the mentor, the best-paid, is kept: the best-paid but them gets the excess badge", excessShown(yc, hiredNow) == [yTeacher.fullName] and mentorKey(yc, yKeen) == yc._CHEAP_HIRE_MENTOR_SLOT_TEXT, excessShown(yc, hiredNow))
 	settings.setValue(CREW_LIMIT, 2, PILOT)
@@ -1388,6 +1434,8 @@ func run():
 	var hiredCrew = []
 	for i in range(int(settings.getValue(CREW_LIMIT, PILOT)) + 1):
 		hiredCrew.append(member("Pilot %d" % i, PILOT, t))
+	# The first pilot leads the others by twice the minimum mentor lead's default: the pilots' mentor, with Mentor hiring.
+	hiredCrew[0].talent += 2 * model.SETTINGS.minMentorLead.default
 	for i in range(int(settings.getValue(CREW_LIMIT, MECHANIC))):
 		hiredCrew.append(member("Mechanic %d" % i, MECHANIC, t))
 	setCrew([], hiredCrew)
@@ -1465,20 +1513,46 @@ func run():
 		check("their worse-stat colour with more", mechanicValue.modulate == limitColor(MECHANIC, mechanicLimit - cl.step) and mechanicValue.modulate != Color(1, 1, 1), mechanicValue.modulate)
 	# the mentor switch's row refreshes the crew limit rows.
 	var switchRow = rowOf(model, "mentorHiring", null)
+	var leadRow = rowOf(model, "minMentorLead", null)
 	var pilotLimitRow = rowOf(model, CREW_LIMIT, PILOT)
-	if switchRow >= 0 and switchRow < r.size() and pilotLimitRow < r.size():
+	if switchRow >= 0 and switchRow < r.size() and leadRow >= 0 and leadRow < r.size() and pilotLimitRow < r.size():
 		var pValue = r[pilotLimitRow].get_node("HBoxContainer/Value")
 		var pLimit = int(settings.getValue(CREW_LIMIT, PILOT))
+		var leadSetting = model.SETTINGS.minMentorLead
+		var leadSlider = r[leadRow].get_node("HSlider")
+		var leadReset = r[leadRow].get_node("HBoxContainer/Reset")
+		var dimmed = load(UI_SCRIPT).DIMMED
+		check("lead: its row comes right after the switch's", leadRow == switchRow + 1, [switchRow, leadRow])
+		check("lead: with the switch off, its row is dimmed, its slider not editable and its reset button disabled", is_equal_approx(r[leadRow].modulate.a, dimmed) and not leadSlider.editable and leadReset.disabled, [r[leadRow].modulate.a, leadSlider.editable, leadReset.disabled])
 		r[switchRow].get_node("HBoxContainer/Value").pressed = true
 		yield(frames(1), "completed")
 		check("mentor: switching it on stores it, and adds +1 to a job with a mentor", settings.getValue("mentorHiring") == true and pValue.text == tr(load(UI_SCRIPT).CREW_LIMIT_VALUE) % [hiredCount(PILOT), tr(load(UI_SCRIPT).MENTOR_LIMIT) % str(pLimit)], pValue.text)
 		check("mentor: and colours it by the limit +1", pValue.modulate == limitColor(PILOT, pLimit + 1), pValue.modulate)
 		check("mentor: the description is the switch's", screen._description.text == model.SETTINGS.mentorHiring.label + load(UI_SCRIPT).DESCRIPTION_SUFFIX, screen._description.text)
+		check("lead: with the switch on, its row is neither dimmed nor disabled", r[leadRow].modulate.a == 1.0 and leadSlider.editable and not leadReset.disabled, [r[leadRow].modulate.a, leadSlider.editable, leadReset.disabled])
+		# The game's switch row sends the value it was built with when it gets the focus again (TuningBoolValue.gd).
+		leadSlider.grab_focus()
+		yield(frames(1), "completed")
+		check("lead: focused, the window shows its description", screen._description.text == leadSetting.label + load(UI_SCRIPT).DESCRIPTION_SUFFIX, screen._description.text)
+		r[switchRow].get_node("HBoxContainer/Value").grab_focus()
+		yield(frames(1), "completed")
+		check("mentor: the switch, focused again, stays on", settings.getValue("mentorHiring") == true and r[switchRow].get_node("HBoxContainer/Value").pressed and r[leadRow].modulate.a == 1.0, settings.getValue("mentorHiring"))
+		var aboveLead = 2 * leadSetting.default + leadSetting.step
+		if aboveLead <= leadSetting.max:
+			leadSlider.value = settings.toShown("minMentorLead", aboveLead)
+			yield(frames(1), "completed")
+			check("lead: moved above the pilots' lead, stored, and the pilots' row loses the +1, coloured by the limit", is_equal_approx(settings.getValue("minMentorLead"), aboveLead) and pValue.text == tr(load(UI_SCRIPT).CREW_LIMIT_VALUE) % [hiredCount(PILOT), pLimit] and pValue.modulate == limitColor(PILOT, pLimit), pValue.text)
+			leadReset.emit_signal("pressed")
+			yield(frames(1), "completed")
+			check("lead: its reset button puts the default back, and the +1 with it", settings.getValue("minMentorLead") == leadSetting.default and pValue.text == tr(load(UI_SCRIPT).CREW_LIMIT_VALUE) % [hiredCount(PILOT), tr(load(UI_SCRIPT).MENTOR_LIMIT) % str(pLimit)], pValue.text)
+		else:
+			note("the minimum mentor lead's range ends below twice its default and a step: its slider isn't checked against the pilots' lead")
 		r[switchRow].get_node("HBoxContainer/Value").pressed = false
 		yield(frames(1), "completed")
 		check("mentor: switching it off takes the +1 away", settings.getValue("mentorHiring") == false and pValue.text == tr(load(UI_SCRIPT).CREW_LIMIT_VALUE) % [hiredCount(PILOT), pLimit] and pValue.modulate == limitColor(PILOT, pLimit), pValue.text)
+		check("lead: and dims and disables its row again", is_equal_approx(r[leadRow].modulate.a, dimmed) and not leadSlider.editable and leadReset.disabled)
 	else:
-		check("mentor: the switch row is there", false, switchRow)
+		check("mentor: the switch's and the minimum mentor lead's rows are there", false, [switchRow, leadRow])
 	# The crew limit's rows by the jobs' names, in the language the screen opens in.
 	g = groups(screen)
 	var orderEn = rowJobs(g[1]) if g.size() > 1 else []

@@ -18,10 +18,15 @@ want, and shows who: on the Hire screen, and on Your Crew.
   in it is beyond the limit. Each limit starts at the most it can be (`CREW_LIMIT_MAX`), so no job is full until you
   lower its limit.
 - **Mentors** (with the *Mentor hiring* setting on; it starts off): a job's mentor is your crew member with the highest
-  Education in it, of equals the best-paid. Every day the game raises everyone else's Education in the job towards
-  the mentor's (`CurrentGame.gd` `giveXp`), so a better mentor raises the whole job. Then:
-  - someone for hire with a higher Education than the job's mentor counts, whatever their salary: they would make a
-    better mentor;
+  Education in it, while that Education leads everyone else's in the job by at least the *Minimum mentor lead*
+  setting. Every day the game raises everyone else's Education in the job towards the mentor's (`CurrentGame.gd`
+  `giveXp`), so a better mentor raises the whole job. It raises the mentor's too, but more slowly, so the lead shrinks
+  every day, ever more slowly, and never quite closes (see GAME.md [Crew stats](../_docs/GAME.md#crew-stats)). What a
+  mentor still adds is in proportion to that lead: once it is below the setting, the job has no mentor, and the old
+  one counts with the rest of the crew (below), so you can let them go. Two crew members tied at the top have no lead,
+  so neither is the mentor; one alone in a job is its mentor. Then:
+  - someone for hire with an Education at least the *Minimum mentor lead* above your most educated crew member in the
+    job (its mentor or not) counts, whatever their salary: they would make a better mentor;
   - while the mentor is also your best-paid in the job (equal counts), leaving out those beyond the limit, the job has
     a place for them beyond its crew limit: its limit is one more (+1), and the mentor's salary is left out of the
     best-paid salary cheap hires are judged by, so a mentor hired at a price, for their Education, takes no cheap place
@@ -41,8 +46,9 @@ want, and shows who: on the Hire screen, and on Your Crew.
   lettered in the light green the screen already uses for a better stat. Hovering the badge shows the limit for their
   job in the game's own tooltip, as the `CREWCHEAPHIRENOTIFIER_LIMIT_TOOLTIP` text says; in a full job, that the job is
   full and the salary to beat, as the `CREWCHEAPHIRENOTIFIER_FULL_TOOLTIP` text says; for a better mentor, their
-  Education and the mentor's, in whole percent, as the `CREWCHEAPHIRENOTIFIER_MENTOR_TOOLTIP` text says (the game shows
-  Education only as a level, too coarse to compare them by). A last line spells out the badge's two numbers, as the
+  Education and that of your most educated crew member in the job, in whole percent, as the
+  `CREWCHEAPHIRENOTIFIER_MENTOR_TOOLTIP` text says (the game shows Education only as a level, too coarse to compare
+  them by). A last line spells out the badge's two numbers, as the
   `CREWCHEAPHIRENOTIFIER_HIRED_TOOLTIP` text says. With a gamepad, the tooltip shows while the entry's Hire button is
   highlighted. The rules are the menu entry's, so the menu is marked exactly when someone there has a badge.
 - **On Your Crew** (with *Mentor hiring* on): each job's mentor gets a badge in the same look, left of their Education,
@@ -52,9 +58,11 @@ want, and shows who: on the Hire screen, and on Your Crew.
   more while the job's mentor holds the place beyond it), the ones beyond it get a badge on Your Crew, left of their
   salary, reading as the `CREWCHEAPHIRENOTIFIER_EXCESS` text says, in the same frame outlined and lettered in the light
   red the crew screens use for a worse stat. They are the best-paid in the job, and of equal salaries the one with the
-  lower Education; while *Mentor hiring* applies to the job, never its mentor, who is there for their Education. You
-  then decide whether to dismiss them or raise the limit. Meanwhile they don't count as your best-paid for cheap hires
-  (above). A job with a limit of 0 has no mentor, so everyone in it is beyond it.
+  lower Education; while *Mentor hiring* applies to the job, never its mentor, who is there for their Education. Once
+  the mentor's lead falls below the *Minimum mentor lead*, the job has no mentor, and the old one, usually the
+  best-paid, is the first beyond the limit. You then decide whether to dismiss them or raise the limit. Meanwhile they
+  don't count as your best-paid for cheap hires (above). A job with a limit of 0 has no mentor, so everyone in it is
+  beyond it.
 - **The Crew screen's tabs** get the same mark as the menu entry, the `CREWCHEAPHIRENOTIFIER_ALERT` text with the tab's
   own title: Hire while someone there has a badge, Your Crew while a job has crew beyond its limit. The menu entry is
   marked in either case, so the tabs say which screen to look at.
@@ -74,7 +82,8 @@ want, and shows who: on the Hire screen, and on Your Crew.
 - **Why:** so you know when the Hire screen is worth a look without opening it every day, and who to look at once
   there. The crew limit keeps it quiet about jobs you already have enough people in, except for a cheaper
   replacement, and points out the crew you pay beyond it, the dearest first, when you lower it. *Mentor hiring* points
-  out the one hire worth paying more for, and keeps that hire from crowding out the cheap ones.
+  out the one hire worth paying more for, and keeps that hire from crowding out the cheap ones; the *Minimum mentor
+  lead* tells you when that mentor has taught the job most of what they can, so you pay them no longer than worth it.
 - **Settings:**
   - **Shift+Click** the Crew entry to open them, or use its gamepad twin: highlight the entry, hold the `PAD_MODIFIER`
     button and press the `PAD_BUTTON` one (constants of `CrewCheapHireNotifier/Badge.gd`). A plain click still opens
@@ -86,15 +95,16 @@ want, and shows who: on the Hire screen, and on Your Crew.
     Esc, the gamepad's B or Start button, or picking another entry of the menu.
   - Under the title, a window shows what the selected setting does, then the details, as the game's Tuning screen
     describes its own settings.
-  - Two groups: *Cheap hire alert* with the *Salary threshold*, the *Salary tolerance* and *Mentor hiring*, then
-    *Crew limit* with one row per job, in alphabetical order of the jobs' names in the game's language. Each row has a
-    slider, or for *Mentor hiring* the game's Tuning switch, and a button that resets it to its default. A change
-    applies at once. A *Crew limit* row shows how many crew members with that job you have hired before the limit, as
-    the `CREWCHEAPHIRENOTIFIER_CREW_LIMIT_VALUE` text says, counted as the screen opens, with the mentor's place as the
-    `CREWCHEAPHIRENOTIFIER_MENTOR_LIMIT` text adds it while the job has one. The two numbers turn light red, the crew
-    screens' colour for a worse stat, while you have hired more than the limit (the mentor's place included), and
-    green, their colour for a better stat, when exactly as many. A crew limit lowered below the crew hired marks the
-    crew beyond it on Your Crew at once.
+  - Two groups: *Cheap hire alert* with the *Salary threshold*, the *Salary tolerance*, *Mentor hiring* and the
+    *Minimum mentor lead*, then *Crew limit* with one row per job, in alphabetical order of the jobs' names in the
+    game's language. Each row has a slider, or for *Mentor hiring* the game's Tuning switch, and a button that resets
+    it to its default. The *Minimum mentor lead* applies only with *Mentor hiring* on: while it is off, its row is
+    dimmed, and its slider and reset button do nothing. A change applies at once. A *Crew limit* row shows how many
+    crew members with that job you have hired before the limit, as the `CREWCHEAPHIRENOTIFIER_CREW_LIMIT_VALUE` text
+    says, counted as the screen opens, with the mentor's place as the `CREWCHEAPHIRENOTIFIER_MENTOR_LIMIT` text adds it
+    while the job has one. The two numbers turn light red, the crew screens' colour for a worse stat, while you have
+    hired more than the limit (the mentor's place included), and green, their colour for a better stat, when exactly
+    as many. A crew limit lowered below the crew hired marks the crew beyond it on Your Crew at once.
   - They are kept in your save game, each save with its own, and written to disk the next time the game saves (when
     you launch a dive, or quit through the pause menu). A new game, or a save made before the mod, starts from the
     defaults.
@@ -133,8 +143,10 @@ want, and shows who: on the Hire screen, and on Your Crew.
   list with, and `CurrentGame.state.crew`, your crew by full name. Every entry has `occupation` and `salary`. A salary
   never changes once someone is hired (`randomizeAvailableCrewMember` sets it, in whole hundreds).
 - **The rules** are the settings model's, so the menu and the crew screens can't disagree. Over
-  `CurrentGame.state.crew`: `crewCount(occupation)` (your crew with that job), `mentorOf(occupation)` (the one with the
-  highest `talent`, shown as Education, of equals the best-paid; null with nobody), `hasMentorSlot(occupation)` (while
+  `CurrentGame.state.crew`: `crewCount(occupation)` (your crew with that job), `mostEducatedOf(occupation)` (the one
+  with the highest `talent`, shown as Education, of equals the best-paid; null with nobody), `mentorOf(occupation)`
+  (`mostEducatedOf`, while their `talent` leads everyone else's in the job by at least `minMentorLead`, or alone in it;
+  null otherwise, a tie at the top included), `hasMentorSlot(occupation)` (while
   mentor hiring applies to the job: the switch on, the occupation one of `jobs()`, since passengers are listed with the
   crew, and its crew limit at least 1; only while the mentor's salary is at least that of everyone else in the job the
   crew limit keeps: the others sorted as `excessOf` sorts them (`_rankedBut()`), but the first ones, those `excessOf`
@@ -144,10 +156,13 @@ want, and shows who: on the Hire screen, and on Your Crew.
   and `bestPaid` times one plus the tolerance, the tolerance never applying to the threshold, then, with the slot, no
   more than the mentor's salary). `isCheapHire(member)`: in a full job, `salary` below `bestPaid` (never with nobody
   left, as with a crew limit of 0); otherwise `salary` at most `limitFor`. `isBetterMentor(member)`: while mentor
-  hiring applies to the job, a `talent` above the mentor's. Both take a hire list member or a Hire screen entry alike,
-  since both have `occupation`, `salary` and `talent`.
+  hiring applies to the job, a `talent` at least `minMentorLead` above `mostEducatedOf`'s, the job's mentor or not, so
+  that once hired they would be its mentor. Both take a hire list member or a Hire screen entry alike, since both have
+  `occupation`, `salary` and `talent`.
   `isMentor(member)` (a crew entry or a member of the crew, told apart by `fullName`) is the mentor while mentor hiring
-  applies. `excessOf(occupation)`: your crew with that job beyond `jobLimit`, empty for anything but one of `jobs()`
+  applies. Every rule that names the mentor takes `mentorOf`, so a job whose mentor's lead fell below the minimum
+  counts as one without a mentor: no slot, no cap, and the old mentor among the rest for `excessOf`.
+  `excessOf(occupation)`: your crew with that job beyond `jobLimit`, empty for anything but one of `jobs()`
   and for a job within its limit; everyone in the job but the mentor while mentor hiring applies, sorted by `salary`
   (highest first), then `talent` (lowest first), then `fullName`, so the same people are picked every time, and the
   first `crewCount` less `jobLimit` of them. While mentor hiring applies the crew limit is at least 1, so everyone else
@@ -155,7 +170,14 @@ want, and shows who: on the Hire screen, and on Your Crew.
   `crewCount` above `jobLimit`.
 - **Why the best-paid are excess:** a job beyond its limit costs more wages than you want to pay, and dismissing the
   best-paid saves the most. The mentor is kept, since a mentor is hired for their Education and raises everyone else's
-  in the job.
+  in the job, until their lead falls below the minimum.
+- **Why a minimum lead:** each day the game moves everyone else's Education a share of the way to the job's best
+  (`mentorXpGain`), and everyone's, the best's too, a share of the way to 1 (`normalXpGain`), so the gap between the
+  mentor and each other crew member shrinks by the same share every day, whatever its size, and never closes. Letting
+  the mentor go leaves the next most educated as the job's best, so it costs everyone else in the job the same: a share
+  of the mentor's lead over that crew member, at most, and less as time goes by (GAME.md
+  [Crew stats](../_docs/GAME.md#crew-stats) gives the figures). Below a small lead the mentor adds little, while their
+  salary, usually the job's highest, stays the same.
 - **Why `bestPaid` leaves the excess out:** they are going, and judged by their salaries, hires dearer than the crew
   kept would count: a dear crew member beyond the limit would let almost anyone in the job count.
 - **Why the slot needs the mentor to be the best-paid:** a mentor is hired at a price, for their Education, and the
@@ -263,9 +285,10 @@ want, and shows who: on the Hire screen, and on Your Crew.
   installed in `ModMain.gd`), the script of the `CurrentCrewManagement` node of the Your Crew tab in
   `enceladus/Crew.tscn`. Each crew member is a `CrewBio.gd` entry in its `crewNode`.
   - Overrides `fillCrew`, which the game calls on every `employmentChanged` and whenever the tab shows: it calls the
-    parent's, then marks (`_markCheapHireCrew()`). It also marks again on the settings' `settingsChanged` (the switch
-    and the crew limits decide who is the mentor, whether they hold the slot and who is beyond a job's limit).
-    Education needs no signal here: everyone else's only grows towards the mentor's, so nobody overtakes them, and a
+    parent's, then marks (`_markCheapHireCrew()`). It also marks again on the settings' `settingsChanged` (the switch,
+    the minimum mentor lead and the crew limits decide who is the mentor, whether they hold the slot and who is beyond
+    a job's limit) and on `CurrentGame`'s `xpChanged`: everyone else's Education only grows towards the mentor's, so
+    nobody overtakes them, but the mentor's lead shrinks, and once it is below the minimum the job has no mentor. A
     salary never changes. The game keeps an entry while its crew member stays and plays the dismissal's animation
     before freeing one, so each entry is judged again, and one being freed is skipped; a dismissed crew member is no
     longer in the crew, so neither the mentor nor beyond a limit.
@@ -307,22 +330,32 @@ want, and shows who: on the Hire screen, and on Your Crew.
     crew limit row, the crew limit's. It keeps room for `DESCRIPTION_LINES` lines (`_keepDescriptionHeight()`), so the
     groups below don't move as it changes; a longer description makes it grow. On opening, it shows the first row's,
     which takes the focus.
-  - **The groups:** the first holds the settings that are not per job (the threshold, the tolerance and the switch),
-    titled `GROUP_LABEL`, one row per setting named by its `label`. Each per-job setting (the crew limit) has a group
-    of its own, titled by its `label`, with one row per job named by the job's key (`CREW_OCCUPATION_*`), sorted by
-    the jobs' names in the game's language, ignoring case (`_jobsByName()`). The screen is filled each time it opens,
-    so the order follows a language change. Titles and row names are translation keys, which the game's Labels translate
-    themselves. A group's `key` comes back as the first argument of its `tuningChanged`: null for the first group,
-    whose rows the screen maps to their settings by label, or the per-job setting's key, whose rows are its jobs.
+  - **The groups:** the first holds the settings that are not per job (the threshold, the tolerance, the switch and
+    the minimum mentor lead), titled `GROUP_LABEL`, one row per setting named by its `label`. Each per-job setting
+    (the crew limit) has a group of its own, titled by its `label`, with one row per job named by the job's key
+    (`CREW_OCCUPATION_*`), sorted by the jobs' names in the game's language, ignoring case (`_jobsByName()`). The
+    screen is filled each time it opens, so the order follows a language change. Titles and row names are translation
+    keys, which the game's Labels translate themselves. A group's `key` comes back as the first argument of its
+    `tuningChanged`: null for the first group, whose rows the screen maps to their settings by label, or the per-job
+    setting's key, whose rows are its jobs.
+  - **A setting that needs a switch** (`enabledWhen` in `SETTINGS`: the minimum mentor lead needs *Mentor hiring*):
+    while the switch is off, `_enableRows()` dims its row to `DIMMED` and disables it, its slider (`GAME_ROW_SLIDER`)
+    not `editable` and its reset button (`GAME_ROW_RESET`) disabled. It still takes the focus, so the window shows its
+    description, which says what it needs. The first group's rows are kept in `_generalRows` by key, and the screen
+    applies this as it fills and after every change of that group.
+  - **The switch's value:** the game's switch row (`TuningBoolValue.gd`) sends its dictionary's `current` when it gets
+    the focus, and never updates it itself (a slider row does, `TuningFloatValue.gd` `changed`), so after a change the
+    switch would send its old value on its next focus and switch the setting back. The screen sets the row's `current`
+    on every change of the first group.
   - **The crew limit rows' value:** the game's row (`TuningFloatValue.gd` `changed`) shows its value as
     `format % value` when its description has a `format`, else with `formatThousands`, and does it again on every move
     of its slider. A crew limit row gets `_hiredFormat()`: `tr(CREW_LIMIT_VALUE)` with `crewCount` in its first `%s`
     and a literal `%d` in its second, inside `tr(MENTOR_LIMIT)` while the job has the mentor slot, which the row then
     fills with its value, so the number hired stays in front of the limit while the slider moves. It is counted as the
     screen opens, and can't go stale while it is open: the crew changes only on screens that close it (a menu entry's
-    focus, `hidefoka`). The slot can: a crew limit set to 0 takes it away, and the switch adds or takes away every
-    job's, so `_refreshCrewLimit()` sets the row's format, its value's text and its colour again after a crew limit
-    row's change, and every crew limit row's after the switch's.
+    focus, `hidefoka`). The slot can: a crew limit set to 0 takes it away, and the switch and the minimum mentor lead
+    add or take away every job's, so `_refreshCrewLimit()` sets the row's format, its value's text and its colour
+    again after a crew limit row's change, and every crew limit row's after a change of either.
   - **Its colour** (`_colorCrewLimit()`): the value label's `modulate` (the row's `GAME_ROW_VALUE`; the rows are kept
     in `_limitRows` by job) is the crew screens' `colorWorse` with more of the job hired than its limit (`jobLimit`,
     the mentor slot included), their `colorBetter` with as many, and their `colorSame` (white in the game) with fewer,
@@ -335,8 +368,9 @@ want, and shows who: on the Hire screen, and on Your Crew.
 - **The settings model** (`Settings.gd`, a `Reference`): `shared()` returns the one instance, kept as metadata of the
   script, since Godot 3 has no static variables. `SETTINGS` describes each setting: its `type` (`"float"`, a slider,
   or `"bool"`, a switch), label and default, and for a slider min, max, step, unit, `shown` (the factor between the
-  stored value and the one shown: a fraction is shown as %) and `perJob`. A switch has no range, unit or conversion,
-  and anything saved for it that isn't a bool gives its default. `CREW_LIMIT_MAX` is the crew limit's maximum and
+  stored value and the one shown: a fraction is shown as %), `perJob` and `enabledWhen` (the switch without which it
+  doesn't apply, above). A switch has no range, unit or conversion, and anything saved for it that isn't a bool gives
+  its default. `CREW_LIMIT_MAX` is the crew limit's maximum and
   default. `cfg` holds the current values, a dictionary by job key
   for a per-job setting. `jobs()` lists the jobs: the game's `CurrentGame.occupations`, which
   `randomizeAvailableCrewMember` draws everyone for hire from, so a job a game update adds gets its own crew limit by
@@ -401,7 +435,8 @@ want, and shows who: on the Hire screen, and on Your Crew.
   and the Your Crew tab are built in code as their scenes nest them, with a stub of a crew entry's scene and stubs of
   `CurrentGame` and of the Crew and Tuning screens (the `crew` suite of the repository's test harness), alone and, in
   both load orders, with another mod that reorders the crew screens' entries. The mentor rules are checked at their
-  edges (ties, the slot, its cap, a crew limit of 0, nobody hired, passengers), and so are the crew beyond a job's
+  edges (ties, the minimum lead from either side, a crew member alone in a job, the slot, its cap, a crew limit of 0,
+  nobody hired, passengers), and so are the crew beyond a job's
   limit (their order, equal salaries and Educations, benched and on-leave crew, the mentor kept with and without the
   slot, the slot kept with a dearer crew member beyond the limit, the best-paid without them, a limit of 0, a dismissed
   crew member, passengers). The badges' text is checked wherever it is shown, Your
@@ -411,8 +446,10 @@ want, and shows who: on the Hire screen, and on Your Crew.
   and their marks checked with the entry's, in two languages.
   A dismissal is checked to bring the crew member back to the Hire screen at once. The Shift badge's text and tooltip
   are checked with each control scheme and after a language change, and Shift+Click's gamepad twin with gamepad button
-  events. The crew limit rows' value and its colours are checked on opening, as a slider moves and as the switch
-  changes, the descriptions on opening and on a row's focus. The real check is playing the game.
+  events. The crew limit rows' value and its colours are checked on opening, as a slider moves and as the switch and
+  the minimum mentor lead change, the descriptions on opening and on a row's focus, the minimum mentor lead's row
+  dimmed and disabled with the switch off, and the switch keeping its value when it gets the focus again. Your Crew's
+  badges are checked to follow the crew's Education. The real check is playing the game.
 
 ## Install
 1. In the game folder (next to `Delta-V.exe`), create a folder named `mods`.

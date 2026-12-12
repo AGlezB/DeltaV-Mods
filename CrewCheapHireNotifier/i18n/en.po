@@ -35,7 +35,8 @@ msgstr "%s Mentor"
 msgid "CREWCHEAPHIRENOTIFIER_MENTOR_LIMIT"
 msgstr "%s+1"
 
-# The Your Crew badge of each job's mentor, while Mentor hiring is on.
+# The Your Crew badge of each job's mentor (the highest Education in it, by at least the Minimum mentor lead), while
+# Mentor hiring is on.
 msgid "CREWCHEAPHIRENOTIFIER_MENTOR"
 msgstr "Mentor"
 
@@ -44,7 +45,8 @@ msgstr "Mentor"
 msgid "CREWCHEAPHIRENOTIFIER_MENTOR_SLOT"
 msgstr "Mentor +1"
 
-# The Your Crew badge of each crew member beyond their job's Crew limit: the best-paid in the job, never its mentor.
+# The Your Crew badge of each crew member beyond their job's Crew limit: the best-paid in the job, never its mentor
+# (once a mentor's lead falls below the Minimum mentor lead, they are no longer the mentor, and may be one of them).
 msgid "CREWCHEAPHIRENOTIFIER_EXCESS"
 msgstr "Excess"
 
@@ -58,9 +60,10 @@ msgid "CREWCHEAPHIRENOTIFIER_FULL_TOOLTIP"
 msgstr "Your %s crew is full: only hires earning less than %s"
 
 # The badge's tooltip for someone who would make a better mentor; the %s is the job, the first %d their Education, the
-# second your mentor's, both in percent. Keep each %% (a percent sign).
+# second that of your most educated crew member in that job (its mentor or not), both in percent. Keep each %% (a
+# percent sign).
 msgid "CREWCHEAPHIRENOTIFIER_MENTOR_TOOLTIP"
-msgstr "A better %s mentor: Education %d %%, your mentor's %d %%"
+msgstr "A better %s mentor: Education %d %%, your highest %d %%"
 
 # The badge tooltip's last line; the %d is how many crew members with the job you have hired, the %s its limit (as in
 # the badge).
@@ -79,6 +82,9 @@ msgstr "Salary tolerance"
 
 msgid "CREWCHEAPHIRENOTIFIER_MENTOR_HIRING"
 msgstr "Mentor hiring"
+
+msgid "CREWCHEAPHIRENOTIFIER_MIN_MENTOR_LEAD"
+msgstr "Minimum mentor lead"
 
 msgid "CREWCHEAPHIRENOTIFIER_CREW_LIMIT"
 msgstr "Crew limit"
@@ -105,13 +111,22 @@ msgstr ""
 "Lets each job have a mentor besides its Crew limit, and marks Crew in the station menu while someone for hire would "
 "make a better mentor than yours.\n"
 "\n"
-"Your mentor in a job is whoever has the highest Education in it: every day, everyone else's Education in that job "
-"grows towards theirs. While your mentor is also your best-paid in that job (leaving out those beyond the limit, whom "
-"Your Crew marks as Excess), the limit is one more (+1), the mentor's salary doesn't count for cheap hires, and a hire "
-"counts only if they earn no more than the mentor, whatever the Salary threshold says: earning more, they would "
-"become the best-paid and the mentor would lose the extra place. A better mentor has a higher Education, whatever "
-"their salary. No mentor in a job with a Crew limit of 0 or nobody hired. Your Crew marks each mentor, with +1 while "
-"they hold the extra place."
+"Your mentor in a job is whoever has the highest Education in it, by at least the Minimum mentor lead: every day, "
+"everyone else's Education in that job grows towards theirs. While your mentor is also your best-paid in that job "
+"(leaving out those beyond the limit, whom Your Crew marks as Excess), the limit is one more (+1), the mentor's salary "
+"doesn't count for cheap hires, and a hire counts only if they earn no more than the mentor, whatever the Salary "
+"threshold says: earning more, they would become the best-paid and the mentor would lose the extra place. A better "
+"mentor's Education is at least the Minimum mentor lead above your highest in that job, whatever their salary. No "
+"mentor in a job with a Crew limit of 0 or nobody hired. Your Crew marks each mentor, with +1 while they hold the "
+"extra place."
+
+msgid "CREWCHEAPHIRENOTIFIER_MIN_MENTOR_LEAD_DESC"
+msgstr ""
+"How far your mentor's Education must stay ahead of the next highest in their job for them to remain its mentor, and "
+"how far ahead of your highest someone for hire must be to make a better one.\n"
+"\n"
+"The lead shrinks every day, more slowly the smaller it gets. Below this, the job has no mentor: no +1, no Mentor mark "
+"on Your Crew, and the old mentor may be marked Excess, ready to let go. Only with Mentor hiring on."
 
 msgid "CREWCHEAPHIRENOTIFIER_CREW_LIMIT_DESC"
 msgstr ""

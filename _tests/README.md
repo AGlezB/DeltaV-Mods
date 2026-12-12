@@ -307,15 +307,23 @@ MassDriverLeadAim.
   stored for that job only and as a copy, and a signal only on a change; the % conversion. Mentor hiring: the switch
   off at first, shown as stored, saved as a bool (also through JSON; anything else saved gives the default); switched
   off, no slot, the crew beyond the limit left out of the best-paid, and in that full job a hire counting only below
-  the best-paid of the crew kept, not below the one beyond the limit; the mentor is the highest Education, of equals
-  the best-paid; a mentor paid at least as much as everyone else in the job gets the slot (the limit +1, left out of
+  the best-paid of the crew kept, not below the one beyond the limit; the mentor is the highest Education; of equals,
+  the best-paid is the most educated, but neither leads, so neither is the mentor and there is no slot; a mentor paid
+  at least as much as everyone else in the job gets the slot (the limit +1, left out of
   the best-paid, the job full at the limit +1, where a hire counts only below the best-paid but the mentor); in a job
   that isn't full, the salary limit capped at the mentor's salary whatever the threshold, a hire at it counting and one
   above it not, with no cap switched off or without the slot; a mentor paid less than someone the crew limit keeps gets
   no slot and counts for the best-paid, the one beyond the limit left out; a higher Education is a better mentor, an
-  equal one not; nobody hired, or a crew limit of 0, no mentor, slot or better mentor; another job untouched. Crew
-  beyond a job's limit: nobody at the limit; one over, the best-paid; two over, the two best-paid, best-paid first;
-  another job untouched; of equal salaries the lower Education first, of equal Educations too by full name; benched
+  equal one not; nobody hired, or a crew limit of 0, no mentor, slot or better mentor; another job untouched. The
+  minimum mentor lead (just over and just under it, by a hundredth of its step): a slider shown as %, at its default,
+  applying only with Mentor hiring on (`enabledWhen`); leading everyone else by just over it, the most educated is the
+  mentor, with the slot; just under it, no mentor: no slot, the limit the crew limit, and the old mentor, the
+  best-paid, the first beyond it; a hire just under it above the most educated not a better mentor and one just over it
+  a better one, in a job without a mentor and in one with; a step lower, the same lead enough, the mentor back at once;
+  alone in a job, its mentor; set above its range, clamped and stored with the format version; a save from before it
+  giving its default. Crew beyond a job's limit: nobody at the limit; one over, the best-paid; two over, the two
+  best-paid, best-paid first; another job untouched; of equal salaries the lower Education first, of equal Educations
+  too by full name; benched
   and on-leave crew counted and picked; with Mentor hiring on, the mentor kept, with the slot (the limit +1, the
   best-paid but the mentor picked), with the slot while paid less only than someone beyond the limit (only that one
   picked, left out of the best-paid with the mentor), and without it; a crew limit of 0, everyone, the former mentor
@@ -337,7 +345,8 @@ MassDriverLeadAim.
   how many of that job are hired (benched and on-leave crew too) out of its crew limit; a shorter text (the lower
   crew limit) shrinks the badge to its minimum size, still right-aligned, a frame later (the controls' deferred size
   updates); the tooltip follows a language change. With Mentor hiring on: a better mentor's badge reads the counts out
-  of the limit +1, then the mentor's word, its tooltip both Educations and the counts, and the menu is marked; a cheap
+  of the limit +1, then the mentor's word, its tooltip both Educations and the counts, and the menu is marked; in a job
+  without a mentor (two tied at the top), its tooltip compares them with the most educated; a cheap
   hire is judged by the best-paid but the mentor, its badge and tooltip with the limit +1; a hire earning more than
   the mentor, under the threshold, gets no badge and leaves the menu unmarked, and a cheap hire's tooltip then gives
   the mentor's salary as the limit; switched off, the better mentor's badge goes and the job is full again. A dismissal
@@ -357,7 +366,9 @@ MassDriverLeadAim.
   row, at its minimum size; in the Hire button's font color times `colorWorse`, a copy of its frame with a
   `colorWorse` border, the theme's frame unchanged; letting no mouse through; the limit raised back, hidden; a crew
   limit of 0, both pilots, the former mentor too; with Mentor hiring on, three pilots within a limit of 2 thanks to the
-  slot, none, and at a limit of 1 the best-paid but the mentor; switched off, the former mentor, their best-paid. With
+  slot, none; the mentor's lead falling below the minimum as the Education grows (`xpChanged`), their badge gone and
+  the old mentor, the best-paid, the one beyond the limit, and back; at a limit of 1 the best-paid but the mentor;
+  switched off, the former mentor, their best-paid. With
   CrewPerfectSort loaded too (`-Mods CrewCheapHireNotifier,CrewPerfectSort`), the Hire list is sorted and the badges
   stay, Your Crew is built with both extensions and the mentor and excess badges stay; and the derelict conversation's
   EVA choice, from the game's `CurrentGame.gd` with the extension, instanced out of the tree (its `state` set from
@@ -380,9 +391,14 @@ MassDriverLeadAim.
   each crew limit row's value shows how many of its job are hired before its limit, as the mod's text puts them (more
   pilots hired than their limit, as many mechanics as theirs, nobody else), also once its slider is moved, in the game's
   `CrewBio.gd` worse-stat colour over the limit, its better-stat colour at it and the game's own under it, on opening
-  and as the mechanics' slider moves through all three, and the other rows show theirs as the game does; the Mentor
-  hiring switch, pressed, stores it and adds the slot's +1 to the pilots' row, coloured by the limit +1, and shows its
-  description, and released takes the +1 away; opening it
+  and as the mechanics' slider moves through all three, and the other rows show theirs as the game does; the minimum
+  mentor lead's row right after the switch's, dimmed (`DIMMED`), its slider not editable and its reset button disabled
+  while the switch is off; the Mentor hiring switch, pressed, stores it and adds the slot's +1 to the pilots' row (the
+  first pilot leading the others by twice the minimum mentor lead's default), coloured by the limit +1, shows its
+  description, and leaves the minimum mentor lead's row neither dimmed nor disabled, its description shown on its
+  focus; the switch, focused again, stays on (the game's switch row sends the value it was built with); the lead moved
+  above the pilots' lead is stored and takes their +1 away, coloured by the limit, and its reset button puts the
+  default and the +1 back; the switch released takes the +1 away, and dims and disables that row again; opening it
   stores nothing; moving a slider (the threshold, the tolerance, the pilots' crew limit) flips the mark at once and
   stores the value (the pilots' only); reset; Esc (handled, so `harness/unhandled_probe.gd`, standing in for the pause
   menu, doesn't get it), the controller's B and Start, and focusing another entry close it; after a JSON round trip of
@@ -1524,8 +1540,8 @@ MassDriverLeadAim.
   WeaponMaxPowerSwitch too, in both load orders; 1 control check with `-Mods @()`),
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 73 (74 with HideStarfield too, in both load orders; 4 control
   checks with `-Mods @()`), `hud` 13 (the same with
-  LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 253 (257 with CrewPerfectSort too, in both load
-  orders; the same 253 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 285 (the same with
+  LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 273 (277 with CrewPerfectSort too, in both load
+  orders; the same 273 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 285 (the same with
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
   6 control checks with `-Mods @()`),
   `fleet` 98 (the same with ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too, and with ShipSaleAdvisor too, in

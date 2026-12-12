@@ -1,5 +1,27 @@
 # CrewCheapHireNotifier - Changes
 
+## 1.13.0
+- New setting, *Minimum mentor lead*, in the *Cheap hire alert* group right under *Mentor hiring*, which it needs: its
+  row is dimmed and disabled while that switch is off. A job's mentor is its most educated crew member only while
+  their Education leads everyone else's in the job by at least this much: the game raises everyone else's towards
+  theirs every day, so what a mentor still adds shrinks with that lead. With a smaller lead, or two crew members tied
+  at the top, the job has no mentor: no *Mentor* badge, no place beyond the *Crew limit*, and the old mentor counts for
+  *Excess* like everyone else, usually first, as the best-paid, so you can let them go. Alone in a job, a crew member
+  is still its mentor.
+- Someone for hire makes a better mentor only with an Education at least the *Minimum mentor lead* above your most
+  educated crew member in the job, mentor or not; their tooltip compares them with that crew member
+  (`CREWCHEAPHIRENOTIFIER_MENTOR_TOOLTIP`: "your highest").
+- *Your Crew*'s badges also update when the crew's Education grows (`CurrentGame`'s `xpChanged`), since that closes a
+  mentor's lead.
+- Fix: on the settings screen, the *Mentor hiring* switch switched back when it got the focus again after a change.
+  The game's Tuning switch never updates the value it sends on focus; the screen now does.
+- `CREWCHEAPHIRENOTIFIER_MIN_MENTOR_LEAD` and `CREWCHEAPHIRENOTIFIER_MIN_MENTOR_LEAD_DESC`;
+  `CREWCHEAPHIRENOTIFIER_MENTOR_HIRING_DESC` says so.
+- `Settings.gd`: `minMentorLead` in `SETTINGS`, with `enabledWhen`, the switch it needs; `mostEducatedOf()` (the rule
+  `mentorOf()` had), `mentorOf()` with the lead; `FORMAT_VERSION` up by one (an older save loads the default).
+- `SettingsUI.gd`: `DIMMED`, `GAME_ROW_SLIDER`, `GAME_ROW_RESET`, `_generalRows` and `_enableRows()`.
+- README: mentors and their lead, the setting; for modders, the rules, Your Crew's updates, the settings screen.
+
 ## 1.12.1
 - Fix: with *Mentor hiring* on, hiring a better mentor paid less than the old one marked one more crew member *Excess*
   on *Your Crew* besides the old mentor. The mentor now keeps the place beyond the crew limit while earning at least as

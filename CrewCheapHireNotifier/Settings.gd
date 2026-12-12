@@ -15,7 +15,9 @@ const CREW_LIMIT_MAX = 10
 # One description per setting, in the order the settings screen lists them. `type` "float" is a slider: its values are
 # in the units the code uses, and the screen shows them multiplied by `shown`; "bool" is a switch, with no range, unit
 # or conversion. Each default is declared here only. `label` is a translation key of i18n/en.po. A setting with
-# `perJob` holds one value for each job (jobs()), all sharing its default, range and step.
+# `perJob` holds one value for each job (jobs()), all sharing its default, range and step. `enabledWhen` names the
+# switch without which a setting doesn't apply: while it is off, the settings screen dims the setting's row and disables
+# it.
 const SETTINGS = {
 	"salaryThreshold": {
 		"type": "float",
@@ -46,6 +48,21 @@ const SETTINGS = {
 		"default": false,
 	},
 
+	# How far a job's most educated crew member must lead the next most educated in it, in Education (talent), to be
+	# its mentor (mentorOf), and how far someone for hire must lead your most educated there to make a better mentor
+	# (isBetterMentor). What a mentor still adds is in proportion to that lead, which the game closes every day.
+	"minMentorLead": {
+		"type": "float",
+		"label": "CREWCHEAPHIRENOTIFIER_MIN_MENTOR_LEAD",
+		"default": 0.02,
+		"min": 0.01,
+		"max": 0.10,
+		"step": 0.01,
+		"unit": "%",
+		"shown": 100,
+		"enabledWhen": "mentorHiring",
+	},
+
 	# How many crew members with a job you want: once you have that many, the job is full (isJobFull).
 	"crewLimit": {
 		"type": "float",
@@ -62,8 +79,8 @@ const SETTINGS = {
 
 # The layout of the saved entry. Renaming a saved key without a migration is a major version.
 # 1: one number per setting. 2: as 1, plus the crew limit as a dictionary by job key. 3: as 2, plus the mentor hiring
-# switch, a bool.
-const FORMAT_VERSION = 3
+# switch, a bool. 4: as 3, plus the minimum mentor lead, a number.
+const FORMAT_VERSION = 4
 
 # The badges' script (entryBadge): their tooltip as their only interaction.
 const _BADGE_SCRIPT = preload("res://CrewCheapHireNotifier/Badge.gd")
@@ -163,21 +180,38 @@ func isJobFull(occupation) -> bool:
 func jobLimit(occupation) -> int:
 	return int(getValue("crewLimit", occupation)) + (1 if hasMentorSlot(occupation) else 0)
 
-# The job's mentor: your crew member with `occupation` whose Education (talent) is the highest, towards which the game
-# raises everyone else's in the job every day (CurrentGame.gd giveXp, from grantXpAtStation, which counts everyone
-# hired, benched and on leave too); null with nobody in the job. Of equals, the best-paid.
-func mentorOf(occupation):
-	var mentor = null
+# Your crew member with `occupation` whose Education (talent) is the highest, towards which the game raises everyone
+# else's in the job every day (CurrentGame.gd giveXp, from grantXpAtStation, which counts everyone hired, benched and
+# on leave too); null with nobody in the job. Of equals, the best-paid.
+func mostEducatedOf(occupation):
+	var best = null
 	for memberName in CurrentGame.state.crew:
 		var member = CurrentGame.state.crew[memberName]
 		if member.occupation != occupation:
 			continue
-		if mentor == null or member.talent > mentor.talent or (member.talent == mentor.talent and member.salary > mentor.salary):
-			mentor = member
-	return mentor
+		if best == null or member.talent > best.talent or (member.talent == best.talent and member.salary > best.salary):
+			best = member
+	return best
+
+# The job's mentor: its most educated crew member (mostEducatedOf), while their Education leads everyone else's in the
+# job by at least the minimum mentor lead; null with nobody in the job, or a smaller lead. Alone in the job, they are
+# its mentor: nobody's Education to compare. The game raises everyone else's towards theirs, and everyone's, theirs
+# too, towards 1 alike, so what a mentor adds is in proportion to that lead: once the lead is small, letting them go
+# costs the crew little, and the next most educated, whose Education the others then grow towards, takes over. Two
+# equals at the top lead by nothing, so neither is the mentor.
+func mentorOf(occupation):
+	var best = mostEducatedOf(occupation)
+	if best == null:
+		return null
+	for memberName in CurrentGame.state.crew:
+		var member = CurrentGame.state.crew[memberName]
+		if member.occupation == occupation and member != best and best.talent - member.talent < getValue("minMentorLead"):
+			return null
+	return best
 
 # Whether the job's mentor has a place beyond its crew limit and is left out of the salary rules (bestPaid): while
-# mentor hiring applies to the job (_mentorHiringFor), only while the mentor earns at least as much as every other crew
+# mentor hiring applies to the job (_mentorHiringFor) and the job has a mentor (mentorOf: their lead over everyone
+# else's Education at least the minimum), only while the mentor earns at least as much as every other crew
 # member in the job that its crew limit keeps (equal counts). The others beyond the crew limit, the first of them as
 # excessOf ranks them (_rankedBut), don't count: they are beyond it whether the mentor has the place or not, and once
 # they go the mentor is the best-paid again. Counting them would take the place away and mark one more crew member
@@ -195,15 +229,16 @@ func hasMentorSlot(occupation) -> bool:
 	var beyond = int(max(0, others.size() - getValue("crewLimit", occupation)))
 	return beyond >= others.size() or mentor.salary >= others[beyond].salary
 
-# Whether someone for hire would make a better mentor than the job's own (mentorOf): a higher Education, whatever their
-# salary, while mentor hiring applies to the job. A job with nobody in it has nobody to teach, and no one counts as
-# its mentor. Their own salary decides, once hired, whether they get the mentor's place (hasMentorSlot). `member` is
-# either kind isCheapHire takes: both have `talent` too.
+# Whether someone for hire would make a better mentor than the job's own, while mentor hiring applies to the job: an
+# Education at least the minimum mentor lead above your most educated crew member in the job (mostEducatedOf), the
+# job's mentor or not, whatever their salary, so that once hired they would be its mentor (mentorOf). A job with
+# nobody in it has nobody to teach, and no one counts as its mentor. Their own salary decides, once hired, whether they
+# get the mentor's place (hasMentorSlot). `member` is either kind isCheapHire takes: both have `talent` too.
 func isBetterMentor(member) -> bool:
 	if not _mentorHiringFor(member.occupation):
 		return false
-	var mentor = mentorOf(member.occupation)
-	return mentor != null and member.talent > mentor.talent
+	var best = mostEducatedOf(member.occupation)
+	return best != null and member.talent - best.talent >= getValue("minMentorLead")
 
 # Whether `member` is the job's mentor (mentorOf) while mentor hiring applies to the job. `member` is a crew entry
 # (enceladus/CrewBio.gd) or a member of CurrentGame.state.crew: both have `fullName`, which tells crew members apart.
@@ -217,8 +252,9 @@ func isMentor(member) -> bool:
 # first, of equal salaries the lower Education, then by full name, so the same people are picked every time. While
 # mentor hiring applies to the job, its mentor is never one of them: a mentor is there for their Education. Then the
 # crew limit is at least 1, so everyone else is enough, and jobLimit counts the mentor's slot as hasMentorSlot judges
-# it, without the first of these, so letting them go never takes the slot away. Empty for anything but a job
-# (passengers are listed with the crew) and for a job within its limit.
+# it, without the first of these, so letting them go never takes the slot away. Once the mentor's lead falls below the
+# minimum, the job has no mentor (mentorOf), and the old one counts with the rest: usually first, as the best-paid,
+# ready to let go. Empty for anything but a job (passengers are listed with the crew) and for a job within its limit.
 func excessOf(occupation) -> Array:
 	if not jobs().has(occupation):
 		return []

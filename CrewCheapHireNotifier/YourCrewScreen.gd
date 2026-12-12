@@ -22,10 +22,12 @@ const _CHEAP_HIRE_MENTOR_BADGE = "CrewCheapHireNotifierMentor"
 const _CHEAP_HIRE_EXCESS_BADGE = "CrewCheapHireNotifierExcess"
 
 # The game calls fillCrew on every change of the crew (employmentChanged) and whenever the screen shows. A setting (the
-# switch, a crew limit) changes who counts as the mentor, whether they hold the place, and who is beyond a job's limit.
-# Education doesn't: everyone else's only grows towards the mentor's (CurrentGame.gd giveXp), so no one overtakes them,
-# and salaries never change once someone is hired.
+# switch, the minimum mentor lead, a crew limit) changes who counts as the mentor, whether they hold the place, and who
+# is beyond a job's limit. So does Education (xpChanged): everyone else's grows towards the mentor's every day
+# (CurrentGame.gd giveXp), so no one overtakes them, but the mentor's lead shrinks, and once it falls below the minimum
+# the job has no mentor. Salaries never change once someone is hired.
 func _ready():
+	CurrentGame.connect("xpChanged", self, "_markCheapHireCrew")
 	CrewCheapHireNotifier.shared().connect("settingsChanged", self, "_markCheapHireCrew")
 
 func fillCrew():

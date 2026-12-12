@@ -4,7 +4,7 @@ extends "res://enceladus/HireableCrew.gd"
 # station menu's Crew entry) gets a badge above the values of their entry's details, right-aligned with them: the
 # capitals of the mod's name and how many crew members with their job you have hired out of its limit, then, for a
 # better mentor, a word saying so, in an outline. Its tooltip gives the salary limit for their job, or tells that the
-# job is full, for a cheap hire; their Education against the mentor's, for a better mentor; and those two numbers in
+# job is full, for a cheap hire; their Education against your highest, for a better mentor; and those two numbers in
 # words.
 
 # The settings and the rules: their model, shared with the station menu and the settings screen.
@@ -15,8 +15,8 @@ const CrewCheapHireNotifier = preload("res://CrewCheapHireNotifier/Settings.gd")
 const _CHEAP_HIRE_LIMIT_TOOLTIP = "CREWCHEAPHIRENOTIFIER_LIMIT_TOOLTIP"
 const _CHEAP_HIRE_FULL_TOOLTIP = "CREWCHEAPHIRENOTIFIER_FULL_TOOLTIP"
 
-# The line for a better mentor (isBetterMentor): the %s is the job, the first %d their Education, the second the job's
-# mentor's, both in whole percent.
+# The line for a better mentor (isBetterMentor): the %s is the job, the first %d their Education, the second that of
+# your most educated crew member in the job (mostEducatedOf, its mentor or not), both in whole percent.
 const _CHEAP_HIRE_MENTOR_TOOLTIP = "CREWCHEAPHIRENOTIFIER_MENTOR_TOOLTIP"
 
 # The last line: the %d is how many crew members with the job you have hired (crewCount), the %s its limit
@@ -96,7 +96,7 @@ func _cheapHireLimitText(settings, occupation) -> String:
 	return tr(_CHEAP_HIRE_MENTOR_LIMIT) % limit if settings.hasMentorSlot(occupation) else limit
 
 # The badge's tooltip for an entry: for a cheap hire, the salary limit, formatted as CrewBio.gd formats a salary,
-# rounded down; for a better mentor, their Education against the mentor's; then how many of the job you have hired out
+# rounded down; for a better mentor, their Education against your highest; then how many of the job you have hired out
 # of its limit. Each sentence on its own line, as the game's own tooltips are; the tooltip's Label grows with them.
 func _cheapHireTooltip(settings, entry, cheap, mentor) -> String:
 	var occupation = entry.occupation
@@ -106,7 +106,7 @@ func _cheapHireTooltip(settings, entry, cheap, mentor) -> String:
 	elif cheap:
 		lines.append(tr(_CHEAP_HIRE_LIMIT_TOOLTIP) % [tr(occupation), CurrentGame.formatThousands(floor(settings.limitFor(occupation))) + _CHEAP_HIRE_CURRENCY])
 	if mentor:
-		lines.append(tr(_CHEAP_HIRE_MENTOR_TOOLTIP) % [tr(occupation), _cheapHirePercent(entry.talent), _cheapHirePercent(settings.mentorOf(occupation).talent)])
+		lines.append(tr(_CHEAP_HIRE_MENTOR_TOOLTIP) % [tr(occupation), _cheapHirePercent(entry.talent), _cheapHirePercent(settings.mostEducatedOf(occupation).talent)])
 	lines.append(tr(_CHEAP_HIRE_HIRED_TOOLTIP) % [settings.crewCount(occupation), _cheapHireLimitText(settings, occupation)])
 	return PoolStringArray(lines).join("\n")
 

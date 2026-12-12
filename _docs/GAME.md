@@ -346,6 +346,13 @@ A crew entry shows each of the two as one of four levels, by quarters of its val
   `mentorXpGain` (0.5 %) × x of the difference, then closes `normalXpGain` (0.25 %) × x of what is left to 1.
   - Talent: one step per in-game day, wherever the ship is, for the whole crew, aboard, at the station or on leave
     (`daysPassed` → `grantXpAtStation`, despite its name). Alone, a member's gap to 1 halves in about 277 days.
+    Below the best, the gap between a member and the best shrinks by the same share every day, whatever its size:
+    (1 − `mentorXpGain`) × (1 − `normalXpGain`) of it is left, so it halves in about 92 days, and never closes, since
+    the best's own Education grows too. With the best gone, the next best leads the others in their place, so each of
+    them ends up below where the best would have taken them by the same amount, at most about 0.39 of the best's lead
+    over the next best, about 219 days later, and less after, as everyone nears 1. From 0.2 to 0.6, for example, a
+    member takes about 117 days with a best of 0.8, 133 with one of 0.7, and 277 with nobody better; from 0.7 to 0.8,
+    104 days with a best of 0.8, and 162 with one of 0.7 or alone.
   - Experience, from events: everyone aboard, a step of 0.5 about once a minute while the ship flies faster than
     5 m/s outside a cutscene (`ship-ctrl.gd` `handleExperience`); the pilot, the more the longer the ship has flown
     on through foreseen collisions without hitting anything (`leafOnTheWind`, reset by every impact); the

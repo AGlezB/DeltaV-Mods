@@ -611,7 +611,9 @@ lines in Home and the sidebar; removing a mod removes them.
       `type` (`"bool"` or `"float"`), and a slider its `min`, `max`, `step` and `unit`: CrewCheapHireNotifier's
       *Mentor hiring* among its sliders, which keep their `shown`, and DiveSkipTransit's transit speed among its
       switches, with the `format` of the value shown; `group` puts a DiveSkipTransit setting in one of the screen's
-      groups, and `dimmedWhen` names the switch while which it doesn't apply. `perModel` (DealerNotifier's ship switch)
+      groups, and `dimmedWhen` names the switch while which it doesn't apply; CrewCheapHireNotifier's `enabledWhen`
+      (its *Minimum mentor lead*, which needs *Mentor hiring*) names the switch without which it doesn't apply, and the
+      screen dims and disables its row while that switch is off. `perModel` (DealerNotifier's ship switch)
       is `perJob` for the ship models the dealer can offer; DealerNotifier's other switches, *New* and *Used*, aren't per
       model and have a `group`. `perService` (ServiceNotifier's switch) is the same for the services it watches, by `serviceName`.
       `var cfg`: the current values by key (a dictionary by job, model or service key for a per-job, per-model or

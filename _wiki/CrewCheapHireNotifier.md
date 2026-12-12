@@ -42,18 +42,26 @@ Your crew means everyone you have hired, also those benched or on leave, because
 
 When you have more people in a job than its Crew limit, Your Crew marks the ones over the limit as **Excess**: your
 best-paid in that job, since letting them go saves the most (of two with the same salary, the one with the lower
-Education). With **Mentor hiring** on, the job's mentor is never one of them. You then decide: dismiss them, or raise
-the Crew limit. The badges go as soon as the job is back within its limit. Until then, they don't count as your
-best-paid when the mod judges someone for hire: they are going.
+Education). With **Mentor hiring** on, the job's mentor is never one of them, until they are no longer its mentor
+(see [Mentors](#mentors)): then they are usually the first. You then decide: dismiss them, or raise the Crew limit.
+The badges go as soon as the job is back within its limit. Until then, they don't count as your best-paid when the
+mod judges someone for hire: they are going.
 
 ### Mentors
 
 Every day, the game raises the Education of everyone in a job a little towards the best Education in that job. With
-the **Mentor hiring** setting on, the mod calls the crew member who has it the job's mentor (of two with the same
-Education, the better-paid), and helps you find a better one:
+the **Mentor hiring** setting on, the mod calls the crew member who has it the job's mentor, as long as they are ahead
+of everyone else in the job by at least the **Minimum mentor lead**, and helps you find a better one.
 
-- Someone for hire with a higher Education than your mentor gets a badge too, whatever their salary: **CCHN**, the two
-  numbers, then **Mentor**. Point at it to compare their Education with your mentor's, in percent.
+The best raises everyone else's Education faster than their own grows, so their lead shrinks every day, more slowly
+the smaller it gets, and never quite closes. By the time it is small, they have taught the job most of what they can.
+Once their lead is below the Minimum mentor lead, the job has no mentor: their **Mentor** badge goes, and so does the
+place of their own (below), so they are usually the first marked **Excess**, ready to let go. Two people with the same
+Education at the top lead by nothing, so neither is the mentor; someone alone in a job is its mentor.
+
+- Someone for hire with an Education at least the Minimum mentor lead above your highest in that job gets a badge too,
+  whatever their salary: **CCHN**, the two numbers, then **Mentor**. Point at it to compare their Education with your
+  highest, in percent.
 - A good mentor costs more, so while your mentor is also your best-paid in that job (or paid the same), not counting
   those over the limit, they get a place of their own: the job takes one more person than its Crew limit, shown as
   **+1** after the limit, and the mentor's salary doesn't raise the limit for cheap hires. So when you hire a better
@@ -85,13 +93,14 @@ The first group, *Cheap hire alert*:
 | *Salary threshold* | Anyone earning this much or less counts as cheap. | 1,000 E$ | 0 E$ to 10,000 E$ |
 | *Salary tolerance* | How much more than your best-paid crew member in that job a hire may earn and still count. Below 0 %, how much less they must earn. | 10 % | −50 % to 100 % |
 | *Mentor hiring* | Gives each job a mentor, with a place of their own while they are also your best-paid there, and marks someone who would make a better mentor (see [Mentors](#mentors)). | off | on or off |
+| *Minimum mentor lead* | How far ahead of everyone else in the job a mentor's Education must be for them to stay its mentor, and how far ahead of your highest someone for hire must be to make a better one. Dimmed, and can't be changed, while Mentor hiring is off. | 2 % | 1 % to 10 % |
 
 Then *Crew limit*, one row per job: how many people with that job you want. It starts at 10, so no job is full until
 you lower it, and goes from 0 to 10. Each row shows how many people with that job you have hired, then the limit, with
 +1 while the job's mentor has a place of their own: in green when they are the same, in light red when you have hired
 more. Lower a limit below the people you have, and Your Crew marks the ones over it as **Excess** at once.
 
-![The settings screen, with the Salary threshold selected and its description at the top, then the Cheap hire alert and Crew limit groups at their starting values, each Crew limit row after how many of that job you have hired](images/CrewCheapHireNotifier-settings.png)
+![The settings screen, with the Salary threshold selected and its description at the top, then the Cheap hire alert and Crew limit groups at their starting values, the Minimum mentor lead dimmed while Mentor hiring is off, each Crew limit row after how many of that job you have hired](images/CrewCheapHireNotifier-settings.png)
 
 ## Works with other mods
 
@@ -125,6 +134,10 @@ CrewCheapHireNotifier/Settings.gd SETTINGS.salaryTolerance.max = 1.0 -> 100 %
 CrewCheapHireNotifier/i18n/en.po CREWCHEAPHIRENOTIFIER_SALARY_TOLERANCE = "Salary tolerance" | images/CrewCheapHireNotifier-settings.png
 CrewCheapHireNotifier/Settings.gd SETTINGS.mentorHiring.default = false -> off | images/CrewCheapHireNotifier-settings.png
 CrewCheapHireNotifier/i18n/en.po CREWCHEAPHIRENOTIFIER_MENTOR_HIRING = "Mentor hiring" | images/CrewCheapHireNotifier-settings.png
+CrewCheapHireNotifier/Settings.gd SETTINGS.minMentorLead.default = 0.02 -> 2 % | images/CrewCheapHireNotifier-settings.png
+CrewCheapHireNotifier/Settings.gd SETTINGS.minMentorLead.min = 0.01 -> 1 %
+CrewCheapHireNotifier/Settings.gd SETTINGS.minMentorLead.max = 0.10 -> 10 %
+CrewCheapHireNotifier/i18n/en.po CREWCHEAPHIRENOTIFIER_MIN_MENTOR_LEAD = "Minimum mentor lead" | images/CrewCheapHireNotifier-settings.png
 CrewCheapHireNotifier/Settings.gd SETTINGS.crewLimit.default = 10 | images/CrewCheapHireNotifier-settings.png, images/CrewCheapHireNotifier-hire-with.png
 CrewCheapHireNotifier/Settings.gd SETTINGS.crewLimit.min = 0
 CrewCheapHireNotifier/Settings.gd SETTINGS.crewLimit.max = 10

@@ -13,8 +13,13 @@ const GAME_SHOWER = "res://enceladus/Shower.tscn"
 const GAME_HEADER = "res://enceladus/HeaderWithMoney.tscn"
 const GAME_TUNING_ITEMS = "res://enceladus/Tuning/TuningItems.tscn"
 
-# A Tuning row's value label (enceladus/Tuning/TuningFloatValue.tscn).
+# A Tuning row's value label, its slider and its reset button (enceladus/Tuning/TuningFloatValue.tscn).
 const GAME_ROW_VALUE = "HBoxContainer/Value"
+const GAME_ROW_SLIDER = "HSlider"
+const GAME_ROW_RESET = "HBoxContainer/Reset"
+
+# The opacity of a row while its setting doesn't apply (its `enabledWhen` switch off).
+const DIMMED = 0.4
 
 # The live Tuning screen's description window (enceladus/Tuning.tscn), whose frame the description's copies: the
 # margins around it (and their theme), its panel, and the margins inside it.
@@ -51,6 +56,7 @@ var _scroll = null
 var _items = null
 var _description = null # the description window's text
 var _keys = {} # the setting key of each row of the first group, by the row's label
+var _generalRows = {} # each row of the first group, by its setting's key
 var _limitRows = {} # each crew limit row, by job
 var _colorAtLimit = Color(1, 1, 1) # the crew screens' colour for a better stat, read in setup
 var _colorOverLimit = Color(1, 1, 1) # their colour for a worse stat, read in setup
@@ -156,8 +162,8 @@ func unfocus():
 # row per job named by the job's key, in alphabetical order of the jobs' names. The game's Labels translate every
 # title and row name. A crew limit row shows how many of its job you have hired before its value (_hiredFormat), in a
 # colour by how the two compare (_colorCrewLimit): the rows' first tuningChanged, from their _ready, comes before the
-# group's connection, so the value is coloured here first. The description is empty until the first row takes the
-# focus.
+# group's connection, so the value is coloured here first. A row whose setting doesn't apply is dimmed and disabled
+# (_enableRows). The description is empty until the first row takes the focus.
 func _fill():
 	_description.text = ""
 	_keepDescriptionHeight()
@@ -169,6 +175,7 @@ func _fill():
 	_items.size_flags_horizontal = SIZE_EXPAND_FILL
 	_scroll.add_child(_items)
 	_keys = {}
+	_generalRows = {}
 	_limitRows = {}
 	var general = {}
 	for key in CrewCheapHireNotifier.SETTINGS:
@@ -177,7 +184,10 @@ func _fill():
 			general[label] = _row(key, _settings.getValue(key))
 			_keys[label] = key
 	if not general.empty():
-		_addGroup(GROUP_LABEL, null, general)
+		var group = _addGroup(GROUP_LABEL, null, general)
+		for row in group.get_children():
+			if "tuningItem" in row and _keys.has(row.tuningItem):
+				_generalRows[_keys[row.tuningItem]] = row
 	for key in CrewCheapHireNotifier.SETTINGS:
 		if _settings.isPerJob(key):
 			var rows = {}
@@ -191,8 +201,27 @@ func _fill():
 					if "tuningItem" in row:
 						_limitRows[row.tuningItem] = row
 						_colorCrewLimit(row.tuningItem)
+	_enableRows()
 	if _items.get_child_count() > 0:
 		Tool.deferCallWhenIdle(_items.get_child(0), "focus")
+
+# A row of the first group whose setting names a switch in `enabledWhen` is dimmed and disabled while that switch is
+# off: its slider doesn't move and its reset button does nothing. It still takes the focus, so the window shows its
+# description, which tells what it needs.
+func _enableRows():
+	for key in _generalRows:
+		var toggle = CrewCheapHireNotifier.SETTINGS[key].get("enabledWhen", "")
+		if toggle == "":
+			continue
+		var enabled = bool(_settings.getValue(toggle))
+		var row = _generalRows[key]
+		row.modulate.a = 1.0 if enabled else DIMMED
+		var slider = row.get_node_or_null(GAME_ROW_SLIDER)
+		if slider is Slider:
+			slider.editable = enabled
+		var reset = row.get_node_or_null(GAME_ROW_RESET)
+		if reset is BaseButton:
+			reset.disabled = not enabled
 
 # Room for DESCRIPTION_LINES lines in the description, as Godot sizes an autowrapping Label: its font's height per line
 # and its line spacing between lines. Run in the tree, where the theme gives both.
@@ -276,9 +305,12 @@ func _colorCrewLimit(job):
 		label.modulate = _colorBelowLimit
 
 # A row emits this when it gets the focus too (TuningFloatValue.gd _focus, TuningBoolValue.gd _focus), with its value
-# unchanged, and then setValue stores nothing. In a per-job setting's group, the row is the job; a crew limit row's
-# format and colour follow its value, on every move of its slider and its reset too, and every crew limit row's follow
-# the mentor hiring switch. The window shows the row's setting's description, which the Label translates, as Tuning.gd
+# unchanged, and then setValue stores nothing. A switch then sends the `current` of its row's dictionary, which it
+# never updates itself (a slider keeps its own, TuningFloatValue.gd changed): setting it here keeps a switch from going
+# back when it gets the focus again. In a per-job setting's group, the row is the job; a crew limit row's format and
+# colour follow its value, on every move of its slider and its reset too, and every crew limit row's follow the mentor
+# hiring switch and the minimum mentor lead, which decide whether a job has a mentor slot. The rows that need a switch
+# follow it (_enableRows). The window shows the row's setting's description, which the Label translates, as Tuning.gd
 # tuningChanged does, so it follows the selection.
 func _onTuningChanged(group, item, to, _protocol):
 	var key = group if CrewCheapHireNotifier.SETTINGS.has(group) else _keys[item]
@@ -287,8 +319,11 @@ func _onTuningChanged(group, item, to, _protocol):
 		if group == "crewLimit":
 			_refreshCrewLimit(item)
 	else:
+		if _generalRows.has(key):
+			_generalRows[key].tune.current = to
 		_settings.setValue(key, _settings.fromShown(key, to))
-		if key == "mentorHiring":
+		if key == "mentorHiring" or key == "minMentorLead":
 			for job in _limitRows:
 				_refreshCrewLimit(job)
+		_enableRows()
 	_description.text = CrewCheapHireNotifier.SETTINGS[key].label + DESCRIPTION_SUFFIX
