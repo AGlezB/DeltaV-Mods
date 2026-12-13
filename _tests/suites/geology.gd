@@ -1114,6 +1114,18 @@ func run():
 	check("another piece in the MPU's slot: REFUELING_NO_MPU, none", rst.refuelingProblem() == model.REFUELING_NO_MPU and chosenAre(rs, rHud, [tc], []))
 	rs.shipConfig.cargo.equipment = ru.systemName
 	check("the MPU again: no problem, picked", rst.refuelingProblem() == "" and chosenAre(rs, rHud, [tc], [tc]))
+	# An MPU on a part that moves, as the EIME's on its claws (ships/EIME.tscn): a child of that part, which the ship
+	# keeps in externalSystems (MineralProcessingUnit.gd registerExternal).
+	var claw = Node2D.new()
+	rs.remove_child(ru)
+	claw.add_child(ru)
+	rs.add_child(claw)
+	rs.externalSystems.append(ru)
+	check("an MPU on a part that moves, in the ship's externalSystems (the EIME's claws): found, no problem, picked", rst.mpu() == ru and rst.refuelingProblem() == "" and chosenAre(rs, rHud, [tc], [tc]))
+	rs.externalSystems.erase(ru)
+	claw.remove_child(ru)
+	rs.add_child(ru)
+	claw.free()
 	rst.setEnabled(false)
 	check("the switch at the top off: the game decides again", not rst.isRefueling() and asGame(rs, tc, [rHud], [true]))
 	rst.setEnabled(true)
@@ -1205,6 +1217,20 @@ func run():
 	check("the cradle's row and a drone plant's, each on a hardpoint, and a copy of the HUD's: only the pick", chosenAre(rs, rCradle, wAll, [wBest]) and chosenAre(rs, rDrones, wAll, [wBest]) and chosenAre(rs, rHud.duplicate(true), wAll, [wBest]))
 	rs.reactiveMass = rs.reactiveMassMax
 	check("the tank at the target: none, on the wide rows too", chosenAre(rs, rHud, wAll, []) and chosenAre(rs, rArm, wAll, []))
+	# The arm on a hardpoint on a part that moves, as the ND-LIS Kitsune's on its front (ships/kitsune.tscn): a child of
+	# that part, which the ship keeps in externalSystems (ships/WeaponSlot.gd registerExternal).
+	var wArmSlot = wSlots[0]
+	var wFront = Node2D.new()
+	rs.remove_child(wArmSlot)
+	wFront.add_child(wArmSlot)
+	rs.add_child(wFront)
+	rs.externalSystems.append(wArmSlot)
+	rs.reactiveMass = rs.reactiveMassMax - 1000
+	check("the arm on a hardpoint on a part that moves, in the ship's externalSystems (the ND-LIS Kitsune's front): its row lets every candidate through", chosenAre(rs, rArm, wAll, wAll))
+	rs.externalSystems.erase(wArmSlot)
+	wFront.remove_child(wArmSlot)
+	rs.add_child(wArmSlot)
+	wFront.free()
 
 	# The shade of each candidate (_geologyByMassShade), for its info box, while the Iron rule doesn't act its waste
 	# share: the kg the MPU would vent and those of the minerals switched off, over those and the water it strips; -1 for

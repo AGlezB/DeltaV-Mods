@@ -1,5 +1,15 @@
 # GeologyByMass - Changes
 
+## 3.5.1
+- Fix: on the *Eon Interstellar Model E*, the mod didn't find the *NDMPU*, the *Mitsudaya-Starbus MSU* or the
+  *Voyager RSLS Fabrication Plant*, which that ship carries on its claws: Refueling mode showed *Refueling mode (ERROR:
+  No MPU)*, and *Count chunks in the cargo hold* counted none of the hold's chunks. The mod now looks for the MPU among
+  the ship's pieces where the game looks for its systems: its children, and those it keeps in `externalSystems`.
+- The wide rows (the HUD's and the arm's) are looked for among those same pieces. Nothing changes on any ship today:
+  the one hardpoint kept there, the *ND-LIS Kitsune*'s on its front, can't take the arm.
+- `Settings.gd`: new `pieces()`, which `mpu()` and `Code.gd`'s `_geologyByMassRows()` read.
+- README: the ship's pieces, `mpu()` and the wide rows.
+
 ## 3.5.0
 - The *Iron rule*'s iron to keep can now be set to none (`IRON_TARGET`'s min lowered): the rule then keeps iron's
   switch off, for a ship that wants no iron at all.

@@ -469,20 +469,34 @@ func isRefueling() -> bool:
 	var saved = _saved()
 	return _appliesIn(saved) and _switchOf(saved, "refueling", REFUELING)
 
+# The ship's pieces, where the game looks for its systems (ship-ctrl.gd getSystemsFiredBy): its children, and those on
+# a part that moves, which the ship keeps in externalSystems instead (registerExternal: the EIME's MPUs on its claws,
+# ships/EIME.tscn; the ND-LIS Kitsune's hardpoint on its front, ships/kitsune.tscn). Those queued for deletion are left
+# out.
+func pieces() -> Array:
+	var out = []
+	if not is_instance_valid(_ship):
+		return out
+	var all = _ship.get_children()
+	if "externalSystems" in _ship:
+		all += _ship.externalSystems
+	for piece in all:
+		if is_instance_valid(piece) and not piece.is_queued_for_deletion():
+			out.append(piece)
+	return out
+
 # The ship's MPU: the piece its config names in MPU_SLOT, when that piece is an MPU (it has a remass efficiency,
-# ships/modules/MineralProcessingUnit.gd); null with nothing there or cargo baffles. Every MPU a ship can take is a child
-# of the ship, and the ones its config doesn't name remove themselves (MineralProcessingUnit.gd _ready).
+# ships/modules/MineralProcessingUnit.gd); null with nothing there or cargo baffles. Every MPU a ship can take is one of
+# its pieces, and the ones its config doesn't name remove themselves (MineralProcessingUnit.gd _ready).
 func mpu():
 	if not is_instance_valid(_ship) or not _ship.has_method("getConfig"):
 		return null
 	var fitted = _ship.getConfig(MPU_SLOT)
 	if fitted == null:
 		return null
-	for child in _ship.get_children():
-		if not "remassEfficiency" in child or not "systemName" in child or child.is_queued_for_deletion():
-			continue
-		if child.systemName == fitted:
-			return child
+	for piece in pieces():
+		if "remassEfficiency" in piece and "systemName" in piece and piece.systemName == fitted:
+			return piece
 	return null
 
 # What stops Refueling mode, as the key of the tab's error line (REFUELING_NO_MPU, REFUELING_NO_REMASS,

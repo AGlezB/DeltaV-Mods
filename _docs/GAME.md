@@ -804,11 +804,12 @@ in that mineral's colour.
 
 ## Hardpoint
 
-An inline hardpoint may be nested (the *ND-LIS Kitsune*'s is `Front/WeaponSlot`). A placeholder of
-`weapons/WeaponSlot.tscn` stores only the values it overrides (RA-TRTL's and the *Vulture Prospector*'s main hardpoint
-leaves `slot` to the scene's own, `main`). A hardpoint the config names nothing for gets its node's `default` when the
-ship enters the tree: `SYSTEM_NONE`, nothing, on every model the dealer sells. The *Equipment* screen offers None on
-every hardpoint, free, as its default (`enceladus/Upgrades/WeaponSlotUpgrade.tscn`).
+An inline hardpoint may be nested (the *ND-LIS Kitsune*'s is `Front/WeaponSlot`, with `registerExternal`, so the game
+finds it in the ship's `externalSystems`: see [MPU](#mpu)). A placeholder of `weapons/WeaponSlot.tscn` stores only
+the values it overrides (RA-TRTL's and the *Vulture Prospector*'s main hardpoint leaves `slot` to the scene's own,
+`main`). A hardpoint the config names nothing for gets its node's `default` when the ship enters the tree:
+`SYSTEM_NONE`, nothing, on every model the dealer sells. The *Equipment* screen offers None on every hardpoint, free,
+as its default (`enceladus/Upgrades/WeaponSlotUpgrade.tscn`).
 
 ## HYBRID
 
@@ -1001,6 +1002,11 @@ the MPU is `enabled` (the OMS *Mechanic* tab's switch), it works on each chunk i
   Fabrication Plant* (`SYSTEM_CARGO_MPU_FAB`; 40, 0.5, 0.6, which also prints nanodrone parts and mass driver slugs from
   stored ore, `dronePrintTime`, `bulletPrintTime`), the *Mitsudaya-Starbus MSU* (`SYSTEM_CARGO_MPUSML`; 100, 0.9, and
   no remass: its water is lost) and the *Antonoff Ore Purifier* (see [Antonoff Ore Purifier](#antonoff-ore-purifier)).
+- Where it sits: every model a ship can take is in its scene, and the ones its config's `cargo.equipment` doesn't name
+  remove themselves (`_ready`). Most are children of the ship; the EIME's *NDMPU*, *Mitsudaya-Starbus MSU* and
+  *Voyager RSLS Fabrication Plant* sit on its claws (`ships/EIME.tscn`, `Beak/Claw Right` and `Beak/Claw Left`), with
+  `registerExternal`, which puts the one fitted in the ship's `externalSystems`: the game looks for a ship's systems
+  there as well as among its children (`ship-ctrl.gd` `getSystemsFiredBy`, `fillInSystems`).
 - Ice: an object that scans as H2O and takes energy damage (`getScan`, `applyEnergyDamage`) is melted into remass by
   the damage done to it.
 

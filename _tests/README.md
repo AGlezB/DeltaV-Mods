@@ -430,21 +430,24 @@ MassDriverLeadAim.
   `hud.config`; where the game decides, each answer is compared with the same ship on the game's own script (the bottom
   of the script chain, whatever extends it). For Refueling mode, the ship's MPU is `harness/geology_mpu.gd` (what the
   mod reads of the game's `MineralProcessingUnit.gd`, with its defaults), a child of the ship named by its
-  `cargo.equipment`; the chunks in its hold, and those coming into it through the game's `processEnteringCargoBay`, are
+  `cargo.equipment` (once a child of a node of the ship instead, listed in the ship's `externalSystems`, as the EIME's
+  MPUs on its claws); the chunks in its hold, and those coming into it through the game's `processEnteringCargoBay`, are
   `harness/geology_chunk.gd`; the chunks to be seen are static bodies in the tree, on or off the screen (no camera: the
   canvas is the screen); the Transit reserve comes from a ship whose script extends the game's with a `sensorGet` that
   gives it for `return.fuel`; the wide rows, from children of the ship: a HUD stub (a `mineralConfig` and an
   `isValidMineralTarget`), and hardpoints (`harness/weapon_slot.gd`, holding its piece as `system`, as the game mounts
   one) holding `harness/geology_system.gd` as the AR-1500 arm and, without `pickupOnlyMineralTargets`, as the NT Mining
-  Companion's cradle, a drone plant stub (a `mineralConfig` alone), and nothing. The info box: the game's
-  `MineralMark.gd` (with the mod, its extension), out of the tree, with the parts of `hud/MineralMark.tscn` it reads (a
-  `PanelContainer` with a style of the game's border, its `GridContainer` of Labels, the `Price` Label, and an
-  `AnimationPlayer` with the game's `PopIn`, `harness/geology_popin.tres`). The Geologist tab: a list of the game's
-  `SystemMineralList.gd` (with the mod, its extension) added to that OMS's Geologist tab, where the game nests it,
-  building its rows on the stub ship's `systemsChanged` (`getSystems`): the HUD itself, and stubs
-  (`harness/geology_system.gd`) of an arm and of a cargo container's dock (`onlyMinerals`). The full cargo alarm: the game's `hud/trtl/ProcessedCargoManifest.gd` (with
-  the mod, its extension) added to the stub ship, which it takes for its reader, and which gives it the stored ore and
-  counts its alarms (`soundAlert`); the `Settings` stub has the game's `reduceFlicker` it reads. The line on the
+  Companion's cradle, a drone plant stub (a `mineralConfig` alone), and nothing (the arm's hardpoint once a child of a
+  node of the ship instead, listed in the ship's `externalSystems`, as the *ND-LIS Kitsune*'s on its front). The info
+  box: the game's `MineralMark.gd` (with the mod, its extension), out of the tree, with the parts of
+  `hud/MineralMark.tscn` it reads (a `PanelContainer` with a style of the game's border, its `GridContainer` of
+  Labels, the `Price` Label, and an `AnimationPlayer` with the game's `PopIn`, `harness/geology_popin.tres`). The
+  Geologist tab: a list of the game's `SystemMineralList.gd` (with the mod, its extension) added to that OMS's
+  Geologist tab, where the game nests it, building its rows on the stub ship's `systemsChanged` (`getSystems`): the HUD
+  itself, and stubs (`harness/geology_system.gd`) of an arm and of a cargo container's dock (`onlyMinerals`). The full
+  cargo alarm: the game's `hud/trtl/ProcessedCargoManifest.gd` (with the mod, its extension) added to the stub ship,
+  which it takes for its reader, and which gives it the stored ore and counts its alarms (`soundAlert`); the
+  `Settings` stub has the game's `reduceFlicker` it reads. The line on the
   geologist reads the crew from the `CurrentGame` stub's `state.crew`, with the game's `getCrewNumberWithRole`,
   `getCrewStats` and the geologist's line of `deriveStats`, and names the stat with a test translation of the game's
   key for it. The mod's settings descriptions come from its `Settings.gd`. Checks that the tab comes right after the
@@ -513,13 +516,16 @@ MassDriverLeadAim.
   below it); the restart gap (once the target is reached, none with one step of `REFUEL_TARGET`'s slider wanted, picked
   with more; then picked down to 1 kg wanted, none at the target and none again with 1 kg; Refueling mode switched off
   and on starting from the gap); the MPU switched off, making no remass or another piece in its slot (each problem's
-  key, none picked), and the MPU back; the switch at the top off, the game decides; the efficiencies at a tuned speed as
-  the game's `getParameters`; the picks kept for `_GEOLOGY_BY_MASS_REFUEL_INTERVAL`. The Transit
-  reserve (the target 50 %): above the target, not counted with its switch off, the target with it on, none once
-  reached; above the tank, up to the full tank; below the target, the target. The wide rows: the HUD's and the arm's,
-  the arm on a hardpoint, let every candidate through (beyond what is wanted, with a mineral switched off, off screen),
-  the cradle's and a drone plant's, each on a hardpoint, and a copy of the HUD's row only the pick; none on any row with
-  the tank at the target (GeologyByMass 3.3.0, which looked for the arm among the ship's children, fails the arm's). The
+  key, none picked), and the MPU back, also on a part that moves, in the ship's `externalSystems` (found, picked); the
+  switch at the top off, the game decides; the efficiencies at a tuned speed as the game's `getParameters`; the picks
+  kept for `_GEOLOGY_BY_MASS_REFUEL_INTERVAL`. The Transit reserve (the target 50 %): above the target, not counted
+  with its switch off, the target with it on, none once reached; above the tank, up to the full tank; below the
+  target, the target. The wide rows: the HUD's and the arm's, the arm on a hardpoint, let every candidate through
+  (beyond what is wanted, with a mineral switched off, off screen), the cradle's and a drone plant's, each on a
+  hardpoint, and a copy of the HUD's row only the pick; none on any row with the tank at the target (GeologyByMass
+  3.3.0, which looked for the arm among the ship's children, fails the arm's); the arm's row still lets every candidate
+  through with its hardpoint on a part that moves, in the ship's `externalSystems`. GeologyByMass 3.5.0, which looked
+  for the MPU and the rows among the ship's children alone, fails that check and the MPU's on a part that moves. The
   shades
   (`_geologyByMassShade`), the waste share while the Iron rule doesn't act: none for a chunk with nothing wasted, a
   mineral switched off counting on screen or off, the ore the MPU would vent counting with its storage full; iron
@@ -1543,7 +1549,7 @@ MassDriverLeadAim.
   `boot` 5 (3 control checks with `-Mods @()`), `lidar` 73 (74 with HideStarfield too, in both load orders; 4 control
   checks with `-Mods @()`), `hud` 13 (the same with
   LidarContactCallout too; 3 control checks with `-Mods @()`), `crew` 273 (277 with CrewPerfectSort too, in both load
-  orders; the same 273 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 285 (the same with
+  orders; the same 273 with DealerNotifier too; 3 control checks with `-Mods @()`), `geology` 287 (the same with
   DiveSkipTransit too, in both load orders, with LidarContactCallout too, and with WeaponMaxPowerSwitch too, in both;
   6 control checks with `-Mods @()`),
   `fleet` 98 (the same with ShipHighlightTypeAndPrice and ShipSortByTypeAndPrice too, and with ShipSaleAdvisor too, in

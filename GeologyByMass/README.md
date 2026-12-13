@@ -230,10 +230,13 @@ Geologist tab to the game's developers, check that it also happens without the m
   the drone plants ask about every chunk in reach: for the wide rows (`_geologyByMassWideRows`), every candidate
   (`_geologyByMassFuel`, by hash), for the others the pick (`_geologyByMassChosen`, by hash). `_geologyByMassChoose()`
   works out both, and gives none unless `Settings.gd` `isRefueling()`, and `refuelingProblem()` is empty: the ship's
-  MPU (`mpu()`: the child the config's `cargo.equipment` names, `MPU_SLOT`, the MPU's `slot`, when it has a
-  `remassEfficiency`; every MPU a ship can take is a child of the ship, and the ones the config doesn't name remove
+  MPU (`mpu()`: the piece the config's `cargo.equipment` names, `MPU_SLOT`, the MPU's `slot`, when it has a
+  `remassEfficiency`; every MPU a ship can take is one of its pieces, and the ones the config doesn't name remove
   themselves, `MineralProcessingUnit.gd` `_ready`) is fitted, makes remass and is `enabled` (the Mechanic tab's
-  switch); else the problem is the key of the tab's error line.
+  switch); else the problem is the key of the tab's error line. The ship's pieces (`pieces()`) are where the game looks
+  for its systems (`ship-ctrl.gd` `getSystemsFiredBy`): the ship's children, and the pieces on a part that moves,
+  which the ship keeps in `externalSystems` instead (`registerExternal`: the EIME's MPUs on its claws,
+  `ships/EIME.tscn`; the *ND-LIS Kitsune*'s hardpoint on its front, `ships/kitsune.tscn`).
   - The MPU (`ships/modules/MineralProcessingUnit.gd` `_physics_process`, on the chunks in its area): while a chunk's
     `fillerContent` is above `_GEOLOGY_BY_MASS_WATER_LEFT` and its mass above `_GEOLOGY_BY_MASS_MASS_LEFT`, it strips
     the water at its tuned speed into `remassEfficiency`^(2 - ratio) of remass, clamped to `reactiveMassMax`, the ratio
@@ -265,9 +268,10 @@ Geologist tab to the game's developers, check that it also happens without the m
   - **The wide rows** (`_geologyByMassRows()`): the `mineralConfig` of the HUD (with `isValidMineralTarget`:
     `hud/Hud.gd`, a child of the ship, which the info boxes ask through `hud/AutopilotOverlay.gd`) and of the AR-1500
     arm (`ships/modules/DockingArm.gd` with `pickupOnlyMineralTargets`: `ships/modules/SalvageArm.tscn`). The arm is
-    mounted on a hardpoint, a child of the ship that holds it as its `system` (`ships/WeaponSlot.gd`,
-    `weapons/WeaponSlot.tscn`), through which the *Geologist* tab reads its row too (`hud/SystemMineralList.gd`), so
-    the mod looks at the piece each child holds, or at the child itself where it holds none. Each system passes its own
+    mounted on a hardpoint, one of the ship's pieces (`pieces()`, above), that holds it as its `system`
+    (`ships/WeaponSlot.gd`, `weapons/WeaponSlot.tscn`), through which the *Geologist* tab reads its row too
+    (`hud/SystemMineralList.gd`, from the ship's systems, `externalSystems` among them), so the mod looks at the piece
+    each of the ship's pieces holds, or at that piece itself where it holds none. Each system passes its own
     dictionary as it is, and Godot 3 compares dictionaries by reference, so the row is told by the dictionary itself.
     The NT Mining Companion's cradle is a `DockingArm` without `pickupOnlyMineralTargets`, and a drone plant has
     neither, so they get the pick.
@@ -483,7 +487,8 @@ Geologist tab to the game's developers, check that it also happens without the m
   `DockingArm.gd` and `drone-plant.gd` `_ready` start theirs), `getMinMass(mineral)` / `setMinMass(mineral, kg)`, and
   `massRule()`, the same reads for the rule with the entry read once (above); `alarmSkipped()`, the minerals switched
   off while the mod applies and the alarm's switch is on, else none, read once for the list, which asks every frame;
-  `isRefueling()`, the mod applying and Refueling mode's switch on; `mpu()` and `refuelingProblem()` (above).
+  `isRefueling()`, the mod applying and Refueling mode's switch on; `pieces()`, `mpu()` and `refuelingProblem()`
+  (above).
   `isAutoDisable()` / `setAutoDisable(how)`, `isCountHold()` / `setCountHold(how)`, `countsHold()`,
   `getReenableFree()` / `setReenableFree(exponent)` and `reenableFreeKg()`, `isIronRule()` / `setIronRule(how)`,
   `getIronTarget()` / `setIronTarget(kg)`, `ironTargetMax()`, `ironTargetKg()`, `ironRuling()`, `setIronByRule(on)`,
@@ -550,10 +555,10 @@ Geologist tab to the game's developers, check that it also happens without the m
 - Tested only outside the game, in a headless Godot 3.6 (the `geology` suite of the repository's test harness): the
   rule on ships of the game's `ship-ctrl.gd`, out of the tree, with the HUD's row and an arm's or drone plant's row,
   compared with the game's own script where the game decides; Refueling mode on such ships, with chunks on and off
-  screen, in the hold, held or targeted, a stub of the MPU and every storage case: the pick (unneeded iron last), the
-  water it strips, the restart gap, the Transit reserve, the wide rows (a stub of the HUD as a child of the ship, and
-  of the arm, the cradle and a drone plant, each on a stub of a hardpoint) and the shades, split while the Iron rule
-  acts; the info box with the game's `MineralMark.gd` and the parts of its scene it reads, its `PopIn` among them; the
+  screen, in the hold, held or targeted, a stub of the MPU (also on a part that moves, in `externalSystems`) and every
+  storage case: the pick (unneeded iron last), the water it strips, the restart gap, the Transit reserve, the wide rows
+  (a stub of the HUD as a child of the ship, and of the arm, the cradle and a drone plant, each on a stub of a
+  hardpoint, the arm's also on a part that moves) and the shades, split while the Iron rule acts; the info box with the game's `MineralMark.gd` and the parts of its scene it reads, its `PopIn` among them; the
   minerals switched off when their storage is full and back on with room, the hold counted (chunks entering through
   the game's `processEnteringCargoBay`), the Iron rule and *Bypass mode*, on such ships; the alarm with the game's
   `ProcessedCargoManifest.gd` on a stub ship; the start of a dive on such ships, built as `Game.gd` builds the
