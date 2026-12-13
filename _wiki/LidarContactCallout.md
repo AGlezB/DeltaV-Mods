@@ -70,7 +70,7 @@ on the LIDAR among the chunks. You also get a rough bearing and distance for con
 <details>
 <summary><b>SPOILER ALERT</b>: the anomalous contacts (click to show)</summary>
 
-The Serenity torbernite crystal, the Icosahedral ice crystal, the Singularity Core the Hybrid leaves behind (a strange
+The Serenity torbernite crystal, the Icosahedral ice crystal, the Singularity Core HYBRID leaves behind (a strange
 ship), a red car floating in the rings, and the AI core ATLAS leaves behind (a drone that hunts rogue AI), the only one
 of them with a transponder.
 
