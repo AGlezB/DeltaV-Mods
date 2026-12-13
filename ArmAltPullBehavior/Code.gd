@@ -71,6 +71,14 @@ const TURN_SHARE = 1.0
 # _lockTurnLimit). Below 1, as the flight computer overshoots a turn limit at the start of a turn. Tuned value.
 const LOCK_TURN_SHARE = 0.8
 
+# While feeding, the share of the arm's strength at the target's speed (see _strengthAt) that the target's own movement
+# relative to the hull may use, once it is held against the ship's motion: the bend's pull, the turn's sideways throw
+# and the braking before the rotors / claws (see _pullTo). Below 1, as the arm's pull falls short of the formula when
+# the ship's energy runs short. Tuned value: in the test harness, chunks came in about as fast as at 1.0, and faster
+# than at 0.5; in the real game, no chunk fed at it, on any ship with a grinder or an excavator that can mount the arm,
+# hit the hull hard enough to count as an impact or was lost.
+const FEED_STRENGTH_SHARE = 0.7
+
 # How the game counts a hit on the ship's hull (ships/ship-ctrl.gd _integrate_forces): the speed of the body that hits
 # it relative to the hull at the point of contact, squared, times the lighter one's mass, over IMPACT_ENERGY_DIVISOR;
 # above IMPACT_ENERGY_LIMIT it is an impact, which damages the ship's systems near it: its thrusters, its arm, its
@@ -80,10 +88,11 @@ const IMPACT_ENERGY_DIVISOR = 2000.0
 const IMPACT_ENERGY_LIMIT = 100.0
 
 # The share of IMPACT_ENERGY_LIMIT that a hit on the hull by a target the mod pulls may reach (see _hitSpeed). Below 1,
-# to allow for the target's spin (the grinder's rotors spin it) and the ship's turn at the point of contact, and for the
-# target lagging behind the speed the mod wants. Tuned value: the highest share at which, in the real game, no chunk fed
-# into the Vulture Prospector's hold (every mineral, from ahead, from the side and from beside the nose, the ship
-# steady or turning, at 60 and 165 physics steps a second) hit the hull hard enough to count as an impact.
+# to allow for the target's spin (the grinder's rotors spin it) and the ship's turn at the point of contact. Tuned
+# value: in the real game, chunks fed into the Vulture Prospector's hold (every mineral, from ahead, from the side and
+# from beside the nose, the ship steady or turning, at 60 and 165 physics steps a second) hit the hull hard enough to
+# count as an impact at 1.0, and came within a tenth of one at 0.8; at this share the hardest hit, on any ship with a
+# grinder or an excavator that can mount the arm, stayed under three quarters of one.
 const HIT_ENERGY_SHARE = 0.7
 
 var _active = false # a salvage arm on a ship
@@ -142,14 +151,11 @@ func _readChunkRadius() -> float:
 # Where targets may be brought in: an opening in the red line, and a corridor as wide as the opening
 # that runs on from it towards the ship, along the direction the arm faces (its local up).
 # The opening is measured from tip to tip, between the points of the two rotors / claws of the ship's
-# grinder or excavator that reach farthest ahead, but never wider than what the hold behind them lets a chunk into
-# without touching the hull (see _mouthHalf): feeding opens the grinder wider than the Vulture Prospector's hold. The
-# red line is the front of the rotors / claws moved forward by _clearance. The rotors and claws move (the beak opens),
-# so this is measured every time.
+# grinder or excavator that reach farthest ahead. The red line is the front of the rotors / claws moved forward by
+# _clearance. The rotors and claws move (the beak opens), so this is measured every time.
 # Returns [tip (the middle of the two), half the width of the opening, how far ahead of the tip the
-# red line is, how far ahead of the tip the front of the rotors / claws is, half the width from tip to tip before the
-# cut to the hold], or null for a ship without a grinder or excavator with two rotors / claws (the OCP-209, for one):
-# the mod leaves such ships to the game.
+# red line is, how far ahead of the tip the front of the rotors / claws is], or null for a ship without a grinder or
+# excavator with two rotors / claws (the OCP-209, for one): the mod leaves such ships to the game.
 func _entry():
 	var axis = Vector2(0, -1).rotated(global_rotation)
 	var lateral = axis.rotated(PI / 2)
@@ -165,38 +171,8 @@ func _entry():
 				var fb = _frontPoint(b, axis)
 				var half = abs((fa - fb).dot(lateral)) / 2.0
 				var front = max(0.0, max((fa - tip).dot(axis), (fb - tip).dot(axis)))
-				var gap = half
-				half = _mouthHalf(tip, axis, lateral, front, half)
-				return [tip, half, front + _clearance, front, gap]
+				return [tip, half, front + _clearance, front]
 	return null
-
-# Half the opening `half`, cut down to what the hold behind the rotors / claws lets a chunk into: the largest offset
-# across from the middle (`tip`) at which a circle as big as a chunk, swept from the front of the rotors / claws
-# (`front` ahead of the tip) straight back to the red line's clearance behind the tip, touches none of the ship's
-# collision shapes (see _hitsHull); the smaller of the two sides, to a sixteenth of a chunk's radius. A chunk farther
-# out would scrape the hull there, before it counts as cargo (see IMPACT_ENERGY_LIMIT). `half` as it is where even the
-# middle touches the hull (no hold to measure).
-func _mouthHalf(tip: Vector2, axis: Vector2, lateral: Vector2, front: float, half: float) -> float:
-	var start = tip + axis * front
-	var end = tip - axis * _clearance
-	if _hitsHull(start, end, _body):
-		return half
-	var mouth = half
-	for side in [1.0, -1.0]:
-		var out = lateral * side * half
-		if not _hitsHull(start + out, end + out, _body):
-			continue
-		var lo = 0.0
-		var hi = half
-		while hi - lo > _radius / 16.0:
-			var mid = (lo + hi) / 2.0
-			var o = lateral * side * mid
-			if _hitsHull(start + o, end + o, _body):
-				hi = mid
-			else:
-				lo = mid
-		mouth = min(mouth, lo)
-	return mouth
 
 # An excavator's two claws, [left, right], each null if missing. _entry runs every physics frame and find_node searches
 # the whole excavator, so they are found once per excavator, and again only if one found is gone.
@@ -235,8 +211,11 @@ func _frontPoint(part, axis: Vector2) -> Vector2:
 # across the rotors / claws or the hull:
 # - While feeding, with an opening wide enough for a chunk, the mod always pulls the target, along the path
 #   _pathAt gives for where it is: straight in where it can be, otherwise round and in, never stopping it.
-#   Where a chunk moved that way for the red line's clearance would touch the hull, the target is pulled
-#   straight forward instead, in the direction the arm faces, at least to a chunk's radius past the red line.
+#   Outside the opening, where a chunk moved that way for the red line's clearance would touch the hull, the target is
+#   pulled straight forward instead, in the direction the arm faces, at least to a chunk's radius past the red line. In
+#   the opening (between the rotors / claws, behind their front) the way in is the hold, never forward: a chunk that
+#   comes in at an angle runs on across the opening before the arm turns it, and pulled forward there it would go back
+#   out and round again.
 # - While not feeding, the mod holds the target at the dock slot, as the game would, but against the
 #   ship's motion (see _pullTo); while the ship turns or brakes, a light target is held closer to the ship (see
 #   _updateCloser), on the way from the dock slot to the middle of the opening a chunk's radius past the
@@ -246,11 +225,8 @@ func _frontPoint(part, axis: Vector2) -> Vector2:
 #   back to straight forward only when it is a little (a chunk's radius, or half the opening if that is
 #   less) outside the corridor and a chunk's radius behind the red line, so a target near the line or the
 #   corridor's edge does not switch back and forth.
-# - Where the opening from tip to tip is narrower than a chunk (a closed beak), a fed target is pulled straight forward
-#   to a chunk's radius past the red line and held there until the beak opens. Measured before the cut to the hold
-#   (see _mouthHalf), which gives how far from the middle a chunk's centre may pass, not how wide the opening is: a
-#   hold barely wider than a chunk (the K37's) lets a centred chunk in, and cut that small, the open beak would
-#   count as closed.
+# - Where the opening is narrower than a chunk (a closed beak), a fed target is pulled straight forward to a chunk's
+#   radius past the red line and held there until the beak opens.
 # `entry` is _entry()'s result (it is measured here if not given).
 # Returns the offset from the place the target is pulled to (the pull goes against it; while feeding,
 # the offset from the middle of the rotors / claws), or null if the ship is not covered by the mod.
@@ -270,14 +246,15 @@ func _outside(entry = null):
 	var ahead = off.dot(axis) - entry[2] # how far ahead of the red line
 	_toFront = off.dot(axis) - entry[3]
 	var outside = abs(off.dot(lateral)) - entry[1] # how far outside the corridor
-	var open = entry[4] >= _radius
+	var open = entry[1] >= _radius
 	var margin = min(_radius, entry[1] / 2.0)
 	var feeding = feed > 0
 	if feeding and open:
 		_lastTarget = target
 		_parking = false
 		var way = _pathAt(off, entry)
-		if _hitsHull(target.global_position, target.global_position + way[0] * _clearance, _body):
+		var inOpening = outside <= 0 and off.dot(axis) <= entry[3]
+		if not inOpening and _hitsHull(target.global_position, target.global_position + way[0] * _clearance, _body):
 			_passThrough = ahead < _radius
 			return - axis * max(_radius - ahead, _radius)
 		_way = way
@@ -316,7 +293,8 @@ func _outside(entry = null):
 # one, but no farther than the line through the opposite one's front point, or it would reach that one's outer half.
 # The paths keep a margin inside both (a chunk's radius, or half the opening's half-width if that is less): the arm
 # turns a chunk slowly, and a ship turning under its pull moves the opening sideways.
-# - Between the rotors / claws already: straight in, along the direction the arm faces.
+# - Between the rotors / claws already: in, towards the middle of the hold, the red line's clearance deeper in, so a
+#   chunk that comes in at an angle is turned in before it runs across the opening.
 # - The straight zone: where a straight path into the opening passes inside the gate point, at most as steep as the
 #   steepest one, from the gate point to the opposite side's line through the middle. The target goes straight in,
 #   aiming at the middle, or along the line past the gate point when it comes in steeper.
@@ -338,7 +316,8 @@ func _pathAt(off: Vector2, entry) -> Array:
 	var p = Vector2(off.dot(lateral), off.dot(axis)) # across, and ahead of the middle of the rotors / claws
 	var half = entry[1]
 	if abs(p.x) <= half and p.y <= 0.0:
-		return [- axis, 0.0, Vector2(), 0.0, 0.0, 0.0]
+		var inward = Vector2(- p.x, - _clearance).normalized()
+		return [lateral * inward.x + axis * inward.y, 0.0, Vector2(), 0.0, 0.0, 0.0]
 	var gate = entry[3] + _radius
 	var margin = min(_radius, half / 2.0)
 	var s = sign(p.x)
@@ -399,6 +378,20 @@ func _inwardSpeed() -> float:
 	var gamePull = (fromSlot.normalized() * clamp(fromSlot.length() / easeDistance, 0, 1) * maxVelocity).dot(axis)
 	return feed * feedVelocity.length() + max(0.0, gamePull)
 
+# The arm's strength on a fed target moving at `speed` relative to the hull, as an acceleration relative to the hull:
+# what the game's formula gives at a speed difference of that speed plus maxVelocity plus the feed (the most _pullTo
+# asks of it), no more than maxThrust and the power limit allow at that speed (see _cost), weakened as a worn or
+# overheated arm is on average (see _updateTurnLimit).
+func _strengthAt(speed: float) -> float:
+	var mass = target.mass
+	var vadj = clamp((speed - maxVelocity) / (maxVelocityConsidered - maxVelocity), 0, 1)
+	var f = min(_maxThrust, lerp(max(thrust, mass * targetMassThrust), fullThrust, vadj) * (speed + maxVelocity + feed * feedVelocity.length()) / easeDistance)
+	var pl = getPowerLimit() * 1000.0
+	if pl > 0 and powerDraw > 0:
+		f = min(f, pl * 10.0 / (powerDraw * max(stallDrawVelocityEquivalent, speed)))
+	var weakening = (1.0 + wearCache) / 2.0 * overheatCache if damageModel else 1.0
+	return f * weakening * (1.0 / mass + 1.0 / ship.mass)
+
 # Whether a circle (`shape`, or one as big as the room the red line keeps: _clearance,
 # CHUNK_RADIUS_CLEARENCE_FACTOR chunk radii), moved in a straight line from `from` to `to`, touches the ship's hull
 # (the ship's own collision shapes) anywhere on the way, the start included.
@@ -419,10 +412,12 @@ func _hitsHull(from: Vector2, to: Vector2, shape = null) -> bool:
 # game's formula give it, by choosing the speed difference that makes the formula give that force.
 # - What the target should do relative to the hull:
 #   - Feeding (_way, see _pathAt): move along its path at the speed the pull in goes at (_inwardSpeed), but no faster
-#     than the bend and the ship's turn leave room for in the arm's spare strength (see _roomFor): the bend's pull
-#     towards its centre (the speed squared times the curvature; a bend tightens towards its end, so that is the
-#     tightest curvature the target reaches in the time the arm takes to slow it, 1 over its push per unit of speed
-#     difference) and the turn's sideways throw. The bend's pull is added to what the target needs.
+#     than the bend and the ship's turn leave room for in the arm's strength (see _roomFor): the bend's pull towards
+#     its centre (the speed squared times the curvature; a bend tightens towards its end, so that is the tightest
+#     curvature the target reaches while the arm slows it down to the speed that allows) and the turn's sideways throw.
+#     The bend's pull is added to what the target needs. Feeding, the strength is FEED_STRENGTH_SHARE of what the arm
+#     has at the target's speed (_strengthAt), at the speed it is about to move at; otherwise its spare strength at
+#     rest relative to the hull.
 #   - A place to hold the target at (the dock slot, a closed beak's hold point): the speed _parkVelocity wants. A place
 #     only to be passed on the way (_passThrough: straight forward): maxVelocity towards it, cut by the turn's throw.
 #   - Whichever it is, never faster than a hit on the hull could be without the game counting it as an impact, where
@@ -457,19 +452,34 @@ func _pullTo(side: Vector2, rel: Vector2, delta) -> Vector2:
 	var thrown = Vector2(- moving.y, moving.x) * 2.0 * spin
 	# what is left of the arm's strength (at rest relative to the hull) once the target is held against the ship
 	var spare = max(0.0, push * maxVelocity - hull.length())
+	var feeding = feed > 0
+	# what the target's own movement may use of the arm's strength: feeding, FEED_STRENGTH_SHARE of it at the target's
+	# speed, and to brake down to the speed of a hit, of it at the slower of the two (the formula weakens as it slows,
+	# the power limit as it speeds up)
+	var share = BRAKE_SHARE * spare
+	var brake = share
+	if feeding:
+		var now = moving.length()
+		share = max(0.0, FEED_STRENGTH_SHARE * _strengthAt(now) - hull.length())
+		brake = max(0.0, FEED_STRENGTH_SHARE * min(_strengthAt(_hitSpeedBare()), _strengthAt(now)) - hull.length())
 	var u
 	var bend = Vector2()
 	var cap = rel.length() + maxVelocity
 	if _way != null:
 		var along = max(0.0, moving.dot(_way[0]))
+		# how far the target goes while the arm slows it down: its lag behind the speed wanted, then the braking
+		var slowing = along / RESPONSE_RATE + along * along / (2.0 * max(share, 0.001))
 		var tightest = 0.0
 		if _way[1] > 0.0:
-			tightest = max(_way[1], (1.0 + TURN_FACTOR) * _way[3] * pow(max(_way[5], _way[4] - along / push), TURN_FACTOR - 1.0))
-		u = _way[0] * min(min(_inwardSpeed(), _hitSpeed(spare)), _roomFor(tightest, abs(spin), spare))
+			tightest = max(_way[1], (1.0 + TURN_FACTOR) * _way[3] * pow(max(_way[5], _way[4] - slowing), TURN_FACTOR - 1.0))
+		var speed = min(min(_inwardSpeed(), _hitSpeed(brake, true)), _roomFor(tightest, abs(spin), share))
+		# the bend and the turn's throw within the arm's strength at the speed it is about to move at
+		var then = max(0.0, FEED_STRENGTH_SHARE * _strengthAt(speed) - hull.length())
+		u = _way[0] * min(min(_inwardSpeed(), _hitSpeed(brake, true)), _roomFor(tightest, abs(spin), then))
 		bend = _way[2] * along * along * _way[1]
 		cap += feed * feedVelocity.length()
 	elif _passThrough:
-		u = - side.normalized() * min(min(maxVelocity, _hitSpeed(spare)), _roomFor(0.0, abs(spin), BRAKE_SHARE * spare))
+		u = - side.normalized() * min(min(maxVelocity, _hitSpeed(brake, feeding)), _roomFor(0.0, abs(spin), share))
 	else:
 		u = _parkVelocity(side, spare, spin)
 	var f = _forceFor(hull + thrown + bend + (u - moving) * RESPONSE_RATE, mass)
@@ -505,15 +515,23 @@ func _shorten(vd: Vector2, cap: float, first: Vector2) -> Vector2:
 	var room = sqrt(max(0.0, cap * cap - kept.length_squared()))
 	return kept + (rest.normalized() * min(rest.length(), room) if rest.length() > 0.001 else Vector2())
 
-# The fastest a target may move relative to the hull where it is, with `spare` (an acceleration) of the arm's strength
+# The fastest a target may move relative to the hull where it is, with `brake` (an acceleration) of the arm's strength
 # to brake with (see _pullTo). From the front of the rotors / claws on (_toFront), where it can reach the hull (in the
-# opening, the hold behind it, beside the hull), a hit on the hull at that speed has HIT_ENERGY_SHARE of the energy the
-# game counts as an impact (IMPACT_ENERGY_LIMIT; the lighter of the target and the ship counting, as in the game), so
-# nothing on the ship is damaged by it, whatever the ship and its equipment. Ahead of that it may go faster, as long as
-# BRAKE_SHARE of the arm's spare strength can slow it down to that speed by the front of the rotors / claws.
-func _hitSpeed(spare: float) -> float:
-	var hit = HIT_ENERGY_SHARE * IMPACT_ENERGY_LIMIT * IMPACT_ENERGY_DIVISOR / min(target.mass, ship.mass)
-	return sqrt(hit + 2.0 * BRAKE_SHARE * spare * max(0.0, _toFront))
+# opening, the hold behind it, beside the hull), the speed of a hit (_hitSpeedBare). Ahead of that it may go faster, as
+# long as `brake` can slow it down to that speed by the front of the rotors / claws. With `lead`, that much less as the
+# target follows the speed wanted RESPONSE_RATE per second behind: braking, it runs brake / RESPONSE_RATE faster than
+# wanted, and would reach the front that much faster than a hit may be.
+func _hitSpeed(brake: float, lead = false) -> float:
+	var bare = _hitSpeedBare()
+	if _toFront <= 0.0:
+		return bare
+	return sqrt(bare * bare + 2.0 * brake * _toFront) - (brake / RESPONSE_RATE if lead else 0.0)
+
+# The speed of a hit on the hull with HIT_ENERGY_SHARE of the energy the game counts as an impact (IMPACT_ENERGY_LIMIT;
+# the lighter of the target and the ship counting, as in the game), so nothing on the ship is damaged by it, whatever
+# the ship and its equipment.
+func _hitSpeedBare() -> float:
+	return sqrt(HIT_ENERGY_SHARE * IMPACT_ENERGY_LIMIT * IMPACT_ENERGY_DIVISOR / min(target.mass, ship.mass))
 
 # The speed (relative to the hull) the mod wants a target to move at to come to rest at a place, from its offset from
 # that place (`off`): towards it, slowing down a quarter of RESPONSE_RATE per second of distance near it, so it arrives
@@ -526,7 +544,7 @@ func _parkVelocity(off: Vector2, spare: float, spin: float) -> Vector2:
 	if d < 0.001:
 		return Vector2()
 	var share = BRAKE_SHARE * spare
-	var speed = min(min(maxVelocity, _hitSpeed(spare)), min(d * RESPONSE_RATE / 4.0, sqrt(2.0 * share * d)))
+	var speed = min(min(maxVelocity, _hitSpeed(share)), min(d * RESPONSE_RATE / 4.0, sqrt(2.0 * share * d)))
 	if abs(spin) > 0.0001:
 		speed = min(speed, share / (2.0 * abs(spin)))
 	return - off / d * speed

@@ -491,9 +491,9 @@ func run():
 				break
 		check("feeding: in the corridor, slowed down -> pulled straight in", arm._outside() != null and arm._feedIn, str(pb.position))
 		# a hold behind the open claws barely wider than a chunk (the K37 TNTRL's): two walls of hull 2 outside a centred
-		# chunk, from the tip to past the red line's clearance behind it. The opening is cut to the hold, under a chunk's
-		# radius, but the beak is open, so a fed chunk goes in (1.8.0 and 1.8.1 held it ahead of the red line, as behind a
-		# closed beak)
+		# chunk, from the tip to past the red line's clearance behind it. The opening stays tip to tip (1.8.0 to 1.8.4 cut
+		# it to the hold, under a chunk's radius), and a fed chunk goes in (1.8.0 and 1.8.1 held it ahead of the red line,
+		# as behind a closed beak)
 		var walls = []
 		for s in [-1.0, 1.0]:
 			var wall = CollisionShape2D.new(); wall.shape = RectangleShape2D.new(); wall.shape.extents = Vector2(20, 40)
@@ -503,7 +503,7 @@ func run():
 		yield(get_tree(), "physics_frame")
 		yield(get_tree(), "idle_frame")
 		var ke = arm._entry()
-		check("narrow hold: the opening cut to it, under a chunk's radius; the gap from tip to tip still 48", ke[1] < VP.CHUNK_RADIUS and ke.size() > 4 and abs(ke[4] - 48.0) < 0.01, str(ke))
+		check("narrow hold: the opening tip to tip, 48 on each side of the middle, not cut to the hold", ke.size() == 4 and abs(ke[1] - 48.0) < 0.01, str(ke))
 		var ks = arm._outside()
 		check("narrow hold, feeding: centred, ahead of the red line, pulled along its path (not held as behind a closed beak)", ks != null and arm._way != null, "%s, path %s" % [ks, arm._way])
 		pb.position = T + Vector2(0, -100)
@@ -511,6 +511,15 @@ func run():
 		yield(get_tree(), "idle_frame")
 		ks = arm._outside()
 		check("narrow hold, feeding: centred, behind the red line, pulled straight in", ks != null and arm._feedIn, "%s, pulled in %s" % [ks, arm._feedIn])
+		# in the opening off the middle, against a wall of the hold: pulled in, towards the middle of the hold, never forward
+		# (1.8.4 pulled it forward, back out of the opening, to come round and in again)
+		pb.linear_velocity = Vector2(); pb.position = T + Vector2(8, 20)
+		yield(get_tree(), "physics_frame")
+		yield(get_tree(), "idle_frame")
+		ks = arm._outside()
+		var kaxis = Vector2(0, -1).rotated(arm.global_rotation)
+		var klat = kaxis.rotated(PI / 2)
+		check("narrow hold, feeding: in the opening, off the middle against a wall of the hold: pulled in, towards the middle (never forward, out of the opening)", ks != null and arm._way != null and not arm._passThrough and arm._way[0].dot(kaxis) < 0 and arm._way[0].dot(klat) < 0, "%s, path %s" % [ks, arm._way])
 		for wall in walls:
 			ship.remove_child(wall)
 			wall.free()
@@ -664,19 +673,21 @@ func vp():
 		var entry = arm._entry()
 		var redLine = VP.ROTOR_RADIUS + _const(arm, "CHUNK_RADIUS_CLEARENCE_FACTOR") * VP.CHUNK_RADIUS
 		check("VP: opening tip to tip between the real rotors, red line ahead of them", entry != null and entry[0].distance_to(tip) < 0.01 and abs(entry[1] - abs(rotors[0].x)) < 0.01 and abs(entry[2] - redLine) < 0.01, str(entry))
-		# The grinder open as feeding opens it: tip to tip wider than the hold behind it lets a chunk in, so the opening
-		# is cut to where a chunk swept straight back from the front of the rotors just clears the hold's inner walls.
+		# The grinder open as feeding opens it: tip to tip wider than the hold behind it lets a chunk in. The opening stays
+		# tip to tip (1.8.0 to 1.8.4 cut it to where a chunk swept straight back from the front of the rotors just cleared
+		# the hold's inner walls): a chunk that comes in at an angle is turned in, towards the middle of the hold.
 		for holder in ["ArmLeft", "RightArm"]:
 			rig.grinder.get_node(holder).rotation = VP.GRINDER_OPEN_ARM_ANGLE
 		var open = arm._entry()
-		var tips = abs(rig.ship.to_local(rig.grinder.grinder1node.global_position).x)
+		var tips = abs(rig.ship.to_local(rig.grinder.grinder1node.global_position).x - rig.ship.to_local(rig.grinder.grinder2node.global_position).x) / 2.0
 		var mouth = VP.HOLD_WALL_X - VP.CHUNK_RADIUS
-		check("VP: the grinder open, the opening no wider than the hold lets a chunk in without touching the hull", open != null and tips > mouth and open[1] <= mouth and open[1] >= mouth - VP.CHUNK_RADIUS / 16.0 - 0.01, "%.2f m on each side of the middle, the hold lets a chunk in %.2f m, tip to tip %.2f m" % [-1.0 if open == null else open[1] / 10.0, mouth / 10.0, tips / 10.0])
-		# older zips (-ModZip) have neither function, or a _lockTurnLimit with one argument, before the distance counted
-		if arm.has_method("_hitSpeed"):
+		check("VP: the grinder open, the opening tip to tip, wider than the hold lets a chunk in (not cut to it)", open != null and tips > mouth and abs(open[1] - tips) < 0.01, "%.2f m on each side of the middle, the hold lets a chunk in %.2f m, tip to tip %.2f m" % [-1.0 if open == null else open[1] / 10.0, mouth / 10.0, tips / 10.0])
+		# older zips (-ModZip) have neither function, a _hitSpeed without the lead, or a _lockTurnLimit with one argument,
+		# before the distance counted
+		if _argCount(arm, "_hitSpeed") == 2 and arm.has_method("_hitSpeedBare"):
 			yield(hitSpeed(rig), "completed")
 		else:
-			check("hit speed: the mod caps a target's speed relative to the hull (_hitSpeed)", false, "not in this version")
+			check("hit speed: the mod caps a target's speed relative to the hull, with the braking it is given and the pull's lag (_hitSpeed)", false, "not in this version")
 		if _argCount(arm, "_lockTurnLimit") == 2:
 			yield(lockTurn(rig), "completed")
 		else:
@@ -706,14 +717,16 @@ func vp():
 
 # PullBehavior's cap on a target's speed relative to the hull (Code.gd _hitSpeed), against how the game counts a hit
 # (ships/ship-ctrl.gd _integrate_forces: the speed squared times the lighter of the two masses, over 2000; an impact
-# above 100): from the front of the rotors on, a hit at that speed has HIT_ENERGY_SHARE of an impact's energy, the
-# lighter of the target and the ship counting; ahead of it, the target goes no faster than BRAKE_SHARE of the arm's
-# spare strength can brake to that speed by the front of the rotors. Targets set by hand, between two physics frames.
+# above 100): from the front of the rotors on, a hit at that speed (_hitSpeedBare) has HIT_ENERGY_SHARE of an impact's
+# energy, the lighter of the target and the ship counting; ahead of it, the target goes no faster than the braking it is
+# given can slow it to that speed by the front of the rotors, and with the lead, that braking over RESPONSE_RATE slower
+# (the pull follows the speed wanted at RESPONSE_RATE, so while braking it runs that much faster). Targets set by hand,
+# between two physics frames.
 func hitSpeed(rig):
 	var arm = rig.arm
 	var share = _const(arm, "HIT_ENERGY_SHARE")
-	var brake = _const(arm, "BRAKE_SHARE")
-	var spare = 50.0 # world units/s^2
+	var rate = _const(arm, "RESPONSE_RATE")
+	var brake = 50.0 # world units/s^2
 	var ahead = 30.0 # world units ahead of the front of the rotors
 	var ok = true
 	var details = []
@@ -721,16 +734,18 @@ func hitSpeed(rig):
 		var body = Rig.chunk(rig.field, Vector2(0, -600), mass)
 		arm.target = body
 		arm._toFront = -5.0
-		var behind = arm._hitSpeed(spare)
+		var behind = arm._hitSpeed(brake)
+		var bare = arm._hitSpeedBare()
 		arm._toFront = ahead
-		var before = arm._hitSpeed(spare)
+		var before = arm._hitSpeed(brake)
+		var led = arm._hitSpeed(brake, true)
 		arm.target = null
 		body.free()
 		var energy = behind * behind * min(mass, shipMass) / 2000.0
-		var braked = sqrt(max(0.0, before * before - 2.0 * brake * spare * ahead))
-		ok = ok and abs(energy - share * 100.0) < 0.001 and abs(braked - behind) < 0.001
-		details.append("%.1f t: %.1f m/s (a hit of %.1f), %.1f m/s %.0f m ahead" % [mass, behind / 10.0, energy, before / 10.0, ahead / 10.0])
-	check("hit speed: from the front of the rotors on, a hit has HIT_ENERGY_SHARE of an impact's energy, the lighter mass counting; ahead, it brakes to that by there", ok, "; ".join(details))
+		var braked = sqrt(max(0.0, before * before - 2.0 * brake * ahead))
+		ok = ok and abs(behind - bare) < 0.001 and abs(energy - share * 100.0) < 0.001 and abs(braked - behind) < 0.001 and abs(before - led - brake / rate) < 0.001
+		details.append("%.1f t: %.1f m/s (a hit of %.1f), %.1f m/s %.0f m ahead, %.1f m/s with the lead" % [mass, behind / 10.0, energy, before / 10.0, ahead / 10.0, led / 10.0])
+	check("hit speed: from the front of the rotors on, a hit has HIT_ENERGY_SHARE of an impact's energy, the lighter mass counting; ahead, it brakes to that by there, with the lead that braking over RESPONSE_RATE slower", ok, "; ".join(details))
 	yield(frames(1), "completed")
 
 # PullBehavior's turn limit before the arm reaches its target (Code.gd _lockTurnLimit, not grabbed), against the game's

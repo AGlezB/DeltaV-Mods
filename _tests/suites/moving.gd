@@ -32,25 +32,25 @@ func run():
 	turn = 0.0
 	yield(pull("ahead-left (the video), held in place", aheadLeft, 0.0, 420, "dock"), "completed")
 	yield(pull("where the logs start, held in place", logsDock, 0.0, 420, "dock"), "completed")
-	yield(pull("where the logs start, held in place", logsIn, 1.0, 720, "in"), "completed")
+	# Time limits (s) on the feeding cases: ArmAltPullBehavior 1.9.0's times + 25 %, so a slow-down fails (1.8.4's are
+	# over them, but for near the corridor).
+	yield(pull("where the logs start, held in place", logsIn, 1.0, 720, "in", 2.4), "completed")
 	yield(pull("close beside the hull, held in place", closeBesideHull, 0.0, 420, "forward-dock"), "completed")
-	# Time limits (s) on the feeding cases behind the red line beside the hull: ArmAltPullBehavior 1.5.0's times + 25 %,
-	# all below 1.4.0's, so a slow-down fails.
-	for start in [["ahead-left (the video)", aheadLeft, INF], ["beside the hull", besideHull, 6.0], ["close beside the hull", closeBesideHull, 5.7], ["near the corridor", nearCorridor, 3.6]]:
+	for start in [["ahead-left (the video)", aheadLeft, 2.4], ["beside the hull", besideHull, 2.8], ["close beside the hull", closeBesideHull, 3.0], ["near the corridor", nearCorridor, 1.6]]:
 		yield(pull(start[0] + ", held in place", start[1], 1.0, 660, "in", start[2]), "completed")
 	cruise = Vector2(0, -100)
 	yield(pull("where the logs start, cruising at 10 m/s", logsDock, 0.0, 420, "dock"), "completed")
-	yield(pull("where the logs start, cruising at 10 m/s", logsIn, 1.0, 720, "in"), "completed")
+	yield(pull("where the logs start, cruising at 10 m/s", logsIn, 1.0, 720, "in", 2.4), "completed")
 	cruise = Vector2(0, -200)
 	yield(pull("ahead-left (the video), cruising at 20 m/s", aheadLeft, 0.0, 420, "dock"), "completed")
-	yield(pull("beside the hull, cruising at 20 m/s", besideHull, 1.0, 660, "in", 6.1), "completed")
+	yield(pull("beside the hull, cruising at 20 m/s", besideHull, 1.0, 660, "in", 2.9), "completed")
 	cruise = Vector2(0, -400)
-	yield(pull("ahead-left (the video), cruising at 40 m/s", aheadLeft, 1.0, 660, "in"), "completed")
+	yield(pull("ahead-left (the video), cruising at 40 m/s", aheadLeft, 1.0, 660, "in", 2.6), "completed")
 	yield(pull("close beside the hull, cruising at 40 m/s", closeBesideHull, 0.0, 420, "forward-dock"), "completed")
 	cruise = Vector2(0, -200)
 	turn = deg2rad(20)
 	yield(pull("ahead-left (the video), cruising at 20 m/s and turning 20 deg/s for 2 s", aheadLeft, 0.0, 480, "dock"), "completed")
-	yield(pull("beside the hull, cruising at 20 m/s and turning 20 deg/s for 2 s", besideHull, 1.0, 720, "in", 6.7), "completed")
+	yield(pull("beside the hull, cruising at 20 m/s and turning 20 deg/s for 2 s", besideHull, 1.0, 720, "in", 3.0), "completed")
 	cruise = Vector2()
 	turn = 0.0
 

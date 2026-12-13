@@ -166,23 +166,26 @@ MassDriverLeadAim.
   (20 cases: feeding or not, grinder or excavator, a block of hull; since 1.6.0 held at the dock slot by the mod while
   not feeding, and while feeding pulled along its path, kept off the hull, or straight in, never outwards, once in line
   with the opening), the EIME's claws, the corridor's edge (pulled straight in exactly while in line with the opening),
-  a hold behind the open claws barely wider than a chunk, as the K37 TNTRL's (the opening cut to under a chunk's
-  radius, the gap from tip to tip kept, and a centred fed chunk pulled along its path ahead of the red line and
-  straight in behind it, not held as behind a closed beak), closed beak, switching ship types, cost, a target held at
+  a hold behind the open claws barely wider than a chunk, as the K37 TNTRL's (the opening kept tip to tip, a centred
+  fed chunk pulled along its path ahead of the red line and straight in behind it, not held as behind a closed beak,
+  and one off the middle in the opening, against a wall of the hold, pulled in towards the middle, never forward),
+  closed beak, switching ship types, cost, a target held at
   the dock slot while the ship accelerates (pushed along with it, never ahead of it, the ship taking the opposite push:
   the 1.3.0 bug flung it away). Plus 8 checks on the real
   Eagle-Prospector-VP rig, including the hull inertia `moving` uses; with the grinder open as feeding opens it
-  (`GRINDER_OPEN_ARM_ANGLE`), the opening cut to what the hold lets a chunk in without touching its walls;
-  PullBehavior's cap on a target's speed relative to the hull (`_hitSpeed`) against the game's impact rule (a hit at it
-  has `HIT_ENERGY_SHARE` of an impact's energy, the lighter of target and ship counting, and ahead of the rotors it
-  brakes to that by their front); and its turn limit (`_lockTurnLimit`) against the game's lock rule: before the arm
+  (`GRINDER_OPEN_ARM_ANGLE`), the opening kept tip to tip, wider than the hold lets a chunk in without touching its
+  walls; PullBehavior's cap on a target's speed relative to the hull (`_hitSpeed`) against the game's impact rule (a hit
+  at it has `HIT_ENERGY_SHARE` of an impact's energy, the lighter of target and ship counting, ahead of the rotors it
+  brakes to that by their front with the braking it is given, and with the lead it is that braking over
+  `RESPONSE_RATE` slower); and its turn limit (`_lockTurnLimit`) against the game's lock rule: before the arm
   reaches its target, chunks near the edge of the lock, off to the side drifting and behind the dock slot drifting
   across, the ship turning either way at the limit over `LOCK_TURN_SHARE`, move relative to the dock slot no faster than
   the game lets go above, and away from it no faster than `RESPONSE_RATE` / 4 times how far they are from `maxDist`,
   each at one of the two exactly, and each rule setting the limit somewhere; after the arm reaches its target, the
   distance still counts while the target is farther from the dock slot than the opening (at the edge, the same limit as
   before), and not nearer (a chunk moving away from the dock slot inside the opening's distance: only its speed counts).
-  An older zip whose `_lockTurnLimit` takes one argument fails both checks. Then 9 of PullBehavior's cap on the ship's
+  An older zip whose `_lockTurnLimit` takes one argument fails both checks, and one whose `_hitSpeed` has no lead fails
+  the speed cap's. Then 9 of PullBehavior's cap on the ship's
   turn (`Ship.gd`), on a ship of the game's `ship-ctrl.gd` (with the extension, and any other mod's on top) out of the
   tree, with arms of the mod's own script given their limits by hand: each salvage arm adds itself to its ship once,
   another arm doesn't; holding nothing, the turn to a heading at the Tuning's Autopilot angular velocity limit; the
@@ -195,8 +198,7 @@ MassDriverLeadAim.
   started. Each case expects the chunk in between the rotors, its first touch of one on the inner side (facing the gap)
   and never on a rotor's outer half (the harness's rotors don't collide, so the case ends at that touch), held at the
   dock slot, or moved straight forward first and then held there, the mod never handing it back to the game's pull, and
-  prints how long it took. The feeding cases behind the red line beside the hull also have a time limit (1.5.0's times +
-  25 %, below 1.4.0's), so a slow-down fails.
+  prints how long it took. Every feeding case also has a time limit (1.9.0's times + 25 %), so a slow-down fails.
 - `hold` (`suites/hold.gd`): ArmAltPullBehavior holding a chunk, and feeding it, while the simulated
   Eagle-Prospector-VP turns and accelerates, flown by a strong autopilot (the commanded turn rate ramps up at a set
   rate). The arm's limits are worked out from its own values (its strength, the fastest turn it can hold a target
@@ -1534,7 +1536,7 @@ MassDriverLeadAim.
   button added to the root (cause not found); in `crew` it does, so the hover is checked there only (`Badge.gd` is the
   same file in every mod). `harness\dive_ship.gd` is the ship `dive` gives the game's `CabinLight.gd`: what it and
   DiveDisableAdrenalineBooster read.
-- **Baseline** (both arm load orders give the same results): `units` 144 checks with both arm mods (80 with PullBehavior
+- **Baseline** (both arm load orders give the same results): `units` 145 checks with both arm mods (81 with PullBehavior
   alone, the same with DiveSkipTransit, GeologyByMass and WeaponMaxPowerSwitch too, in every load order; 75 with
   TargetSelection alone), `still` 9, `moving` 16, `hold` 77, `dive` 8 (the same with
   WeaponMaxPowerSwitch too, in both load orders; 1 control check with `-Mods @()`),
@@ -1568,20 +1570,26 @@ MassDriverLeadAim.
   load order; 6 control checks with `-Mods @()`), all passing;
   `power` and `skip` give the same with DerelictPatientCrew too; `units` gives 11 control
   checks with `-Mods @()`; `-Matrix` gives 16 of 16 in every combination.
-  Feeding, a chunk beside the hull is in after 3.0–3.7 s.
-  For comparison with `-ModZip` and older release zips: PullBehavior 1.8.1 fails 3 `units` checks (the hold barely
-  wider than a chunk's three: it measures no gap from tip to tip, and holds the fed chunk as behind a closed beak).
-  PullBehavior 1.8.0 fails those 3 and 2 more `units` checks (the turn limit's two: its `_lockTurnLimit`, with one
+  Feeding, a chunk beside the hull is in after 2.1–2.4 s.
+  For comparison with `-ModZip` and older release zips: PullBehavior 1.8.4 fails 4 `units` checks (the openings with
+  the grinder open and behind the hold barely wider than a chunk, which it cuts to the hold, 1.36 m and 0.19 m on each
+  side of the middle; the chunk off the middle in that hold's opening, which it pulls forward, out of the opening; and
+  the speed cap, whose `_hitSpeed` has no lead), 2 `still` and 8 `moving` checks (the time limits: it takes 2.6–3.7 s
+  where 1.9.0 takes 1.9–2.3 s; it is within them from near the corridor, and from ahead in `still`). PullBehavior 1.8.1
+  fails those and 2 more `units` checks (the centred chunk in the hold barely wider than a chunk, which it holds as
+  behind a closed beak, ahead of the red line and behind it).
+  PullBehavior 1.8.0 fails those and 2 more `units` checks (the turn limit's two: its `_lockTurnLimit`, with one
   argument, leaves the distance out) and 2 `hold` checks (turning away from the
   chunks locked on 35 and 28 m from the dock slot, which the dock slot leaves more than `maxDist` behind before the arm
-  reaches them). PullBehavior 1.7.2 fails 5 `units` checks (the openings with the grinder open and behind the hold
-  barely wider than a chunk, which it leaves tip to tip, 2.8 m and 4.8 m on each side of the middle, though it feeds
-  that chunk; the speed cap; and the turn limit's two, which it doesn't have) and 10 `hold`
+  reaches them). PullBehavior 1.7.2 fails 4 `units` checks (the chunk off the middle in the opening of the hold barely
+  wider than a chunk, which it pulls forward; the speed cap; and the turn limit's two, which it doesn't have), the same
+  2 `still` and 8 `moving` checks as 1.8.4, and 10 `hold`
   checks: 5 of the 6 hit cases (it feeds at 28 m/s, against an impact from 16.9 m/s for a 7 t chunk; a 2.8 t chunk
   while turning stays below its 26.7 m/s) and 5 of the 6 turns from the lock (its limit starts once the arm reaches
   the target). PullBehavior 1.5.4 (the same pull
-  as 1.5.0) takes 4.2–4.8 s there, and fails the 3 cases that move a chunk straight forward and then expect it held at
-  the dock slot (it hands the chunk back to the game's pull); 1.4.0
+  as 1.5.0) takes 4.2–4.8 s there, and fails 17 of the 25 cases (every feeding case, over its time limit, and the 3
+  cases that move a chunk straight forward and then expect it held at the dock slot: it hands the chunk back to the
+  game's pull); 1.4.0
   took 5.9–6.3 s there, now fails 17 of the 25 cases (every feeding case, since it hands the chunk to the game's feed
   in the corridor, and those 3), and `-Matrix` gave 16, 15, 16, 16 (feeding while turning with a 5 t
   chunk touched a rotor: the game's pull measures speed against the swinging dock slot); 1.3.1, which broke in the

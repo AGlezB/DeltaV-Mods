@@ -1,5 +1,28 @@
 # ArmAltPullBehavior - Changes
 
+## 1.9.0
+- Feeding is faster, still without impacts. Measured in the real game, from the grab until the chunk is cargo: with the
+  ship still, about a sixth sooner on the *Vulture Prospector* and the *Eon Interstellar Model E*, and over 40 % sooner
+  on the *K37 TNTRL* and its variants; with a 90° turn right after the grab, about twice as fast on all of them, or
+  more.
+- The opening is measured from tip to tip again, no longer cut to what the hold lets a chunk into: the cut narrowed
+  every path, so chunks from the side came round further and more slowly. A chunk that comes in off the middle touches
+  the hold's walls on its way in, no faster than a hit may be.
+- In the opening (between the rotors / claws, behind their front), a fed chunk heads in towards the middle of the hold,
+  and is never pulled forward there: one that came in at an angle went back out of the opening and round again.
+- While feeding, the bend's pull, the turn's sideways throw and the braking before the rotors / claws use
+  `FEED_STRENGTH_SHARE` of the arm's strength on the chunk at its speed, within `maxThrust` and the power limit,
+  instead of `BRAKE_SHARE` of its strength at rest, without the feed, which is less than half of it: chunks crawled
+  round bends and nearly stopped while the ship turned. The arm wears more per chunk, as it pulls harder: about twice as
+  much as with 1.8.4.
+- The braking before the rotors / claws allows for the pull's lag behind the speed the mod wants, so a fed chunk
+  reaches their front at the speed of a hit that damages nothing, not faster.
+- `HIT_ENERGY_SHARE` keeps its value, checked again in the real game with this feeding.
+- `Code.gd`: new constant `FEED_STRENGTH_SHARE`, functions `_strengthAt` and `_hitSpeedBare`; `_hitSpeed` takes the
+  braking to use and whether to allow for the lag; `_mouthHalf` removed, and `_entry` returns four elements again.
+- The README says so: the pictures' caption, the Warning, sections 1, 3 and 6, and For modders; the feeding picture
+  shows the opening from tip to tip and the paths turning in towards the middle of the hold.
+
 ## 1.8.4
 - README: For modders says where the shares were tuned (the real game, on a Vulture Prospector), without how the game
   was run for it.

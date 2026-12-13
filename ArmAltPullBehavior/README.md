@@ -16,17 +16,17 @@ does nothing at all and the game's own arm handling applies.
 Eagle-Prospector-VP, facing up, worked out in the test harness with the mod's own code: paths of a 3 t chunk, the ship
 still, coloured by speed. Red: the red line. Yellow: the grinder's rotors; grey: the hull; black dot: the arm base;
 square: the dock slot; light grey: what the arm can reach. First picture, feeding (excavator key held), with the
-grinder open as feeding opens it: crosses, the gate points, no farther out than the hold behind the rotors lets a chunk
-in; shaded, the straight zone; dark lines, the steepest straight ways in, and circles, where they cross the red line;
-orange, the front thrusters; on the right, a close-up of the grinder and the front of the hold. Second picture, not
+grinder open as feeding opens it: crosses, the gate points; shaded, the straight zone; dark lines, the steepest straight
+ways in, and circles, where they cross the red line; orange, the front thrusters; on the right, a close-up of the
+grinder and the front of the hold, where every path turns in towards its middle. Second picture, not
 feeding: blue, how far in the mod holds a light chunk while the ship turns or brakes; on the right, a close-up of the
 grinder. On an excavator (the EIME) the opening is the gap between the claw tips.
 
 ## Warning
 This mod changes how the game plays. Compared to vanilla, on ships with a grinder or an excavator, the AR-1500 arm:
 - while feeding, brings a chunk in along a curved path that keeps it off the outer side of the rotors / claws, without
-  stopping it at the opening, faster than the game does, but slows it down before the rotors / claws to a speed at
-  which a hit on the hull damages nothing;
+  stopping it at the opening, faster than the game does, pulling as hard as the arm can hold it on that path, but slows
+  it down before the rotors / claws to a speed at which a hit on the hull damages nothing;
 - while not feeding, holds the chunk at the dock slot itself, making up for the ship's thrust and turns as far as the
   arm's strength allows, and holds a light one closer to the ship while the ship turns or brakes;
 - measures a chunk's speed against the hull, so turning the ship doesn't fling it away or push it into the rotors /
@@ -54,8 +54,9 @@ check that it also happens without the mod.
   inside both (a chunk's radius, or half the opening's half-width if that is less): the arm turns a chunk slowly, and
   a ship turning under its pull moves the opening sideways.
 - **The straight zone (what):** where a straight path into the opening passes inside the gate point, at most as steep as
-  the steepest one (from inside the gate point to the opposite side's line; about 29° from the centre line on the
-  Vulture), the chunk comes straight in: towards the middle, or past the gate point when it comes in steeper.
+  the steepest one (from inside the gate point to the opposite side's line; about 57° from the centre line on the
+  Vulture, with the grinder open as feeding opens it), the chunk comes straight in: towards the middle, or past the gate
+  point when it comes in steeper.
 - **From anywhere else (what):** the chunk heads for the **join point**, where the steepest straight way in crosses the
   red line, turned aside by `TURN_FACTOR` times the angle it still has to come round, seen from there. The path has the
   same shape at every distance, like a logarithmic spiral: nearly straight far away, bending more near the join
@@ -71,11 +72,16 @@ check that it also happens without the mod.
   (10.4 units, 1.04 m) is read from the game's mineral scene: every mineral chunk has the same collision circle and
   none is scaled above 1.0. If the scene cannot be read (the game changed), `CHUNK_RADIUS_FALLBACK` (the radius in the
   game files when the mod was made) is used.
-- **Speed:** the feed's (`feedVelocity` times the feed, or the game's own pull where that is faster, ahead of the dock
-  slot), but on a bend and while the ship turns no faster than the arm's spare strength allows (see 3): the bend's
-  pull towards its centre is the speed squared times the curvature, and a bend tightens towards its end, so the
-  tightest part the chunk reaches in the time the arm takes to slow it counts. Near the hull, no faster than a hit on
-  it may be (below).
+- **Speed:** the feed's (`feedVelocity` times the feed, plus the game's own pull where that points in too, ahead of the
+  dock slot), but on a bend and while the ship turns no faster than the arm's strength on the chunk allows:
+  `FEED_STRENGTH_SHARE` of what it has at the speed the chunk is about to move at (see 3), less what holding the chunk
+  against the ship's motion takes. The bend's pull towards its centre is the speed squared times the curvature, and a
+  bend tightens towards its end, so the tightest part the chunk reaches while the arm slows it down to the speed that
+  allows counts. Near the hull, no faster than a hit on it may be (below).
+- **Why that strength:** the arm pulls a moving fed chunk far harder than one at rest, as the game's formula grows with
+  the speed difference, and the feed adds to it: its strength at rest, without the feed, is less than half of it.
+  Planned with the strength at rest, a chunk crawled round every bend, and nearly stopped while the ship turned, as
+  holding it against the turn took almost all of that strength.
 - **Hits on the hull (why):** the game counts every contact of the ship with a body that isn't cargo yet as a hit, of
   energy the speed relative to the hull at the contact, squared, times the lighter of the two masses, over
   `IMPACT_ENERGY_DIVISOR`; above `IMPACT_ENERGY_LIMIT` it is an impact, which damages the systems near it: thrusters,
@@ -87,28 +93,38 @@ check that it also happens without the mod.
 - **Hits on the hull (what):** wherever the target can reach the hull (from the front of the rotors / claws on: the
   opening, the hold behind it, beside the hull), the mod moves it relative to the hull no faster than a hit with
   `HIT_ENERGY_SHARE` of an impact's energy, the lighter of the target and the ship counting, as in the game; ahead of
-  that, no faster than `BRAKE_SHARE` of the arm's spare strength can slow it down to that speed by the front of the
-  rotors / claws. That holds for the path while feeding, the pull straight forward beside the hull, and the hold at the
-  dock slot (see 2). `HIT_ENERGY_SHARE` is below 1 for the target's spin (the rotors spin it), the ship's turn at the
-  point of contact, and the target lagging behind the speed the mod wants. Tuned in the real game, on a Vulture
-  Prospector at 165 and 60 physics steps a second: chunks of every mineral fed from ahead, from the side and from beside
-  the nose, the ship still or turning; `HIT_ENERGY_SHARE` is the highest share at which no chunk hit the hull hard
-  enough to count as an impact.
-- **Next to the hull:** a circle as big as a chunk, swept along the way the chunk is about to go for the red line's
-  clearance, is tested against the ship's own collision shapes. If it touches them, the chunk is pulled straight
-  forward instead, in the direction the arm faces, at least to a chunk's radius past the red line.
+  that, no faster than the arm can slow it down to that speed by the front of the rotors / claws. While feeding, that
+  braking is `FEED_STRENGTH_SHARE` of the arm's strength at the slower of the chunk's speed and that speed (see 3), less
+  what holding the chunk against the ship's motion takes, and the speed is lower by that braking over `RESPONSE_RATE`:
+  the chunk follows the speed the mod wants `RESPONSE_RATE` per second behind, so while it brakes it runs that much
+  faster than wanted, and would reach the front of the rotors / claws faster than a hit may be. Otherwise the braking is
+  `BRAKE_SHARE` of the arm's spare strength. That holds for the path while feeding, the pull straight forward beside the
+  hull, and the hold at the dock slot (see 2). `HIT_ENERGY_SHARE` is below 1 for the target's spin (the rotors spin it)
+  and the ship's turn at the point of contact. Tuned in the real game, on a Vulture Prospector at 165 and 60 physics
+  steps a second: chunks of every mineral fed from ahead, from the side and from beside the nose, the ship still or
+  turning. At 1.0 some chunks hit the hull hard enough to count as an impact, and at 0.8 the hardest hits came within a
+  tenth of one; at `HIT_ENERGY_SHARE` the hardest hit stayed under three quarters of one, on every ship with a grinder
+  or an excavator that can mount the arm (see For modders).
+- **Next to the hull:** outside the opening, a circle as big as a chunk, swept along the way the chunk is about to go
+  for the red line's clearance, is tested against the ship's own collision shapes. If it touches them, the chunk is
+  pulled straight forward instead, in the direction the arm faces, at least to a chunk's radius past the red line.
+- **In the opening (what):** between the rotors / claws, behind their front, the way in is the hold, never forward. A
+  chunk already behind their tips heads in towards the middle of the hold, the red line's clearance deeper in.
+- **In the opening (why):** a chunk that comes in at an angle runs on across the opening before the arm can turn it,
+  towards the hull beside the hold: heading for the middle turns it in. Pulled straight forward there, as next to the
+  hull, it would go back out of the opening and come round again.
 - **Opening:** measured from tip to tip, between the points of the two rotors / claws that reach farthest ahead (from
   their collision shapes). For the EIME's beak that is the gap between the claws' tips, so it follows the beak as it
-  opens and closes. It is measured every time, since the rotors and claws move. It is never wider than what the hold
-  behind lets a chunk into: on each side, as far out as a circle as big as a chunk, swept straight back from the front
-  of the rotors / claws for the red line's clearance, can go without touching the ship's collision shapes. Feeding
-  opens the Vulture's grinder wider than its hold, and a chunk let in farther out would scrape the hold's walls, beside
-  the front thrusters, before it counts as cargo. If the gap from tip to tip, before that cut, is narrower than a chunk
-  (a closed beak), a fed chunk is pulled straight forward to a chunk's radius past the red line and held there until
-  the beak opens. The cut gives how far from the middle a chunk's centre may pass, not how wide the opening is: behind
-  the claws of the *K37 TNTRL*, the *Antonoff-Titan K225* and the *Cothon-212*, and of their variants, the hold is
-  barely wider than a chunk, so the opening is cut to less than a chunk's radius with the beak open, and a centred
-  chunk still goes in.
+  opens and closes. It is measured every time, since the rotors and claws move. If it is narrower than a chunk (a closed
+  beak), a fed chunk is pulled straight forward to a chunk's radius past the red line and held there until the beak
+  opens.
+- **The hold behind the opening:** feeding opens the Vulture's grinder wider than its hold, and behind the claws of the
+  *K37 TNTRL* and its variants the hold is barely wider than a chunk. The paths still aim at the whole opening: a chunk
+  that comes in off the middle touches the hold's walls on its way to the middle, no faster than a hit may be (above).
+  Cutting the opening to what the hold lets a chunk into without touching its walls would narrow every path, and
+  chunks from the side would come round much further and more slowly: on the Vulture the steepest straight way in
+  would fall from about 57° to about 29° from the centre line, and on the K37 TNTRL the opening would be about 0.1 m
+  either side of the middle.
 
 ### 2. Holding while not feeding
 - **What:** the mod holds the target at the dock slot itself, where the game's pull would take it. It comes to the dock
@@ -135,6 +151,12 @@ check that it also happens without the mod.
   acceleration along the arm and a steady turn of about 35°/s at the dock slot. Beyond that the target falls behind
   until the ship's motion eases; the target's own speed relative to the hull is cut, while the ship turns, so its
   sideways throw stays within `BRAKE_SHARE` of the strength left.
+- **While feeding:** the chunk's own movement relative to the hull (the bend's pull, the turn's sideways throw, the
+  braking before the rotors / claws) may use `FEED_STRENGTH_SHARE` of the arm's strength on it at its speed
+  (`_strengthAt`): what the formula gives at a speed difference of that speed plus maxVelocity plus the feed, no more
+  than `maxThrust` and the arm's power limit allow at that speed (see 6), weakened as a worn or overheated arm is,
+  less what holding it against the ship's motion takes. `FEED_STRENGTH_SHARE` is below 1 as the arm's pull falls short
+  of the formula when the ship's energy runs short.
 - **Overloaded:** while not feeding, the pull back towards the arm base gets the arm's strength first: the game lets go
   of a target more than two arm lengths (45 m) from the arm base (`DockingArm.gd` `_physics_process`). While feeding,
   the push across the path does, so the chunk slows down on its path instead of drifting off it near the rotors.
@@ -237,6 +259,8 @@ check that it also happens without the mod.
   the game.
 - **Why:** the game wears the arm only through its own pull, which the mod switches off while it pulls a target.
   Without this, the mod's pull would be free and always at full strength.
+- **Feeding:** to bring chunks in sooner, the mod pulls as hard as the arm can hold the chunk on its path (see 1 and 3),
+  and the wear grows with the square of the power, so feeding wears the arm more per chunk than a gentler pull would.
 
 ### 7. Ships it does not cover
 - **What:** a ship without a grinder or excavator (with their two rotors / claws) is left to the game: the arm's
@@ -258,15 +282,16 @@ check that it also happens without the mod.
   game's), each calling the parent's; members `_apbArms` (the ship's arms, each of which adds itself) and `_apbTurnCap`
   (the lowest `_turnLimit` of those arms, on the player's ship outside cutscenes; `INF` otherwise). Other mods may
   extend `ship-ctrl.gd` for other functions: keep your member names different.
-- Functions: `_readChunkRadius`; `_entry` (the measurements: the tip, half the opening, the red line, the front of the
-  rotors / claws and half the gap from tip to tip before the cut to the hold, which tells a closed beak; null where the
-  mod does not apply); `_mouthHalf` (half the opening, cut to what the hold lets a chunk into); `_clawsOf` (an
-  excavator's claws, found once per excavator, since `find_node` searches the whole excavator and `_entry` runs every
-  physics frame); `_frontPoint`; `_outside` (where the target must go; null where the mod does not
-  apply); `_pathAt` (the path while feeding: the straight zone and the turned aim); `_inwardSpeed` (the feed's speed);
-  `_hitsHull` (the sweep test against the ship's collision shapes); `_pullTo` (the force the target needs, given
-  through the game's formula); `_roomFor` (the speed a bend and a turn leave room for); `_shorten` (the overload
-  priority); `_hitSpeed` (the fastest the target may move relative to the hull where it can hit it); `_parkVelocity`
+- Functions: `_readChunkRadius`; `_entry` (the measurements: the tip, half the opening, the red line and the front of
+  the rotors / claws; null where the mod does not apply); `_clawsOf` (an excavator's claws, found once per excavator,
+  since `find_node` searches the whole excavator and `_entry` runs every physics frame); `_frontPoint`; `_outside`
+  (where the target must go; null where the mod does not apply); `_pathAt` (the path while feeding: in the opening, the
+  straight zone and the turned aim); `_inwardSpeed` (the feed's speed); `_strengthAt` (the arm's strength on a fed
+  target at a speed, as an acceleration relative to the hull); `_hitsHull` (the sweep test against the ship's collision
+  shapes); `_pullTo` (the force the target needs, given through the game's formula); `_roomFor` (the speed a bend and a
+  turn leave room for); `_shorten` (the overload priority); `_hitSpeed` (the fastest the target may move relative to
+  the hull where it can hit it, with the braking given, and less the pull's lag behind it while feeding);
+  `_hitSpeedBare` (the speed of a hit with `HIT_ENERGY_SHARE` of an impact's energy); `_parkVelocity`
   (the speed towards a place it is held at); `_forceFor` (the force for an acceleration relative to the hull, the ship's
   give included); `_updateCloser` (how far in a light target is held); `_strength` (the arm's strength on a target at
   rest relative to the hull, as an acceleration relative to it); `_updateTurnLimit` (the turn the arm can hold its
@@ -289,6 +314,7 @@ check that it also happens without the mod.
 - The mod reads the arm's `feed` (the excavator command), `feedVelocity`, `areaDockSlot` (its dock slot), `maxVelocity`,
   `easeDistance`, `thrust`, `targetMassThrust`, `fullThrust`, `maxVelocityConsidered`, `maxDist`, `conDist`, `locked`,
   `engagement` (how far out the arm is, 1 when fully out), `nodeArm.hasGrab()` (the arm has reached its target),
+  `powerDraw`, `stallDrawVelocityEquivalent` and `getPowerLimit()` (its power limit),
   `damageModel`, `wearCache` and `overheatCache`, the target's `mass` and `linear_velocity`, and the ship's `mass`,
   `linear_velocity`, `angular_velocity`, `cutscene` and `isPlayerControlled()`.
 - Everything is taken from the game: the ship's `grinder1node` / `grinder2node` (grinder) or `Claw Left` / `Claw Right`
@@ -298,7 +324,8 @@ check that it also happens without the mod.
 - Constants at the top of `ArmAltPullBehavior/Code.gd` inside the zip: `ENTRY_SYSTEMS`,
   `CHUNK_RADIUS_CLEARENCE_FACTOR`, `CHUNK_SCENE`, `CHUNK_RADIUS_FALLBACK`, `RESPONSE_RATE`, `ACCEL_SMOOTHING`,
   `BRAKE_SHARE`, `CLOSER_MASS_LIMIT`, `CLOSER_FULL_SHARE`, `CLOSER_RELEASE_TIME`, `TURN_FACTOR`,
-  `JOIN_DISTANCE_FACTOR`, `TURN_SHARE`, `LOCK_TURN_SHARE`, `HIT_ENERGY_SHARE`; `IMPACT_ENERGY_DIVISOR` and
+  `JOIN_DISTANCE_FACTOR`, `TURN_SHARE`, `LOCK_TURN_SHARE`, `FEED_STRENGTH_SHARE`, `HIT_ENERGY_SHARE`;
+  `IMPACT_ENERGY_DIVISOR` and
   `IMPACT_ENERGY_LIMIT` are the game's own values (`ships/ship-ctrl.gd` `_integrate_forces`), which it keeps in no
   variable the mod could read. The game shows 10 units as 1 m.
 - The game unlocks the arm (`locked`, so neither its pull nor the mod's acts) while a target is more than `maxDist`
@@ -311,13 +338,17 @@ check that it also happens without the mod.
   and hull (and the turning inertia Godot works out from it), a 109 t and a 330 t ship, 2.8 t, 3 t, 5 t and 7 t chunks,
   feeding and not feeding, with the ship still, cruising at 10 to 40 m/s, turning, accelerating and braking: a fed
   chunk first touches the rotors on their inner side in every case within the arm's strength, and a held one stays
-  near where it is held and comes back to the dock slot. With the grinder open, the opening is cut to the hold, and a
-  fed chunk moves relative to the hull slower than an impact from the front of the rotors until it would count as
-  cargo. Behind open claws, a hold barely wider than a chunk cuts the opening to less than a chunk's radius, and a fed
-  chunk still goes in. The turn limit is checked there on that rig, before the arm reaches its target against the
-  game's lock rule, with turns started at the lock, and the cap on ships of the game's `ship-ctrl.gd`. `TURN_SHARE`,
-  `LOCK_TURN_SHARE` and `HIT_ENERGY_SHARE` were tuned in the real game, on a Vulture Prospector, with the mod
-  (see 1 and 5).
+  near where it is held and comes back to the dock slot. Fed chunks reach the rotors within set times from every start,
+  so a slow-down fails. With the grinder open, the opening stays tip to tip, and a fed chunk moves relative to the hull
+  slower than an impact from the front of the rotors until it would count as cargo. Behind open claws, in a hold barely
+  wider than a chunk, a fed chunk goes in, and one off the middle in the opening heads in towards the middle, never
+  forward. The turn limit is checked there on that rig, before the arm reaches its target against the game's lock rule,
+  with turns started at the lock, and the cap on ships of the game's `ship-ctrl.gd`. `TURN_SHARE`, `LOCK_TURN_SHARE`
+  and `HIT_ENERGY_SHARE` were tuned in the real game, on a Vulture Prospector, with the mod (see 1 and 5);
+  `FEED_STRENGTH_SHARE` in the test harness, against 0.5 and 1.0. With them, feeding was checked in the real game on
+  every ship with a grinder or an excavator that can mount the arm (it needs a high-stress hardpoint): the
+  *Vulture Prospector*, the *K37 TNTRL*, *Runasimi KR37 TNTRL*, *KTA24 TNTRL* and *KX37 TNTRL*, and the
+  *Eon Interstellar Model E*. No chunk hit the hull hard enough to count as an impact, and none was lost.
 
 ## Install
 1. In the game folder (next to `Delta-V.exe`), create a folder named `mods`.

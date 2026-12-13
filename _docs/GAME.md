@@ -29,6 +29,13 @@ polygon, part of the ship's collision).
 Values are the AR-1500's (`ships/modules/SalvageArm.tscn` over `DockingArm.tscn` and `DockingArm.gd`'s defaults); all
 of it is `DockingArm.gd`, `_physics_process` but where named.
 
+- Which ships carry it: only a high-stress hardpoint takes it (see [Hardpoint](#hardpoint)): `slot` `main`, or the
+  *OCP-209*'s `mainLeft` and `mainRight`. Of the ships with a grinder or an excavator (see
+  [Cargo hold](#cargo-hold)), the *Vulture Prospector*, the *K37 TNTRL*, *Runasimi KR37 TNTRL*, *KTA24 TNTRL* and
+  *KX37 TNTRL* (`RA-TRTL.tscn` and the scenes over it), and the *Eon Interstellar Model E* (whose beak is its own,
+  `ships/modules/Beak.gd`, with two claws) have one. The *K44 MHFTR Prototype* (`RA-TRTL-K44.tscn`) removes the one it
+  gets from `RA-TRTL.tscn` (`remove = true` on its `WeaponSlot`), and the other Eagle Prospectors, the K225s and the
+  Cothons have none.
 - Which target: the arm's `queue` holds the bodies in its area (`areaDockArea`) in the order they came in (`addToQueue`,
   on the area's `body_entered`: rigid bodies beside the ship in its parent, not the ship itself, of at most `massLimit`,
   1500 t), and drops one that leaves the area. With no target, or one no longer valid, the arm takes the first valid
