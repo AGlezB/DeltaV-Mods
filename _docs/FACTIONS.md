@@ -3,10 +3,11 @@
 **SPOILER WARNING: this file gives away story conversations and what they lead to.**
 
 How each faction of the rings comes to like or dislike the player: every way to lose its goodwill, every way to win it,
-and by how much. [Reputation](#reputation) says what the word means here, and [How the standing
-changes](#how-the-standing-changes) explains, once, the ways shared by several factions; then each faction has a
-section, with every way to lose reputation with it and every way to win it. The game's terms are in
-[GLOSSARY.md](GLOSSARY.md) ([Faction](GLOSSARY.md#faction)); how dispositions drive the ships, in GAME.md
+and by how much; and what else the player can do with it. [Reputation](#reputation) says what the word means here,
+[How the standing changes](#how-the-standing-changes) explains, once, the ways shared by several factions, and
+[Dealing with the factions](#dealing-with-the-factions) the dealings shared by several; then each faction has a
+section, with every way to lose reputation with it, every way to win it, and its other interactions. The game's terms
+are in [GLOSSARY.md](GLOSSARY.md) ([Faction](GLOSSARY.md#faction)); how dispositions drive the ships, in GAME.md
 [Faction](GAME.md#faction); the random events that bring each faction's ships, and their conversations in full, in
 [EVENTS.md](EVENTS.md). Like the rest of the docs, this file cites game behaviour with the game file and function it
 comes from, checked in the newest decompiled game (game 1.93.1; MODDING.md [Folders outside the
@@ -39,6 +40,8 @@ fades with time: only a ship's own part wears off. Where it shows:
   support the friendly ones and their deals.
 - The compensation rows at *Services* charge for the miners', Vilcy's and Obonto's hostility and fear
   ([below](#the-compensations-at-services)).
+- A ship whose support is above 0.6 hands its ore over to the player ([Friendly ships'
+  cargo](#friendly-ships-cargo)).
 
 Here, *losing* reputation is a change that raises hostility or fear, or lowers support, and *winning* it the opposite. A
 change that moves values both ways is listed once, by its sum: hostility + fear - support above 0 is losing, below 0
@@ -158,6 +161,43 @@ each counted only above 0 and at its own price (GAME.md [Services](GAME.md#servi
 which also undoes a hostility below 0: a faction made friendly that still fears the player loses that goodwill when its
 fear is paid off. Support stays as it was. *Local Vilcy Branch* can be bought only until the Big Bad Wolf is destroyed.
 
+## Dealing with the factions
+
+Besides moving its standing, the player can deal with a faction's ships: trade with them, strike deals, hire them, race
+them, bring in what they leave. Each faction's section lists these under Other interactions, each with a link to where
+it is described in full: most come from a random event's conversation, which EVENTS.md gives, and what one does to the
+standing is under the faction's Losing and Winning reputation. Three work the same way for several factions.
+
+### Wingmen
+
+A miner or a Vilcy ship flies as the player's wingman after the player's "I could use a wingman. What are your rates?"
+(`comms/conversation/subtrees/DialogHireWingman.tscn`, once per ship), which needs 7,000 E\$ in hand. The ship asks for
+nothing ("I'm going this way anyway, ringa.") while support is its strongest disposition, at 0.6 or more, or names a
+price from 1,000 to 20,000 E$, or turns the player down. Once the deal is made, it joins the `player` faction, so its
+hits count as the player's ([Hits](#hits)). Talked to again, it takes orders ("What do you need?",
+`DIALOG_WINGMAN_READY.tscn`): a free hand, back to the station with its ore, hold position, or stay in formation. Its
+processed ore goes to the player ([below](#friendly-ships-cargo)).
+
+### Friendly ships' cargo
+
+A ship that isn't helpless hands its processed ore, and anything in its hold, over to the player when the game takes
+it out of the scene, as it does with a ship left far behind, or when the dive ends, if it is the player's wingman, or
+if its support for the player (its whole disposition: the default, the standing and its own part) is above 0.6
+(`ship-ctrl.gd` `handleExitToEnceladus`, `aiFactionDispositionToMoveCargo`, `moveCargoToRemote`). The ore is
+unloaded at the station with the player's own.
+
+### Ships and lifepods brought in
+
+What the station pays for a ship or a lifepod of any faction brought back (GAME.md
+[Salvage claim](GAME.md#salvage-claim), [Lifepod](GAME.md#lifepod)); what the trip does to the standing is under
+[Taking things to the station](#taking-things-to-the-station).
+
+- A ship the arm holds when the dive ends at the station joins the fleet for free if it is a pirate, has no transponder
+  or is abandoned; any other ship pays 10 % of its value if it is helpless, and nothing otherwise.
+- A lifepod, a ship's or a lone one, in the hold or held by the arm, is an oddity: *Lifepod rescue reward*,
+  50,000 E\$; a pirate's is a *Bounty*, 50,000 to 150,000 E$. ATLAS leaves an AI core instead, and HYBRID its
+  Singularity Core (under [AI](#ai-ai) and [HYBRID](#hybrid-secret)).
+
 ## Miners (`civilian`)
 
 The miners of the rings and their guild: the event miners ([`MinerMining`](EVENTS.md#minermining) and the others of
@@ -238,6 +278,23 @@ towards the player: curious (curiosity 0.3), nothing else. Their compensation ro
 - After the player's "I'm going to suspend this weregild. For now...", answered "Understood. I'll clear this up.":
   hostility -0.1, fear -0.1, support +0.1.
 
+### Other interactions
+
+The miners' conversation is in EVENTS.md [`MinerMining`](EVENTS.md#minermining).
+
+- **Wingman**: hired, a miner flies with the player and sends them its ore ([Wingmen](#wingmen)). The other way round,
+  after the player's "Nothing so far, this place is barren.", the miner asks the player to fly its wing and pays the
+  price the player names: 1,000 or 2,000 E\$, or 5,000, 10,000 or 20,000 E$ while support is its strongest, at 0.6,
+  0.8 or 1; nothing is asked in return.
+- **Tips**: the player's "Do you know of any trade opportunities out here?" may give a destination: an Obonto habitat
+  by name, or a *Big Lidar Contact* that holds a habitat, the wreck of SRA-01, a Phage-class station, the Ganymedean
+  station, a moonlet or the Space Bar; or the hint that the Obonto habitats license point defence, which opens that
+  licence ([Obonto](#obonto-obonto)).
+- **VilcyDB**: with a Vilcy licence, the player looks a miner up and collects its weregild, 5,000 to 50,000 E$ by
+  offence, keeping half ([Vilcy](#vilcy-vilcy)).
+- **Claims**: a miner's claim beacon blocks the player's own claim there until it has spoken
+  ([`ClaimBeaconForeign`](EVENTS.md#claimbeaconforeign)).
+
 ## Pirates (`pirate`)
 
 The Ganymedean Anarchy: the pirates of the pirate events (EVENTS.md [Pirates](EVENTS.md#pirates)), the Ganymedean
@@ -252,7 +309,8 @@ standing (`g4a.destroyed` 0). No row at *Services* pays pirates off.
   it as witnesses (w 1), as they do hits on a ship whose stored faction is `helpless`.
 - **Taking to the station** a pirate ship of the pirate events: hostility +0.1, fear +0.2, support -0.2; a pirate's
   lifepod, a *Bounty*: the same; a pirates' drone: hostility +0.05, fear +0.1, support -0.1 ([Taking things to the
-  station](#taking-things-to-the-station)).
+  station](#taking-things-to-the-station)). Not a pirate first handed over to the Big Bad Wolf, which leaves it
+  abandoned (under [Vilcy](#vilcy-vilcy)).
 - A pirate whose fear is its strongest disposition opening with "I'm outta here!", "Shit!", "Damn!", "It's
   {target/shipname}!", "Guys, it's {target/shipname}, let's get out of here!", "Stay away, {target/shipname}!",
   "{target/shipname}, keep your distance!" or "This is more than I asked for!": fear -0.05, support -0.25.
@@ -322,6 +380,34 @@ standing (`g4a.destroyed` 0). No row at *Services* pays pirates off.
     fear -0.2, support +0.2;
   - with the ex-pirate in the crew: their "Stand down {target/capitan/firstname}, it's me.": hostility -1, fear -1,
     support +0.25.
+
+### Other interactions
+
+The pirates' conversation is in EVENTS.md [`PirateCombat`](EVENTS.md#piratecombat); the station's, in
+[`PirateStation`](EVENTS.md#piratestation).
+
+- **Surrender**: a pirate that fears the player asks for a truce or surrenders; the player lets it go, or demands
+  20,000 or 50,000 E\$, which it pays, stalls or refuses, at random (once per pirate).
+- **Paying them off**: with the pirates hostile, 50,000 E\$ for them to let the player's ship go; a pirate's extortion,
+  10,000 or 20,000 E$, paid or refused.
+- **Business**, while support is a pirate's strongest disposition: a ship for 200,000 E\$, to fetch with the arm at a
+  *Ganymedean ship pickup point*; a container of ore for 100,000 E$ at a *Ganymedean ore pickup point*
+  ([`StoragePod`](EVENTS.md#storagepod)); rarely, the way to the Ganymedean station.
+- **The Ganymedean station**: hostile, it takes "insurance", or a request to join; friendly, it buys ammunition and
+  drones at three times the market price, sells the crew a round of drinks, pays the singer of the crew 200,000 E$ to
+  perform, and makes the same ore deal; for Vilcy, the player can infiltrate it for its docking logs. Destroyed, it
+  ends the pirates' deals and most pirate events, and brings the revengers
+  ([`PirateRevenger`](EVENTS.md#piraterevenger)).
+- **Crew agendas**: an ex-pirate in the crew may be recognised. With the `AGENDA_ANDROID` crew member in the dive crew,
+  after a pirate's hostile line, they try by themselves to hack it; once in, they shut the pirate's reactor down or melt
+  it down.
+- **Traps**: a pirate plays dead by a lifepod that warns of it ([`PirateTrap`](EVENTS.md#piratetrap)); an abductor
+  clamps derelicts, or the player's ship once it is out of power ([`PirateAbductor`](EVENTS.md#pirateabductor)); mines
+  and microwave drones play dead until a ship comes close ([`Minefield`](EVENTS.md#minefield),
+  [`Mikefield`](EVENTS.md#mikefield)).
+- **Prizes**: a pirate ship held by the arm joins the fleet for free, and a pirate's lifepod is a *Bounty*
+  ([Ships and lifepods brought in](#ships-and-lifepods-brought-in)); the Big Bad Wolf pays for either too (under
+  [Vilcy](#vilcy-vilcy)).
 
 ## Vilcy (`vilcy`)
 
@@ -400,6 +486,34 @@ grudges: what scares the miners raises Vilcy's hostility, and paying a weregild 
 - After the player's "I came across the Ganymedean station. ...", with `vilcy.licence` 10 or more: "{target/shipname},
   you are still new around here, so let me be blunt. ...": fear -0.05.
 
+### Other interactions
+
+Vilcy's conversation is in EVENTS.md [`VilcyPatrol`](EVENTS.md#vilcypatrol); the Big Bad Wolf's, in
+[`BigBadWolf`](EVENTS.md#bigbadwolf).
+
+- **Patrols**: told of ships flying without transponders, a Vilcy ship follows on patrol. Asked whether they need
+  people, without a licence, Vilcy takes the player on a combat patrol, or gives a *Vilcy Patrol Rendezvous*, or, with
+  enough support, the *Drop Point* where the Big Bad Wolf waits.
+- **Wingman**: hired, a Vilcy ship flies with the player ([Wingmen](#wingmen)).
+- **Weregilds**: while the Big Bad Wolf stands, Vilcy collects the miners' grudges from the player, 10,000, 20,000 or
+  50,000 E$; paid, they are cleared.
+- **The Big Bad Wolf**: joining Vilcy, once the player has proven themselves on patrol and with strong support, for a
+  100,000 E$ licence; the Ganymedean docking logs; the infiltration of the Ganymedean station it asks for. Destroyed,
+  it turns Vilcy hostile, closes *Local Vilcy Branch* and brings the revengers
+  ([`VilcyRevenger`](EVENTS.md#vilcyrevenger)).
+- **Prisoners**: docked at the Big Bad Wolf, the player's "I have pirates for you in cargo." sells one pirate in the
+  hold or held by the arm, a pirate's lifepod or ship, for 50,000, 100,000 or 150,000 E$. It stays aboard, made
+  `helpless` and abandoned (`convertFactionInCargo`, `markShipsInCargoAsAbandoned`), so a lifepod still pays its
+  bounty at the station and a ship still joins the fleet, and neither costs pirate standing any more.
+- **The licence** (`vilcy.licence` 10): the miners can be looked up in VilcyDB (under [Miners](#miners-civilian)), and
+  a *Drop Point* comes on request ("I need coordinates for a drop point.").
+- **The Ganymedean station**: told of it, Vilcy, with strong support, gives the *Drop Point*.
+- **Crew agendas**: Vilcy wants an ex-pirate in the crew: the player pays a 50,000 E\$ weregild out of their salary,
+  or hands them over; the money may come back later. Vilcy also holds a bounty on the ship the crew member looking for
+  their child is after: the player clears it for 35,000 E$, out of that crew member's salary ("We'll pay that, but
+  it's coming from your salary."): their salary is halved and their story moves to 1 (`agenda.AGENDA_LOOKING_FOR_CHILD`,
+  `comms/conversation/subtrees/AGENDA_LOOKING_FOR_CHILD_LOOKING_FOR_SHIP.tscn`).
+
 ## Obonto (`obonto`)
 
 The Obonto habitats ([Habitat](GLOSSARY.md#habitat), [Obonto](GLOSSARY.md#obonto); EVENTS.md [Stations and
@@ -428,6 +542,22 @@ has anything to pay off.
   (10,000 E\$), answered "Watch your LIDAR when excavating. You are not alone in the rings.": hostility -0.2, fear -0.2;
   the player's "Sorry {target/transponder}, we'll be careful next time.", answered the same: hostility -0.1, fear -0.1.
 
+### Other interactions
+
+The habitats' conversation is in EVENTS.md [`Habitat03`](EVENTS.md#habitat03).
+
+- **Ore trade**: a habitat asks for processed Fe, Pd, Pt or V at twice the market price, or five times when
+  desperate; once the deal is made, a docked ship has that ore pumped out of its hold. *Habitat - Obonto Seven*,
+  unfinished, buys 5,000 kg of remass at ten times the market price of water ([`Habitat07`](EVENTS.md#habitat07)).
+- **The point-defence licence**: after a miner's hint, the player's "I hear you can license out point defense
+  systems." gets a refusal for now, a price of 800,000 E$, or the licence for free with strong support; a habitat with
+  strong support offers it unasked. It opens the *NDPT-4205* turrets at the *Equipment* screen.
+- **SRA-01**: the player can tell a habitat of the wreck; the crew member looking for their sibling learns where it is
+  (*Habitat - Obonto One*) and whether their sibling is there.
+- **Fire**: a habitat the player fired at asks for an apology, with or without 10,000 E\$, or posts a weregild with
+  Vilcy; its docking arms throw out a ship it fears or hates, and its turrets defend it.
+- **Relocation**: a docked ship may hear that the habitat will move soon, which forgets its destination.
+
 ## Rescue ships (`helper`)
 
 The rescue and salvage tugs, MAD-CERFs ([Rescue](GLOSSARY.md#rescue), [MAD-CERF](GLOSSARY.md#mad-cerf);
@@ -451,14 +581,29 @@ The rescue and salvage tugs, MAD-CERFs ([Rescue](GLOSSARY.md#rescue), [MAD-CERF]
 - "This is tugship {origin/shipname} on a rescue mission. {target/shipname}, could you help us get through these rocks?"
   (once, no helpless ship in sight): hostility -0.25, fear -0.25, support +0.1.
 
+### Other interactions
+
+The rescue ships' conversation is in EVENTS.md [`RescueOperation`](EVENTS.md#rescueoperation).
+
+- **Spare parts** (once): the player pays 10,000, 25,000 or 100,000 E$ for twice that in insurance.
+- **Salvage tips** (once): "Seen anything worth salvaging?" may give a *Radar Anomaly* 25 km away; the crew member
+  looking for their child can ask after their ship, with the same kind of answer.
+- **Through the rocks** (once): helping a rescue ship through pays 30,000 E$ about two minutes later.
+- **Derelicts**: rescue ships are rivals for them. One goes for a helpless ship, docks with it and leaves with it; one
+  in sight when a derelict talks takes its EVA away; only the arm keeps a derelict from them (GAME.md
+  [Salvage claim](GAME.md#salvage-claim)).
+- **The player's rescue**: when the player's ship ends up helpless, a rescue ship comes for it in the cutscene that
+  ends the dive (GAME.md [Rescue](GAME.md#rescue)).
+
 ## AI (`ai`)
 
-The rings' AIs: ATLAS ([ATLAS](GLOSSARY.md#atlas), [`AtlasRandom`](EVENTS.md#atlasrandom)) and the Phage station of
-[`BiggerMoonletSpelunker`](EVENTS.md#biggermoonletspelunker), both independent of the faction; the in-ring refuelling
-stations ([`InRingRefuelling`](EVENTS.md#inringrefuelling), [`PhageInTransit`](EVENTS.md#phageintransit)); a cargo scoop
-gone free (`ships/drone/CargoScoopFree.tscn`); and a derelict whose autopilot takes over
-(`DIALOG_DERELICT_GHOSTSHIP_1.tscn`). Default towards the player: curious (curiosity 0.3), nothing else. The berserk
-drones are another faction, `ai.berserk` ([below](#factions-without-reputation)).
+The ships of the `ai` faction: ATLAS ([ATLAS](GLOSSARY.md#atlas), [`AtlasRandom`](EVENTS.md#atlasrandom)) and the
+Phage station of [`BiggerMoonletSpelunker`](EVENTS.md#biggermoonletspelunker), both independent of the faction; the
+in-ring refuelling stations ([`InRingRefuelling`](EVENTS.md#inringrefuelling),
+[`PhageInTransit`](EVENTS.md#phageintransit)); the rogue drones of [`Companions`](EVENTS.md#companions)
+(`ships/drone/CargoScoopFree.tscn`); and a derelict whose autopilot takes over (`DIALOG_DERELICT_GHOSTSHIP_1.tscn`).
+Default towards the player: curious (curiosity 0.3), nothing else. The drones of *The Hive* are another faction,
+`ai.berserk` ([below](#factions-without-reputation)).
 
 ### Losing reputation
 
@@ -476,24 +621,44 @@ drones are another faction, `ai.berserk` ([below](#factions-without-reputation))
 - ATLAS's "AT scan complete. Thank you for your cooperation.", after an audit: hostility -0.5, fear -0.5.
 - At a Phage-class station (`DialogPhageChainedSell1.tscn`): the player's "Do you sell reaction mass?": hostility -0.1,
   fear -0.1; answered "H2O reaction mass available at 1E$ per kg. Dock at arms to commence transaction.": hostility
-  -0.2, fear -0.2 (-0.25 each when the station offers it at once); with the android in the crew (`AGENDA_ANDROID`),
+  -0.2, fear -0.2 (-0.25 each when the station offers it at once); with the `AGENDA_ANDROID` crew member in the crew,
   their "Hey there {target/capitan/firstname}, activate discount code JTYO-TJOT-JIPA-EFVJ." and the station's answer,
   accepted or expired: hostility -0.2, fear -0.2 each.
 
-## The Hybrid (`secret`)
+### Other interactions
 
-The Hybrid ([Hybrid](GLOSSARY.md#hybrid), [`HybridHunterHuntingPlayer`](EVENTS.md#hybridhunterhuntingplayer)). Default
-towards the player: keep the secret (fear 0.2, curiosity 0.8, hostility 0.6). It can't be hailed, so no conversation
+- **ATLAS's audit** ([`AtlasRandom`](EVENTS.md#atlasrandom), GAME.md [ATLAS](GAME.md#atlas)): granted, ATLAS scans the
+  ship and leaves; refused, it threatens, then attacks for a while before it declares the scan complete. The
+  `AGENDA_ANDROID` or the `AGENDA_CONSPIRACY_AI_THEORIST` crew member changes how it goes. Destroyed, it leaves an AI
+  core, *Quantum computer retrieval reward*, 250,000 E$.
+- **Remass** ([`InRingRefuelling`](EVENTS.md#inringrefuelling)): a Phage-class station sells water remass at its
+  docking arms, 1 E\$ per kg, without a word needed; a discount code from the `AGENDA_ANDROID` crew member can bring it
+  down to 0.1 E$ per kg. It talks about itself and AI, with the achievement *Short Circuit* in one exchange. The
+  station on the move ([`PhageInTransit`](EVENTS.md#phageintransit)) and `IRRS-T`, by the ice sculptures
+  ([`BiggerMoonletSpelunker`](EVENTS.md#biggermoonletspelunker)), trade nothing.
+- **Rogue drones**: the rogue NT Mining Companions are harmless; each one taken in pays 75,000 E$
+  ([`Companions`](EVENTS.md#companions)).
+
+## HYBRID (`secret`)
+
+HYBRID ([HYBRID](GLOSSARY.md#hybrid), [`HybridHunterHuntingPlayer`](EVENTS.md#hybridhunterhuntingplayer)). Default
+towards the player: `keepsecret` (fear 0.2, curiosity 0.8, hostility 0.6). It can't be hailed, so no conversation
 moves its standing, and with a transponder it can't be claimed.
 
 ### Losing reputation
 
-- **Hits** on the Hybrid.
+- **Hits** on HYBRID.
 
 ### Winning reputation
 
-- **Hits the Hybrid sees** on a pirate (w -0.8).
-- **Repairs** by maintenance drones on the Hybrid ([Repairs](#repairs-by-maintenance-drones)).
+- **Hits HYBRID sees** on a pirate (w -0.8).
+- **Repairs** by maintenance drones on HYBRID ([Repairs](#repairs-by-maintenance-drones)).
+
+### Other interactions
+
+- **The fight**: it looks the player's ship over, then attacks it; crew members with some agendas remark on it.
+  Destroyed, it leaves its Singularity Core, *Research material*, 1,000,000 E$
+  ([`HybridHunterHuntingPlayer`](EVENTS.md#hybridhunterhuntingplayer), GAME.md [HYBRID](GAME.md#hybrid)).
 
 ## Racers (`racer`, `racerracing`)
 
@@ -516,14 +681,27 @@ standing of its own, and the same default towards the player: curious (curiosity
   time." (after a first race, `ringrace` 1 or more): `racer` fear -0.1 with fear its strongest, hostility -0.1 with
   hostility its strongest.
 
+### Other interactions
+
+The racers' conversation is in EVENTS.md [Races](EVENTS.md#races).
+
+- **The first meeting**: the racer turns the player's ship down and sends them to its friends at Enceladus, which
+  opens the racing gear.
+- **The race**: deep enough in the ring, with the racing drone in sight, each pays 250,000 E\$; whoever takes the drone
+  into their hold first gets the 500,000 E$ pot.
+- **A Racing Site**: for a player not geared up, a race a day later, 3 km away.
+- **Its ship**: the racer sells its *Bald Eagle* for 10,000,000 E$.
+
 ## Factions without reputation
 
 - **The racing drone** (`racedrone`, [Racing drone](GLOSSARY.md#racing-drone)): independent of its faction, and its
-  lines have no faction share, so nothing moves its standing. Default towards the player: avoid (fear 0.6).
+  lines have no faction share, so nothing moves its standing. Default towards the player: avoid (fear 0.6). It carries
+  the pot of a race ([Racers](#racers-racer-racerracing)).
 - **Frozen factions** (`Factions.gd` `frozenFactions`): `player`, `helpless` (a ship out of remass or power, a derelict)
-  and `ai.berserk` (the berserk drones, hostile to everyone but `ai`) always feel their defaults; their standing is
-  never read.
+  and `ai.berserk` (the drones of *The Hive*, [`BiggerMoonletLocust`](EVENTS.md#biggermoonletlocust): hostile to the
+  player, the miners, the pirates, the military and minerals, supportive of `ai`) always feel their defaults; their
+  standing is never read.
 - **The claim beacons** (`civilianclaim`, `ships/drone/ClaimBeacon.tscn`), independent of their faction, whose lines
-  have no faction share.
+  have no faction share. What one does to the player's own claim is under [Miners](#miners-civilian).
 - `military`, `mineral` and `asteroid` (and the oddities' `oddity`, the moonlets' `moonlet`) are only what others feel
   something towards, or no one's: no ship of theirs feels anything towards the player.

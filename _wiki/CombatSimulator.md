@@ -252,7 +252,7 @@ instead, EMP doesn't shut it down, and weapon heat barely warms it.
 | Bald Eagle | 30 t | 1 fission | 0.5 t/s | 15 m; 2, 5 | none | 2, and 2 drone mounts |
 | Antonoff-Titan K225 (modified) | 80 t | 1 fission, wide | 0.5 t/s | 40 m; 2, 8 | 100 MW | 2 |
 | MAD-CERF | 800 t | 2 fission, large | 3 t/s each | 27.5 m; 1, 4 | none | 6, which the station can't fit |
-| Hybrid | 15 t | 1 fission | 0.5 t/s | 15 m; 2, 5 | 500 MW | 1 (1 high-stress) |
+| HYBRID | 15 t | 1 fission | 0.5 t/s | 15 m; 2, 5 | 500 MW | 1 (1 high-stress) |
 | Tsukuyomi | 1,300 t | 3 fission, large | 3 t/s each | 55 m; 1, 4 | none | none |
 | Racing drone | 2 t | 1 fission, tiny | 0.03 t/s | 1.2 m; a single slug is a full leak | none | none |
 | ATLAS | 40 t | 1 fission | 0.03 t/s | 12 m; 1, 4 | none | 2 |
@@ -263,7 +263,7 @@ instead, EMP doesn't shut it down, and weapon heat barely warms it.
 | Bald Eagle | none (built new) | 50 GW |
 | Antonoff-Titan K225 (modified) | 2 ONMWG-650 | 40 GW |
 | MAD-CERF | as the pirates fly it to abduct crews: 4 ERFMD-17, 2 MWG and 15 t of ammunition | 2 of 12 GW, each holding heat like an 8 GW core |
-| Hybrid | as the hybrid hunter: an MWG, with 500 MW of EMP shielding, which stops any MWG | 4 GW |
+| HYBRID | as it comes hunting you: an MWG, with 500 MW of EMP shielding, which stops any MWG | 4 GW |
 | Tsukuyomi | as the Big Bad Wolf, Vilcy's frigate: its own 7 turrets, 2 CL-150, 2 CL-600P and 3 MWG | 3 of 25 GW, each holding heat like a 50 GW core |
 | Racing drone | none (built new) | 4 GW |
 | ATLAS | 2 MWG (built new) | 40 GW |
@@ -291,9 +291,9 @@ reactors are where those series' pictures, above, show them.
 </details>
 
 <details>
-<summary>Hybrid</summary>
+<summary>HYBRID</summary>
 
-![The Hybrid from above, nose up, with the glow over its reactor](images/CombatSimulator-ship-hybrid.png)
+![HYBRID from above, nose up, with the glow over its reactor](images/CombatSimulator-ship-hybrid.png)
 
 </details>
 
@@ -871,7 +871,7 @@ CombatSimulator/i18n/en.po COMBATSIMULATOR_DENSITY = "Density" | images/CombatSi
 CombatSimulator/i18n/en.po COMBATSIMULATOR_REMASS = "Initial remass" | images/CombatSimulator-dialog.png
 CombatSimulator/i18n/en.po COMBATSIMULATOR_MODEL_MADCERF = "MAD-CERF"
 CombatSimulator/i18n/en.po COMBATSIMULATOR_MODEL_TSUKUYOMI = "Tsukuyomi"
-CombatSimulator/i18n/en.po COMBATSIMULATOR_MODEL_HYBRID = "Hybrid"
+CombatSimulator/i18n/en.po COMBATSIMULATOR_MODEL_HYBRID = "HYBRID"
 CombatSimulator/i18n/en.po COMBATSIMULATOR_MODEL_DRONE = "Racing drone"
 CombatSimulator/i18n/en.po COMBATSIMULATOR_MODEL_ATLAS = "ATLAS"
 CombatSimulator/Settings.gd SETTINGS.ship.default = "TRTL" -> K37 TNTRL | images/CombatSimulator-dialog.png
@@ -901,7 +901,7 @@ CombatSimulator/CombatLayer.gd GROUP_SPACING = 300 -> 300 m
 CombatSimulator/CombatLayer.gd ENEMY_FACTION = "pirate" -> pirates
 CombatSimulator/CombatLayer.gd BUILDERS.TRTL.script = "res://story/PirateCombat.gd" -> as the pirates fly it
 CombatSimulator/CombatLayer.gd BUILDERS.MADCERF.method = "makeAbductor" -> to abduct crews
-CombatSimulator/CombatLayer.gd BUILDERS.HYBRID.script = "res://story/HybridHunter.gd" -> as the hybrid hunter
+CombatSimulator/CombatLayer.gd BUILDERS.HYBRID.script = "res://story/HybridHunter.gd" -> as it comes hunting you
 CombatSimulator/CombatLayer.gd BUILDERS.TSUKUYOMI.node = "BigBadWolf" -> as the Big Bad Wolf
 CombatSimulator/CombatLayer.gd NEW_BUILDS = ["ATLAS", "DRONE", "PROSPECTOR-BALD"] -> Bald Eagle, the racing drone and ATLAS come new
 game: 16 s, from a ship's explosion to its removal, which ends the fight (sfx/Explosion.tscn, the explosion animation's explodeCleanup key; ships/Reactor.gd explodeCleanup)
@@ -918,7 +918,7 @@ note: 2 and 5, 2 and 8, 1 and 4: EMD-14 slugs on the reactor to start venting an
 game: 35 %, the most damage an aged ship's part starts with (CurrentGame.gd ageToDamageWithSeed damageLimit; Shipyard.gd createShipByConfig ages every ship not built new)
 game: 20 used TNTRL builds, 12 of them leaving the K44 unarmed, 10 used Prospector builds, 2 used Cothon builds (Shipyard.gd usedShipConfigs; RA-TRTL-K44.tscn WeaponSlot remove)
 game: 6 and 2 THI Cargo Containers on the K225 and K225-BB (Shipyard.gd AT225 weaponSlot; ATK225-B.tscn remove); 2 AR-1500 arms on the OCP-209; 2 ONMWG-650 on the K225 (modified); 2 MWG on ATLAS
-game: 4 ERFMD-17, 2 MWG and 15 t of ammunition, the MAD-CERF abductor (story/RescueOperation.gd makeAbductor with MAD-CERF.tscn slots); 500 MW, the hybrid hunter's shielding (story/HybridHunter.gd)
+game: 4 ERFMD-17, 2 MWG and 15 t of ammunition, the MAD-CERF abductor (story/RescueOperation.gd makeAbductor with MAD-CERF.tscn slots); 500 MW, HYBRID's shielding (story/HybridHunter.gd)
 game: 7 turrets, 2 CL-150, 2 CL-600P and 3 MWG, the Tsukuyomi's (ships/Tsukuyomi.tscn PDT-* WeaponSlot default)
 game: 4, 8, 12, 16, 25, 40 and 50 GW, the enemies' reactor cores (Shipyard.gd reactor.power; Reactor.gd thermalReactorPower; MAD-CERF.tscn thermalReactorPower)
 note: 4 or 8 GW, 8 to 40 GW, 8 or 12 GW, the cores of the used TNTRL, Prospector and Cothon builds (Shipyard.gd usedShipConfigs reactor.power)

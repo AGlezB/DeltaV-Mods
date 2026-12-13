@@ -1,5 +1,10 @@
 # CombatSimulator - Changes
 
+## 1.3.2
+- The ship list names the ship of Shipyard model `HYBRID`, which has no name in the game, *HYBRID*
+  (`COMBATSIMULATOR_MODEL_HYBRID`), in capitals, the same as *ATLAS*, instead of *Hybrid*.
+- README: the ship is HYBRID there too.
+
 ## 1.3.1
 - README: its links to the repository's docs point to `_docs\`, where the docs moved.
 

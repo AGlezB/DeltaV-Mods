@@ -14,7 +14,8 @@ are not: read one only when what is asked needs it, and then the sections it nee
 - `_docs\EVENTS.md`: every random event of the rings (when each one spawns, what it brings, how it ends). Read an
   event's section before relying on it.
 - `_docs\FACTIONS.md`: every way to lose or win each faction's goodwill (its standing towards the player in the save),
-  and by how much. Read a faction's section before relying on how it comes to treat the player.
+  and by how much, and what else the player can do with each faction. Read a faction's section before relying on how
+  it comes to treat the player or on what it offers.
 - `_tests\README.md`: the test harness, which loads with `_tests\CLAUDE.md` when working in `_tests\`. Read it before
   running the tests, to compare with its baseline.
 
@@ -39,7 +40,8 @@ Keep these docs up to date as they ask.
   what it is, its key, where it lives in the game. How it works goes in GAME.md, in a section of the same name that the
   term links. Anything about a random event of the rings (when it spawns, what it brings, how it ends) goes in its
   section of EVENTS.md, the one place for event info, which GAME.md and the term link. What moves a faction's standing
-  towards the player, and by how much, goes in its section of FACTIONS.md.
+  towards the player, and by how much, goes in its section of FACTIONS.md, and what else the player can do with the
+  faction in that section's Other interactions, linking EVENTS.md for an event's details.
 - In the repo's docs, italics mark text the game or a mod shows, and a reference to a section is a link
   (MODDING.md [Conventions](_docs/MODDING.md#conventions)).
 - A change to anything a mod's page in the users' wiki says (behaviour, settings, a value or text its values block

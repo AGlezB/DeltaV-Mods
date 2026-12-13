@@ -1,5 +1,9 @@
 # TransponderAltCodes - Changes
 
+## 1.1.4
+- The comment on `MODEL_CODES`' `HYBRID` entry names the ship HYBRID, its Shipyard model, as the repository's docs
+  do; no behaviour changed.
+
 ## 1.1.3
 - A pirate's lifepod gets `LIFEPOD_SUFFIX` after its ship's code too, as every other ship's lifepod does. The game
   shows no code for pirates, so the suffix shows only in the pod's own comms lines, which give its code.

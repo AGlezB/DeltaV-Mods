@@ -36,7 +36,7 @@ also explains every ship and weapon of the game in a fight.
   rest, with full ammunition and the share of its remass set.
 - **The enemies** are pirates (`ENEMY_FACTION`), hostile on sight, each built as the game builds that model: the
   models of `BUILDERS` by the game's own event that brings them against the player (the pirate attack, the pirates'
-  abductor, the Hybrid's hunter, the Big Bad Wolf); those of `NEW_BUILDS` new, as the ring race builds its racers; any
+  abductor, HYBRID's hunt, the Big Bad Wolf); those of `NEW_BUILDS` new, as the ring race builds its racers; any
   other model as the game builds it for a derelict or a miner (a random used build of its series, else its default
   build). They spawn from Distance to `SPAWN_SPREAD` farther: grouped, on one bearing, side by side `GROUP_SPACING`
   apart; else each on a bearing of its own. With Disabled weapons on, their weapons fire nothing, but they still close
@@ -53,7 +53,7 @@ also explains every ship and weapon of the game in a fight.
   a fight (talent still grows); the ships' cargo and what the arm holds never reach the save. The station's clock and
   wages run, except while the game is paused.
 - **Known differences from an encounter in the rings:** nobody talks; no crew experience; PLOT A COURSE does nothing;
-  no random events and no passing miners; every enemy hostile on sight, the Hybrid, ATLAS and the Tsukuyomi included;
+  no random events and no passing miners; every enemy hostile on sight, HYBRID, ATLAS and the Tsukuyomi included;
   pirates act as in a new game (their faction ignores the save's adjustments); the pause menu can't save or leave the
   game.
 - **Why:** to try a ship, its equipment and its Tuning against the ships that attack you before risking them in a dive,

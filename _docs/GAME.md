@@ -120,15 +120,16 @@ of it is `DockingArm.gd`, `_physics_process` but where named.
   hunter mode). After the line's `noReplyTimeout` (20 s) it declares the scan complete and stops being hostile
   (`DIALOG_ATLAS_SCAN_COMPLETE`). An ATLAS that is already hostile when it starts talking skips straight to that
   forced audit.
-- Crew agendas (see [EVA](#eva)): with the AI conspiracy theorist (`AGENDA_CONSPIRACY_AI_THEORIST`) in the dive crew,
-  the player can ask for a human in charge; the agent recognises them and authorizes deadly force. With the android
-  (`AGENDA_ANDROID`), they can answer for the ship (`AGENDA_ANDROID_ATLAS_PROTECTED`), and ATLAS lets it go. After an
-  audit, the theorist complains (their morale drops by 0.2). If the android is there too and replies, the game grants
-  the *Short Circuit* achievement (`ACHIEVEMENT_CREW_SHORTCIRCUT`).
-- Destroyed, it leaves an AI core (`ships/drone/AICore.tscn`, the ship's `lifepod`). The core is an oddity: an object
-  the station pays a fixed price for when it comes back as cargo (`CurrentGame.isOddity`, `specialPrice`), here 250,000
-  E$ (`ODDITY_AICORE`, *Quantum computer retrieval reward*). The drone itself has a transponder, so holding it with the
-  arm never adds it to the fleet (`CurrentGame.isShipSalvageable`, see [Salvage claim](#salvage-claim)).
+- Crew agendas (see [EVA](#eva)): with the `AGENDA_CONSPIRACY_AI_THEORIST` crew member in the dive crew, the player
+  can ask for a human in charge; the agent recognises them and authorizes deadly force. The `AGENDA_ANDROID` crew
+  member can answer for the ship (`AGENDA_ANDROID_ATLAS_PROTECTED`), and ATLAS lets it go. After an audit, the
+  `AGENDA_CONSPIRACY_AI_THEORIST` crew member complains (their morale drops by 0.2). If the `AGENDA_ANDROID` crew member
+  is there too and replies, the game grants the *Short Circuit* achievement (`ACHIEVEMENT_CREW_SHORTCIRCUT`).
+- Destroyed, it leaves an AI core, the game's own name for it in its files (`ships/drone/AICore.tscn`, the ship's
+  `lifepod`); the player sees only its reward's name, *Quantum computer retrieval reward*. The core is an oddity: an
+  object the station pays a fixed price for when it comes back as cargo (`CurrentGame.isOddity`, `specialPrice`), here
+  250,000 E$ (`ODDITY_AICORE`). The drone itself has a transponder, so holding it with the arm never adds it to the fleet
+  (`CurrentGame.isShipSalvageable`, see [Salvage claim](#salvage-claim)).
 
 ## Autopilot
 
@@ -531,29 +532,30 @@ drones get the same codes every time: `{ship}-CC{nr}` for the cargo containers, 
 `-CB` for the *B8 Claim Beacon*.
 
 Every drone's scene, the player's and the NPC drones', sets `model = "DRONE"` or inherits it (`ships/drone/`, all but
-the AI core's). The groups tell them apart: the NPC drones (ATLAS, the racing drone, the locusts and the mines:
-`ATLAS.tscn`, `DroneMikeAI.tscn`, and `Drone.tscn` with the scenes built on it) are in `ships`, as every ship model's
-scene puts its ship; the cargo containers, the *NT Mining Companion* and the *B8 Claim Beacon* are in `drones` and
-`tactical`, which the game counts apart from the ships (`Game.gd`, `CurrentGame.gd`, `TheRing.gd`); a lifepod is in
-`pickable` and `tactical`, an AI core in `pickable`.
+the AI core's). The groups tell them apart: the NPC drones (ATLAS, the racing drone, the drones of *The Hive*
+and the mines: `ATLAS.tscn`, `DroneMikeAI.tscn`, and `Drone.tscn` with the scenes built on it) are in `ships`, as every
+ship model's scene puts its ship; the cargo containers, the *NT Mining Companion* and the *B8 Claim Beacon* are in
+`drones` and `tactical`, which the game counts apart from the ships (`Game.gd`, `CurrentGame.gd`, `TheRing.gd`); a
+lifepod is in `pickable` and `tactical`, the AI core in `pickable`.
 
 ## EMP
 
 Sources: the *MWG microwave emitter* (`SYSTEM_MWG`, `weapons/emp.gd`; the *ONMWG-650* turret, `SYSTEM_PDMWG`, is built
 on it), whose EMP is its draw × 0.9 × (1 − its *Water Resonance* tuning, `TUNE_EMP_RESONANCE`), up to about 61 MW; the
 SPC Gungnir (`SYSTEM_SYNCHRO`, `weapons/synchrotron.gd`), a quarter of its charge in one frame; ring storms
-([`RingStorm`](EVENTS.md#ringstorm)); the Singularity Core, 5 MW on everything within 40 m (see [Hybrid](#hybrid)); and,
-in one go, some conversation lines (`damageEmp`) and the derelicts of some random events as they spawn
+([`RingStorm`](EVENTS.md#ringstorm)); the Singularity Core, 5 MW on everything within 40 m (see [HYBRID](#hybrid));
+and, in one go, some conversation lines (`damageEmp`) and the derelicts of some random events as they spawn
 ([EVENTS.md](EVENTS.md#derelicts)).
 
 - EMP shielding (in the *Dealer*'s specs, *EMP shielding: 100 MW*; no key of its own): the ship's `empShield`, the
   larger of its scene's value and its config's `shielding.emp`. It comes with the hull: no equipment changes it. Each
   hit loses the shielding's MW over that frame (`empShield × 1000 × delta`; 1000 per second is 1 MW, the scale the
   *MWG*'s *Tuning* shows), and only the rest gets through, so it stops continuous sources up to that power and barely
-  touches one-frame ones. It applies per hit: two sources at once are each cut by the whole of it. The Hybrid has 500 MW
-  (the config its event gives it, [EVENTS.md](EVENTS.md#hybridhunterhuntingplayer)); the *Runasimi KR37 TNTRL* 200 MW;
-  the *Cothon-212*, the *Cothon-211 "Chonker"*, the *Cothon-217 "Bender"* and the *Antonoff-Titan K225 (modified)* (the
-  derelict of the sibling agenda, see [EVA](#eva)) 100 MW; the *Cothon-213 "Triplet"* and every other ship model none.
+  touches one-frame ones. It applies per hit: two sources at once are each cut by the whole of it. HYBRID has
+  500 MW (the config its event gives it, [EVENTS.md](EVENTS.md#hybridhunterhuntingplayer)); the *Runasimi KR37 TNTRL*
+  200 MW; the *Cothon-212*, the *Cothon-211 "Chonker"*, the *Cothon-217 "Bender"* and the *Antonoff-Titan K225
+  (modified)* (the derelict of the sibling agenda, see [EVA](#eva)) 100 MW; the *Cothon-213 "Triplet"* and every other
+  ship model none.
 - What gets through (the `damageEMP` signal): *Short Circuit* (`DAMAGE_SHORT_CIRCUIT`) on the HUD, which falsifies its
   readouts and may reboot it on each hit, the likelier the more damaged (`hud/Hud.gd` `_on_emp`); *Pump Failure*
   (`DAMAGE_LASER_PUMP`) on the lasers (`weapons/laser.gd`: the *CL-150*, the *CL-600P*, the laser turret); and, near a
@@ -598,9 +600,12 @@ flying alone never gets them:
 
 - **Derelicts** (see [Derelict](#derelict)): the crew member the player sends over to restart one.
 - **Crew agendas**: an agenda is a crew member's personal story (`AGENDA_*`, followed in
-  `CurrentGame.state.agenda`). The member looking for their child (`AGENDA_LOOKING_FOR_CHILD`, a branch of the same
-  derelict conversation) and the one looking for their sibling (`AGENDA_LOOKING_FOR_SIBLING`, a derelict spawned for
-  it: [`DerelictSisterShip`](EVENTS.md#derelictsistership)) go over to the ship they were looking for.
+  `CurrentGame.state.agenda`). The game shows no name for an agenda: the docs name a crew member by what their lines
+  show (the singer, the ex-pirate), or else by the key (the `AGENDA_ANDROID` and `AGENDA_CONSPIRACY_AI_THEORIST` crew
+  members, whose lines never say what they are). The member looking for their child (`AGENDA_LOOKING_FOR_CHILD`, a
+  branch of the same derelict conversation) and the one looking for their sibling (`AGENDA_LOOKING_FOR_SIBLING`, a
+  derelict spawned for it: [`DerelictSisterShip`](EVENTS.md#derelictsistership)) go over to the ship they were looking
+  for.
 - **Vilcy** (faction `vilcy`, bounty hunters): a Vilcy ship hails the player about an ex-pirate in the crew
   (`AGENDA_EX_PIRATE`, `comms/conversation/VilcyConversation.tscn`). Handing them over
   (`AGENDA_EX_PIRATE_TAKE_HIM`) fires them, with an EVA.
@@ -650,7 +655,7 @@ A ship's `faction` reads `player` while the player flies it, `helpless` while it
   transponder (`state.dispositions`, taken as the ship is set up, `setDummy`), each value first drawn within
   ±`dispositionRandomVariation` (0.2), moved by hits (`applyHostility`) and by the hostility it sees done to others
   (`seenHostileAction`), and moving back towards 0 by 1 every 600 s (`Factions.timeForDispositionErosion`), while fear
-  also drops by 1 every 300 s (`timeForFearErosion`) times the ship's combat capacity (see [Hybrid](#hybrid)), down to
+  also drops by 1 every 300 s (`timeForFearErosion`) times the ship's combat capacity (see [HYBRID](#hybrid)), down to
   -1 (`erodeDispositions`); a temporary disposition from conversations (`temporaryDisposition`); and, on the player's
   ship, the IFF the player sets for a target in the OMS *Pilot* tab (`setIff`, `iffWeight`).
 - What an AI ship does (`ship-ctrl.gd` `aiControl`): every half second (`aiExamineEvery`) it weighs each object its
@@ -798,16 +803,16 @@ leaves `slot` to the scene's own, `main`). A hardpoint the config names nothing 
 ship enters the tree: `SYSTEM_NONE`, nothing, on every model the dealer sells. The *Equipment* screen offers None on
 every hardpoint, free, as its default (`enceladus/Upgrades/WeaponSlotUpgrade.tscn`).
 
-## Hybrid
+## HYBRID
 
 - Spawn and fit: a random event of the rings, [`HybridHunterHuntingPlayer`](EVENTS.md#hybridhunterhuntingplayer).
 - Behaviour: its faction's disposition towards the player (`keepsecret` in `Factions.gd`) is mostly curious and partly
   hostile. It first comes close to look at the player's ship. A crew member with one of five agendas (see [EVA](#eva))
   may remark on it (`comms/conversation/HybridEnconters.tscn`: `AGENDA_EX_PIRATE`, `AGENDA_LOOKING_FOR_CHILD`,
-  `AGENDA_ANDROID`, `AGENDA_HAS_CAT`, `AGENDA_SINGER`; the android's line, `AGENDA_ANDROID_HYBRID_SHIP`, is "This
-  doesn't match any signature I know of."). Once it has looked, it attacks with its *MWG* (`ship-ctrl.gd`, the AI's
-  choice of action). It only fires while its hostility, scaled by its own combat capacity and by the distance, is above
-  `aiHostilityToFire`, so a damaged one stops firing.
+  `AGENDA_ANDROID`, `AGENDA_HAS_CAT`, `AGENDA_SINGER`; the `AGENDA_ANDROID` crew member's line,
+  `AGENDA_ANDROID_HYBRID_SHIP`, is "This doesn't match any signature I know of."). Once it has looked, it attacks
+  with its *MWG* (`ship-ctrl.gd`, the AI's choice of action). It only fires while its hostility, scaled by its own
+  combat capacity and by the distance, is above `aiHostilityToFire`, so a damaged one stops firing.
 - Destroyed, it leaves its Singularity Core (`story/SingularityCore.tscn`, `story/SingularityCore.gd`; the ship's
   `lifepod`). The core is an oddity: an object the station pays a fixed price for when it comes back as cargo
   (`CurrentGame.isOddity`, `specialPrice`), here 1,000,000 E$ (`ODDITY_SINGULARITY_CORE`, *Research material*).
@@ -884,7 +889,7 @@ or are a pirate's bait, in random events ([`LifepodIsFloating`](EVENTS.md#lifepo
 own lifepod (`ships/LifepodPirate.tscn`) is a bounty (`ODDITY_LIFEPOD_BOUNTY`), which broadcasts no code, as its ship
 didn't, but names it when it talks (see [Transponder](#transponder)). It talks to the ship that picks it up
 (`comms/conversation/LifepodConversation.tscn`, `DIALOG_LIFEPOD_*`). The ATLAS drone leaves an AI core instead
-(`ships/drone/AICore.tscn`, `ODDITY_AICORE`, "Quantum computer retrieval reward").
+(`ships/drone/AICore.tscn`, `ODDITY_AICORE`, *Quantum computer retrieval reward*).
 
 ## MAD-CERF
 

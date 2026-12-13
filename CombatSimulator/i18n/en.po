@@ -132,7 +132,7 @@ msgstr ""
 "one of its kind in the rings."
 
 msgid "COMBATSIMULATOR_MODEL_HYBRID"
-msgstr "Hybrid"
+msgstr "HYBRID"
 
 msgid "COMBATSIMULATOR_MODEL_HYBRID_DESC"
 msgstr ""

@@ -162,7 +162,7 @@ family together, its main event first (see [Reading a section](#reading-a-sectio
 | [`VilcyCombat`](#vilcycombat) | Vilcy | A Vilcy patroller already fighting a pirate; a variant of [`VilcyPatrol`](#vilcypatrol). |
 | [`VilcyAmbush`](#vilcyambush) | Vilcy | A Vilcy patroller, and two pirates a minute later; a variant of [`VilcyPatrol`](#vilcypatrol). |
 | [`VilcyRevenger`](#vilcyrevenger) | Vilcy | A Vilcy lone wolf out for revenge once the Big Bad Wolf is destroyed. |
-| [`HybridHunterHuntingPlayer`](#hybridhunterhuntingplayer) | Other ships | The Hybrid: a ship that matches no known model, which comes to look at the player's ship and then attacks it. |
+| [`HybridHunterHuntingPlayer`](#hybridhunterhuntingplayer) | Other ships | HYBRID, a ship that matches no known model (Shipyard model `HYBRID`), which comes to look at the player's ship and then attacks it. |
 | [`MinerMining`](#minermining) | Other ships | A miner in a K37 TNTRL, digging. |
 | [`AncientMinerMining`](#ancientminermining) | Other ships | A miner in a Cothon-212; a variant of [`MinerMining`](#minermining). |
 | [`AdvancedMiner`](#advancedminer) | Other ships | A miner in an Eagle Prospector; a variant of [`MinerMining`](#minermining). |
@@ -181,14 +181,14 @@ family together, its main event first (see [Reading a section](#reading-a-sectio
 | [`Addlet`](#addlet) | Rocks and moonlets | A moonlet with an advertising screen on it; a variant of [`Humongus`](#humongus). |
 | [`BigMoonlet`](#bigmoonlet) | Rocks and moonlets | A big moonlet; a variant of [`Humongus`](#humongus). |
 | [`BigMoonletCaves`](#bigmoonletcaves) | Rocks and moonlets | A big moonlet with ice caves full of icosahedral ice crystals; a variant of [`Humongus`](#humongus). |
-| [`BiggerMoonletLocust`](#biggermoonletlocust) | Rocks and moonlets | A big moonlet that hides a hive of berserk AI drones; a variant of [`Humongus`](#humongus). |
-| [`BiggerMoonletSpelunker`](#biggermoonletspelunker) | Rocks and moonlets | A hollow ice moonlet where an AI carves ice sculptures, guarded by a station, `IRRS-T`, that warns the player away with a storm that doesn't exist. |
+| [`BiggerMoonletLocust`](#biggermoonletlocust) | Rocks and moonlets | A big moonlet that hides *The Hive*, drones of the `ai.berserk` faction; a variant of [`Humongus`](#humongus). |
+| [`BiggerMoonletSpelunker`](#biggermoonletspelunker) | Rocks and moonlets | A hollow ice moonlet where sculpting lasers carve ice sculptures, guarded by a station, `IRRS-T`, that warns the player away with a storm that doesn't exist. |
 | [`Thrusteroid`](#thrusteroid) | Rocks and moonlets | A huge rock pushed by eight engines, flying out of the ring. |
 | [`InRingRefuelling`](#inringrefuelling) | Stations and habitats | Phage-Class Station Alpha, an autonomous AI station that sells remass at its docking arms. |
 | [`InRingRefuelling2`](#inringrefuelling2) | Stations and habitats | Phage-Class Station Beta; a variant of [`InRingRefuelling`](#inringrefuelling). |
 | [`InRingRefuelling3`](#inringrefuelling3) | Stations and habitats | Phage-Class Station Gamma; a variant of [`InRingRefuelling`](#inringrefuelling). |
 | [`PhageInTransit`](#phageintransit) | Stations and habitats | A Phage-class station on the move, `IRRS-F`. |
-| [`DestroyedHabitat`](#destroyedhabitat) | Stations and habitats | The wreck of SRA-01, Obonto's first habitat, with frozen bodies around it and a beacon still looping a message. |
+| [`DestroyedHabitat`](#destroyedhabitat) | Stations and habitats | The wreck of SRA-01, an Obonto habitat (*Habitat - Obonto One*), with frozen bodies around it and a beacon still looping a message. |
 | [`Habitat03`](#habitat03) | Stations and habitats | Habitat - Obonto Three, a habitat of Obonto's that trades for ore. |
 | [`Habitat02`](#habitat02) | Stations and habitats | Habitat - Obonto Two, an armed habitat drifting deeper into the ring; a variant of [`Habitat03`](#habitat03). |
 | [`Habitat04`](#habitat04) | Stations and habitats | Habitat - Obonto Four; a variant of [`Habitat03`](#habitat03). |
@@ -208,8 +208,8 @@ family together, its main event first (see [Reading a section](#reading-a-sectio
 | [`SalvageCall2`](#salvagecall2) | Beacons and calls | A second entry of the same broadcast on the playlist; a variant of [`SalvageCall`](#salvagecall) where nothing differs. |
 | [`SalvageCall3`](#salvagecall3) | Beacons and calls | A third entry of the same broadcast on the playlist; a variant of [`SalvageCall`](#salvagecall) where nothing differs. |
 | [`RingStorm`](#ringstorm) | Beacons and calls | A ring storm: electric arcs that jump between nearby rocks and ships, burning and shorting what they touch. |
-| [`XaserBurn`](#xaserburn) | Beacons and calls | A Xaser burn: an orbital insertion path from Enceladus that a laser burns clear once no ship is in it. |
-| [`LocustSwarm`](#locustswarm) | Minefields and swarms | A swarm of locusts that eat roids. |
+| [`XaserBurn`](#xaserburn) | Beacons and calls | A Xaser burn: an orbital insertion path that the burn sweeps once no ship is in it. |
+| [`LocustSwarm`](#locustswarm) | Minefields and swarms | Three `Locust` objects that settle on roids and break them apart. |
 | [`Minefield`](#minefield) | Minefields and swarms | Pirate mines: drones that play dead, then flee and blow up. |
 | [`Mikefield`](#mikefield) | Minefields and swarms | Pirate drones with microwave emitters, playing dead until a ship comes close; a variant of [`Minefield`](#minefield). |
 | [`Companions`](#companions) | Minefields and swarms | Rogue NT Mining Companions, harmless and chatty; a variant of [`Minefield`](#minefield). |
@@ -583,9 +583,13 @@ A pirate *K37 TNTRL* after a miner, with loose chunks of ore around them.
     Sending money your way."), which eases the pirates' hostility.
   - Extortion ("Nice reactor {target/shipname}! How much does it take to repair it when it's full of holes?", once):
     10,000 or 20,000 E$, paid or refused.
-  - Crew agendas: an ex-pirate in the crew may be recognised; the android can hack the pirate (EMP, or its reactor's
-    target temperature set to shut it down or melt it down) and gives the achievement *Hackers in Wonderland*
-    (`STORY_HACKER`).
+  - Crew agendas: an ex-pirate in the crew may be recognised. With the `AGENDA_ANDROID` crew member in the dive crew,
+    after one of the pirate's hostile lines, that crew member tries to hack it, by themselves and once per pirate, each
+    step picked at random (`comms/conversation/subtrees/AGENDA_ANDROID_HACKING_START.tscn`): a port scan finds the ports
+    closed ("Oh well, it was worth a shot.") or logs in, which gives the achievement *Hackers in Wonderland*
+    (`STORY_HACKER`). Once in, it sets the pirate's reactor target temperature, with no clamp to the *Tuning* range, to
+    200 K, so the reactor stops engaging and the ship loses its power, or to 7,000 K, above the reactor's meltdown
+    temperature (6,000 K, `ships/Reactor.gd`), so it explodes; sometimes after one or more EMP discharges of 100,000.
 
   Once `g4a.destroyed` is set, only the hostile lines remain, and no amends.
 - **Outcome**: the pirate's lifepod (`ships/LifepodPirate.tscn`), an oddity, *Bounty* (`ODDITY_LIFEPOD_BOUNTY`), worth
@@ -749,9 +753,9 @@ The Big Bad Wolf, Vilcy's mobile headquarters, holding still at its *Drop Point*
     100,000 E$ ("…There's just the small matter of the one-time 100,000E$ signup fee."), which sets `vilcy.licence` to
     10 and gives the achievement *Bounty Hunter* (`STORY_BOUNTY_LICENCE`). The licence opens Vilcy's lines for licensed
     hunters, and the weregilds collected from miners (see [`MinerMining`](#minermining)).
-  - "I have pirates for you in cargo.": it docks the player's ship and pays 50,000, 100,000 or 150,000 E$ for each
-    pirate in the hold ("Prisoner transfer in progress. Bounty will be credited directly to your account."), turning
-    each into a `helpless` derelict.
+  - "I have pirates for you in cargo.": it docks the player's ship and pays 50,000, 100,000 or 150,000 E$ for one
+    pirate in the hold or held by the arm at a time ("Prisoner transfer in progress. Bounty will be credited directly to
+    your account."), which stays aboard, made `helpless` and abandoned (FACTIONS.md [Vilcy](FACTIONS.md#vilcy-vilcy)).
   - The Ganymedean docking logs (`g4a.flightlogs` 1, from [`PirateStation`](#piratestation)): Vilcy's support.
   - The Ganymedean station, once known: Vilcy asks the player to infiltrate it, covertly, which sets
     `vilcy.g4a.exposed` to 10.
@@ -878,26 +882,27 @@ A Vilcy lone wolf out for revenge once the Big Bad Wolf is destroyed.
 
 ## Other ships
 
-This group contains every event that brings one ship of another kind: the Hybrid, a miner or ATLAS.
+This group contains every event that brings one ship of another kind: HYBRID, a miner or ATLAS.
 
 ### HybridHunterHuntingPlayer
 
-The Hybrid: a ship that matches no known model, which comes to look at the player's ship and then attacks it.
+HYBRID, a ship that matches no known model (Shipyard model `HYBRID`), which comes to look at the player's ship and
+then attacks it.
 
-- **Spawns**: through `story/HybridHunter.gd` `makeAt`: a Hybrid (`ships/HYB-based.tscn`), faction `secret`, always a
-  new ship with an ordinary transponder and name, fitted with one *MWG microwave emitter* and 500 MW of EMP shielding,
-  which stops any *MWG*'s EMP (GAME.md [EMP](GAME.md#emp)).
+- **Spawns**: through `story/HybridHunter.gd` `makeAt`: HYBRID (`ships/HYB-based.tscn`), faction `secret`,
+  always a new ship with an ordinary transponder and name, fitted with one *MWG microwave emitter* and 500 MW of EMP
+  shielding, which stops any *MWG*'s EMP (GAME.md [EMP](GAME.md#emp)).
 - **Conditions**:
   - Chaos: above 0.3.
   - Difficulty: never on *Peaceful*; on *Balanced*, at least 30,000 E$ and a combat capacity of 0.6, which needs every
     piece of equipment at 30 % or better and none switched off (GAME.md [Combat capacity](GAME.md#combat-capacity)).
 - **What happens**: it can't be hailed. It looks at the player's ship, then attacks with its *MWG* (GAME.md
-  [Hybrid](GAME.md#hybrid)).
-- **Conversation**: only the player's crew, with five agendas, remark on it (GAME.md [Hybrid](GAME.md#hybrid)); nothing
-  changes.
+  [HYBRID](GAME.md#hybrid)).
+- **Conversation**: only the player's crew, with five agendas, remark on it (GAME.md [HYBRID](GAME.md#hybrid));
+  nothing changes.
 - **Outcome**: destroyed, it leaves its Singularity Core, an oddity, *Research material* (`ODDITY_SINGULARITY_CORE`),
   1,000,000 E$, with the achievement *A touch of Singularity* (`TOUCH_SINGULARITY`) when taken in.
-- **See also**: GAME.md [Hybrid](GAME.md#hybrid); [`Singularity`](#singularity) (the same core, free).
+- **See also**: GAME.md [HYBRID](GAME.md#hybrid); [`Singularity`](#singularity) (the same core, free).
 
 ### MinerMining
 
@@ -1158,28 +1163,29 @@ A big moonlet with ice caves full of icosahedral ice crystals; a variant of [`Hu
 
 ### BiggerMoonletLocust
 
-A big moonlet that hides a hive of berserk AI drones; a variant of [`Humongus`](#humongus).
+A big moonlet that hides *The Hive*, drones of the `ai.berserk` faction; a variant of [`Humongus`](#humongus).
 
-- **Spawns**: `story/BigMoonletLocust.tscn`, a big moonlet with a hive: 10 to 29 drones (`ships/drone/DroneMikeAI.tscn`)
+- **Spawns**: `story/BigMoonletLocust.tscn`, a big moonlet with 10 to 29 drones (`ships/drone/DroneMikeAI.tscn`)
   instead of crystals, less those already taken from its cell (story `AI-hive-mines-<cell>`), each of the `ai.berserk`
-  faction, hostile to everyone (`Factions.gd`), with an *MWG*, playing dead until a ship comes within about 100 m; no
-  pirate. The drones start within 75 m of a point inside the moonlet, more of them near it than farther out (its
-  `spawnRadius`, `story/HugeRock.gd` `_ready`).
+  faction, hostile to the player, the miners, the pirates, the military and minerals, and supportive of `ai`
+  (`Factions.gd`), with an *MWG*, playing dead until a ship comes within about 100 m; no pirate. The drones start
+  within 75 m of a point inside the moonlet, more of them near it than farther out (its `spawnRadius`,
+  `story/HugeRock.gd` `_ready`).
 - **Conditions**:
   - Chaos: above 0.35.
   - Destinations: no usable destination of this event (`lockOutMyEvent`).
 - **What happens**: spooky music instead of the mystery music; inside, *The Hive* (`POI_HIVE`) instead of
-  *Uranium Caves*, with no achievement. The drones wake and attack with EMP. Leaving the hive after entering it sets off
-  locust-like particles and hides the drones in two pockets on later visits (story `AI_SWARM_SPOOKED`, read nowhere
-  else).
+  *Uranium Caves*, with no achievement. The drones wake and attack with EMP. Leaving *The Hive* after entering it sets
+  off particles with the same textures as the `Locust` objects of [`LocustSwarm`](#locustswarm), and hides the drones
+  in two pockets on later visits (story `AI_SWARM_SPOOKED`, read nowhere else).
 - **Outcome**: each drone taken in is an oddity, *Drone tampering evidence reward* (`ODDITY_MIKE_DRONE`), 200,000 E$;
   the destinations.
 - **See also**: [`Mikefield`](#mikefield), [`LocustSwarm`](#locustswarm).
 
 ### BiggerMoonletSpelunker
 
-A hollow ice moonlet where an AI carves ice sculptures, guarded by a station, `IRRS-T`, that warns the player away
-with a storm that doesn't exist.
+A hollow ice moonlet where sculpting lasers carve ice sculptures, guarded by a station, `IRRS-T`, that warns the
+player away with a storm that doesn't exist.
 
 - **Spawns**: `story/BiggerMoonletSpelunker.tscn`, through `story/HumongousHollowRock.gd`. `makeAt` sets
   `crystalChance` and `pirateChance` only where the scene's script has them, and `story/BiggerMoonlet.gd` has neither,
@@ -1272,8 +1278,8 @@ the first of them, and *The Space Bar*.
 - **Conversation** (`story/PhageConversation.tscn`): "This is autonomous mineral processing station
   {origin/transponder}. State your business {target/transponder}."
   - "Do you sell reaction mass?": "H2O reaction mass available at 1E$ per kg. Dock at arms to commence transaction."
-    With the android in the crew, an employee discount code may bring the price down to 0.1 E$ per kg
-    (`setDiscountTo`), or have expired, by a pick stable for the spot and the week.
+    With the `AGENDA_ANDROID` crew member in the crew, an employee discount code may bring the price down to 0.1 E$
+    per kg (`setDiscountTo`), or have expired, by a pick stable for the spot and the week.
   - Asking whether it is an AI sets `story.ai.phage.c2`, which opens a line about sentience.
   - "I don't do business with two-bits.": its support drops.
   - The rest explains it (mineral extraction, water sold for "independent profit", the classes of AI); crew agendas
@@ -1317,7 +1323,8 @@ A Phage-class station on the move, `IRRS-F`.
 
 ### DestroyedHabitat
 
-The wreck of SRA-01, Obonto's first habitat, with frozen bodies around it and a beacon still looping a message.
+The wreck of SRA-01, an Obonto habitat (*Habitat - Obonto One*), with frozen bodies around it and a beacon still
+looping a message.
 
 - **Spawns**: through `story/InstanceWithChance.gd` `makeAt`: `story/habitat/DestoryedHabitat.tscn`, faction
   `helpless`, transponder `SRA-01`, with a talking beacon (`story/DeadTalkingBeacon.tscn`, code `SRA-01-CC<n>`), and 0
@@ -1614,7 +1621,7 @@ A ring storm: electric arcs that jump between nearby rocks and ships, burning an
 
 ### XaserBurn
 
-A Xaser burn: an orbital insertion path from Enceladus that a laser burns clear once no ship is in it.
+A Xaser burn: an orbital insertion path that the burn sweeps once no ship is in it.
 
 - **Spawns**: through `story/InterCrewBanter.gd` `makeAt`: `story/XaserBeacon.tscn`, an unseen beacon (code `SE1`) that
   scans a strip 4 km long and 200 m wide around it (`story/XaserScan.tscn`) and burns it (`story/XaserBurn.gd`).
@@ -1631,18 +1638,19 @@ A Xaser burn: an orbital insertion path from Enceladus that a laser burns clear 
 
 ## Minefields and swarms
 
-This group contains every event that brings a swarm of small drones or creatures: mines, rogue drones or locusts.
+This group contains every event that brings a swarm: mines, rogue drones or the `Locust` objects.
 
 ### LocustSwarm
 
-A swarm of locusts that eat roids.
+Three `Locust` objects that settle on roids and break them apart.
 
-- **Spawns**: through `story/LocustSwarm.gd` `makeAt`: three locusts (`story/Locust.tscn`), which collide with nothing,
+- **Spawns**: through `story/LocustSwarm.gd` `makeAt`: three `Locust` objects (`story/Locust.tscn`, bodies of no ship
+  model, seen as particles), which collide with nothing,
   scattered over a square about 210 m across ([How events are picked](#how-events-are-picked), the spot).
 - **Conditions**:
   - Chaos: above 0.45.
   - Nearby: no other event within 10 km.
-- **What happens**: they hop from roid to roid, settle on one and chew it apart (about 50,000 kinetic damage a second
+- **What happens**: they hop from roid to roid, settle on one and break it apart (about 50,000 kinetic damage a second
   after 20 s), until they have done 3,000,000 in all; they never harm a ship. Their own music plays while they are on
   screen.
 - **Conversation**: None.
@@ -1712,10 +1720,10 @@ A lone lifepod drifting with its Morse beacon calling for help.
 - **What happens**: its Morse beacon sends "SOS please help supplies low SOS" (`LifepodFeedback.gd`); it talks only
   once it is in a ship's hold or docked to the player.
 - **Conversation** (`comms/conversation/LifepodConversation.tscn`): lines that change nothing ("Lifepod logs
-  corrupted. Service required.", …), and lines for crew agendas (GAME.md [EVA](GAME.md#eva)): with the android
-  (`AGENDA_ANDROID_LIFEPOD_LOGS`, at `g4a.security` 2) a smartpad that moves `g4a.security` to 5, for the
-  infiltration of the Ganymedean station (see [`PirateStation`](#piratestation)); with the cat owner, a manual
-  hookup that sets `agenda.AGENDA_HAS_CAT` to 1; with the crew member looking for their sibling
+  corrupted. Service required.", …), and lines for crew agendas (GAME.md [EVA](GAME.md#eva)): with the
+  `AGENDA_ANDROID` crew member (`AGENDA_ANDROID_LIFEPOD_LOGS`, at `g4a.security` 2) a smartpad that moves
+  `g4a.security` to 5, for the infiltration of the Ganymedean station (see [`PirateStation`](#piratestation)); with the
+  cat owner, a manual hookup that sets `agenda.AGENDA_HAS_CAT` to 1; with the crew member looking for their sibling
   (`AGENDA_LOOKING_FOR_SIBLING_POD`, once, their story at 5 to 9), the next entry of a research log, each moving the
   story on by one, the last to 10, which leads to [`DerelictSisterShip`](#derelictsistership).
 - **Outcome**: a lifepod, an oddity: *Lifepod rescue reward* (`ODDITY_LIFEPOD`), 50,000 E$, when it comes back in the
@@ -1757,9 +1765,9 @@ Frozen bodies drifting around a beacon that talks.
 - **What happens**: the bodies play spooky music while loose; taking one in gives the achievement *Frozen for Eternity*
   (`DISCOVER_FROZEN_BODY`, "Find a frozen body").
 - **Conversation** (`story/DeadAreTalking.tscn`): only lines for crew agendas, so with none of them aboard the beacon
-  says nothing. The android: "All these lives lost, like tears in rain." The crew member looking for their child, at
-  the start of that story: they think it is their child's ship (story to 2, morale down), then find the child isn't
-  among the bodies (morale up).
+  says nothing. The `AGENDA_ANDROID` crew member: "All these lives lost, like tears in rain." The crew member looking
+  for their child, at the start of that story: they think it is their child's ship (story to 2, morale down), then find
+  the child isn't among the bodies (morale up).
 - **Outcome**: each body is an oddity, *Evidence gathering reward* (`ODDITY_DEAD_BODY`), 20,000 E$.
 - **See also**: GAME.md [Frozen bodies](GAME.md#frozen-bodies); [`DestroyedHabitat`](#destroyedhabitat).
 
@@ -1773,12 +1781,12 @@ A Singularity Core floating free among iron chunks, pulling things in and burnin
   - Chaos: above 0.5.
   - Nearby: no other event within 20 km.
 - **What happens**: the core pulls objects in and pushes back those that come close, puts out EMP on everything near
-  it and plays the mystery music (GAME.md [Hybrid](GAME.md#hybrid)).
+  it and plays the mystery music (GAME.md [HYBRID](GAME.md#hybrid)).
 - **Conversation**: None.
 - **Outcome**: the Singularity Core, an oddity, *Research material* (`ODDITY_SINGULARITY_CORE`), 1,000,000 E$, and the
   achievement *A touch of Singularity* (`TOUCH_SINGULARITY`) when taken in; the iron chunks.
-- **See also**: GAME.md [Hybrid](GAME.md#hybrid) (the core); [`HybridHunterHuntingPlayer`](#hybridhunterhuntingplayer),
-  whose ship leaves the same core.
+- **See also**: GAME.md [HYBRID](GAME.md#hybrid) (the core);
+  [`HybridHunterHuntingPlayer`](#hybridhunterhuntingplayer), whose ship leaves the same core.
 
 ### TeslaIsFloating
 

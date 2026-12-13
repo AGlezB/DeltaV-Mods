@@ -4,7 +4,8 @@ For those who read or change the code: how the repository is laid out, how the g
 hook in, packaging and releasing, the users' wiki and the conventions they follow. The mods themselves, and how to
 install them, are in the [README](../README.md); the game's terms, in [GLOSSARY.md](GLOSSARY.md); how the game works
 behind them, in [GAME.md](GAME.md); every random event of the rings, in [EVENTS.md](EVENTS.md); what wins and loses
-each faction's goodwill, in [FACTIONS.md](FACTIONS.md); the test harness, in [`_tests/README.md`](../_tests/README.md).
+each faction's goodwill, and what else each one offers, in [FACTIONS.md](FACTIONS.md); the test harness, in
+[`_tests/README.md`](../_tests/README.md).
 
 ## The repository
 

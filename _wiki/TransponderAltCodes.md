@@ -32,7 +32,7 @@ code, all of the same length. These are the ships the Dealer sells:
 
 | Ship | Code | | Ship | Code |
 |---|---|---|---|---|
-| K44 MHFTR Prototype | MK44 | | The hybrid hunter | HYBR |
+| K44 MHFTR Prototype | MK44 | | HYBRID | HYBR |
 | Bald Eagle | PBLD | | Tsukuyomi | TSKY |
 | Antonoff-Titan K225 (modified) | AR25 | | Racing drone | RDRN |
 | MAD-CERF (the rescue ship) | MCRF | | ATLAS drone | ATLS |

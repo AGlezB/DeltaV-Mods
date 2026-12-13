@@ -35,7 +35,7 @@ const MODEL_CODES = {
 	"OCP209": "O209", # OCP-209
 	"KITSUNE": "NKTS", # ND-LIS Kitsune
 	"MADCERF": "MCRF", # MAD-CERF, the rescue ship
-	"HYBRID": "HYBR", # the hybrid hunter's ship
+	"HYBRID": "HYBR", # HYBRID, the ship that matches no known model
 	"TSUKUYOMI": "TSKY", # Tsukuyomi, Vilcy's
 	"DRONE": "RDRN", # the racing drone
 	"ATLAS": "ATLS", # the ATLAS drone

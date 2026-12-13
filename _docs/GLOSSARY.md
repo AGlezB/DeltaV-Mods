@@ -75,10 +75,10 @@ distances, plotting a course (`HUD_PLOT_COURSE`).
 
 ## ATLAS
 
-An autonomous drone that hunts rogue AI; the ship has no name text in `en.po`, and calls itself an
-*autonomous Edge Runner* (`DIALOG_ATLAS_BEING_AUDITED_1`). ATLAS stands for the Artificial Threat Location and
-Apprehension Specialists (`DIALOG_ATLAS_WHATS_ATLAS_EXPLAIN`). Scene `ships/drone/ATLAS.tscn` (Shipyard model `ATLAS`):
-faction `ai`, no crew, two *MWG* emitters (see [EMP](#emp)), no EMP shielding. It comes in a random event of the rings
+An autonomous drone that hunts rogue AI; the ship has no name text in `en.po`, and calls itself an *autonomous Edge
+Runner* (`DIALOG_ATLAS_BEING_AUDITED_1`). ATLAS stands for the Artificial Threat Location and Apprehension Specialists
+(`DIALOG_ATLAS_WHATS_ATLAS_EXPLAIN`). Scene `ships/drone/ATLAS.tscn` (Shipyard model `ATLAS`): faction `ai`, no crew,
+two *MWG* emitters (see [EMP](#emp)), no EMP shielding. It comes in a random event of the rings
 ([`AtlasRandom`](EVENTS.md#atlasrandom)) and asks to audit the player's ship
 (`comms/conversation/AtlasConversation.tscn`), turning hostile if refused. Destroyed, it leaves an AI core, an oddity.
 Details: [GAME.md](GAME.md#atlas).
@@ -251,8 +251,8 @@ lets it go into the scene. The *THI Cargo Container* and *THI Monocargo Containe
 *External Impact Absorber* (`SYSTEM_HUNK`, `ships/modules/Hunk.tscn`) hangs in a cradle too, but is a block, with no
 transponder. Not drones in this sense: the nanodrones (`SYSTEM_DND_*`, the MPI Tug, MLF Haul and
 *OME Maintenance drones*, `weapons/drone-plant.gd`; see [Nanodrones](#nanodrones)), which the drone plant draws and
-which aren't objects of their own; and the NPC drones (the racing drone and ATLAS, built by the Shipyard; locusts,
-berserk drones and mines in some random events, [EVENTS.md](EVENTS.md)). Details: [GAME.md](GAME.md#drones).
+which aren't objects of their own; and the NPC drones (the racing drone and ATLAS, built by the Shipyard; the drones of
+*The Hive* and the mines in some random events, [EVENTS.md](EVENTS.md)). Details: [GAME.md](GAME.md#drones).
 
 ## E$
 
@@ -306,12 +306,13 @@ which feeds its target in while it is held. Details: [GAME.md](GAME.md#excavator
 No text of its own in `en.po`.
 
 The side a ship is on, which sets how its AI treats everyone else (`Factions.gd`, an autoload). Ships are `civilian`
-(miners; `ship-ctrl.gd`'s default), `pirate`, `helper` (the rescue ships), `vilcy` (bounty hunters), `secret` (the
-Hybrid), `ai` (ATLAS), `ai.berserk`, `obonto`, `racer`, `racerracing` and `racedrone` (the race), or `player`;
+(miners; `ship-ctrl.gd`'s default), `pirate`, `helper` (the rescue ships), `vilcy` (bounty hunters), `secret`
+(HYBRID), `ai` (ATLAS), `ai.berserk`, `obonto`, `racer`, `racerracing` and `racedrone` (the race), or `player`;
 `military`, `mineral` and `asteroid` appear only as what others feel something towards. What one faction feels towards
 another is its disposition, five values (`fear`, `curiosity`, `hostility`, `greed`, `support`): the faction's default,
 plus the save's adjustments, plus each AI ship's own. CombatSimulator freezes `pirate` for a run. Details:
-[GAME.md](GAME.md#faction); what wins and loses each faction's goodwill: [FACTIONS.md](FACTIONS.md).
+[GAME.md](GAME.md#faction); what wins and loses each faction's goodwill, and what else each one offers:
+[FACTIONS.md](FACTIONS.md).
 
 ## Fleet
 
@@ -370,15 +371,16 @@ player can't pay the salary.
 
 The ship's flight display (`hud/Hud.gd`), laid out per ship model in `hud/Display-<model>.tscn`.
 
-## Hybrid
+## HYBRID
 
 Players call it the dorito.
 
-A ship that matches no known model, with no name text in `en.po`. Scene `ships/HYB-based.tscn` (Shipyard model
-`HYBRID`), faction `secret`. It flies with an ordinary transponder and ship name, and can't be hailed (`hailable`). Its
-reactor shows a Singularity Core that spins faster the hotter the reactor runs (`ships/Artifact.gd`). A random event of
-the rings brings it ([`HybridHunterHuntingPlayer`](EVENTS.md#hybridhunterhuntingplayer)); it looks at the player's ship,
-then attacks it with an *MWG*; destroyed, it leaves its Singularity Core, an oddity. Details: [GAME.md](GAME.md#hybrid).
+A ship that matches no known model, with no name text in `en.po`, so the docs name it by its Shipyard model, `HYBRID`.
+Scene `ships/HYB-based.tscn`, faction `secret`. It flies with an ordinary transponder and ship name, and can't be hailed
+(`hailable`). Its reactor shows a Singularity Core that spins faster the hotter the reactor runs (`ships/Artifact.gd`).
+A random event of the rings brings it ([`HybridHunterHuntingPlayer`](EVENTS.md#hybridhunterhuntingplayer)); it looks at
+the player's ship, then attacks it with an *MWG*; destroyed, it leaves its Singularity Core, an oddity. Details:
+[GAME.md](GAME.md#hybrid).
 
 ## IFF
 

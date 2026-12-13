@@ -988,7 +988,7 @@ MassDriverLeadAim.
     hardpoint and turret firing nothing; losing the ship (`removal`) ends it, pausing nothing.
 
   Not run here, since they need the game: its asteroid field, AI and HUD, the camera's OMS, BulletTimer's bullet time,
-  the other builders (MAD-CERF, Hybrid, the Tsukuyomi with the Big Bad Wolf's values from `story/TheRing.tscn`), the
+  the other builders (MAD-CERF, HYBRID, the Tsukuyomi with the Big Bad Wolf's values from `story/TheRing.tscn`), the
   mass driver's reload sound (`MassDriver.gd` is installed, not run) and the station's own processing (its time and
   wages while paused). With another extension of `Enceladus.gd` loaded too (DiveSkipTransit), the extension `_ready`
   the suite calls is the last one's only, so the suite runs with CombatSimulator alone or with TransponderAltCodes. The
