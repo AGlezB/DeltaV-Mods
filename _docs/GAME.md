@@ -916,6 +916,10 @@ No player can own one: the Dealer never sells it, it is never a derelict, no con
 never sees it (see [Arm](#arm)), so a pirate one can't be captured, disabled or not (read in the code, not tried in the
 game).
 
+Its two reactors, near either side of the hull, take heat in full from a hit up to 25 m from each (`reactorRadius` 230,
+where most ships' reactors have 80, plus `reactorMinRadius` 20: `ships/Reactor.gd` `_on_thermal`), which covers most of
+the hull, so a ring storm's arcs readily melt them down ([Reactor](#reactor), [`RingStorm`](EVENTS.md#ringstorm)).
+
 ## Mineral Market
 
 - **Prices**: a mineral's price per kg is its base price (`CurrentGame.mineralPrices`, in E$/kg: H2O 0.1, Be 20.5, Fe

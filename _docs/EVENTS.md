@@ -247,6 +247,13 @@ in the model and the odds, which each event's section gives; what they share:
   (`aiCuriosityDisance`), and plays the mystery music until the player has met it. The abductor goes for the derelict,
   docks with its clamps and leaves with it (pirates support `helpless` ships, `Factions.gd`), and fights the player
   otherwise.
+  - With a ring storm, the storm often destroys the abductor before it has clamped the derelict: an arc on most of its
+    hull heats one of its reactors in full (GAME.md [MAD-CERF](GAME.md#mad-cerf)) until it melts down. In simulated
+    dives, each event spawned by the game's own spawner and the player's ship out of play, the storm destroyed the
+    abductor in 47 % of 107 at 60 physics steps a second and in 59 % of 56 at 165 (GAME.md
+    [Physics rate](GAME.md#physics-rate)), 11 to 69 s after the event spawned (median 22 s at 60, 16 s at 165). It
+    survived mostly when the derelict drifted out of the storm and it followed: the storm destroyed it in 73 % of the
+    dives where the derelict drifted at under 3 m/s, and in 21 % where it drifted at over 20 m/s (at 60).
 - **Conversation**: the derelict's own, unchanged (GAME.md [Derelict](GAME.md#derelict)); the abductor's, the pirates'
   (see [`PirateCombat`](#piratecombat)).
 - **Outcome**: the derelict joins the fleet if the arm holds it when the dive ends at the station, or through its
@@ -1606,19 +1613,33 @@ differs.
 
 A ring storm: electric arcs that jump between nearby rocks and ships, burning and shorting what they touch.
 
-- **Spawns**: through `story/InterCrewBanter.gd` `makeAt`: `story/StormBeacon.tscn`, an unseen beacon holding six storm
-  makers (`story/RingStormManager.tscn`) spread over up to 1.5 km around it.
+- **Spawns**: through `story/InterCrewBanter.gd` `makeAt`: `story/StormBeacon.tscn`, an unseen beacon that holds
+  still, with six storm makers (`story/RingStormManager.tscn`): two that make their arcs up to 1.5 km from it, two up to
+  1 km and two up to 500 m (`stormArea`), each more often near the beacon than far from it.
 - **Conditions**:
   - Chaos: above 0.35.
-- **What happens**: each storm maker picks a spot and a slowly turning line through it, and looks up to 250 m each way
-  along it. When it finds two different roids or ships there, more than 7.5 m apart, an arc forms: a corona that does
-  a little damage while it charges for 1 to 3 s, then a discharge for up to 2 s, of 250,000 to 500,000 a second at full
-  reach (less when the two are close), as both EMP and heat, to both ends (`RingStormManager.gd`
-  `_physics_process`). Then it moves to another spot. Chunks are never hit.
+- **What happens**: each storm maker picks a spot, and a line through it that turns by up to about 3° a second, and
+  looks up to 250 m each way along it. Where the first thing each way is a roid or a ship, two different ones whose
+  centres are more than 7.5 m apart, an arc forms between them: a corona that does a little damage while it charges, for
+  3 s (the two makers that reach 1.5 km), 2 s (1 km) or 1 s (500 m), then a discharge for up to 2 s, of 250,000 to
+  500,000 a second (250 to 500 MW), as both EMP and heat, to both ends: in full when their centres are 250 m apart or
+  more, down to a quarter at 62.5 m or less (`RingStormManager.gd` `_physics_process`). Chunks are never hit, and one in
+  the way stops the arc. The arc breaks as soon as either end changes, and after its discharge; the maker then moves to
+  another spot. A spot with nothing to arc between is dropped for another in the next physics frame, so each maker tries
+  a new spot every frame until it finds one, and a storm forms its arcs more often at a higher physics rate (GAME.md
+  [Physics rate](GAME.md#physics-rate); read in the code, not tried in the game).
+  - The EMP works as any other, less a ship's EMP shielding (GAME.md [EMP](GAME.md#emp)). The heat, which no
+    shielding stops, makes thrusters fire by themselves, up to half power (`sfx/thruster.gd` `_on_energy_hit`), warps
+    the barrels of mass drivers and the dishes of *MWG*s (*Warped barrel*, *Warped dish*), overheats the HUD
+    (*Overheat*), and heats the reactor, the more the closer the arc lands to it (`Reactor.gd` `_on_thermal`): a
+    running fission reactor can pass its meltdown temperature and explode, which loses the ship (GAME.md
+    [Reactor](GAME.md#reactor)). A reactor that is off and cold, as a derelict's is, doesn't heat while it stays so.
+  - The storm never ends by itself: it lasts until its beacon leaves the scene, once the player's ship is more than
+    12 km from it (`AsteroidField.tscn` `DespawnObserver`).
 - **Conversation**: None.
 - **Outcome**: None.
-- **See also**: [`RescueOperation`](#rescueoperation) (a derelict sometimes comes with the same storm),
-  [`BiggerMoonletSpelunker`](#biggermoonletspelunker) (a storm warned of that never comes).
+- **See also**: the [derelicts](#derelicts) and [`RescueOperation`](#rescueoperation) (a derelict sometimes comes with
+  the same storm), [`BiggerMoonletSpelunker`](#biggermoonletspelunker) (a storm warned of that never comes).
 
 ### XaserBurn
 
