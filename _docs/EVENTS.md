@@ -251,7 +251,8 @@ in the model and the odds, which each event's section gives; what they share:
   (see [`PirateCombat`](#piratecombat)).
 - **Outcome**: the derelict joins the fleet if the arm holds it when the dive ends at the station, or through its
   conversation (GAME.md [Salvage claim](GAME.md#salvage-claim), [Derelict](GAME.md#derelict)). The abductor leaves a
-  pirate's lifepod, a bounty (see [`PirateCombat`](#piratecombat)), and can be captured once disabled.
+  pirate's lifepod, a bounty (see [`PirateCombat`](#piratecombat)); it can't be captured, disabled or not (GAME.md
+  [MAD-CERF](GAME.md#mad-cerf)).
 - **See also**: the destinations that bring these events without their tests: the beacons of *Scrapwright Recovery
   Operations* ([`SalvageCall`](#salvagecall)), which list every one but `Derelict44`; a pirate's ship deal
   ([`PirateCombat`](#piratecombat)), which gives `Derelict`, `DerelictCothon` or `DerelictProspector`; and the *Radar
@@ -650,7 +651,7 @@ A pirate MAD-CERF that clamps helpless ships and carries them off.
   clamps derelicts, or the player's ship if it runs out of power, and fights the player otherwise. It can
   lead to the station, same as [`PirateG4A`](#pirateg4a)'s pirate.
 - **Conversation**: the pirates' (see [`PirateCombat`](#piratecombat)).
-- **Outcome**: a pirate's lifepod; the MAD-CERF, once disabled.
+- **Outcome**: a pirate's lifepod; never the MAD-CERF, which can't be captured (GAME.md [MAD-CERF](GAME.md#mad-cerf)).
 - **See also**: GAME.md [MAD-CERF](GAME.md#mad-cerf); [`PirateAbductorWithSupport`](#pirateabductorwithsupport),
   [`RescueOperation`](#rescueoperation) (an abductor by a derelict).
 

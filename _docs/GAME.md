@@ -46,6 +46,10 @@ of it is `DockingArm.gd`, `_physics_process` but where named.
   the arm's row of the *Geologist* tab, `isValidMineralTarget`). Nothing ranks the targets by kind or place: a
   derelict, never taken in, gets to the front as the bodies ahead of it are taken in or leave the area, and is then the
   arm's next target.
+  - The area (`DockArea`) sees a body only when the body's collision layer has bit 0, 6, 9 or 12 set: its
+    `collision_mask` is 4673 (`SalvageArm.tscn`) and its own `collision_layer` 0, so the body's mask plays no part.
+    Every ship a player can fly has its hull on bit 9 (`collision_layer` 530, the *ND-LIS Kitsune*'s 4626); the
+    MAD-CERF's is on none of them (1042: bits 1, 4 and 10), so the arm never sees one (see [MAD-CERF](#mad-cerf)).
 
 - The pull: the arm wants its target moving, relative to the dock slot (`areaDockSlot`, 33.75 m ahead of the arm base),
   towards the dock slot at `maxVelocity` (20 m/s), slowing down over the last `easeDistance` (10 m), plus, while the
@@ -907,6 +911,10 @@ abductor, with a fit of their own ([`PirateAbductor`](EVENTS.md#pirateabductor),
 `left`, `right`, `left3`, `right3`, and two with the slot `right2`, none with `left2` (`ships/MAD-CERF.tscn`). So a fit
 gets its `right2` weapon on both of those and its `left2` weapon nowhere: the abductor, which asks for four *ERFMD-17*
 mass drivers (`left`, `left2`, `right`, `right2`) and two *MWG* (`left3`, `right3`), mounts four and two.
+
+No player can own one: the Dealer never sells it, it is never a derelict, no conversation hands it over, and the arm
+never sees it (see [Arm](#arm)), so a pirate one can't be captured, disabled or not (read in the code, not tried in the
+game).
 
 ## Mineral Market
 
