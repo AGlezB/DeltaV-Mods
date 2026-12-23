@@ -455,6 +455,10 @@ it.
 - **What happens**: same as [`Derelict`](#derelict), and the rescue ship goes for the derelict, docks with its clamps
   and leaves with it (GAME.md [Salvage claim](GAME.md#salvage-claim)). The rescue ship is often in sight when the
   derelict talks, and then only the arm can take it (GAME.md [Salvage claim](GAME.md#salvage-claim)).
+  - A ring storm, the event's own or one an earlier event left there ([`RingStorm`](#ringstorm)), can melt down the
+    rescue ship's reactors, same as the abductor's (GAME.md [MAD-CERF](GAME.md#mad-cerf)). In a dive on 2026-12-23, a
+    rescue ship melted down 61 s after it spawned, about 350 m from the beacon of an earlier derelict's storm (the log
+    shows the meltdown and the beacon, not the arcs).
 - **Conversation**: the derelict's and the abductor's, same as [`Derelict`](#derelict)'s. The rescue ship's
   (`comms/conversation/HelperConversation.tscn`, which it opens within 400 m or when hailed) begins with one of its
   lines asking the player to stand clear, saying the player's code doesn't match a call, or offering help, each easing
@@ -1637,7 +1641,8 @@ A ring storm: electric arcs that jump between nearby rocks and ships, burning an
     running fission reactor can pass its meltdown temperature and explode, which loses the ship (GAME.md
     [Reactor](GAME.md#reactor)). A reactor that is off and cold, as a derelict's is, doesn't heat while it stays so.
   - The storm never ends by itself: it lasts until its beacon leaves the scene, once the player's ship is more than
-    12 km from it (`AsteroidField.tscn` `DespawnObserver`).
+    12 km from it (`AsteroidField.tscn` `DespawnObserver`). So it can outlive the event that brought it, and hit the
+    ships of a later event that spawns within its reach.
 - **Conversation**: None.
 - **Outcome**: None.
 - **See also**: the [derelicts](#derelicts) and [`RescueOperation`](#rescueoperation) (a derelict sometimes comes with
