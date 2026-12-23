@@ -16,8 +16,8 @@ are not: read one only when what is asked needs it, and then the sections it nee
 - `_docs\FACTIONS.md`: every way to lose or win each faction's goodwill (its standing towards the player in the save),
   and by how much, and what else the player can do with each faction. Read a faction's section before relying on how
   it comes to treat the player or on what it offers.
-- `_tests\README.md`: the test harness, which loads with `_tests\CLAUDE.md` when working in `_tests\`. Read it before
-  running the tests, to compare with its baseline.
+- `_tests\README.md`: the test harness. Before running the tests, read its **Baseline** entry, near the end, to compare
+  the results with.
 
 Keep these docs up to date as they ask.
 
