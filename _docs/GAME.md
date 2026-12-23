@@ -553,10 +553,10 @@ lifepod is in `pickable` and `tactical`, the AI core in `pickable`.
 
 Sources: the *MWG microwave emitter* (`SYSTEM_MWG`, `weapons/emp.gd`; the *ONMWG-650* turret, `SYSTEM_PDMWG`, is built
 on it), whose EMP is its draw × 0.9 × (1 − its *Water Resonance* tuning, `TUNE_EMP_RESONANCE`), up to about 61 MW; the
-SPC Gungnir (`SYSTEM_SYNCHRO`, `weapons/synchrotron.gd`), a quarter of its charge in one frame; ring storms
-([`RingStorm`](EVENTS.md#ringstorm)); the Singularity Core, 5 MW on everything within 40 m (see [HYBRID](#hybrid));
-and, in one go, some conversation lines (`damageEmp`) and the derelicts of some random events as they spawn
-([EVENTS.md](EVENTS.md#derelicts)).
+*SPC Gungnir* (`SYSTEM_SYNCHRO`, `weapons/synchrotron.gd`), a quarter of its charge in one frame, and the small storms
+its shot leaves where it lands (see [Weapons](#weapons)); ring storms ([`RingStorm`](EVENTS.md#ringstorm)); the
+Singularity Core, 5 MW on everything within 40 m (see [HYBRID](#hybrid)); and, in one go, some conversation lines
+(`damageEmp`) and the derelicts of some random events as they spawn ([EVENTS.md](EVENTS.md#derelicts)).
 
 - EMP shielding (in the *Dealer*'s specs, *EMP shielding: 100 MW*; no key of its own): the ship's `empShield`, the
   larger of its scene's value and its config's `shielding.emp`. It comes with the hull: no equipment changes it. Each
@@ -1529,7 +1529,19 @@ By family, as CombatSimulator's wiki page explains them:
 - microwave emitters (`weapons/emp.gd`): the *MWG* (`SYSTEM_MWG`) and the *ONMWG-650* turret (`SYSTEM_PDMWG`), their
   output split into heat and EMP by *Water Resonance* (`TUNE_EMP_RESONANCE`; see [EMP](#emp));
 - the *SPC Gungnir* (`SYSTEM_SYNCHRO`, `weapons/synchrotron.gd`), charged while the trigger is held, on side mounts
-  only;
+  only. Released, its shot reaches about 6.5 km (`maxDistance`) and splits the charge in four: a quarter as heat, one
+  as EMP (see [EMP](#emp)), one as kinetic damage times `kineticDamageScale` (0.025), and one that lingers
+  (`lingeringPart`), where the shot lands, up to 6 m into what it hits (`penetration`), as up to five small storms
+  (`weapons/projectiles/stormDischarge.tscn`, the storm maker of [`RingStorm`](EVENTS.md#ringstorm) with other
+  values), each with at least 56,250 of it (`maxStormCharge`) but the last, so the weakest shots leave three. They
+  are added to the scene of the ship that fired (its parent), not to what was hit, so they stay put when that moves
+  on. Each works as a ring storm's maker does, smaller: spots within 20 m of where the shot landed, lines up to 75 m
+  each way that turn by up to about 6° a second, ends whose centres are more than 2.5 m apart, a corona of 0.5 s, then
+  a discharge for up to 2 s, of 125 to 250 MW, in full when those centres are 250 m apart or more, down to 5 % at
+  12.5 m or less. A storm's charge drains by 1,250 a second and by the damage its arcs do to each end, and the storm
+  ends when it is gone: with nothing to arc between, after 45 s with 56,250 and up to 7.5 min after a full-charge
+  shot, of 11,250,000 (`weapons/synchrotron.tscn`; `story/RingStormManager.gd` `_physics_process`; read in the code,
+  not tried in the game);
 - exhaust weapons, thrusters pointed forward (`sfx/thruster.gd`): the *EINAT Kzinti Lesson MkII* (`SYSTEM_EINAT`), the
   *NANI* (`SYSTEM_NANI`) and the *Tetsuo HMX-2000I* (`SYSTEM_IROH`, which also throws iron taken from the cargo,
   `iron-blob.tscn`); their heat ray is fed by the reactor's heat (`drawThermal`).

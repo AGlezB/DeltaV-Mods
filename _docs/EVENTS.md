@@ -1624,10 +1624,12 @@ A ring storm: electric arcs that jump between nearby rocks and ships, burning an
   3 s (the two makers that reach 1.5 km), 2 s (1 km) or 1 s (500 m), then a discharge for up to 2 s, of 250,000 to
   500,000 a second (250 to 500 MW), as both EMP and heat, to both ends: in full when their centres are 250 m apart or
   more, down to a quarter at 62.5 m or less (`RingStormManager.gd` `_physics_process`). Chunks are never hit, and one in
-  the way stops the arc. The arc breaks as soon as either end changes, and after its discharge; the maker then moves to
-  another spot. A spot with nothing to arc between is dropped for another in the next physics frame, so each maker tries
-  a new spot every frame until it finds one, and a storm forms its arcs more often at a higher physics rate (GAME.md
-  [Physics rate](GAME.md#physics-rate); read in the code, not tried in the game).
+  the way stops the arc. It doesn't keep its ends: each frame it only needs the first thing each way to be a roid or
+  a ship, two different ones more than 7.5 m apart, so one that comes first along the line takes over that end, with the
+  charge built so far. It breaks as soon as that fails or something covers the spot, and after its discharge; the maker
+  then moves to another spot. A spot with nothing to arc between is dropped for another in the next physics frame, so
+  each maker tries a new spot every frame until it finds one, and a storm forms its arcs more often at a higher physics
+  rate (GAME.md [Physics rate](GAME.md#physics-rate); read in the code, not tried in the game).
   - The EMP works as any other, less a ship's EMP shielding (GAME.md [EMP](GAME.md#emp)). The heat, which no
     shielding stops, makes thrusters fire by themselves, up to half power (`sfx/thruster.gd` `_on_energy_hit`), warps
     the barrels of mass drivers and the dishes of *MWG*s (*Warped barrel*, *Warped dish*), overheats the HUD
@@ -1639,7 +1641,8 @@ A ring storm: electric arcs that jump between nearby rocks and ships, burning an
 - **Conversation**: None.
 - **Outcome**: None.
 - **See also**: the [derelicts](#derelicts) and [`RescueOperation`](#rescueoperation) (a derelict sometimes comes with
-  the same storm), [`BiggerMoonletSpelunker`](#biggermoonletspelunker) (a storm warned of that never comes).
+  the same storm), [`BiggerMoonletSpelunker`](#biggermoonletspelunker) (a storm warned of that never comes), the
+  *SPC Gungnir* (its shot leaves smaller storms of the same makers where it lands: GAME.md [Weapons](GAME.md#weapons)).
 
 ### XaserBurn
 
